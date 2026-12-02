@@ -1,18 +1,33 @@
 //! Prismata's tokens, recipes and arithmetic, with no renderer.
 //!
-//! The crate of design 01 §2.1: generated from `@prismata/core`'s published
-//! files (plan entry F-02) and ported from its JavaScript under conformance
-//! vectors (F-03). It draws nothing, reads no clock, opens no file and needs
-//! nothing beyond `alloc`, so a game engine, an embedded display or another
-//! toolkit can depend on it alone.
+//! The crate of design 01 §2.1. It draws nothing, reads no clock, opens no
+//! file and needs nothing beyond `alloc`, so a game engine, an embedded
+//! display or another toolkit can depend on it alone.
 //!
 //! - [`generated`]: every token and the flat file's values, typed, from the
-//!   release named by [`generated::CORE_VERSION`]. Never edited by hand.
+//!   `@prismata/core` release named by [`generated::CORE_VERSION`] (F-02).
 //! - [`types`]: the value types the generated code is written in.
+//! - The ports of core's JavaScript (F-03), each held to conformance vectors
+//!   that core's own code produced from the same release
+//!   (`tests/conformance.rs`): [`preferences`], [`resolver`], [`palette`],
+//!   [`state`] and [`spring`].
+//! - [`js`]: the JavaScript semantics those functions are defined over, since
+//!   they accept untrusted values (preferences read back from storage,
+//!   options a product passes in); [`math`]: the maths, through `libm`.
+//! - [`ported`]: the values that exist only in core's JavaScript, cited by
+//!   line, until core publishes them (`export-needs.md` X-2).
 #![no_std]
 #![forbid(unsafe_code)]
 
 extern crate alloc;
 
 pub mod generated;
+pub mod js;
+pub mod math;
+pub mod palette;
+pub mod ported;
+pub mod preferences;
+pub mod resolver;
+pub mod spring;
+pub mod state;
 pub mod types;

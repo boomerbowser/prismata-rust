@@ -12,5 +12,11 @@ readme = "README.md"
 keywords = ["prismata", "design-system", "ui", "tokens"]
 categories = ["gui", "no-std"]
 
+[dependencies]
+libm.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
 [lints]
 workspace = true
