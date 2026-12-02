@@ -131,3 +131,12 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
   Node; their freshness is checked exactly only where engine and platform match
   the recorded ones (S-06: V8 maths is platform-dependent) — cost if wrong: on a
   different host a stale vector file goes unnoticed until the matching host runs.
+- 2026-12-02 Merged on local gates: #5 (F-02 motion recipes, F-04 first
+  slice: prismata-motion), #6 (F-03 modality, presets), #7 (F-03 fidelity).
+  Rulings: rest is read as a fraction of each motion's travel (spring.js's
+  definition; the spike used absolute thresholds) — cost if wrong: rest
+  timing differs from the spike's by tens of ms; the motion-speed ceiling uses
+  "at rest for good", not first-at-rest — cost if wrong: a slightly faster
+  minimum speed than strictly needed; rule regexes compile with
+  regex-automata (no look-arounds/back-references) — cost if wrong: a core
+  rule using them throws here where a browser accepts it (X-12).
