@@ -324,7 +324,7 @@ Every F entry ends with its gates running in CI.
 
 ### F-02 · `prismata-core`: generated data
 
-- **Status (2 December 2026):** `prismata-codegen` (from spike S-06) generates `prismata-core/src/generated/` from the **published** `@prismata/core` 3.2.1, pinned in the root manifest by version and npm integrity. `cargo xtask fetch` downloads it and refuses it unless its SHA-512 matches. `cargo xtask verify-generated` fails on any stale byte (checked by editing one byte) and, every run, regenerates from a copy of core with one palette colour changed and requires exactly that colour's two lines to change. The output equals S-06's from the design-system checkout, byte for byte apart from the allowance reasons. **Final form waits on** X-1, X-2 and X-11 (P-1).
+- **Status (2 December 2026):** `prismata-codegen` (from spike S-06) generates `prismata-core/src/generated/` from the **published** `@prismata/core` 3.2.1, pinned in the root manifest by version and npm integrity. `cargo xtask fetch` downloads it and refuses it unless its SHA-512 matches. `cargo xtask verify-generated` fails on any stale byte (checked by editing one byte) and, every run, regenerates from a copy of core with one palette colour changed and requires exactly that colour's two lines to change. The output equals S-06's from the design-system checkout, byte for byte apart from the allowance reasons. **Final form waits on** X-1, X-2 and X-11 (P-1). **Since:** the 60 motion recipes are generated too (`generated::motion`): `Signature` and `Material` from core's values, each recipe's spring with its SwiftUI and Compose parameters, keyframes as core's CSS text (typed tracks wait on X-10), continuous loops, stagger, and the policies.
 - **Waits on:** S-06; X-1, X-2, X-11 for the final form.
 - **Does:** `prismata-codegen` and the generated modules of design 01 §9.
 - **Done when:** `verify-generated` is green, and a change in core's JSON
@@ -340,6 +340,7 @@ Every F entry ends with its gates running in CI.
 
 ### F-04 · `prismata-motion`
 
+- **Status (2 December 2026), first slice:** `prismata-motion` carries S-07's closed-form `Motion`: any start position and velocity, retargeting without a seam, finger release, reduced motion, `Motion::for_recipe` over the generated recipes (the three continuous indicators cannot be started this way), the person's speed factor clamped to core's range and never past the five-second ceiling, and fenced floating point. Rest is read as a fraction of each motion's own travel, as `spring.js` defines it. 12 behaviour tests over core's 57 springs plus exactly critical and over-damped ones; planted bugs in retargeting, the critical branch and the ceiling each fail them. **Waits on core:** tiers, channels, budgets and device profiles (X-5), typed tracks (X-10).
 - **Waits on:** S-07; X-5 and X-10 for the final form.
 - **Does:** design 03 in full: closed-form springs, tracks and channels, the
   four tiers, budgets, the tier resolver, gesture drive, presence, stagger,

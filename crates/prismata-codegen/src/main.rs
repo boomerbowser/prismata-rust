@@ -110,6 +110,7 @@ fn read_json(path: &Path) -> Result<Value> {
 fn generate(core: &Path, integrity: &str) -> Result<Vec<(String, String)>> {
     let dtcg = read_json(&core.join("tokens/prismata.tokens.json"))?;
     let flat = read_json(&core.join("tokens/prismata.json"))?;
+    let recipes = read_json(&core.join("tokens/motion-recipes.json"))?;
     let package = read_json(&core.join("package.json"))?;
     let version = package
         .get("version")
@@ -142,10 +143,16 @@ fn generate(core: &Path, integrity: &str) -> Result<Vec<(String, String)>> {
     flat_out.push_str("use crate::types::{Color, ColorA};\n\n");
     let skipped = emit_flat(&flat, &mut flat_out)?;
 
+    let mut motion_out = banner.clone();
+    motion_out.push_str("//! `tokens/motion-recipes.json`, typed: every recipe, its spring and its\n//! keyframes, and the policies. Keyframes are core's CSS text until core\n//! publishes typed tracks (`export-needs.md` X-10).\n\n");
+    motion_out.push_str("#![allow(clippy::unreadable_literal, clippy::doc_markdown, clippy::excessive_precision, clippy::wildcard_imports, reason = \"generated: literals are written exactly as core publishes them, and each module imports the value types\")]\n\n");
+    motion_out.push_str("#[allow(unused_imports, reason = \"the policies may carry a colour; today they do not\")]\nuse crate::types::{Color, ColorA, Ms};\n\n");
+    let recipe_count = emit_motion(&recipes, &mut motion_out)?;
+
     let mut module = banner;
     let _ = write!(
         module,
-        "//! Generated from `@prismata/core`. Never edited by hand.\n\npub mod flat;\npub mod tokens;\n\n/// The `@prismata/core` version these files were generated from.\npub const CORE_VERSION: &str = {version:?};\n/// The npm integrity of the `@prismata/core` package these files were generated from.\npub const CORE_INTEGRITY: &str = {integrity:?};\n/// Tokens generated from the DTCG file.\npub const TOKEN_COUNT: usize = {};\n/// Values of the flat file the generator could not type and left out.\npub const FLAT_SKIPPED: &[&str] = &{skipped:?};\n",
+        "//! Generated from `@prismata/core`. Never edited by hand.\n\npub mod flat;\npub mod motion;\npub mod tokens;\n\n/// The `@prismata/core` version these files were generated from.\npub const CORE_VERSION: &str = {version:?};\n/// The npm integrity of the `@prismata/core` package these files were generated from.\npub const CORE_INTEGRITY: &str = {integrity:?};\n/// Tokens generated from the DTCG file.\npub const TOKEN_COUNT: usize = {};\n/// Values of the flat file the generator could not type and left out.\npub const FLAT_SKIPPED: &[&str] = &{skipped:?};\n/// Motion recipes generated.\npub const RECIPE_COUNT: usize = {recipe_count};\n",
         dtcg_emitter.count
     );
     // Formatted here, so that `cargo fmt` over the workspace leaves generated
@@ -154,6 +161,7 @@ fn generate(core: &Path, integrity: &str) -> Result<Vec<(String, String)>> {
         ("mod.rs".to_owned(), rustfmt(&module)?),
         ("tokens.rs".to_owned(), rustfmt(&tokens)?),
         ("flat.rs".to_owned(), rustfmt(&flat_out)?),
+        ("motion.rs".to_owned(), rustfmt(&motion_out)?),
     ])
 }
 
@@ -753,4 +761,362 @@ fn emit_flat_value(
         Value::Null => skipped.push(at),
     }
     Ok(())
+}
+
+// ---------------------------------------------------------------- motion recipes
+
+fn type_ident(name: &str) -> String {
+    use heck::ToUpperCamelCase;
+    name.to_upper_camel_case()
+}
+
+fn opt_str(value: Option<&Value>, at: &str) -> Result<String> {
+    match value {
+        None => Ok("None".to_owned()),
+        Some(Value::String(text)) => Ok(format!("Some({text:?})")),
+        Some(other) => Err(format!("{at}: expected text, found {other}")),
+    }
+}
+
+/// An enum of every value a recipe field takes, in first-seen order.
+fn emit_enum(out: &mut String, name: &str, doc: &str, values: &[String]) {
+    let _ = writeln!(
+        out,
+        "/// {doc}\n#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]\npub enum {name} {{"
+    );
+    for value in values {
+        let _ = writeln!(out, "    /// `{value}`\n    {},", type_ident(value));
+    }
+    let _ = writeln!(
+        out,
+        "}}\n\nimpl {name} {{\n    /// Core's name for it.\n    #[must_use]\n    pub fn name(self) -> &'static str {{\n        match self {{"
+    );
+    for value in values {
+        let _ = writeln!(out, "            Self::{} => {value:?},", type_ident(value));
+    }
+    out.push_str("        }\n    }\n}\n\n");
+}
+
+/// Emits `motion-recipes.json`. Returns the number of recipes.
+#[allow(
+    clippy::too_many_lines,
+    reason = "one pass over the recipe file, kept in one piece to read top to bottom"
+)]
+fn emit_motion(doc: &Value, out: &mut String) -> Result<usize> {
+    let root = doc
+        .as_object()
+        .ok_or("motion-recipes.json is not an object")?;
+    let recipes = root
+        .get("recipes")
+        .and_then(Value::as_array)
+        .ok_or("motion-recipes.json has no recipes")?;
+    let mut signatures: Vec<String> = Vec::new();
+    let mut materials: Vec<String> = Vec::new();
+    for recipe in recipes {
+        for (field, list) in [("signature", &mut signatures), ("material", &mut materials)] {
+            let value = recipe
+                .get(field)
+                .and_then(Value::as_str)
+                .ok_or_else(|| format!("a recipe has no {field}"))?;
+            if !list.iter().any(|v| v == value) {
+                list.push(value.to_owned());
+            }
+        }
+    }
+    emit_enum(
+        out,
+        "Signature",
+        "The material signature a recipe carries.",
+        &signatures,
+    );
+    emit_enum(out, "Material", "The material a recipe moves.", &materials);
+    out.push_str(
+        r"/// A recipe's spring, with the parameters core pre-computes for each platform.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct RecipeSpring {
+    /// Stiffness.
+    pub stiffness: f64,
+    /// Damping.
+    pub damping: f64,
+    /// Mass.
+    pub mass: f64,
+    /// The damping ratio core records.
+    pub damping_ratio: f64,
+    /// SwiftUI's `response`, seconds.
+    pub swift_ui_response: f64,
+    /// SwiftUI's `dampingFraction`.
+    pub swift_ui_damping_fraction: f64,
+    /// Compose's `dampingRatio`.
+    pub compose_damping_ratio: f64,
+    /// Compose's `stiffness`.
+    pub compose_stiffness: f64,
+}
+
+/// One keyframe: its offset (`None` where core leaves it to be spaced evenly)
+/// and its declarations as core writes them.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Keyframe {
+    /// Where the keyframe falls, 0 to 1.
+    pub offset: Option<f64>,
+    /// Property and value, as core writes them.
+    pub declarations: &'static [(&'static str, KeyframeValue)],
+}
+
+/// A keyframe's value: CSS text, or a bare number where core writes one.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum KeyframeValue {
+    /// CSS text, such as `scale(1.0549,0.9479)`.
+    Text(&'static str),
+    /// A number, such as an opacity.
+    Number(f64),
+}
+
+/// How a continuous indicator loops, for the recipes that carry no spring.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Continuous {
+    /// The playback direction.
+    pub direction: &'static str,
+    /// The easing.
+    pub easing: &'static str,
+}
+
+/// A recipe's stagger.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Stagger {
+    /// Milliseconds between marks.
+    pub step: f64,
+    /// Marks past which every mark arrives together.
+    pub max_marks: f64,
+}
+
+/// A motion recipe.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Recipe {
+    /// Its id.
+    pub id: &'static str,
+    /// Its catalogue category.
+    pub category: &'static str,
+    /// Its label.
+    pub label: &'static str,
+    /// The authored duration, the authority the spring is fitted to.
+    pub duration: Ms,
+    /// The web engine that plays it.
+    pub engine: &'static str,
+    /// The material it moves.
+    pub material: Material,
+    /// The signature it carries.
+    pub signature: Signature,
+    /// Its spring; `None` for a continuous indicator.
+    pub spring: Option<RecipeSpring>,
+    /// Its keyframes.
+    pub keyframes: &'static [Keyframe],
+    /// Where it is used.
+    pub usage: &'static str,
+    /// What reduced motion does.
+    pub reduced: &'static str,
+    /// How a measured recipe is measured.
+    pub measured: Option<&'static str>,
+    /// Its overshoot rule, where it states one.
+    pub overshoot: Option<&'static str>,
+    /// Why it may exceed the travel policy, where it may.
+    pub travel_exception: Option<&'static str>,
+    /// Its paint layer, for a layer recipe.
+    pub layer: Option<&'static str>,
+    /// How it loops, for a continuous indicator.
+    pub continuous: Option<Continuous>,
+    /// Its stagger.
+    pub stagger: Option<Stagger>,
+}
+
+",
+    );
+    let known: BTreeSet<&str> = [
+        "id",
+        "category",
+        "label",
+        "duration",
+        "engine",
+        "keyframes",
+        "use",
+        "reduced",
+        "material",
+        "signature",
+        "spring",
+        "measured",
+        "overshoot",
+        "travelException",
+        "layer",
+        "loop",
+        "direction",
+        "easing",
+        "stagger",
+    ]
+    .into_iter()
+    .collect();
+    let mut names = Vec::new();
+    for recipe in recipes {
+        let r = recipe.as_object().ok_or("a recipe is not an object")?;
+        let id = r
+            .get("id")
+            .and_then(Value::as_str)
+            .ok_or("a recipe has no id")?;
+        if let Some(unknown) = r.keys().find(|k| !known.contains(k.as_str())) {
+            return Err(format!("recipe {id}: unknown field {unknown}"));
+        }
+        let text = |field: &str| -> Result<String> {
+            r.get(field)
+                .and_then(Value::as_str)
+                .map(|t| format!("{t:?}"))
+                .ok_or_else(|| format!("recipe {id}: no {field}"))
+        };
+        let number = |value: Option<&Value>, what: &str| -> Result<String> {
+            float(
+                value
+                    .and_then(Value::as_f64)
+                    .ok_or_else(|| format!("recipe {id}: {what} is not a number"))?,
+            )
+        };
+        let spring = match r.get("spring") {
+            None => "None".to_owned(),
+            Some(sp) => format!(
+                "Some(RecipeSpring {{ stiffness: {}, damping: {}, mass: {}, damping_ratio: {}, swift_ui_response: {}, swift_ui_damping_fraction: {}, compose_damping_ratio: {}, compose_stiffness: {} }})",
+                number(sp.get("stiffness"), "stiffness")?,
+                number(sp.get("damping"), "damping")?,
+                number(sp.get("mass"), "mass")?,
+                number(sp.get("dampingRatio"), "dampingRatio")?,
+                number(sp.pointer("/platform/swiftUI/response"), "swiftUI.response")?,
+                number(
+                    sp.pointer("/platform/swiftUI/dampingFraction"),
+                    "swiftUI.dampingFraction"
+                )?,
+                number(
+                    sp.pointer("/platform/compose/dampingRatio"),
+                    "compose.dampingRatio"
+                )?,
+                number(
+                    sp.pointer("/platform/compose/stiffness"),
+                    "compose.stiffness"
+                )?,
+            ),
+        };
+        let mut frames = Vec::new();
+        for frame in r
+            .get("keyframes")
+            .and_then(Value::as_array)
+            .ok_or_else(|| format!("recipe {id}: no keyframes"))?
+        {
+            let frame = frame
+                .as_object()
+                .ok_or_else(|| format!("recipe {id}: a keyframe is not an object"))?;
+            let offset = match frame.get("offset") {
+                None => "None".to_owned(),
+                Some(v) => format!(
+                    "Some({})",
+                    float(
+                        v.as_f64()
+                            .ok_or_else(|| format!("recipe {id}: offset is not a number"))?
+                    )?
+                ),
+            };
+            let mut declarations = Vec::new();
+            for (property, value) in frame.iter().filter(|(k, _)| k.as_str() != "offset") {
+                let value = match value {
+                    Value::String(text) => format!("KeyframeValue::Text({text:?})"),
+                    Value::Number(n) => format!(
+                        "KeyframeValue::Number({})",
+                        float(
+                            n.as_f64()
+                                .ok_or_else(|| format!("recipe {id}: {property} out of range"))?
+                        )?
+                    ),
+                    other => {
+                        return Err(format!(
+                            "recipe {id}: {property} is {other}, neither text nor a number"
+                        ));
+                    }
+                };
+                declarations.push(format!("({property:?}, {value})"));
+            }
+            frames.push(format!(
+                "Keyframe {{ offset: {offset}, declarations: &[{}] }}",
+                declarations.join(", ")
+            ));
+        }
+        let continuous = match (r.get("loop"), r.get("direction"), r.get("easing")) {
+            (None, None, None) => "None".to_owned(),
+            (
+                Some(Value::Bool(true)),
+                Some(Value::String(direction)),
+                Some(Value::String(easing)),
+            ) => {
+                format!("Some(Continuous {{ direction: {direction:?}, easing: {easing:?} }})")
+            }
+            _ => {
+                return Err(format!(
+                    "recipe {id}: loop, direction and easing must come together"
+                ));
+            }
+        };
+        let stagger = match r.get("stagger") {
+            None => "None".to_owned(),
+            Some(st) => format!(
+                "Some(Stagger {{ step: {}, max_marks: {} }})",
+                number(st.get("step"), "stagger.step")?,
+                number(st.get("maxMarks"), "stagger.maxMarks")?
+            ),
+        };
+        let name = const_ident(id);
+        let _ = writeln!(
+            out,
+            "/// `{id}`\npub static {name}: Recipe = Recipe {{ id: {id:?}, category: {}, label: {}, duration: Ms({}), engine: {}, material: Material::{}, signature: Signature::{}, spring: {spring}, keyframes: &[{}], usage: {}, reduced: {}, measured: {}, overshoot: {}, travel_exception: {}, layer: {}, continuous: {continuous}, stagger: {stagger} }};\n",
+            text("category")?,
+            text("label")?,
+            number(r.get("duration"), "duration")?,
+            text("engine")?,
+            type_ident(
+                r.get("material")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+            ),
+            type_ident(
+                r.get("signature")
+                    .and_then(Value::as_str)
+                    .unwrap_or_default()
+            ),
+            frames.join(", "),
+            text("use")?,
+            text("reduced")?,
+            opt_str(r.get("measured"), id)?,
+            opt_str(r.get("overshoot"), id)?,
+            opt_str(r.get("travelException"), id)?,
+            opt_str(r.get("layer"), id)?,
+        );
+        names.push(name);
+    }
+    let _ = writeln!(
+        out,
+        "/// Every recipe, in core's order.\npub static RECIPES: [&Recipe; {}] = [{}];\n",
+        names.len(),
+        names
+            .iter()
+            .map(|n| format!("&{n}"))
+            .collect::<Vec<_>>()
+            .join(", ")
+    );
+    let mut skipped = Vec::new();
+    out.push_str("/// The policies of `motion-recipes.json`.\npub mod policies {\n    #[allow(unused_imports, reason = \"a module may use none of the value types\")]\n    use super::*;\n");
+    for (key, value) in root
+        .iter()
+        .filter(|(k, _)| !matches!(k.as_str(), "recipes"))
+    {
+        emit_flat_value(out, key, value, std::slice::from_ref(key), 1, &mut skipped)?;
+    }
+    out.push_str("}\n");
+    if !skipped.is_empty() {
+        let _ = writeln!(
+            out,
+            "\n/// Policy values the generator could not type and left out.\npub const POLICIES_SKIPPED: &[&str] = &{skipped:?};"
+        );
+    }
+    Ok(names.len())
 }
