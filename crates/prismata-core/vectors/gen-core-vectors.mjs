@@ -34,6 +34,8 @@ const require = createRequire(join(corePackageDir, 'package.json'));
 const preferences = require('./assets/core/preferences.js');
 const palette = require('./assets/core/palette.js');
 const state = require('./assets/core/state.js');
+const modality = require('./assets/core/modality.js');
+const presets = require('./assets/core/presets.js');
 const resolver = require('./assets/prismata.js');
 const flat = require('./tokens/prismata.json');
 const corePackage = JSON.parse(readFileSync(join(corePackageDir, 'package.json'), 'utf8'));
@@ -207,6 +209,58 @@ files['state.rangeProgress'] = range(60, (i) => {
 });
 
 
+
+// modality: what a key press says about how the person is interacting. A DOM
+// element cannot be written to JSON, so each target is recorded as the fields
+// isTextEntry reads, and the element is built from them.
+function element(desc) {
+  if (!desc || typeof desc !== 'object') return desc;
+  return {
+    nodeType: desc.nodeType,
+    tagName: desc.tagName,
+    isContentEditable: desc.isContentEditable,
+    getAttribute: (name) => (name === 'type' ? (desc.type === undefined ? null : desc.type) : null),
+  };
+}
+const targets = [null, undefined, { nodeType: 3 }, { nodeType: 1, tagName: 'DIV' },
+  { nodeType: 1, tagName: 'DIV', isContentEditable: true }, { nodeType: 1, tagName: 'TEXTAREA' },
+  { nodeType: 1, tagName: 'INPUT' }, { nodeType: 1, tagName: 'INPUT', type: 'TEXT' },
+  { nodeType: 1, tagName: 'INPUT', type: 'checkbox' }, { nodeType: 1, tagName: 'INPUT', type: 'search' },
+  { nodeType: 1, tagName: 'INPUT', type: 'range' }, { nodeType: 1, tagName: 'BUTTON' },
+  { nodeType: 1, tagName: 'input', type: 'text' }, { nodeType: 1, tagName: 'INPUT', type: 'datetime-local' }];
+files['modality.isTextEntry'] = targets.map((t) => ({ input: enc(t), output: call(() => modality.isTextEntry(element(t))) }));
+const keys = ['Tab', 'F6', 'F10', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp',
+  'PageDown', 'Enter', ' ', 'Escape', 'a', 'A', 'Shift', 'Control', 'F5', 'Backspace', 'tab', 'arrowup', ''];
+files['modality.modalityForKey'] = range(90, (i) => {
+  const event = { key: i < keys.length ? keys[i] : pick(keys) };
+  for (const m of ['metaKey', 'ctrlKey', 'altKey']) if (i >= keys.length && rand() < 0.25) event[m] = true;
+  if (i >= keys.length && rand() < 0.1) event.shiftKey = true;
+  event.target = i < keys.length ? null : pick(targets);
+  const live = { ...event, target: element(event.target) };
+  return { input: enc(event), output: call(() => modality.modalityForKey(live)) };
+});
+
+// presets: each material preset's keyframes from the travel and depth tokens.
+const presetNames = [...presets.PRESETS, 'unknown', '', 'Frost'];
+files['presets.presetKeyframes'] = range(90, (i) => {
+  const name = i < presetNames.length ? presetNames[i] : pick(presets.PRESETS);
+  const measured = i < presetNames.length ? { travel: 24, depth: 50 } : (rand() < 0.1 ? pick([null, undefined, 0, 'x']) : {});
+  if (measured && typeof measured === 'object') {
+    if (i >= presetNames.length) {
+      if (rand() < 0.9) measured.travel = pick([0, 5, 24, 30, 50, -10, 12.5, 1e-7, 1e21, NaN, Infinity, '30', null, true, []]);
+      if (rand() < 0.9) measured.depth = pick([0, 50, 6, -1, 33.333, NaN, '50', undefined]);
+      if (rand() < 0.5) measured.anchored = pick([true, false, 1, 0, 'yes', '', null]);
+      if (rand() < 0.5) measured.from = pick(['left', 'right', 'top', 'bottom', 'diagonal', '', null, 3]);
+      if (rand() < 0.4) measured.softFlow = pick([true, false, 1, '']);
+    }
+  }
+  return { input: enc([name, measured]), output: call(() => presets.presetKeyframes(name, measured)) };
+});
+files['presets.travelRole'] = [...presets.PRESETS, 'unknown', ''].map((n) => ({ input: n, output: call(() => presets.travelRole(n)) }));
+files['presets.squash'] = range(40, (i) => {
+  const pair = i < 6 ? [[0.9, 1.1], [1.045, 0.965], [0.99, 1.015], [1, 1], [2, 0.5], [0, 1]][i] : [between(0.5, 1.5), between(0.5, 1.5)];
+  return { input: enc(pair), output: call(() => presets.squash(pair[0], pair[1])) };
+});
 
 // ---------- write ----------
 mkdirSync(outDir, { recursive: true });

@@ -338,3 +338,89 @@ fn spring_hostile() {
         ]))
     });
 }
+
+/// A vector's target description as the typed [`Target`] `modality` reads.
+fn with_target<T>(
+    desc: &JsValue,
+    run: impl FnOnce(Option<&prismata_core::modality::Target<'_>>) -> T,
+) -> T {
+    use prismata_core::modality::Target;
+    if !desc.truthy() {
+        return run(None);
+    }
+    let tag = desc.get("tagName").as_str().unwrap_or_default().to_owned();
+    let kind = desc.get("type").as_str().map(str::to_owned);
+    let target = Target {
+        element: *desc.get("nodeType") == JsValue::Number(1.0),
+        tag: &tag,
+        input_type: kind.as_deref(),
+        content_editable: desc.get("isContentEditable").truthy(),
+    };
+    run(Some(&target))
+}
+
+#[test]
+fn modality_is_text_entry() {
+    check("modality.isTextEntry", |case| {
+        Ok(JsValue::Bool(with_target(
+            &decode(&case["input"]),
+            prismata_core::modality::is_text_entry,
+        )))
+    });
+}
+
+#[test]
+fn modality_for_key() {
+    use prismata_core::modality::{KeyPress, is_text_entry, modality_for_key};
+    check("modality.modalityForKey", |case| {
+        let event = decode(&case["input"]);
+        let key = event.get("key").as_str().unwrap_or_default().to_owned();
+        let with_modifier = ["metaKey", "ctrlKey", "altKey"]
+            .iter()
+            .any(|m| event.get(m).truthy());
+        let in_text_entry = with_target(event.get("target"), is_text_entry);
+        Ok(modality_for_key(KeyPress {
+            key: &key,
+            with_modifier,
+            in_text_entry,
+        })
+        .map_or(JsValue::Null, |m| JsValue::String(m.as_str().to_owned())))
+    });
+}
+
+#[test]
+fn presets_keyframes() {
+    use prismata_core::presets::{Measured, keyframes_for};
+    check("presets.presetKeyframes", |case| {
+        let JsValue::Array(args) = decode(&case["input"]) else {
+            panic!("arguments")
+        };
+        let name = args[0].as_str().unwrap_or_default();
+        keyframes_for(name, &Measured::from_js(&args[1])).map(|k| k.to_js())
+    });
+}
+
+#[test]
+fn presets_travel_role() {
+    use prismata_core::presets::Preset;
+    check("presets.travelRole", |case| {
+        let role = decode(&case["input"])
+            .as_str()
+            .and_then(Preset::parse)
+            .map_or("panel", Preset::travel_role);
+        Ok(JsValue::String(role.to_owned()))
+    });
+}
+
+#[test]
+fn presets_squash() {
+    check("presets.squash", |case| {
+        let JsValue::Array(args) = decode(&case["input"]) else {
+            panic!("arguments")
+        };
+        let (JsValue::Number(sx), JsValue::Number(sy)) = (&args[0], &args[1]) else {
+            panic!("numbers")
+        };
+        Ok(JsValue::String(prismata_core::presets::squash(*sx, *sy)))
+    });
+}
