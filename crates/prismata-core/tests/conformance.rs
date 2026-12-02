@@ -122,11 +122,16 @@ fn error_matches(got: &JsError, want: &Value) -> Option<String> {
     let got_class = match got.kind {
         ErrorKind::TypeError => "TypeError",
         ErrorKind::RangeError => "RangeError",
+        ErrorKind::SyntaxError => "SyntaxError",
     };
     if got_class != class {
         return Some(format!("threw {got_class} want {class}"));
     }
-    let engine_wording = message.starts_with("Cannot read properties of");
+    // The engine's own wording (V8's), which a port cannot reproduce and no
+    // caller should parse: compared by class only.
+    let engine_wording = message.starts_with("Cannot read properties of")
+        || message.contains("is not a function")
+        || class == "SyntaxError";
     (!engine_wording && got.message != message)
         .then(|| format!("message {:?} want {message:?}", got.message))
 }
@@ -422,5 +427,12 @@ fn presets_squash() {
             panic!("numbers")
         };
         Ok(JsValue::String(prismata_core::presets::squash(*sx, *sy)))
+    });
+}
+
+#[test]
+fn fidelity_resolve() {
+    check("fidelity.resolveFidelity", |case| {
+        prismata_core::fidelity::resolve_fidelity(&decode(&case["input"])).map(|r| r.to_js())
     });
 }

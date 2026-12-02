@@ -91,3 +91,12 @@ pub const DEFAULT_MASS: f64 = 1.0;
 pub const SETTLE_STEP_SECONDS: f64 = 0.001;
 /// `toPlatform` (line 120): platform parameters are written to four places.
 pub const PLATFORM_PLACES: usize = 4;
+
+// ---- fidelity.js ----
+
+/// `fidelity.js` line 128: under `auto`, a device reporting this much memory
+/// (GB) or less resolves to `lite`.
+pub const LITE_MAX_DEVICE_MEMORY: f64 = 2.0;
+/// `fidelity.js` line 129: a mobile device with this many cores or fewer
+/// resolves to `lite` under `auto`.
+pub const LITE_MAX_MOBILE_CORES: f64 = 4.0;

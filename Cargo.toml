@@ -26,6 +26,7 @@ proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
 sha2 = "0.11.3"
 heck = "0.5.0"
 libm = "0.2.16"
+regex-automata = { version = "0.4.19", default-features = false, features = ["alloc", "syntax", "meta", "nfa-pikevm", "unicode-case", "unicode-perl"] }
 
 # The @prismata/core release prismata-core is generated from (F-02). Changing
 # it is a pull request of its own: bump both, run `cargo xtask generate`, and

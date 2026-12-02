@@ -1,0 +1,3498 @@
+{
+ "function": "fidelity.resolveFidelity",
+ "core": {
+  "package": "@prismata/core",
+  "version": "3.2.1",
+  "integrity": "sha512-b6mOX6yhRI1GiZEjyCe67TKgH31lKvxC21I55TKIxmBl6AkMclcr285SIBgMEAeQ2GpZ/nN/KiiuhYF+7xxXpg=="
+ },
+ "engine": "node v24.22.2 darwin-arm64",
+ "generator": "crates/prismata-core/vectors/gen-core-vectors.mjs",
+ "seed": "0x5eed0006",
+ "encoding": "JSON; undefined, NaN, Infinity and -0 tagged as {\"$undefined\":true} and {\"$f64\":\"...\"}; throws as {\"$throws\":name,\"message\":...}",
+ "cases": [
+  {
+   "input": {
+    "$undefined": true
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": null,
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {},
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto"
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": "full"
+   },
+   "output": {
+    "tier": "full",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "lite"
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": 8,
+     "cores": 8,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "platform": "Android"
+      },
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "rule 0 (case)"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": 8,
+     "cores": 8,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "platform": "android"
+      },
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "rule 0 (case)"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": 8,
+     "cores": 8,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "platform": "iOS"
+      },
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": 8,
+     "cores": 8,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "platform": "/^and/i"
+      },
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "rule 0 (case)"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": 8,
+     "cores": 8,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "platform": "/^and/"
+      },
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": 8,
+     "cores": 8,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "model": "/^Pixel 6/"
+      },
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "rule 0 (case)"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": 8,
+     "cores": 8,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "model": [
+        "/^iPhone/",
+        "pixel 6 pro"
+       ]
+      },
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "rule 0 (case)"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": 8,
+     "cores": 8,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "gpu": "/adreno|mali/i"
+      },
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "rule 0 (case)"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": 8,
+     "cores": 8,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "mobile": true
+      },
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "rule 0 (case)"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": 8,
+     "cores": 8,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "mobile": "true"
+      },
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": 8,
+     "cores": 8,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "brand": "chromium"
+      },
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "rule 0 (case)"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": 8,
+     "cores": 8,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "brand": "/edge/i"
+      },
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": 8,
+     "cores": 8,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "maxDeviceMemory": 8
+      },
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "rule 0 (case)"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": 8,
+     "cores": 8,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "minDeviceMemory": 16
+      },
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": 8,
+     "cores": 8,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "maxCores": 4
+      },
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": 8,
+     "cores": 8,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "minCores": 8
+      },
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "rule 0 (case)"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": null,
+     "cores": 8,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "maxDeviceMemory": 4
+      },
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "rule 0 (case)"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": {
+      "$undefined": true
+     },
+     "cores": 8,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "maxDeviceMemory": 4
+      },
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": 8,
+     "cores": 8,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "maxDeviceMemory": "10"
+      },
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "rule 0 (case)"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": 8,
+     "cores": 8,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "unknownKey": 1
+      },
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": 8,
+     "cores": 8,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "gpu": "/(/"
+      },
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "$throws": "SyntaxError",
+    "message": "Invalid regular expression: /(/: Unterminated group"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": 8,
+     "cores": 8,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "gpu": "/x/q"
+      },
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "$throws": "SyntaxError",
+    "message": "Invalid flags supplied to RegExp constructor 'q'"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": 8,
+     "cores": 8,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "gpu": "/mali/gi"
+      },
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "rule 0 (case)"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": 8,
+     "cores": 8,
+     "brands": "Chromium"
+    },
+    "rules": [
+     {
+      "when": {
+       "brand": "x"
+      },
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "$throws": "TypeError",
+    "message": "(s.brands || []).some is not a function"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": 8,
+     "cores": 8,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": [],
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "rule 0 (case)"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": 8,
+     "cores": 8,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": [
+       "x"
+      ],
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": 8,
+     "cores": 8,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": "w",
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android",
+     "model": "Pixel 6 Pro",
+     "mobile": true,
+     "gpu": "Mali-G78",
+     "deviceMemory": 8,
+     "cores": 8,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": 0,
+      "tier": "lite",
+      "name": "case"
+     }
+    ]
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "rule 0 (case)"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "mobile": true,
+     "cores": 4
+    }
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "low-core mobile"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "mobile": true,
+     "cores": "4"
+    }
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": "full",
+    "rules": [
+     {
+      "when": {},
+      "tier": "baseline"
+     }
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "rule 0"
+   }
+  },
+  {
+   "input": {
+    "requested": "baseline",
+    "rules": [
+     {
+      "when": {},
+      "tier": "lite"
+     }
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "full",
+    "signals": {
+     "forcedColors": true
+    },
+    "rules": [
+     {
+      "when": {},
+      "tier": "lite"
+     }
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "accessibility setting"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "effects": "opaque"
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "accessibility setting"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Chrome OS",
+     "cores": {
+      "$f64": "NaN"
+     }
+    },
+    "rules": [
+     {
+      "when": {
+       "platform": null
+      },
+      "tier": "auto"
+     }
+    ]
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": "full",
+    "signals": {
+     "gpu": "Mali-G78",
+     "platform": "Chrome OS",
+     "model": "SM-A515F",
+     "mobile": null,
+     "cores": 8,
+     "saveData": 1,
+     "reducedTransparency": false
+    }
+   },
+   "output": {
+    "tier": "full",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "lite",
+    "signals": {
+     "platform": "Android",
+     "reducedTransparency": true
+    },
+    "rules": [
+     {
+      "when": {
+       "maxDeviceMemory": "4"
+      },
+      "tier": "full",
+      "name": "TV sticks"
+     }
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "accessibility setting"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "gpu": "Microsoft Basic Render Driver",
+     "mobile": true,
+     "saveData": true,
+     "brands": []
+    },
+    "rules": [],
+    "effects": "opaque"
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "accessibility setting"
+   }
+  },
+  {
+   "input": {
+    "requested": null,
+    "signals": [],
+    "rules": [
+     {
+      "when": {
+       "unknownKey": 1
+      },
+      "tier": "auto"
+     },
+     {
+      "when": {
+       "model": "re"
+      },
+      "tier": "full"
+     }
+    ],
+    "effects": "opaque"
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "signals": {
+     "platform": "Linux",
+     "mobile": 1,
+     "deviceMemory": 1,
+     "reducedTransparency": "true"
+    },
+    "rules": [
+     {
+      "when": {
+       "minDeviceMemory": 4
+      },
+      "tier": "baseline"
+     },
+     {
+      "when": {
+       "maxCores": 4
+      },
+      "tier": "full"
+     }
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "Auto",
+    "signals": {
+     "mobile": false,
+     "cores": 16,
+     "saveData": true
+    },
+    "rules": [
+     []
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "full",
+    "signals": {
+     "platform": "Chrome OS",
+     "mobile": "true",
+     "deviceMemory": 3,
+     "brands": [
+      "Opera",
+      7
+     ]
+    }
+   },
+   "output": {
+    "tier": "full",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Linux",
+     "model": "",
+     "mobile": null,
+     "reducedTransparency": true
+    },
+    "rules": [
+     {
+      "when": {
+       "model": [
+        "/^Pixel/",
+        "AFTMM"
+       ]
+      },
+      "tier": "lite",
+      "name": 0
+     }
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "accessibility setting"
+   }
+  },
+  {
+   "input": {
+    "requested": "full",
+    "signals": {
+     "gpu": "Adreno (TM) 640",
+     "mobile": "true",
+     "brands": [
+      "Opera",
+      7
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "maxCores": 4
+      },
+      "tier": "baseline"
+     },
+     {
+      "when": {
+       "model": "re"
+      },
+      "tier": ""
+     },
+     {
+      "when": {
+       "gpu": "/mali/gi"
+      },
+      "tier": "",
+      "name": 0
+     }
+    ],
+    "effects": "reduced"
+   },
+   "output": {
+    "tier": "full",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "gpu": "Adreno (TM) 640",
+     "model": "Pixel 6a",
+     "deviceMemory": 4,
+     "cores": {
+      "$f64": "NaN"
+     },
+     "reducedTransparency": true
+    },
+    "effects": "reduced"
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "accessibility setting"
+   }
+  },
+  {
+   "input": {
+    "signals": 0,
+    "rules": [
+     {
+      "when": {
+       "model": "/^Pixel 6/"
+      },
+      "tier": "lite"
+     }
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "baseline",
+    "signals": {
+     "gpu": "ANGLE (Apple, Apple M2 Pro, OpenGL 4.1)",
+     "platform": "iOS",
+     "model": "",
+     "mobile": "true",
+     "cores": 4
+    },
+    "rules": [
+     {
+      "when": {
+       "maxDeviceMemory": "4"
+      },
+      "tier": "lite",
+      "name": 7
+     },
+     {
+      "when": {
+       "mobile": "true"
+      },
+      "tier": {
+       "$undefined": true
+      }
+     }
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "rules": [
+     {
+      "when": {
+       "platform": "/^and/i"
+      },
+      "tier": "auto",
+      "name": 0
+     },
+     {
+      "when": {
+       "gpu": "/x/q"
+      },
+      "tier": "Lite"
+     }
+    ],
+    "effects": ""
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "signals": {
+     "platform": 3,
+     "mobile": null,
+     "cores": 16,
+     "saveData": false
+    },
+    "rules": []
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "gpu": "",
+     "model": "Pixel 6a"
+    },
+    "rules": []
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": "lite",
+    "signals": {
+     "gpu": "Microsoft Basic Render Driver",
+     "cores": 2,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "maxCores": 4
+      },
+      "tier": {
+       "$undefined": true
+      }
+     }
+    ]
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "baseline",
+    "signals": {
+     "gpu": "llvmpipe (LLVM 15.0.7)",
+     "platform": 3,
+     "deviceMemory": 3
+    },
+    "rules": []
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "mobile": true,
+     "deviceMemory": 2,
+     "cores": {
+      "$f64": "NaN"
+     },
+     "saveData": 1
+    },
+    "rules": [
+     {
+      "when": {
+       "model": "/^Pixel 6/"
+      },
+      "tier": {
+       "$undefined": true
+      }
+     }
+    ]
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "device memory"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "macOS",
+     "mobile": "true",
+     "deviceMemory": 3,
+     "saveData": false,
+     "forcedColors": 1
+    },
+    "rules": [
+     {
+      "when": {
+       "minDeviceMemory": 4
+      },
+      "tier": ""
+     },
+     {
+      "when": {
+       "model": [
+        "/^Pixel/",
+        "AFTMM"
+       ]
+      },
+      "tier": "auto"
+     }
+    ]
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": null,
+    "signals": {
+     "gpu": "",
+     "platform": "Linux",
+     "deviceMemory": {
+      "$undefined": true
+     }
+    }
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "baseline",
+    "signals": {
+     "gpu": "Adreno (TM) 640"
+    },
+    "rules": []
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "gpu": "Microsoft Basic Render Driver",
+     "platform": "",
+     "mobile": 1,
+     "deviceMemory": {
+      "$undefined": true
+     }
+    },
+    "rules": []
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "software renderer"
+   }
+  },
+  {
+   "input": {
+    "requested": null,
+    "signals": true,
+    "rules": [],
+    "effects": "full"
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "effects": "full"
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": "lite",
+    "signals": {
+     "gpu": "SOFTWARE adapter",
+     "saveData": true
+    },
+    "rules": {
+     "$undefined": true
+    }
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "full",
+    "signals": {
+     "gpu": "Microsoft Basic Render Driver",
+     "platform": "android",
+     "cores": 8
+    },
+    "rules": [
+     {
+      "when": {
+       "unknownKey": 1
+      },
+      "tier": "auto"
+     }
+    ]
+   },
+   "output": {
+    "tier": "full",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": null,
+    "rules": [
+     {
+      "when": {},
+      "tier": ""
+     },
+     {
+      "when": {
+       "model": "re"
+      },
+      "tier": "baseline"
+     }
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "Auto",
+    "signals": {
+     "mobile": false,
+     "deviceMemory": null,
+     "cores": 16,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ],
+     "forcedColors": 1
+    },
+    "rules": [
+     {
+      "when": {
+       "mobile": true
+      },
+      "tier": {
+       "$undefined": true
+      },
+      "name": 7
+     }
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "signals": {
+     "gpu": "Google SwiftShader",
+     "cores": 16
+    },
+    "effects": "full"
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "Android"
+    },
+    "effects": null
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "gpu": null,
+     "platform": "macOS",
+     "mobile": false,
+     "deviceMemory": 1,
+     "cores": 8,
+     "saveData": false
+    },
+    "rules": {}
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "device memory"
+   }
+  },
+  {
+   "input": {
+    "requested": "full",
+    "signals": {
+     "gpu": "llvmpipe (LLVM 15.0.7)",
+     "platform": "macOS",
+     "saveData": true
+    },
+    "rules": []
+   },
+   "output": {
+    "tier": "full",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "baseline",
+    "signals": {
+     "gpu": "Microsoft Basic Render Driver",
+     "platform": "",
+     "cores": 2
+    },
+    "rules": []
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "lite",
+    "signals": {
+     "platform": "Chrome OS",
+     "cores": 2
+    },
+    "effects": "full"
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "signals": {
+     "gpu": "Microsoft Basic Render Driver",
+     "platform": 3,
+     "cores": 16,
+     "saveData": false
+    },
+    "rules": [
+     {
+      "tier": "auto",
+      "name": 0
+     }
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "full",
+    "signals": {
+     "gpu": "Microsoft Basic Render Driver",
+     "model": "Pixel 6a",
+     "deviceMemory": 1,
+     "brands": [
+      "Microsoft Edge"
+     ],
+     "forcedColors": false
+    }
+   },
+   "output": {
+    "tier": "full",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "$undefined": true
+    }
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": "baseline",
+    "signals": {
+     "gpu": "Adreno (TM) 640",
+     "platform": "Chrome OS",
+     "deviceMemory": {
+      "$undefined": true
+     },
+     "cores": {
+      "$f64": "NaN"
+     }
+    }
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "signals": {},
+    "rules": [
+     {
+      "when": {
+       "brand": "/edge/i"
+      },
+      "tier": "baseline"
+     }
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "rules": 3
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": "full",
+    "signals": {
+     "mobile": "true",
+     "deviceMemory": null,
+     "brands": [
+      "Opera",
+      7
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "model": "/^Pixel 6/"
+      },
+      "tier": "Lite"
+     },
+     {
+      "when": {
+       "platform": "android"
+      },
+      "tier": "baseline"
+     },
+     {
+      "tier": "Lite"
+     }
+    ]
+   },
+   "output": {
+    "tier": "full",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "lite",
+    "rules": [
+     {
+      "when": [],
+      "tier": {
+       "$undefined": true
+      }
+     }
+    ]
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "gpu": "Mali-G78",
+     "platform": "Chrome OS",
+     "mobile": null,
+     "deviceMemory": {
+      "$f64": "NaN"
+     },
+     "cores": 4
+    }
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": "full",
+    "signals": {
+     "gpu": "Microsoft Basic Render Driver",
+     "platform": "",
+     "mobile": false,
+     "cores": 4,
+     "forcedColors": true
+    },
+    "rules": [
+     {
+      "when": {
+       "model": "/^Pixel 6/"
+      },
+      "tier": "Lite"
+     },
+     {
+      "when": {
+       "platform": "android"
+      },
+      "tier": "auto"
+     }
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "accessibility setting"
+   }
+  },
+  {
+   "input": {
+    "requested": "full",
+    "signals": {
+     "gpu": "ANGLE (Apple, Apple M2 Pro, OpenGL 4.1)",
+     "platform": 3,
+     "brands": [
+      "Microsoft Edge"
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "platform": "android"
+      },
+      "tier": "lite"
+     }
+    ]
+   },
+   "output": {
+    "tier": "full",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "lite"
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "full",
+    "signals": {
+     "gpu": null,
+     "platform": "android",
+     "mobile": true,
+     "deviceMemory": {
+      "$undefined": true
+     },
+     "cores": 6,
+     "saveData": "yes"
+    },
+    "rules": [
+     {
+      "when": {
+       "brand": "chromium"
+      },
+      "tier": "lite"
+     }
+    ]
+   },
+   "output": {
+    "tier": "full",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": null,
+    "signals": {
+     "gpu": null,
+     "platform": 3,
+     "mobile": null,
+     "deviceMemory": 0.5,
+     "brands": [
+      "Microsoft Edge"
+     ]
+    }
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": null,
+    "signals": {
+     "cores": null
+    },
+    "rules": [
+     {
+      "when": {
+       "model": "re"
+      },
+      "tier": "auto"
+     },
+     null,
+     {
+      "when": {
+       "mobile": "true"
+      },
+      "tier": {
+       "$undefined": true
+      }
+     }
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": null,
+    "signals": {
+     "gpu": 7,
+     "platform": "Windows",
+     "model": "",
+     "mobile": 1,
+     "deviceMemory": null
+    }
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "full",
+    "signals": {
+     "gpu": "Microsoft Basic Render Driver",
+     "platform": "Chrome OS",
+     "cores": {
+      "$f64": "NaN"
+     },
+     "saveData": "yes",
+     "brands": null,
+     "reducedTransparency": false
+    },
+    "rules": [
+     {
+      "tier": ""
+     },
+     0
+    ]
+   },
+   "output": {
+    "tier": "full",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "gpu": "Mali-G78",
+     "platform": "Windows",
+     "mobile": 1,
+     "deviceMemory": 2,
+     "cores": 16,
+     "reducedTransparency": true
+    },
+    "rules": [
+     {
+      "when": null,
+      "tier": "full"
+     }
+    ],
+    "effects": "opaque"
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "accessibility setting"
+   }
+  },
+  {
+   "input": {
+    "requested": null,
+    "signals": {
+     "gpu": "SOFTWARE adapter",
+     "platform": 3,
+     "model": "SM-A515F",
+     "mobile": "true",
+     "cores": {
+      "$f64": "NaN"
+     },
+     "brands": [
+      "Opera",
+      7
+     ]
+    },
+    "rules": [
+     null
+    ],
+    "effects": "full"
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "full",
+    "signals": {
+     "gpu": "Google SwiftShader",
+     "platform": "Chrome OS",
+     "deviceMemory": {
+      "$undefined": true
+     }
+    }
+   },
+   "output": {
+    "tier": "full",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "Auto",
+    "signals": {
+     "deviceMemory": 0.5,
+     "cores": 2,
+     "brands": null
+    },
+    "rules": []
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "Auto",
+    "signals": {
+     "platform": "Chrome OS",
+     "model": "SM-A515F",
+     "deviceMemory": 8,
+     "cores": {
+      "$f64": "NaN"
+     },
+     "saveData": false
+    },
+    "rules": [
+     {
+      "when": {
+       "platform": "Android"
+      },
+      "tier": "auto"
+     },
+     {
+      "when": [],
+      "tier": "Lite"
+     }
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "Auto",
+    "rules": [
+     {
+      "when": null,
+      "tier": "Lite"
+     },
+     0,
+     {
+      "when": {},
+      "tier": "lite"
+     }
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "gpu": "llvmpipe (LLVM 15.0.7)",
+     "platform": "macOS",
+     "mobile": 1,
+     "deviceMemory": 0.5,
+     "saveData": true,
+     "brands": [
+      "Microsoft Edge"
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "platform": "Android"
+      },
+      "tier": "auto"
+     },
+     {
+      "when": {
+       "platform": 3
+      },
+      "tier": "Lite"
+     },
+     {
+      "when": {
+       "platform": null
+      },
+      "tier": "full"
+     }
+    ]
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "software renderer"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "gpu": "Mali-G78",
+     "cores": 2,
+     "forcedColors": true
+    },
+    "rules": [
+     {
+      "when": {
+       "platform": "Android"
+      },
+      "tier": "full"
+     },
+     {
+      "tier": "lite"
+     }
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "accessibility setting"
+   }
+  },
+  {
+   "input": {
+    "requested": null,
+    "signals": {
+     "mobile": false
+    },
+    "rules": [
+     {
+      "when": {
+       "minDeviceMemory": 4
+      },
+      "tier": {
+       "$undefined": true
+      }
+     },
+     {
+      "when": {
+       "maxDeviceMemory": 4
+      },
+      "tier": "full"
+     }
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "Auto",
+    "signals": {
+     "gpu": "Mali-G78",
+     "platform": 3,
+     "mobile": "true"
+    },
+    "rules": [
+     {
+      "tier": "lite",
+      "name": "TV sticks"
+     },
+     {
+      "when": {},
+      "tier": "auto"
+     },
+     {
+      "when": {
+       "gpu": "/x/q"
+      },
+      "tier": "",
+      "name": "TV sticks"
+     }
+    ],
+    "effects": "reduced"
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "gpu": "ANGLE (Apple, Apple M2 Pro, OpenGL 4.1)",
+     "saveData": true,
+     "reducedTransparency": false
+    },
+    "rules": []
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "data saver"
+   }
+  },
+  {
+   "input": {
+    "requested": null,
+    "signals": {
+     "gpu": "Google SwiftShader",
+     "platform": "android",
+     "model": {
+      "$undefined": true
+     },
+     "mobile": false,
+     "reducedTransparency": "true"
+    }
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "full",
+    "signals": {
+     "gpu": "NVIDIA GeForce RTX 4070",
+     "platform": "Android",
+     "mobile": null,
+     "deviceMemory": 3
+    }
+   },
+   "output": {
+    "tier": "full",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto"
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "gpu": "Google SwiftShader",
+     "deviceMemory": {
+      "$undefined": true
+     },
+     "reducedTransparency": "true"
+    },
+    "rules": [
+     {
+      "tier": "auto",
+      "name": 0
+     }
+    ]
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "software renderer"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "gpu": "Adreno (TM) 640",
+     "platform": "Android",
+     "model": "",
+     "mobile": "true",
+     "saveData": false,
+     "brands": null
+    },
+    "rules": []
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "gpu": 7,
+     "mobile": null,
+     "deviceMemory": 1,
+     "cores": 6,
+     "saveData": true
+    },
+    "rules": []
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "data saver"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "gpu": null,
+     "platform": "iOS",
+     "model": "Pixel 6 Pro"
+    },
+    "rules": [
+     {
+      "when": {
+       "brand": "chromium"
+      },
+      "tier": {
+       "$undefined": true
+      }
+     },
+     0
+    ]
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": "baseline",
+    "signals": {
+     "gpu": "",
+     "platform": "Linux",
+     "deviceMemory": 1,
+     "cores": {
+      "$f64": "NaN"
+     }
+    },
+    "rules": [
+     {
+      "tier": "Lite"
+     }
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "full",
+    "rules": [],
+    "effects": "opaque"
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "accessibility setting"
+   }
+  },
+  {
+   "input": {
+    "requested": "full",
+    "signals": {
+     "gpu": "",
+     "platform": "android",
+     "cores": 4,
+     "brands": [
+      "Opera",
+      7
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "model": "re"
+      },
+      "tier": {
+       "$undefined": true
+      },
+      "name": "TV sticks"
+     },
+     {
+      "when": {
+       "brand": "/edge/i"
+      },
+      "tier": "Lite"
+     }
+    ]
+   },
+   "output": {
+    "tier": "full",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "gpu": "",
+     "platform": "Android",
+     "mobile": "true",
+     "deviceMemory": "2",
+     "cores": "4",
+     "saveData": false,
+     "brands": null
+    },
+    "rules": [
+     {
+      "when": 0,
+      "tier": ""
+     },
+     {
+      "when": {
+       "minCores": 8
+      },
+      "tier": "baseline"
+     }
+    ]
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": "lite",
+    "signals": {
+     "$undefined": true
+    }
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "Auto",
+    "signals": {
+     "gpu": "ANGLE (Apple, Apple M2 Pro, OpenGL 4.1)",
+     "cores": null,
+     "saveData": true,
+     "forcedColors": 1
+    },
+    "rules": []
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "full",
+    "rules": []
+   },
+   "output": {
+    "tier": "full",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "gpu": "Adreno (TM) 640",
+     "platform": "android",
+     "deviceMemory": 3,
+     "cores": 16,
+     "brands": "Chromium"
+    },
+    "rules": [
+     null,
+     {
+      "when": {
+       "platform": "/^and/"
+      },
+      "tier": {
+       "$undefined": true
+      },
+      "name": "TV sticks"
+     }
+    ]
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": null,
+    "signals": {
+     "platform": "macOS",
+     "mobile": true,
+     "cores": 8
+    },
+    "rules": [
+     {
+      "tier": "auto",
+      "name": "slow phones"
+     },
+     {
+      "when": {
+       "platform": 3
+      },
+      "tier": "lite"
+     }
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "full",
+    "signals": {
+     "gpu": "ANGLE (Apple, Apple M2 Pro, OpenGL 4.1)",
+     "cores": 16
+    },
+    "rules": [
+     {
+      "when": {
+       "minCores": 8
+      },
+      "tier": "",
+      "name": "slow phones"
+     },
+     {
+      "when": {
+       "maxDeviceMemory": "4"
+      },
+      "tier": "",
+      "name": "TV sticks"
+     },
+     {
+      "when": {
+       "gpu": "/x/q"
+      },
+      "tier": ""
+     }
+    ]
+   },
+   "output": {
+    "tier": "full",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "baseline",
+    "signals": {
+     "platform": "Chrome OS",
+     "model": "AFTMM",
+     "deviceMemory": 3,
+     "saveData": "yes",
+     "reducedTransparency": true
+    }
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "full",
+    "signals": {
+     "gpu": "ANGLE (Apple, Apple M2 Pro, OpenGL 4.1)",
+     "saveData": 1,
+     "brands": [
+      "Microsoft Edge"
+     ]
+    },
+    "rules": []
+   },
+   "output": {
+    "tier": "full",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "lite",
+    "signals": null,
+    "rules": null
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "lite",
+    "signals": {
+     "gpu": null,
+     "platform": 3,
+     "mobile": 1,
+     "deviceMemory": {
+      "$undefined": true
+     },
+     "cores": {
+      "$f64": "NaN"
+     },
+     "forcedColors": false
+    },
+    "rules": [
+     {
+      "when": {},
+      "tier": "baseline",
+      "name": 7
+     },
+     {
+      "when": null,
+      "tier": "baseline",
+      "name": 7
+     },
+     {
+      "when": "when",
+      "tier": {
+       "$undefined": true
+      }
+     }
+    ],
+    "effects": null
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "rule 0 (7)"
+   }
+  },
+  {
+   "input": {
+    "requested": "Auto",
+    "signals": {
+     "gpu": null,
+     "platform": 3,
+     "model": "AFTMM",
+     "deviceMemory": 2,
+     "cores": 2,
+     "saveData": "yes"
+    }
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": true
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "signals": {
+     "gpu": "",
+     "platform": 3,
+     "mobile": 1,
+     "cores": {
+      "$f64": "NaN"
+     }
+    },
+    "rules": "rules"
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "model": "iPhone",
+     "mobile": false,
+     "deviceMemory": 3,
+     "cores": 2,
+     "reducedTransparency": "true"
+    }
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": "full",
+    "signals": {
+     "deviceMemory": 0.5,
+     "cores": 2,
+     "forcedColors": 1
+    },
+    "rules": [
+     {
+      "when": null,
+      "tier": "Lite"
+     },
+     {
+      "when": {
+       "gpu": "/mali/gi"
+      },
+      "tier": "full"
+     }
+    ]
+   },
+   "output": {
+    "tier": "full",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "baseline",
+    "signals": {
+     "gpu": "llvmpipe (LLVM 15.0.7)",
+     "platform": "",
+     "mobile": 1,
+     "cores": 2,
+     "reducedTransparency": "true",
+     "forcedColors": 1
+    },
+    "rules": [
+     {
+      "when": {
+       "mobile": "true"
+      },
+      "tier": "lite"
+     },
+     {
+      "when": {},
+      "tier": "baseline"
+     },
+     {
+      "when": {
+       "platform": "Android",
+       "maxCores": 4
+      },
+      "tier": ""
+     }
+    ],
+    "effects": "opaque"
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "gpu": "llvmpipe (LLVM 15.0.7)",
+     "model": "iPhone",
+     "deviceMemory": "2",
+     "cores": 1
+    },
+    "rules": [
+     {
+      "when": {
+       "gpu": "/mali/gi"
+      },
+      "tier": "lite",
+      "name": ""
+     },
+     {
+      "when": {
+       "model": "/^Pixel 6/"
+      },
+      "tier": "full"
+     }
+    ]
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "software renderer"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "gpu": null,
+     "mobile": "true",
+     "saveData": true,
+     "brands": "Chromium"
+    }
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "data saver"
+   }
+  },
+  {
+   "input": {
+    "requested": "Auto",
+    "signals": {
+     "gpu": "SOFTWARE adapter",
+     "mobile": true,
+     "deviceMemory": {
+      "$f64": "NaN"
+     },
+     "cores": "4",
+     "saveData": "yes",
+     "reducedTransparency": "true"
+    },
+    "rules": []
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "signals": {
+     "gpu": "SOFTWARE adapter",
+     "model": "iPhone",
+     "cores": 2,
+     "brands": [
+      "Microsoft Edge"
+     ]
+    },
+    "rules": []
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "Auto",
+    "signals": {
+     "gpu": null,
+     "platform": "Android",
+     "mobile": "true",
+     "deviceMemory": {
+      "$undefined": true
+     }
+    },
+    "rules": []
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "platform": "iOS",
+     "model": "Pixel 6 Pro",
+     "cores": {
+      "$f64": "NaN"
+     }
+    },
+    "rules": [
+     {
+      "when": {
+       "maxDeviceMemory": 4
+      },
+      "tier": "full"
+     },
+     {
+      "when": {
+       "platform": "Android",
+       "maxCores": 4
+      },
+      "tier": "auto"
+     },
+     {
+      "when": {
+       "platform": "android"
+      },
+      "tier": "Lite"
+     }
+    ]
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "signals": {
+     "deviceMemory": 2
+    },
+    "rules": [
+     {
+      "when": {
+       "maxDeviceMemory": "4"
+      },
+      "tier": {
+       "$undefined": true
+      }
+     },
+     {
+      "when": {
+       "mobile": "true"
+      },
+      "tier": "",
+      "name": "TV sticks"
+     },
+     {
+      "tier": "lite",
+      "name": "TV sticks"
+     }
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "model": "Pixel 6a",
+     "mobile": null,
+     "reducedTransparency": true
+    },
+    "rules": [
+     {
+      "when": {
+       "model": "/^Pixel 6/"
+      },
+      "tier": "full"
+     },
+     {
+      "when": {
+       "unknownKey": 1
+      },
+      "tier": "full"
+     },
+     "rule"
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "accessibility setting"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "gpu": 7,
+     "deviceMemory": 2,
+     "cores": 16
+    },
+    "rules": [],
+    "effects": null
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "device memory"
+   }
+  },
+  {
+   "input": {
+    "requested": "lite",
+    "signals": {
+     "gpu": "ANGLE (Apple, Apple M2 Pro, OpenGL 4.1)",
+     "model": "Pixel 6a",
+     "mobile": "true",
+     "cores": null,
+     "saveData": true,
+     "brands": [
+      "Opera",
+      7
+     ]
+    },
+    "effects": ""
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": null,
+    "signals": {
+     "platform": "Linux",
+     "mobile": "true",
+     "saveData": "yes"
+    },
+    "rules": [
+     {
+      "when": {
+       "maxDeviceMemory": 4
+      },
+      "tier": "full"
+     }
+    ],
+    "effects": "full"
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "full",
+    "signals": {
+     "gpu": "Microsoft Basic Render Driver",
+     "platform": 3,
+     "model": "Pixel 6a",
+     "deviceMemory": 3,
+     "saveData": 1
+    },
+    "rules": [
+     {
+      "when": {
+       "unknownKey": 1
+      },
+      "tier": "",
+      "name": 0
+     },
+     "rule"
+    ]
+   },
+   "output": {
+    "tier": "full",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": null,
+    "signals": 0,
+    "rules": [
+     {
+      "when": {
+       "brand": "/edge/i"
+      },
+      "tier": "lite",
+      "name": "slow phones"
+     },
+     {
+      "when": {
+       "maxDeviceMemory": "4"
+      },
+      "tier": "full",
+      "name": "slow phones"
+     }
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "full",
+    "rules": [
+     {
+      "when": {
+       "mobile": true
+      },
+      "tier": "Lite",
+      "name": 0
+     },
+     {
+      "when": {
+       "platform": "Android",
+       "maxCores": 4
+      },
+      "tier": "lite",
+      "name": "slow phones"
+     }
+    ]
+   },
+   "output": {
+    "tier": "full",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "rules": [
+     {
+      "when": 0,
+      "tier": "baseline"
+     },
+     {
+      "when": {
+       "gpu": "/(/"
+      },
+      "tier": "baseline"
+     }
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "rule 0"
+   }
+  },
+  {
+   "input": {
+    "requested": "full",
+    "signals": {
+     "platform": "Android",
+     "model": {
+      "$undefined": true
+     },
+     "mobile": null,
+     "saveData": false
+    },
+    "rules": [
+     {
+      "when": 0,
+      "tier": "baseline"
+     }
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "rule 0"
+   }
+  },
+  {
+   "input": {
+    "requested": "full",
+    "signals": {
+     "gpu": "Microsoft Basic Render Driver",
+     "platform": "Linux",
+     "model": "Pixel 6 Pro",
+     "cores": null
+    },
+    "rules": [
+     {
+      "when": "when",
+      "tier": "Lite",
+      "name": 7
+     },
+     {
+      "when": 0,
+      "tier": "lite"
+     }
+    ]
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "rule 1"
+   }
+  },
+  {
+   "input": {
+    "requested": null,
+    "signals": {
+     "$undefined": true
+    }
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": null,
+    "signals": {
+     "platform": "iOS",
+     "model": "Pixel 6a",
+     "mobile": null,
+     "brands": [
+      "Microsoft Edge"
+     ]
+    }
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "Auto",
+    "signals": {
+     "gpu": "Adreno (TM) 640",
+     "platform": "Windows",
+     "model": "iPhone",
+     "mobile": "true"
+    }
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": "x"
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": "lite",
+    "signals": {
+     "platform": 3,
+     "model": "AFTMM"
+    },
+    "effects": "full"
+   },
+   "output": {
+    "tier": "lite",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "full",
+    "signals": {
+     "gpu": 7,
+     "platform": "Android",
+     "deviceMemory": 1,
+     "cores": 6,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ]
+    },
+    "effects": null
+   },
+   "output": {
+    "tier": "full",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "signals": {
+     "platform": "Windows",
+     "mobile": "true",
+     "deviceMemory": 8
+    }
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "gpu": "NVIDIA GeForce RTX 4070",
+     "platform": "android",
+     "model": "Pixel 6a",
+     "deviceMemory": {
+      "$undefined": true
+     }
+    }
+   },
+   "output": {
+    "tier": "full",
+    "reason": "auto"
+   }
+  },
+  {
+   "input": {
+    "requested": "full",
+    "signals": {
+     "gpu": "Adreno (TM) 640",
+     "deviceMemory": 3,
+     "cores": 6
+    },
+    "rules": []
+   },
+   "output": {
+    "tier": "full",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "Auto",
+    "signals": {
+     "platform": "Chrome OS",
+     "model": "Pixel 6 Pro",
+     "saveData": 1,
+     "brands": []
+    },
+    "rules": [
+     {
+      "when": {
+       "minCores": 8
+      },
+      "tier": "Lite"
+     }
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": null,
+    "rules": [
+     {
+      "when": null,
+      "tier": "baseline"
+     },
+     {
+      "when": {
+       "gpu": "/adreno|mali/i"
+      },
+      "tier": {
+       "$undefined": true
+      }
+     },
+     {
+      "when": {
+       "gpu": "/adreno|mali/i"
+      },
+      "tier": "auto"
+     }
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "Auto",
+    "signals": {
+     "cores": 1,
+     "saveData": "yes",
+     "brands": [
+      "Opera",
+      7
+     ]
+    },
+    "rules": [
+     {
+      "when": {
+       "platform": null
+      },
+      "tier": "auto",
+      "name": "slow phones"
+     },
+     [],
+     []
+    ]
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "requested"
+   }
+  },
+  {
+   "input": {
+    "requested": "auto",
+    "signals": {
+     "gpu": "Microsoft Basic Render Driver",
+     "model": {
+      "$undefined": true
+     },
+     "mobile": true,
+     "brands": [
+      "Google Chrome",
+      "Chromium"
+     ],
+     "forcedColors": true
+    }
+   },
+   "output": {
+    "tier": "baseline",
+    "reason": "accessibility setting"
+   }
+  }
+ ]
+}
