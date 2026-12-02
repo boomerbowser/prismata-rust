@@ -65,7 +65,9 @@ jobs:
 
   targets:
     name: Every system's target (E1)
-    runs-on: macos-latest
+    # `cargo check` compiles without linking, so Linux can check every
+    # system's target, and macOS runners stay free for the gates.
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - name: Install the pinned toolchain and targets
