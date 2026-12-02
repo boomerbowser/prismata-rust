@@ -73,7 +73,7 @@ jobs:
       - name: Install the pinned toolchain and targets
         run: |
           rustup toolchain install
-          rustup target add aarch64-apple-ios aarch64-apple-ios-sim aarch64-apple-tvos aarch64-apple-tvos-sim aarch64-linux-android x86_64-linux-android x86_64-pc-windows-msvc aarch64-pc-windows-msvc x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu thumbv7em-none-eabihf
+          rustup target add aarch64-apple-darwin aarch64-apple-ios aarch64-apple-ios-sim aarch64-apple-tvos aarch64-apple-tvos-sim aarch64-linux-android x86_64-linux-android x86_64-pc-windows-msvc aarch64-pc-windows-msvc x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu thumbv7em-none-eabihf
       - uses: Swatinem/rust-cache@v2
       - name: Check the library for each target
         shell: bash
