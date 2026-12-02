@@ -351,3 +351,19 @@ session, each with its recommendation and its fallback
 - The branch rules and the start of implementation, which are instructions
   rather than rulings on a decision: carried out as `development-plan.md`
   §8 describes, and recorded in `handoff-entries.md` (M-0, F-00, F-01).
+
+## Working while CI is down (2 December 2026)
+
+Given by Meridian Digital in the working session, verbatim:
+
+> Move forward while CI is down, unfortunately we can't rely on GitHub's
+> tooling at the moment.
+
+**Reading.** GitHub reported a major outage of Actions from 16:26 UTC on
+2 December 2026, so no CI run could start. Until it recovers, a pull request is
+merged on the **local equivalent of every CI job**: `cargo xtask ci` (format,
+`lint-panics`, `verify-generated`, tests, `lint-tokens`, `verify-gates`),
+`cargo xtask verify-supply`, the tests on 1.98, and a check of every system's
+target. Its body lists those runs and their evidence stamps. Windows and Linux
+runners have no local equivalent, so their first CI run, when GitHub recovers,
+runs on `main`, and anything it finds is fixed in a pull request of its own.
