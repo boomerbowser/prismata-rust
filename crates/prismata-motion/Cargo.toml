@@ -1,0 +1,19 @@
+[package]
+name = "prismata-motion"
+description = "Prismata's motion engine: springs in closed form, retargetable, from core's recipes. In development."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+readme = "README.md"
+keywords = ["prismata", "animation", "spring", "motion"]
+categories = ["gui", "no-std"]
+
+[dependencies]
+prismata-core.workspace = true
+
+[lints]
+workspace = true

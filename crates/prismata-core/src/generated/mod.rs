@@ -3,6 +3,7 @@
 //! Generated from `@prismata/core`. Never edited by hand.
 
 pub mod flat;
+pub mod motion;
 pub mod tokens;
 
 /// The `@prismata/core` version these files were generated from.
@@ -13,3 +14,5 @@ pub const CORE_INTEGRITY: &str = "sha512-b6mOX6yhRI1GiZEjyCe67TKgH31lKvxC21I55TK
 pub const TOKEN_COUNT: usize = 434;
 /// Values of the flat file the generator could not type and left out.
 pub const FLAT_SKIPPED: &[&str] = &[];
+/// Motion recipes generated.
+pub const RECIPE_COUNT: usize = 60;
