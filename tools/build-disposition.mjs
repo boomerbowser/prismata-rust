@@ -93,13 +93,14 @@ out.push(`| In core's catalogue | ${known.size} |`);
 out.push(`| Built as a component with device forms | ${count('build')} |`);
 out.push(`| Re-expressed as a platform mechanic, still with a status | ${count('re-expressed')} |`);
 out.push(`| Delegated to the operating system's own control | ${count('delegated')} |`);
-out.push(`| Proposed not applicable, with a reason | ${count('not-applicable')} |`);
+out.push(`| Not applicable, with a reason | ${count('not-applicable')} |`);
 out.push('');
 out.push('The forms are defined in `design/05-components.md` §1: **compact** is a');
 out.push('compact touch screen, **regular** a pointer or hardware keyboard, **room** a');
 out.push('television. Surface and motion are core\'s own assignments for the entry,');
-out.push('copied from the catalogue so the two can be read together. Every disposition');
-out.push('is a proposal until plan entry S-12 puts it to Meridian.');
+out.push('copied from the catalogue so the two can be read together. Meridian ruled');
+out.push('every disposition and every form as written on 2 December 2026 (plan entry');
+out.push('S-12; `applicability.md`).');
 
 for (const category of categories) {
   out.push('');
@@ -119,7 +120,7 @@ for (const category of categories) {
   }
   if (not.length) {
     out.push('');
-    out.push('Proposed not applicable:');
+    out.push('Not applicable (ruled 2 December 2026, S12-1):');
     out.push('');
     for (const c of not) out.push(`- \`${c.id}\`: ${rows.get(c.id).compact}`);
   }
