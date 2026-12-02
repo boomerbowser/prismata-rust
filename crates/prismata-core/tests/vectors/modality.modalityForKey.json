@@ -1,0 +1,917 @@
+{
+ "function": "modality.modalityForKey",
+ "core": {
+  "package": "@prismata/core",
+  "version": "3.2.1",
+  "integrity": "sha512-b6mOX6yhRI1GiZEjyCe67TKgH31lKvxC21I55TKIxmBl6AkMclcr285SIBgMEAeQ2GpZ/nN/KiiuhYF+7xxXpg=="
+ },
+ "engine": "node v24.22.2 darwin-arm64",
+ "generator": "crates/prismata-core/vectors/gen-core-vectors.mjs",
+ "seed": "0x5eed0006",
+ "encoding": "JSON; undefined, NaN, Infinity and -0 tagged as {\"$undefined\":true} and {\"$f64\":\"...\"}; throws as {\"$throws\":name,\"message\":...}",
+ "cases": [
+  {
+   "input": {
+    "key": "Tab",
+    "target": null
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "F6",
+    "target": null
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "F10",
+    "target": null
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "ArrowUp",
+    "target": null
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "ArrowDown",
+    "target": null
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "ArrowLeft",
+    "target": null
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "ArrowRight",
+    "target": null
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "Home",
+    "target": null
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "End",
+    "target": null
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "PageUp",
+    "target": null
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "PageDown",
+    "target": null
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "Enter",
+    "target": null
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": " ",
+    "target": null
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "Escape",
+    "target": null
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "a",
+    "target": null
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "A",
+    "target": null
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "Shift",
+    "target": null
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "Control",
+    "target": null
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "F5",
+    "target": null
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "Backspace",
+    "target": null
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "tab",
+    "target": null
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "arrowup",
+    "target": null
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "",
+    "target": null
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "Home",
+    "ctrlKey": true,
+    "altKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "DIV"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "Tab",
+    "metaKey": true,
+    "ctrlKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "BUTTON"
+    }
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "ArrowUp",
+    "metaKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT",
+     "type": "TEXT"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "Shift",
+    "altKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT",
+     "type": "search"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "tab",
+    "metaKey": true,
+    "target": {
+     "$undefined": true
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "",
+    "target": {
+     "$undefined": true
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "ArrowRight",
+    "shiftKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT",
+     "type": "checkbox"
+    }
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "End",
+    "shiftKey": true,
+    "target": null
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "ArrowUp",
+    "ctrlKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "TEXTAREA"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "a",
+    "altKey": true,
+    "target": {
+     "nodeType": 3
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "ArrowDown",
+    "shiftKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "input",
+     "type": "text"
+    }
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "PageUp",
+    "target": {
+     "nodeType": 1,
+     "tagName": "DIV",
+     "isContentEditable": true
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "Home",
+    "ctrlKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "DIV"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "A",
+    "metaKey": true,
+    "altKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "input",
+     "type": "text"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "tab",
+    "ctrlKey": true,
+    "altKey": true,
+    "shiftKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT",
+     "type": "TEXT"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "A",
+    "target": {
+     "nodeType": 1,
+     "tagName": "BUTTON"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": " ",
+    "ctrlKey": true,
+    "target": null
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "PageDown",
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT",
+     "type": "checkbox"
+    }
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "Escape",
+    "ctrlKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "ArrowRight",
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": " ",
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT",
+     "type": "range"
+    }
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "ArrowRight",
+    "altKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "DIV"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "Enter",
+    "ctrlKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "input",
+     "type": "text"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "A",
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT",
+     "type": "TEXT"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "F6",
+    "altKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT",
+     "type": "TEXT"
+    }
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "PageDown",
+    "altKey": true,
+    "target": null
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "F6",
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT",
+     "type": "TEXT"
+    }
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "ArrowRight",
+    "metaKey": true,
+    "altKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "BUTTON"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "A",
+    "ctrlKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "Backspace",
+    "target": {
+     "nodeType": 1,
+     "tagName": "DIV"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "Shift",
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT",
+     "type": "datetime-local"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "ArrowLeft",
+    "metaKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT",
+     "type": "checkbox"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "F10",
+    "shiftKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT"
+    }
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "Shift",
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "PageUp",
+    "altKey": true,
+    "target": {
+     "nodeType": 3
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "ArrowRight",
+    "metaKey": true,
+    "ctrlKey": true,
+    "altKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "input",
+     "type": "text"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "ArrowLeft",
+    "metaKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT",
+     "type": "datetime-local"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "PageDown",
+    "target": {
+     "$undefined": true
+    }
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "PageDown",
+    "metaKey": true,
+    "altKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "TEXTAREA"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "ArrowUp",
+    "target": {
+     "nodeType": 1,
+     "tagName": "DIV"
+    }
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "Shift",
+    "target": {
+     "nodeType": 1,
+     "tagName": "DIV",
+     "isContentEditable": true
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": " ",
+    "target": {
+     "$undefined": true
+    }
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "ArrowRight",
+    "target": {
+     "nodeType": 3
+    }
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "a",
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "",
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT",
+     "type": "datetime-local"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "Control",
+    "shiftKey": true,
+    "target": {
+     "nodeType": 3
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "F10",
+    "metaKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT",
+     "type": "datetime-local"
+    }
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "tab",
+    "metaKey": true,
+    "ctrlKey": true,
+    "altKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "arrowup",
+    "metaKey": true,
+    "ctrlKey": true,
+    "altKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT",
+     "type": "TEXT"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "F5",
+    "metaKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "input",
+     "type": "text"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "tab",
+    "ctrlKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "DIV"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "F6",
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT",
+     "type": "search"
+    }
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "PageDown",
+    "altKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT",
+     "type": "range"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "Backspace",
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT",
+     "type": "checkbox"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "",
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT",
+     "type": "search"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "A",
+    "altKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "DIV"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "a",
+    "target": {
+     "nodeType": 1,
+     "tagName": "TEXTAREA"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "Control",
+    "ctrlKey": true,
+    "altKey": true,
+    "shiftKey": true,
+    "target": {
+     "$undefined": true
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "PageDown",
+    "altKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "input",
+     "type": "text"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "ArrowUp",
+    "metaKey": true,
+    "ctrlKey": true,
+    "target": {
+     "$undefined": true
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": " ",
+    "metaKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "TEXTAREA"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "arrowup",
+    "altKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "TEXTAREA"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "Escape",
+    "target": {
+     "nodeType": 1,
+     "tagName": "DIV",
+     "isContentEditable": true
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "",
+    "target": {
+     "nodeType": 1,
+     "tagName": "DIV",
+     "isContentEditable": true
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "Tab",
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT",
+     "type": "checkbox"
+    }
+   },
+   "output": "keyboard"
+  },
+  {
+   "input": {
+    "key": "ArrowUp",
+    "altKey": true,
+    "shiftKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT",
+     "type": "TEXT"
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "key": "Control",
+    "shiftKey": true,
+    "target": {
+     "nodeType": 1,
+     "tagName": "INPUT",
+     "type": "checkbox"
+    }
+   },
+   "output": null
+  }
+ ]
+}

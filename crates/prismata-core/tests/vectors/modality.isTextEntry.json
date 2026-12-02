@@ -1,0 +1,114 @@
+{
+ "function": "modality.isTextEntry",
+ "core": {
+  "package": "@prismata/core",
+  "version": "3.2.1",
+  "integrity": "sha512-b6mOX6yhRI1GiZEjyCe67TKgH31lKvxC21I55TKIxmBl6AkMclcr285SIBgMEAeQ2GpZ/nN/KiiuhYF+7xxXpg=="
+ },
+ "engine": "node v24.22.2 darwin-arm64",
+ "generator": "crates/prismata-core/vectors/gen-core-vectors.mjs",
+ "seed": "0x5eed0006",
+ "encoding": "JSON; undefined, NaN, Infinity and -0 tagged as {\"$undefined\":true} and {\"$f64\":\"...\"}; throws as {\"$throws\":name,\"message\":...}",
+ "cases": [
+  {
+   "input": null,
+   "output": false
+  },
+  {
+   "input": {
+    "$undefined": true
+   },
+   "output": false
+  },
+  {
+   "input": {
+    "nodeType": 3
+   },
+   "output": false
+  },
+  {
+   "input": {
+    "nodeType": 1,
+    "tagName": "DIV"
+   },
+   "output": false
+  },
+  {
+   "input": {
+    "nodeType": 1,
+    "tagName": "DIV",
+    "isContentEditable": true
+   },
+   "output": true
+  },
+  {
+   "input": {
+    "nodeType": 1,
+    "tagName": "TEXTAREA"
+   },
+   "output": true
+  },
+  {
+   "input": {
+    "nodeType": 1,
+    "tagName": "INPUT"
+   },
+   "output": true
+  },
+  {
+   "input": {
+    "nodeType": 1,
+    "tagName": "INPUT",
+    "type": "TEXT"
+   },
+   "output": true
+  },
+  {
+   "input": {
+    "nodeType": 1,
+    "tagName": "INPUT",
+    "type": "checkbox"
+   },
+   "output": false
+  },
+  {
+   "input": {
+    "nodeType": 1,
+    "tagName": "INPUT",
+    "type": "search"
+   },
+   "output": true
+  },
+  {
+   "input": {
+    "nodeType": 1,
+    "tagName": "INPUT",
+    "type": "range"
+   },
+   "output": false
+  },
+  {
+   "input": {
+    "nodeType": 1,
+    "tagName": "BUTTON"
+   },
+   "output": false
+  },
+  {
+   "input": {
+    "nodeType": 1,
+    "tagName": "input",
+    "type": "text"
+   },
+   "output": false
+  },
+  {
+   "input": {
+    "nodeType": 1,
+    "tagName": "INPUT",
+    "type": "datetime-local"
+   },
+   "output": true
+  }
+ ]
+}
