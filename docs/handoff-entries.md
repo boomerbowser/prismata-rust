@@ -22,7 +22,9 @@ approved baseline images (`prismata-preview/website/reference/approved-crystal/`
   branch rules, and the 24 placeholder crates of `reserve/` are being
   published with Meridian's token (2 December 2026). crates.io allows about one
   new name every ten minutes after the first five, so the last appear about
-  three hours after the first. M-0 closes when all 24 are on crates.io.
+  three hours after the first. **Done (2 December 2026):** all 24 names are
+  on crates.io (the last, `cargo-prismata`, at 20:42 UTC), each checked
+  against the registry's API. **M-0 is closed.**
 - **Goal:** Meridian's decisions on D-1 to D-11 (design 00 §6), so that nothing
   is built on a reading Meridian did not give.
 - **Does:** presents the supersession register (design 00 §2) and the eleven

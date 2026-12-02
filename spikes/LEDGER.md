@@ -140,3 +140,9 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
   minimum speed than strictly needed; rule regexes compile with
   regex-automata (no look-arounds/back-references) — cost if wrong: a core
   rule using them throws here where a browser accepts it (X-12).
+- 2026-12-02 M-0 closed: all 24 placeholder crates published (17:31 to
+  20:42 UTC, paced by crates.io's new-crate limit), each confirmed through the
+  registry's API. GitHub Actions recovered; the backlog's last run on main
+  (67f4239) passed the gates on Linux, Windows and macOS; #9 adds
+  workflow_dispatch and its run passed Linux, Windows, MSRV and supply (macOS
+  jobs stopped at 15m01s with no error from the jobs; re-run requested).
