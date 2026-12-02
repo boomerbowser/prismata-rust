@@ -27,8 +27,10 @@ is never emulated with something that looks similar and behaves differently.
 Minimum versions follow PD-2 where it already ruled (iOS and iPadOS 17, macOS
 14, Android API 26). Because the library draws its own blur, Android's live
 materials do not wait for API 31 as Compose's do; what an old device may render
-is decided by fidelity rules, not by API level. Windows, Linux and tvOS floors
-are proposed in plan entry S-11 with the device matrix.
+is decided by fidelity rules, not by API level. Meridian ruled the other floors
+on 2 December 2026 (S-11): Windows 10 22H2 and Windows 11, x64 and Arm64;
+Linux with glibc 2.34 or later, Wayland with `xdg-shell` or X11, and a Vulkan
+1.1 or OpenGL ES 3.0 driver, else the software path; tvOS 17.
 
 Out of scope: visionOS (PD-2: "no visionOS for now"), watches, cars, the web
 (PD-3's reasoning: the web is Prismata React's), and game consoles. The

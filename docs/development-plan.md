@@ -377,7 +377,7 @@ developer's machine:
 | iOS, iPadOS, tvOS | TestFlight builds | TestFlight invitation | Apple Developer Program membership; testers' Apple IDs |
 | Android phone, tablet, television | Signed APK; Play internal testing if wanted | Download or Play | A Play Console account only if Play is used |
 
-These accounts are decision S11-4.
+These accounts were ruled on 2 December 2026 (S11-4); a person with Meridian's accounts sets them up.
 
 ### 12.4 What a tester does
 
@@ -397,4 +397,4 @@ design 08 §3 and is recorded in the bundle's template.
 | M4 Desktop beta | Slices implemented on the three desktops | The same at E2/E4; beta builds out for each slice |
 | M5 Phone and tablet beta | iOS, iPadOS and Android, with walk-throughs | iOS and iPadOS at E3, Android at E4; TestFlight and APK betas; walk-throughs on iOS and iPadOS come from testers |
 | M6 Television beta | tvOS and Android TV | Both at E3; betas to testers |
-| M7 1.0 | Release evidence complete | Meridian's call. Whether a system may reach 1.0 with no tester's report is decision S11-5 |
+| M7 1.0 | Release evidence complete | Meridian's call. A system reaches 1.0 only with a beta report from one current and one older device and no open blocker; otherwise it ships labelled preview (S11-5, ruled 2 December 2026) |

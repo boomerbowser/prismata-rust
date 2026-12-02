@@ -315,3 +315,39 @@ your stored token?":
   is not obliged to reach the same result the same way"), so nothing in core
   contradicts the ruling.
 - The S-11 and S-12 decisions, still open.
+
+## S-11 and S-12 rulings (2 December 2026)
+
+The decisions S11-1 to S11-5 and S12-1 to S12-4 were presented in the working
+session, each with its recommendation and its fallback
+(`s11-s12-decisions.md`). Meridian's reply, verbatim and in full:
+
+> We accept your recommendations for the S-11 and S-12 rulings, please set up
+> branch rules for the main branch of prismata-rust, and then continue through
+> implementing Prismata Rust
+
+### Rulings on these decisions
+
+| # | Ruled, 2 December 2026, as recommended |
+|---|---|
+| S11-1 | Windows floor: Windows 10 22H2 and Windows 11, x64 and Arm64 |
+| S11-2 | Linux floor: glibc 2.34 or later; a Wayland compositor with `xdg-shell`, or X11; a Vulkan 1.1 or OpenGL ES 3.0 driver, else the software path |
+| S11-3 | tvOS floor: tvOS 17 |
+| S11-4 | Beta accounts: an Apple Developer Program membership (TestFlight, notarisation); signed APKs for Android without a Play account; unsigned Windows and Linux beta builds, with a Windows code-signing certificate before 1.0 |
+| S11-5 | A system reaches 1.0 only with a beta report from one current and one older device and no open blocker from either; otherwise it ships labelled preview |
+| S12-1 | `no-ssr`, `ssr-provider`, `global-styles` and `router-provider` are not applicable (with `terminal` and `border-beam`, already so in core) |
+| S12-2 | `anchor`, `nav-link`, `portal`, `visually-hidden`, `skip-link`, `click-away` and `animate-on-scroll` are re-expressed; `native-select` is delegated |
+| S12-3 | The 45 television forms and one compact form marked "not offered" are not offered |
+| S12-4 | Every other form cell of the 270 built entries stands as written in `disposition.md` |
+
+**What this ruling replaces.** Nothing earlier: these decisions were open.
+
+**What this ruling does not cover.**
+
+- Who holds the Apple membership and the Windows certificate, and when. The
+  ruling accepts the need. A person with Meridian's accounts sets them up.
+- Whether core's catalogue should carry device classes per entry (Q-8). S-12
+  rules this library's forms only.
+- The branch rules and the start of implementation, which are instructions
+  rather than rulings on a decision: carried out as `development-plan.md`
+  §8 describes, and recorded in `handoff-entries.md` (M-0, F-00, F-01).
