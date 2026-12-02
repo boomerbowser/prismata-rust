@@ -332,6 +332,7 @@ Every F entry ends with its gates running in CI.
 
 ### F-03 · `prismata-core`: the ports
 
+- **Status (2 December 2026), first slice:** `prismata-core` carries the ports of spikes S-06 and S-07: `preferences` (`normalisePreferences`, `resolveDuration`), `resolver` (`normalize`, the shadows, `rgba` composites and scaled durations of `resolve()`), `palette` (`generatePalette`, `checkPalette`, `actionRoles`, `contrast`), `state` and `spring`, on `libm` (the same bits on every system). `cargo xtask verify-conformance` checks that the committed vectors are what the pinned core's own JavaScript produces (exactly, where the engine and platform match the ones that wrote them; reported as skipped elsewhere), then replays all 727 cases: every one agrees. A planted wrong output fails. **Still to port:** `fidelity.js`, `modality.js`, `presets.js`, the rest of `resolve()`, and the tier and device-class models (X-5). **Not yet run on a `no_std` target:** the crate builds for one (E1); running the vectors there needs an emulator.
 - **Does:** the resolver, preferences, palette generator, state machine,
   spring, fidelity and tier resolvers, and the device-class model, `no_std`.
 - **Done when:** `verify-conformance` passes every vector, on a `no_std`

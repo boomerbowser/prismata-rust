@@ -1,0 +1,532 @@
+{
+ "function": "state.resolveIndicator",
+ "core": {
+  "package": "@prismata/core",
+  "version": "3.2.1",
+  "integrity": "sha512-b6mOX6yhRI1GiZEjyCe67TKgH31lKvxC21I55TKIxmBl6AkMclcr285SIBgMEAeQ2GpZ/nN/KiiuhYF+7xxXpg=="
+ },
+ "engine": "node v24.22.2 darwin-arm64",
+ "generator": "crates/prismata-core/vectors/gen-core-vectors.mjs",
+ "seed": "0x5eed0006",
+ "encoding": "JSON; undefined, NaN, Infinity and -0 tagged as {\"$undefined\":true} and {\"$f64\":\"...\"}; throws as {\"$throws\":name,\"message\":...}",
+ "cases": [
+  {
+   "input": null,
+   "output": null
+  },
+  {
+   "input": {
+    "busy": false,
+    "pressed": false,
+    "selected": 1,
+    "checked": "step"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "busy": false,
+    "pressed": 0,
+    "selected": 0,
+    "checked": 0
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "busy": 0,
+    "selected": "step",
+    "checked": true
+   },
+   "output": "selection"
+  },
+  {
+   "input": {
+    "busy": "true",
+    "current": "page",
+    "pressed": false,
+    "checked": null
+   },
+   "output": "current"
+  },
+  {
+   "input": {
+    "busy": "false",
+    "current": "page",
+    "selected": 1,
+    "checked": false
+   },
+   "output": "current"
+  },
+  {
+   "input": {
+    "selected": false,
+    "checked": ""
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "busy": {
+     "$undefined": true
+    },
+    "pressed": "true"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "busy": "step",
+    "current": null,
+    "pressed": "false",
+    "checked": "step"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "busy": true,
+    "current": "",
+    "selected": false
+   },
+   "output": "busy"
+  },
+  {
+   "input": {},
+   "output": null
+  },
+  {
+   "input": {
+    "busy": true,
+    "pressed": {
+     "$undefined": true
+    },
+    "selected": null,
+    "checked": false
+   },
+   "output": "busy"
+  },
+  {
+   "input": {
+    "busy": true,
+    "pressed": null,
+    "selected": "false",
+    "checked": ""
+   },
+   "output": "busy"
+  },
+  {
+   "input": {
+    "busy": "true",
+    "checked": 1
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "busy": {
+     "$undefined": true
+    },
+    "current": "",
+    "pressed": true,
+    "selected": "false",
+    "checked": false
+   },
+   "output": "current"
+  },
+  {
+   "input": {
+    "current": "",
+    "pressed": "true",
+    "checked": {
+     "$undefined": true
+    }
+   },
+   "output": "current"
+  },
+  {
+   "input": {
+    "busy": "page",
+    "pressed": {
+     "$undefined": true
+    },
+    "checked": 0
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "current": 1,
+    "pressed": false,
+    "selected": false
+   },
+   "output": "current"
+  },
+  {
+   "input": {
+    "pressed": "page",
+    "checked": 1
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "selected": 1,
+    "checked": {
+     "$undefined": true
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "current": 1,
+    "pressed": 0
+   },
+   "output": "current"
+  },
+  {
+   "input": {
+    "busy": "",
+    "current": "true"
+   },
+   "output": "current"
+  },
+  {
+   "input": {
+    "busy": null,
+    "selected": "false",
+    "checked": null
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "current": null,
+    "pressed": "true",
+    "selected": "false",
+    "checked": {
+     "$undefined": true
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "current": true,
+    "selected": "",
+    "checked": "false"
+   },
+   "output": "current"
+  },
+  {
+   "input": {
+    "busy": "true",
+    "current": null,
+    "pressed": "",
+    "checked": {
+     "$undefined": true
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "busy": false,
+    "current": "step",
+    "pressed": "",
+    "selected": null
+   },
+   "output": "current"
+  },
+  {
+   "input": {
+    "busy": true,
+    "current": 1,
+    "pressed": "step",
+    "checked": false
+   },
+   "output": "busy"
+  },
+  {
+   "input": {
+    "current": null,
+    "pressed": true,
+    "selected": "false",
+    "checked": {
+     "$undefined": true
+    }
+   },
+   "output": "selection"
+  },
+  {
+   "input": {
+    "checked": false
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "current": false,
+    "selected": "page"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "busy": "step",
+    "pressed": false
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "current": false,
+    "pressed": 0,
+    "checked": null
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "busy": false,
+    "current": 0,
+    "pressed": null,
+    "selected": true,
+    "checked": false
+   },
+   "output": "current"
+  },
+  {
+   "input": {
+    "busy": 0,
+    "current": "false",
+    "pressed": 0,
+    "checked": 0
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "busy": "",
+    "current": true,
+    "pressed": "page"
+   },
+   "output": "current"
+  },
+  {
+   "input": {
+    "busy": "step",
+    "current": ""
+   },
+   "output": "current"
+  },
+  {
+   "input": {
+    "busy": {
+     "$undefined": true
+    },
+    "current": false,
+    "pressed": false,
+    "selected": false,
+    "checked": "page"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "busy": "true",
+    "pressed": "true",
+    "checked": null
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "current": "",
+    "pressed": "true",
+    "selected": "",
+    "checked": "true"
+   },
+   "output": "current"
+  },
+  {
+   "input": {
+    "busy": "",
+    "current": "step",
+    "pressed": 0,
+    "selected": false,
+    "checked": true
+   },
+   "output": "current"
+  },
+  {
+   "input": {
+    "pressed": {
+     "$undefined": true
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "current": true,
+    "pressed": "",
+    "selected": false
+   },
+   "output": "current"
+  },
+  {
+   "input": {
+    "busy": 0,
+    "pressed": 0,
+    "selected": "",
+    "checked": "false"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "busy": 0,
+    "pressed": "false",
+    "checked": ""
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "current": {
+     "$undefined": true
+    },
+    "selected": "",
+    "checked": {
+     "$undefined": true
+    }
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "busy": 0,
+    "current": 0,
+    "pressed": "step",
+    "selected": {
+     "$undefined": true
+    },
+    "checked": "true"
+   },
+   "output": "current"
+  },
+  {
+   "input": {
+    "selected": "step",
+    "checked": "true"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "current": "page",
+    "selected": ""
+   },
+   "output": "current"
+  },
+  {
+   "input": {
+    "busy": "",
+    "checked": false
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "busy": 1,
+    "pressed": "true"
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "busy": false,
+    "current": "page",
+    "pressed": "false",
+    "selected": {
+     "$undefined": true
+    }
+   },
+   "output": "current"
+  },
+  {
+   "input": {
+    "busy": 0,
+    "pressed": true,
+    "selected": "false",
+    "checked": ""
+   },
+   "output": "selection"
+  },
+  {
+   "input": {
+    "current": true,
+    "pressed": "page",
+    "selected": null,
+    "checked": "true"
+   },
+   "output": "current"
+  },
+  {
+   "input": {
+    "pressed": "false",
+    "selected": true,
+    "checked": null
+   },
+   "output": "selection"
+  },
+  {
+   "input": {
+    "busy": 1,
+    "current": null,
+    "pressed": true,
+    "selected": false,
+    "checked": "true"
+   },
+   "output": "selection"
+  },
+  {
+   "input": {
+    "busy": false,
+    "pressed": "page",
+    "selected": "",
+    "checked": 1
+   },
+   "output": null
+  },
+  {
+   "input": {
+    "current": "step",
+    "pressed": false,
+    "checked": false
+   },
+   "output": "current"
+  },
+  {
+   "input": {
+    "busy": "true",
+    "current": 0,
+    "pressed": false,
+    "selected": {
+     "$undefined": true
+    },
+    "checked": true
+   },
+   "output": "current"
+  },
+  {
+   "input": {
+    "current": "false",
+    "pressed": "true"
+   },
+   "output": null
+  }
+ ]
+}
