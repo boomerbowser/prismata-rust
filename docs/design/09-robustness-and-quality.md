@@ -149,8 +149,8 @@ least once, plus the default configuration of every palette in both modes.
 
 **Device matrix,** by PD-6's rule of a current and an older device per
 platform, plus a tablet. Meridian confirmed it on 2 December 2026 (D-10). The
-minimum system versions for Windows, Linux and tvOS are still proposed in plan
-entry S-11.
+minimum system versions for Windows, Linux and tvOS were ruled on 2 December
+2026 (S-11): Windows 10 22H2, glibc 2.34, tvOS 17 (design 04 §1).
 
 **Who holds the devices (ruled 2 December 2026).** Meridian has no hosts for
 most of this matrix. The matrix is the set **beta testers** cover with release

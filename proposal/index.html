@@ -697,14 +697,15 @@ are kept in the table as a record of what was not chosen.</p>
 <li>D-6, D-7 and D-8 accept the proposals; nothing new is built until core
 publishes it (<code>export-needs.md</code> X-3 to X-8, plan entry P-1).</li>
 <li>D-10 approves the device matrix. The minimum versions for Windows, Linux and
-tvOS are proposed in plan entry S-11 and are not yet ruled. On 2 December
+tvOS were ruled on 2 December 2026 (S11-1 to S11-3: Windows 10 22H2, glibc
+2.34, tvOS 17). On 2 December
 2026 Meridian also ruled that the matrix is covered by beta testers of
 release binaries, and that development does not wait for them
 (<code>development-plan.md</code> §12).</li>
 <li>D-11 confirms the team's shape. The headcount, sizing and timeline of the plan
 remain its estimate.</li>
-<li>The device forms of existing entries and the six &quot;not applicable&quot; proposals
-are ruled in plan entry S-12.</li>
+<li>The device forms of existing entries and the six &quot;not applicable&quot; entries
+were ruled as written on 2 December 2026 (S-12, <code>applicability.md</code>).</li>
 <li>The questions for core, Q-1 to Q-9, stay open.</li>
 <li>No repository exists and no crate name is reserved. That is an action for a
 person with Meridian's account (plan entry M-0).</li>
@@ -2683,8 +2684,10 @@ is never emulated with something that looks similar and behaves differently.</p>
 <p>Minimum versions follow PD-2 where it already ruled (iOS and iPadOS 17, macOS
 14, Android API 26). Because the library draws its own blur, Android's live
 materials do not wait for API 31 as Compose's do; what an old device may render
-is decided by fidelity rules, not by API level. Windows, Linux and tvOS floors
-are proposed in plan entry S-11 with the device matrix.</p>
+is decided by fidelity rules, not by API level. Meridian ruled the other floors
+on 2 December 2026 (S-11): Windows 10 22H2 and Windows 11, x64 and Arm64;
+Linux with glibc 2.34 or later, Wayland with <code>xdg-shell</code> or X11, and a Vulkan
+1.1 or OpenGL ES 3.0 driver, else the software path; tvOS 17.</p>
 <p>Out of scope: visionOS (PD-2: &quot;no visionOS for now&quot;), watches, cars, the web
 (PD-3's reasoning: the web is Prismata React's), and game consoles. The
 architecture does not prevent any of them.</p>
@@ -5758,8 +5761,8 @@ captured in a covering set chosen so that every pair of axis values appears at
 least once, plus the default configuration of every palette in both modes.</p>
 <p><strong>Device matrix,</strong> by PD-6's rule of a current and an older device per
 platform, plus a tablet. Meridian confirmed it on 2 December 2026 (D-10). The
-minimum system versions for Windows, Linux and tvOS are still proposed in plan
-entry S-11.</p>
+minimum system versions for Windows, Linux and tvOS were ruled on 2 December
+2026 (S-11): Windows 10 22H2, glibc 2.34, tvOS 17 (design 04 §1).</p>
 <p><strong>Who holds the devices (ruled 2 December 2026).</strong> Meridian has no hosts for
 most of this matrix. The matrix is the set <strong>beta testers</strong> cover with release
 binaries; development does not wait for them. In hand are this Mac (macOS,
@@ -5935,7 +5938,7 @@ script. It fails if core has an entry this file lacks, or the reverse.</p>
 <td>1</td>
 </tr>
 <tr>
-<td>Proposed not applicable, with a reason</td>
+<td>Not applicable, with a reason</td>
 <td>6</td>
 </tr>
 </tbody>
@@ -5943,8 +5946,9 @@ script. It fails if core has an entry this file lacks, or the reverse.</p>
 <p>The forms are defined in <code>design/05-components.md</code> §1: <strong>compact</strong> is a
 compact touch screen, <strong>regular</strong> a pointer or hardware keyboard, <strong>room</strong> a
 television. Surface and motion are core's own assignments for the entry,
-copied from the catalogue so the two can be read together. Every disposition
-is a proposal until plan entry S-12 puts it to Meridian.</p>
+copied from the catalogue so the two can be read together. Meridian ruled
+every disposition and every form as written on 2 December 2026 (plan entry
+S-12; <code>applicability.md</code>).</p>
 <h2 id="disposition--layout-and-structure-14">Layout and structure (14)</h2>
 <div class="table"><table>
 <thead>
@@ -7799,7 +7803,7 @@ is a proposal until plan entry S-12 puts it to Meridian.</p>
 </tr>
 </tbody>
 </table></div>
-<p>Proposed not applicable:</p>
+<p>Not applicable (ruled 2 December 2026, S12-1):</p>
 <ul>
 <li><code>no-ssr</code>: There is no server render in a native application</li>
 <li><code>global-styles</code>: There is no global stylesheet; the theme scope carries every value</li>
@@ -9749,7 +9753,7 @@ developer's machine:</p>
 </tr>
 </tbody>
 </table></div>
-<p>These accounts are decision S11-4.</p>
+<p>These accounts were ruled on 2 December 2026 (S11-4); a person with Meridian's accounts sets them up.</p>
 <h3 id="plan--12-4-what-a-tester-does">12.4 What a tester does</h3>
 <p>The catalogue application carries the slice's checklist and a <strong>report
 bundle</strong> it can export: device, system version, GPU and fidelity resolved,
@@ -9795,7 +9799,7 @@ design 08 §3 and is recorded in the bundle's template.</p>
 <tr>
 <td>M7 1.0</td>
 <td>Release evidence complete</td>
-<td>Meridian's call. Whether a system may reach 1.0 with no tester's report is decision S11-5</td>
+<td>Meridian's call. A system reaches 1.0 only with a beta report from one current and one older device and no open blocker; otherwise it ships labelled preview (S11-5, ruled 2 December 2026)</td>
 </tr>
 </tbody>
 </table></div>
@@ -9815,9 +9819,11 @@ approved baseline images (<code>prismata-preview/website/reference/approved-crys
 <ul>
 <li><strong>Status:</strong> the rulings were given on 2 December 2026, all eleven as
 recommended, and are recorded in <code>docs/requirements.md</code>. Meridian created
-the repository the same day (<code>boomerbowser/prismata-rust</code>, empty). <strong>Still
-to do:</strong> the first push of this folder, branch rules, and the crate names
-(the walkthrough is in <code>docs/m0-walkthrough.md</code>).</li>
+the repository the same day; this folder was pushed to it, <code>main</code> got its
+branch rules, and the 24 placeholder crates of <code>reserve/</code> are being
+published with Meridian's token (2 December 2026). crates.io allows about one
+new name every ten minutes after the first five, so the last appear about
+three hours after the first. M-0 closes when all 24 are on crates.io.</li>
 <li><strong>Goal:</strong> Meridian's decisions on D-1 to D-11 (design 00 §6), so that nothing
 is built on a reading Meridian did not give.</li>
 <li><strong>Does:</strong> presents the supersession register (design 00 §2) and the eleven
@@ -10086,6 +10092,9 @@ core publishes them.</p>
 <h3 id="entries--s-11-the-evidence-plan">S-11 · The evidence plan</h3>
 <ul>
 <li>
+<p><strong>Status (2 December 2026):</strong> floors and beta accounts ruled (S11-1 to S11-5, as recommended); the gates, stamps, covering set, walk-through record and beta bundle are defined in <span class="path"><code>evidence-plan.md</code></span>. <strong>Done.</strong></p>
+</li>
+<li>
 <p><strong>Evidence (plan §12, ruled 2 December 2026):</strong> Also defines the beta programme of plan §12: the report bundle, the per-slice checklists and the tier labels. The floors and the beta accounts are put to Meridian as S11-1 to S11-5.</p>
 </li>
 <li>
@@ -10108,6 +10117,7 @@ Windows, Linux and tvOS.</p>
 </ul>
 <h3 id="entries--s-12-the-applicability-pass">S-12 · The applicability pass</h3>
 <ul>
+<li><strong>Status (2 December 2026):</strong> every disposition and form ruled as written (S12-1 to S12-4); recorded in <span class="path"><code>applicability.md</code></span>. <strong>Done.</strong></li>
 <li><strong>Goal:</strong> Meridian's ruling on every row of <code>disposition.md</code>.</li>
 <li><strong>Does:</strong> presents the six <code>not-applicable</code> proposals with their reasons and
 the &quot;not offered&quot; cells per form. The 46 native proposals of design 05 §5 and
@@ -10576,7 +10586,7 @@ record; the bill of materials. <strong>1.0 is Meridian's call.</strong></p>
 </tbody>
 </table></div>
 </section>
-<section id="brief" class="doc" hidden><h1 id="brief--the-brief">The brief</h1><nav class="on-page" aria-label="In this section"><span>In this section</span><button type="button" data-jump="brief--the-brief-of-2-december-2026">The brief of 2 December 2026</button><button type="button" data-jump="brief--go-ahead-to-begin-the-plan-2-december-2026">Go-ahead to begin the plan (2 December 2026)</button><button type="button" data-jump="brief--development-without-test-devices-2-december-2026">Development without test devices (2 December 2026)</button><button type="button" data-jump="brief--native-materials-2-december-2026">Native materials (2 December 2026)</button></nav>
+<section id="brief" class="doc" hidden><h1 id="brief--the-brief">The brief</h1><nav class="on-page" aria-label="In this section"><span>In this section</span><button type="button" data-jump="brief--the-brief-of-2-december-2026">The brief of 2 December 2026</button><button type="button" data-jump="brief--go-ahead-to-begin-the-plan-2-december-2026">Go-ahead to begin the plan (2 December 2026)</button><button type="button" data-jump="brief--development-without-test-devices-2-december-2026">Development without test devices (2 December 2026)</button><button type="button" data-jump="brief--native-materials-2-december-2026">Native materials (2 December 2026)</button><button type="button" data-jump="brief--s-11-and-s-12-rulings-2-december-2026">S-11 and S-12 rulings (2 December 2026)</button></nav>
 <h2 id="brief--the-brief-of-2-december-2026">The brief of 2 December 2026</h2>
 <p>Given by Meridian Digital, verbatim. It supersedes the scope above where the two
 differ; what it supersedes, item by item, is in
@@ -10953,6 +10963,73 @@ still carry programme rule 3 as written (<code>export-needs.md</code> Q-9).</li>
 is not obliged to reach the same result the same way&quot;), so nothing in core
 contradicts the ruling.</li>
 <li>The S-11 and S-12 decisions, still open.</li>
+</ul>
+<h2 id="brief--s-11-and-s-12-rulings-2-december-2026">S-11 and S-12 rulings (2 December 2026)</h2>
+<p>The decisions S11-1 to S11-5 and S12-1 to S12-4 were presented in the working
+session, each with its recommendation and its fallback
+(<code>s11-s12-decisions.md</code>). Meridian's reply, verbatim and in full:</p>
+<blockquote>
+<p>We accept your recommendations for the S-11 and S-12 rulings, please set up
+branch rules for the main branch of prismata-rust, and then continue through
+implementing Prismata Rust</p>
+</blockquote>
+<h3 id="brief--rulings-on-these-decisions">Rulings on these decisions</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Ruled, 2 December 2026, as recommended</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S11-1</td>
+<td>Windows floor: Windows 10 22H2 and Windows 11, x64 and Arm64</td>
+</tr>
+<tr>
+<td>S11-2</td>
+<td>Linux floor: glibc 2.34 or later; a Wayland compositor with <code>xdg-shell</code>, or X11; a Vulkan 1.1 or OpenGL ES 3.0 driver, else the software path</td>
+</tr>
+<tr>
+<td>S11-3</td>
+<td>tvOS floor: tvOS 17</td>
+</tr>
+<tr>
+<td>S11-4</td>
+<td>Beta accounts: an Apple Developer Program membership (TestFlight, notarisation); signed APKs for Android without a Play account; unsigned Windows and Linux beta builds, with a Windows code-signing certificate before 1.0</td>
+</tr>
+<tr>
+<td>S11-5</td>
+<td>A system reaches 1.0 only with a beta report from one current and one older device and no open blocker from either; otherwise it ships labelled preview</td>
+</tr>
+<tr>
+<td>S12-1</td>
+<td><code>no-ssr</code>, <code>ssr-provider</code>, <code>global-styles</code> and <code>router-provider</code> are not applicable (with <code>terminal</code> and <code>border-beam</code>, already so in core)</td>
+</tr>
+<tr>
+<td>S12-2</td>
+<td><code>anchor</code>, <code>nav-link</code>, <code>portal</code>, <code>visually-hidden</code>, <code>skip-link</code>, <code>click-away</code> and <code>animate-on-scroll</code> are re-expressed; <code>native-select</code> is delegated</td>
+</tr>
+<tr>
+<td>S12-3</td>
+<td>The 45 television forms and one compact form marked &quot;not offered&quot; are not offered</td>
+</tr>
+<tr>
+<td>S12-4</td>
+<td>Every other form cell of the 270 built entries stands as written in <code>disposition.md</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What this ruling replaces.</strong> Nothing earlier: these decisions were open.</p>
+<p><strong>What this ruling does not cover.</strong></p>
+<ul>
+<li>Who holds the Apple membership and the Windows certificate, and when. The
+ruling accepts the need. A person with Meridian's accounts sets them up.</li>
+<li>Whether core's catalogue should carry device classes per entry (Q-8). S-12
+rules this library's forms only.</li>
+<li>The branch rules and the start of implementation, which are instructions
+rather than rulings on a decision: carried out as <code>development-plan.md</code>
+§8 describes, and recorded in <code>handoff-entries.md</code> (M-0, F-00, F-01).</li>
 </ul>
 </section>
   </main>

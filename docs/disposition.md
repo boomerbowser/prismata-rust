@@ -12,13 +12,14 @@ Core read: `@prismata/core` 3.2.1, `prismata-design-system` at `51e876c`.
 | Built as a component with device forms | 270 |
 | Re-expressed as a platform mechanic, still with a status | 7 |
 | Delegated to the operating system's own control | 1 |
-| Proposed not applicable, with a reason | 6 |
+| Not applicable, with a reason | 6 |
 
 The forms are defined in `design/05-components.md` §1: **compact** is a
 compact touch screen, **regular** a pointer or hardware keyboard, **room** a
 television. Surface and motion are core's own assignments for the entry,
-copied from the catalogue so the two can be read together. Every disposition
-is a proposal until plan entry S-12 puts it to Meridian.
+copied from the catalogue so the two can be read together. Meridian ruled
+every disposition and every form as written on 2 December 2026 (plan entry
+S-12; `applicability.md`).
 
 ## Layout and structure (14)
 
@@ -255,7 +256,7 @@ is a proposal until plan entry S-12 puts it to Meridian.
 | `shared-element-transition` | `SharedElement` · ui | Finger-driven where the transition is | One element carried between two views | As regular | — | none · — |
 | `toolbar` | `Toolbar` · ui | Bar above the keyboard or the dock; overflow to an action sheet | In the title bar; arrow keys between items; customisable where the platform expects it | Options list | Window chrome | dock · — |
 
-Proposed not applicable:
+Not applicable (ruled 2 December 2026, S12-1):
 
 - `no-ssr`: There is no server render in a native application
 - `global-styles`: There is no global stylesheet; the theme scope carries every value

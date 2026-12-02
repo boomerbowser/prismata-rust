@@ -185,14 +185,15 @@ are kept in the table as a record of what was not chosen.
 - D-6, D-7 and D-8 accept the proposals; nothing new is built until core
   publishes it (`export-needs.md` X-3 to X-8, plan entry P-1).
 - D-10 approves the device matrix. The minimum versions for Windows, Linux and
-  tvOS are proposed in plan entry S-11 and are not yet ruled. On 2 December
+  tvOS were ruled on 2 December 2026 (S11-1 to S11-3: Windows 10 22H2, glibc
+  2.34, tvOS 17). On 2 December
   2026 Meridian also ruled that the matrix is covered by beta testers of
   release binaries, and that development does not wait for them
   (`development-plan.md` §12).
 - D-11 confirms the team's shape. The headcount, sizing and timeline of the plan
   remain its estimate.
-- The device forms of existing entries and the six "not applicable" proposals
-  are ruled in plan entry S-12.
+- The device forms of existing entries and the six "not applicable" entries
+  were ruled as written on 2 December 2026 (S-12, `applicability.md`).
 - The questions for core, Q-1 to Q-9, stay open.
 - No repository exists and no crate name is reserved. That is an action for a
   person with Meridian's account (plan entry M-0).

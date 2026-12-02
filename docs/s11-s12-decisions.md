@@ -1,5 +1,8 @@
 # S-11 and S-12: the decisions put to Meridian
 
+**Ruled on 2 December 2026: every decision below as recommended**
+(`requirements.md`, "S-11 and S-12 rulings").
+
 Presented on 2 December 2026, in the working session. Each row: what stood
 before, what is recommended and why, and what follows if it is declined.
 Meridian's ruling is recorded in `requirements.md`, verbatim, when it is

@@ -18,9 +18,11 @@ approved baseline images (`prismata-preview/website/reference/approved-crystal/`
 
 - **Status:** the rulings were given on 2 December 2026, all eleven as
   recommended, and are recorded in `docs/requirements.md`. Meridian created
-  the repository the same day (`boomerbowser/prismata-rust`, empty). **Still
-  to do:** the first push of this folder, branch rules, and the crate names
-  (the walkthrough is in `docs/m0-walkthrough.md`).
+  the repository the same day; this folder was pushed to it, `main` got its
+  branch rules, and the 24 placeholder crates of `reserve/` are being
+  published with Meridian's token (2 December 2026). crates.io allows about one
+  new name every ten minutes after the first five, so the last appear about
+  three hours after the first. M-0 closes when all 24 are on crates.io.
 - **Goal:** Meridian's decisions on D-1 to D-11 (design 00 §6), so that nothing
   is built on a reading Meridian did not give.
 - **Does:** presents the supersession register (design 00 §2) and the eleven
@@ -219,6 +221,7 @@ verdict per question, using the labels **stated**, **reported** and
 
 ### S-11 · The evidence plan
 
+- **Status (2 December 2026):** floors and beta accounts ruled (S11-1 to S11-5, as recommended); the gates, stamps, covering set, walk-through record and beta bundle are defined in [`evidence-plan.md`](evidence-plan.md). **Done.**
 - **Evidence (plan §12, ruled 2 December 2026):** Also defines the beta programme of plan §12: the report bundle, the per-slice checklists and the tier labels. The floors and the beta accounts are put to Meridian as S11-1 to S11-5.
 
 - **Goal:** define every gate of design 09 §6: its command, its pass condition
@@ -233,6 +236,7 @@ verdict per question, using the labels **stated**, **reported** and
 
 ### S-12 · The applicability pass
 
+- **Status (2 December 2026):** every disposition and form ruled as written (S12-1 to S12-4); recorded in [`applicability.md`](applicability.md). **Done.**
 - **Goal:** Meridian's ruling on every row of `disposition.md`.
 - **Does:** presents the six `not-applicable` proposals with their reasons and
   the "not offered" cells per form. The 46 native proposals of design 05 §5 and
