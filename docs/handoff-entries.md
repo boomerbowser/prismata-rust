@@ -38,7 +38,7 @@ approved baseline images (`prismata-preview/website/reference/approved-crystal/`
 No component is written in this phase. Spike code is thrown away. Each spike
 produces a file in `docs/spikes/` with captures, measurements and a one-line
 verdict per question, using the labels **stated**, **reported** and
-**unknown**. S-01 to S-10 run in parallel.
+**unknown**. S-01 to S-10 and S-14 run in parallel.
 
 ### S-01 · The desktop host and its three answers
 
@@ -246,9 +246,35 @@ verdict per question, using the labels **stated**, **reported** and
 ### S-13 · Export needs
 
 - **Goal:** `export-needs.md` made final.
-- **Does:** confirms or drops X-1 to X-14 and Q-1 to Q-8 with evidence from
+- **Does:** confirms or drops X-1 to X-15 and Q-1 to Q-9 with evidence from
   S-01 to S-12; hands the file to P-1.
 - **Done when:** every row cites a spike file, and P-1's pull request is open.
+
+### S-14 · Native materials (added 2 December 2026)
+
+- **Goal:** Meridian's native-materials ruling (`requirements.md`, design 02
+  §11): find which platform materials can render which Prismata materials
+  within the specification, and what it costs.
+- **Reads:** design 02 §11, 04 §4.8, CONTRACT §2, `surface-recipes.json`, the
+  approved baseline.
+- **Does:** for each candidate of design 02 §11.2: draws a Frost sheet, a
+  Resin control and a menu on the `Native` path and on the Prismata path,
+  side by side, in both modes and two palettes; tries the adjustments of §11.4
+  in order; runs the automatic checks of §11.3; measures the cost of splitting
+  the frame around a native layer (§11.5) and whether a moving sheet and its
+  glass stay aligned through `drawer-in`.
+- **Evidence (plan §12):** Liquid Glass on macOS here (E4) and in the iOS,
+  iPadOS and tvOS simulators (E3); `NSVisualEffectView` on this Mac (E4);
+  Mica and Acrylic on Windows 11 are beta items (E5), so Windows takes the
+  Prismata path until a tester's captures are reviewed.
+- **Produces:** `docs/spikes/S-14-native-materials.md`: each mapping with its
+  captures, its adjustment, and a proposed verdict (fits, fits when adjusted,
+  too far) for Meridian's designers to review; the frame cost; the proposed
+  tolerances for `export-needs.md` X-15.
+- **Done when:** every candidate has a reviewed verdict for the system
+  versions in hand, or is recorded as waiting for a beta tester's captures.
+- **Do not:** use a native material anywhere a review has not passed, or let
+  it replace the Prismata path in `verify-materials`.
 
 ---
 
@@ -323,6 +349,9 @@ Every F entry ends with its gates running in CI.
 
 ### F-06 · `prismata-render`
 
+- **Native materials (ruled 2 December 2026):** builds the frame split of
+  design 02 §11.5 and the `MaterialSource` resolver, with the Prismata path
+  always built; waits on S-14 for which mappings ship.
 - **Evidence (plan §12, ruled 2 December 2026):** **Done when**, re-based: `verify-materials` green on Metal (E4) and on Direct3D 12 through WARP and Vulkan through lavapipe (E2); the Pixel's Vulkan and OpenGL ES at E4. Hardware Direct3D 12 captures come from the first beta.
 
 - **Waits on:** S-04, S-05.

@@ -41,6 +41,9 @@ Every entry's requirements include these.
   recipes, once S-12 has ruled the forms. Only the standalone public component
   waits on core.
 - **One material implementation, one motion engine.** Components wear them.
+  A platform's native material may render a surface where a reviewed mapping
+  exists (design 02 §11, ruled 2 December 2026); Prismata's own
+  implementation is always built and always available beneath it.
 - **The approved baseline is the acceptance standard**
   (`prismata-preview/website/reference/approved-crystal/`). Departing from it
   needs Meridian's approval.
@@ -120,7 +123,7 @@ R  Release evidence ────► 1.0
 | # | Milestone | Exit criteria |
 |---|---|---|
 | M0 | **Mandate** | Meridian has ruled D-1 to D-11: **done, 2 December 2026, all as recommended**. Repository: **created by Meridian, 2 December 2026** (`boomerbowser/prismata-rust`, empty). Crate names: **not yet claimed** |
-| M1 | **Spikes complete** | S-01 to S-13 each have a written finding with captures, at the strongest tier of §12 in hand; what only a device can show is written as a beta checklist, not waited for. Every **unknown** in the design is now **stated** or has a decided fallback. `export-needs.md` is final and P-1 is open. A go or no-go on each host and device class is recorded |
+| M1 | **Spikes complete** | S-01 to S-14 each have a written finding with captures, at the strongest tier of §12 in hand; what only a device can show is written as a beta checklist, not waited for. Every **unknown** in the design is now **stated** or has a decided fallback. `export-needs.md` is final and P-1 is open. A go or no-go on each host and device class is recorded |
 | M2 | **First light** (re-based by §12) | The baseline's material stack (Plastic, Frost, Resin, Haze, Stone, Mirage under a dialog, a Frost panel over a scrolling list, every fallback) drawn by `prismata-render` on one device of every system, captured beside the approved baseline, with frame times |
 | M3 | **Foundation alpha** | F's exit gate: `Button`, `TextInput`, `Select`, `Dialog`, `List` and `Navigation` work in all their forms in the catalogue application on Windows, Linux and macOS, with every gate of design 09 §6 running in CI. Published as `0.1.0-alpha` |
 | M4 | **Desktop beta** | Slices D to P `implemented` on Windows, Linux and macOS in the status record |
@@ -137,7 +140,7 @@ unknowns. A week is one engineer for one week.
 
 | Work | Entries | Estimate |
 |---|---|---|
-| Spikes | S-01 to S-13 | 40 to 55 weeks, across four pairs: about 7 calendar weeks |
+| Spikes | S-01 to S-14 | 44 to 61 weeks, across four pairs: about 7 to 8 calendar weeks (S-14 adds 4 to 6) |
 | Foundation: workspace, codegen, core, motion | F-00 to F-04 | 30 to 40 |
 | Foundation: scene, renderer, materials, optics | F-05, F-06 | 35 to 50 |
 | Foundation: platform backends, five systems | F-07 | 40 to 55 |
@@ -286,6 +289,8 @@ developer's machine alone.
 | R-8 | A dependency's licence or maintenance changes | Medium | One crate | Every dependency is behind one wrapping crate; `verify-supply` on every commit | Quality |
 | R-9 | Parity drifts from the approved baseline while everything stays green | Medium | The product's identity | `verify-appearance` compares with the baseline, never with tokens (R-13); a designer reviews each slice's captures | Design |
 | R-10 | ~~The device lab is not ready~~ Replaced on 2 December 2026: there is no device lab (§12) | — | — | See R-15 and R-16 | Quality |
+| R-17 | Compositing a native material between two GPU layers costs frames, or the layers drift apart in motion | Medium | Native materials on Apple systems and Windows | S-14 measures it; a per-window limit on native surfaces (design 02 §11.5); the Prismata path takes over past it | Engine |
+| R-18 | A vendor restyles its material in a new system version | High (Apple did in 2025) | The native flair on that system | Mappings are reviewed per major version; an unreviewed version takes the Prismata path until its review (design 02 §11.3) | Design |
 | R-15 | A defect that only a real GPU driver, a real screen reader or a real television shows is found late, by a beta tester | High | Systems with no host: Windows and Linux GPUs, iPhone and iPad hardware, Apple TV, Android TV | Software paths and simulators on every commit; a beta build every slice; the beta report bundle (§12.4); a patch release within the slice that follows; fidelity fallbacks that degrade instead of failing | Quality |
 | R-16 | Beta coverage is thin or irregular: a system gets no report in a release | Medium | That system's evidence | Each release lists, per system, which reports came back; a system with none is labelled `built` or `verified-simulated`, never more; Meridian is told before M7 | Quality | Quality |
 | R-11 | Scope: 314 entries on eight systems | High | Schedule | Slices are independently shippable; the alpha, beta and 1.0 stages each have a stated subset | Lead |

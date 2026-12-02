@@ -67,8 +67,8 @@ confirmed each of them on 2 December 2026, under the decision named beside it
 | S-2 | Apple platforms belong to Prismata SwiftUI, Android to Prismata Compose, both to React Native (PD-1 to PD-4) | Rust reaches the same devices | The libraries overlap on purpose. Rust is the choice for a product written in Rust, or one that wants a single codebase across all eight systems. SwiftUI and Compose stay the choice for a product native to one vendor. Parity on a shared device is judged against the same approved baseline, not against each other | **confirmed** (D-1) |
 | S-3 | One toolkit, chosen in H-02 from egui, Masonry, iced and GPUI (Q-1) | Framework-agnostic | No toolkit is chosen. The library owns its tree, layout, paint and accessibility tree, and is *hosted* (§4). H-02's findings are reused as evidence, and its test screens become the host spikes | **confirmed** (D-2) |
 | S-4 | "Writing a toolkit is a different programme" (old plan §2.1); CONTRACT §3, "wrap a maintained primitive" | Requirements 1, 3 and 9 cannot be met inside any one toolkit | The library owns components. It still wraps maintained primitives for everything below them: windowing, GPU, text, layout, the accessibility protocol, internationalisation, and the operating system's own controls where one exists (01 §6). This is the Q-1 branch Meridian was told to expect | **confirmed** (D-2) |
-| S-5 | "No system backdrop in Prismata's place": never Mica, Acrylic or compositor blur (old plan §6, H-00) | Requirements 4 and 10 | The six materials are still drawn by Prismata's own renderer. System facilities are used in three bounded places only: wallpaper influence under Plastic, diffusion for a surface that leaves the window, and window activation (02 §7). Each is compared with the approved baseline before it ships | **confirmed** (D-3) |
-| S-6 | A platform's own material is not Prismata (programme rule 3) | Unchanged | Kept. Liquid Glass, Material You surfaces and Fluent materials are never substituted for a Prismata material | kept |
+| S-5 | "No system backdrop in Prismata's place": never Mica, Acrylic or compositor blur (old plan §6, H-00) | Requirements 4 and 10 | The six materials are still drawn by Prismata's own renderer. System facilities are used in three bounded places only: wallpaper influence under Plastic, diffusion for a surface that leaves the window, and window activation (02 §7). Each is compared with the approved baseline before it ships. Widened on 2 December 2026: a native material may also render a whole Prismata surface, within the limit of 02 §11, with Prismata's own rendering always available | **confirmed** (D-3); widened (ruled 2 December 2026) |
+| S-6 | A platform's own material is not Prismata (programme rule 3) | Unchanged | Was kept. **Changed by Meridian on 2 December 2026:** native materials (Liquid Glass, Mica and Acrylic, macOS visual-effect materials) are used to give Prismata's materials a native flair; one that falls too far outside Prismata's specification is adjusted or replaced by Prismata's own; Prismata renders every material itself on every device (02 §11) | **changed** (ruled 2 December 2026) |
 | S-7 | The name is "Prismata for Rust", crate `prismata` (PD-8) | "Prismata Rust", with a core crate | The library is named **Prismata Rust**, matching Prismata React. The ruled crate name `prismata` stays as the crate an application depends on, and the core crate is `prismata-core` (01 §2). Core's registry and React's Platforms page still say "Prismata for Rust" | **confirmed** (D-4) |
 | S-8 | Anything beyond the catalogue goes upstream first (programme §2, R-28) | Native components, motion tiers, sound, haptics | Kept. Everything new is designed here and listed in `export-needs.md` for one core proposal. Nothing new is built until core publishes it, and no value is typed into the library | kept |
 | S-9 | Ambient motion is deferred; nothing moves at rest (CONTRACT §8) | A redesigned animation library | Kept. No tier adds motion at rest. The engine has no way to express a loop that is not tied to pending work (03 §7) | kept |
@@ -137,7 +137,10 @@ a Prismata library in CONTRACT's sense.
   services and hosts. `prismata` is the crate an application names.
 - **Materials are drawn, not approximated.** The renderer composites in strata,
   so a Frost panel samples the real pixels beneath it, a Resin control lenses
-  them at its rim, and Mirage blends the real scene. The web cannot do the
+  them at its rim, and Mirage blends the real scene. Where a platform's own
+  material fits Prismata's specification, it renders the surface with a
+  native flair; Prismata's own rendering is always there as the fallback
+  (02 §11). The web cannot do the
   second of those outside Chromium, and cannot do it by sampling at all in a
   shader.
 - **Components are designed per form, not per platform.** Each catalogue entry
@@ -167,7 +170,7 @@ are kept in the table as a record of what was not chosen.
 |---|---|---|---|---|
 | D-1 | S-1 and S-2: the platform scope and the overlap with SwiftUI, Compose and React Native | All eight systems, overlap accepted | Desktop only: the mobile and TV backends, forms and blocks are dropped from the plan; the architecture is unchanged | **Confirmed** |
 | D-2 | S-3 and S-4: a hosted library that owns its components | Yes | Return to H-02 and choose a toolkit; requirements 1 and 4 are then met only in part | **Confirmed** |
-| D-3 | S-5: the three bounded uses of system backdrops | Yes, each behind its own capture review | Plastic stays a fixed atmosphere, and menus stay inside their window | **Confirmed** |
+| D-3 | S-5: the three bounded uses of system backdrops | Yes, each behind its own capture review | Plastic stays a fixed atmosphere, and menus stay inside their window | **Confirmed**; widened on 2 December 2026 by the native-materials ruling (02 §11) |
 | D-4 | S-7: the name Prismata Rust and the crate family | `prismata` plus `prismata-*` | Keep "Prismata for Rust"; only copy changes | **Confirmed** |
 | D-5 | The licence of the crates | `MIT OR Apache-2.0`, the Rust ecosystem's norm; Prismata React is MIT | MIT alone | **Confirmed** |
 | D-6 | The native catalogue entries of 05 §5 and the native blocks of 06 | Accept into core's catalogue for every platform to weigh | A declined entry's public type is not exported. Device forms of existing entries are a separate ruling (S-12) and are unaffected (05 §1) | **Confirmed** |
@@ -190,6 +193,6 @@ are kept in the table as a record of what was not chosen.
   remain its estimate.
 - The device forms of existing entries and the six "not applicable" proposals
   are ruled in plan entry S-12.
-- The questions for core, Q-1 to Q-8, stay open.
+- The questions for core, Q-1 to Q-9, stay open.
 - No repository exists and no crate name is reserved. That is an action for a
   person with Meridian's account (plan entry M-0).
