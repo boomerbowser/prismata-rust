@@ -1,0 +1,11 @@
+<figure>
+  <div class="layers" role="img" aria-label="The crates in five layers. Hosts depend on components, components on engines and the platform, and everything on prismata-core.">
+    <div class="layer"><b>Application</b><div><span class="key">prismata</span><span>your crate</span></div></div>
+    <div class="layer"><b>Hosts</b><div><span class="key">prismata-shell</span><span class="key">prismata-embed</span><span class="opt">prismata-bevy</span><span class="opt">prismata-egui</span><span class="opt">prismata-iced</span></div></div>
+    <div class="layer"><b>Components</b><div><span class="key">prismata-ui</span><span class="opt">prismata-charts</span><span class="opt">prismata-media</span><span class="opt">prismata-commerce</span><span class="opt">prismata-editor</span><span class="opt">prismata-blocks</span></div></div>
+    <div class="layer"><b>Platform</b><div><span class="key">prismata-platform</span><span class="opt">prismata-sound</span></div></div>
+    <div class="layer"><b>Engines</b><div><span>prismata-motion</span><span>prismata-scene</span><span>prismata-text</span><span>prismata-render</span><span>prismata-a11y</span></div></div>
+    <div class="layer"><b>Data</b><div><span class="key">prismata-core</span><span>generated from @prismata/core · no_std · no unsafe</span></div></div>
+  </div>
+  <figcaption>Each layer depends only on layers beneath it. Dashed crates are optional features. <code>prismata-ui</code> does not depend on <code>prismata-render</code>: a host pairs the two.</figcaption>
+</figure>

@@ -1,0 +1,16 @@
+[package]
+name = "s07-wgsl"
+version = "0.0.0"
+description = "Spike S-07: resin-caustics in WGSL, drawn on Metal, rest frame against no shader"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+wgpu.workspace = true
+pollster.workspace = true
+bytemuck.workspace = true
+
+[lints]
+workspace = true

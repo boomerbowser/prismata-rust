@@ -1,0 +1,38 @@
+# Spike S-06 (tokens, generation and the ports). Throwaway: handoff-entries.md
+# says no spike code is carried into the library's workspace. This is a
+# standalone workspace so that it never becomes the root of `prismata-rust`.
+[workspace]
+resolver = "3"
+members = ["s06-core", "s06-codegen"]
+
+[workspace.package]
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+# Stable minus two on 2 December 2026 (stable is 1.100.1). See the MSRV run in
+# docs/spikes/S-06-generation.md.
+rust-version = "1.98"
+
+# Versions read from crates.io with `cargo info` on 2 December 2026.
+[workspace.dependencies]
+libm = "0.2.16"
+serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
+syn = { version = "3.0.10", features = ["full", "visit"] }
+proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
+heck = "0.5.0"
+
+# Design 09 §2: these are errors in every crate.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"
+
+[workspace.lints.clippy]
+pedantic = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+unreachable = "deny"
+todo = "deny"
+unimplemented = "deny"
+indexing_slicing = "deny"
+arithmetic_side_effects = "deny"

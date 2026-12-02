@@ -1,0 +1,26 @@
+[package]
+name = "s06-core"
+version = "0.0.0"
+description = "Spike S-06: generated tokens and the ports of core's JavaScript, no_std"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[features]
+# The maths backend. Default: the `libm` crate, which works under no_std.
+# `std-math` uses the standard library's f64 methods (the platform's libm) so
+# that S-06 can compare both against V8:
+#   cargo test -p s06-core --no-default-features --features std-math
+default = ["libm"]
+libm = ["dep:libm"]
+std-math = []
+
+[dependencies]
+libm = { workspace = true, optional = true }
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

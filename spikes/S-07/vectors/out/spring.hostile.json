@@ -1,0 +1,2238 @@
+{
+ "function": "spring.hostile",
+ "core": {
+  "package": "@prismata/core",
+  "version": "3.2.1",
+  "commit": "51e876c"
+ },
+ "generator": "prismata-rust/spikes/S-07/vectors/gen-spring-vectors.mjs",
+ "seed": "0x5eed0007",
+ "encoding": "As S-06: JSON; undefined, NaN, Infinity and -0 tagged; throws as {\"$throws\":...}",
+ "cases": [
+  {
+   "input": {
+    "spring": {
+     "stiffness": 100,
+     "damping": 20,
+     "mass": 1
+    },
+    "t": 0.25
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 100,
+     "damping": 20,
+     "mass": 1
+    },
+    "dampingRatio": 1,
+    "sample": 0.7127025048163542,
+    "settleTime": 1168,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.6283,
+      "dampingFraction": 1
+     },
+     "compose": {
+      "dampingRatio": 1,
+      "stiffness": 100
+     },
+     "web": {
+      "stiffness": 100,
+      "damping": 20,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 400,
+     "damping": 40,
+     "mass": 1
+    },
+    "t": 0.25
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 400,
+     "damping": 40,
+     "mass": 1
+    },
+    "dampingRatio": 1,
+    "sample": 0.9595723180054871,
+    "settleTime": 622,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.3142,
+      "dampingFraction": 1
+     },
+     "compose": {
+      "dampingRatio": 1,
+      "stiffness": 400
+     },
+     "web": {
+      "stiffness": 400,
+      "damping": 40,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 64,
+     "damping": 32,
+     "mass": 4
+    },
+    "t": 0.25
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 64,
+     "damping": 32,
+     "mass": 4
+    },
+    "dampingRatio": 1,
+    "sample": 0.26424111765711533,
+    "settleTime": 2666,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 1.5708,
+      "dampingFraction": 1
+     },
+     "compose": {
+      "dampingRatio": 1,
+      "stiffness": 64
+     },
+     "web": {
+      "stiffness": 64,
+      "damping": 32,
+      "mass": 4
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 180,
+     "damping": 0,
+     "mass": 1
+    },
+    "t": 0.25
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 0,
+     "mass": 1
+    },
+    "dampingRatio": 0,
+    "sample": 1.977504745049762,
+    "settleTime": 5000,
+    "peakOvershoot": 1,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.4683,
+      "dampingFraction": 0
+     },
+     "compose": {
+      "dampingRatio": 0,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 0,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 180,
+     "damping": 200,
+     "mass": 1
+    },
+    "t": 0.25
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 200,
+     "mass": 1
+    },
+    "dampingRatio": 7.453559924999299,
+    "sample": 0.1986603692847697,
+    "settleTime": 5000,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.4683,
+      "dampingFraction": 7.4536
+     },
+     "compose": {
+      "dampingRatio": 7.4536,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 200,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": null,
+    "t": 0.25
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 22,
+     "mass": 1
+    },
+    "dampingRatio": 0.8198915917499229,
+    "sample": 0.9358748293575092,
+    "settleTime": 787,
+    "peakOvershoot": 0.01112004671167495,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.4683,
+      "dampingFraction": 0.8199
+     },
+     "compose": {
+      "dampingRatio": 0.8199,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 22,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 969.4544766098261,
+     "damping": 1072.1386554650962
+    },
+    "t": {
+     "$f64": "NaN"
+    }
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 969.4544766098261,
+     "damping": 1072.1386554650962,
+     "mass": 1
+    },
+    "dampingRatio": 17.21699085216035,
+    "sample": 0,
+    "settleTime": 5000,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.2018,
+      "dampingFraction": 17.217
+     },
+     "compose": {
+      "dampingRatio": 17.217,
+      "stiffness": 969.4545
+     },
+     "web": {
+      "stiffness": 969.4544766098261,
+      "damping": 1072.1386554650962,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": [],
+     "damping": 1627.6657111011446
+    },
+    "t": 0.016
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 1627.6657111011446,
+     "mass": 1
+    },
+    "dampingRatio": 60.65951957779489,
+    "sample": 0.0017001243471642669,
+    "settleTime": 5000,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.4683,
+      "dampingFraction": 60.6595
+     },
+     "compose": {
+      "dampingRatio": 60.6595,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 1627.6657111011446,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "damping": {
+      "$undefined": true
+     },
+     "mass": 4.689154073130339
+    },
+    "t": 0.016
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 22,
+     "mass": 4.689154073130339
+    },
+    "dampingRatio": 0.3786249083706031,
+    "sample": 0.004788889306772237,
+    "settleTime": 3236,
+    "peakOvershoot": 0.2766047895404983,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 1.0141,
+      "dampingFraction": 0.3786
+     },
+     "compose": {
+      "dampingRatio": 0.3786,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 22,
+      "mass": 4.689154073130339
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": "180",
+     "mass": 2.4371541501022875
+    },
+    "t": 0.5
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 22,
+     "mass": 2.4371541501022875
+    },
+    "dampingRatio": 0.5251881676735306,
+    "sample": 1.1229364953475103,
+    "settleTime": 1691,
+    "peakOvershoot": 0.14387051541545642,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.7311,
+      "dampingFraction": 0.5252
+     },
+     "compose": {
+      "dampingRatio": 0.5252,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 22,
+      "mass": 2.4371541501022875
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 1555.429662577808,
+     "damping": 1633.9837051928043,
+     "mass": 9.798637984786183
+    },
+    "t": 0
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 1555.429662577808,
+     "damping": 1633.9837051928043,
+     "mass": 9.798637984786183
+    },
+    "dampingRatio": 6.617739700244084,
+    "sample": 0,
+    "settleTime": 5000,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.4987,
+      "dampingFraction": 6.6177
+     },
+     "compose": {
+      "dampingRatio": 6.6177,
+      "stiffness": 1555.4297
+     },
+     "web": {
+      "stiffness": 1555.429662577808,
+      "damping": 1633.9837051928043,
+      "mass": 9.798637984786183
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 537.0598137378693,
+     "damping": 327.5622627697885,
+     "mass": {
+      "$f64": "-Infinity"
+     }
+    },
+    "t": {
+     "$f64": "Infinity"
+    }
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 537.0598137378693,
+     "damping": 327.5622627697885,
+     "mass": 1
+    },
+    "dampingRatio": 7.067283911249538,
+    "sample": 1,
+    "settleTime": 4499,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.2711,
+      "dampingFraction": 7.0673
+     },
+     "compose": {
+      "dampingRatio": 7.0673,
+      "stiffness": 537.0598
+     },
+     "web": {
+      "stiffness": 537.0598137378693,
+      "damping": 327.5622627697885,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 1638.8774681836367,
+     "damping": 689.5691277459264,
+     "mass": {
+      "$f64": "-0"
+     }
+    },
+    "t": "0.1"
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 1638.8774681836367,
+     "damping": 689.5691277459264,
+     "mass": 1
+    },
+    "dampingRatio": 8.516763191154697,
+    "sample": 0.20944110576219066,
+    "settleTime": 3263,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.1552,
+      "dampingFraction": 8.5168
+     },
+     "compose": {
+      "dampingRatio": 8.5168,
+      "stiffness": 1638.8775
+     },
+     "web": {
+      "stiffness": 1638.8774681836367,
+      "damping": 689.5691277459264,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": {},
+     "damping": 1733.750090468675,
+     "mass": 0.5249759857542813
+    },
+    "t": "0.1"
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 1733.750090468675,
+     "mass": 0.5249759857542813
+    },
+    "dampingRatio": 89.17652187251123,
+    "sample": 0.010297618924941077,
+    "settleTime": 5000,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.3393,
+      "dampingFraction": 89.1765
+     },
+     "compose": {
+      "dampingRatio": 89.1765,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 1733.750090468675,
+      "mass": 0.5249759857542813
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "damping": {
+      "$f64": "NaN"
+     }
+    },
+    "t": {
+     "$undefined": true
+    }
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 22,
+     "mass": 1
+    },
+    "dampingRatio": 0.8198915917499229,
+    "sample": 0,
+    "settleTime": 787,
+    "peakOvershoot": 0.01112004671167495,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.4683,
+      "dampingFraction": 0.8199
+     },
+     "compose": {
+      "dampingRatio": 0.8199,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 22,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 321.0939741693437,
+     "damping": {
+      "$f64": "-Infinity"
+     },
+     "mass": {
+      "$f64": "-0"
+     }
+    },
+    "t": -1
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 321.0939741693437,
+     "damping": 22,
+     "mass": 1
+    },
+    "dampingRatio": 0.613870279360765,
+    "sample": 0,
+    "settleTime": 663,
+    "peakOvershoot": 0.08689874111617372,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.3506,
+      "dampingFraction": 0.6139
+     },
+     "compose": {
+      "dampingRatio": 0.6139,
+      "stiffness": 321.094
+     },
+     "web": {
+      "stiffness": 321.0939741693437,
+      "damping": 22,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": {
+      "$f64": "-Infinity"
+     },
+     "damping": 228.41880936175585,
+     "mass": []
+    },
+    "t": 0.016
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 228.41880936175585,
+     "mass": 1
+    },
+    "dampingRatio": 8.51266641787419,
+    "sample": 0.009221634893664121,
+    "settleTime": 5000,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.4683,
+      "dampingFraction": 8.5127
+     },
+     "compose": {
+      "dampingRatio": 8.5127,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 228.41880936175585,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 1612.3926262371242,
+     "damping": -1,
+     "mass": "180"
+    },
+    "t": 1e-9
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 1612.3926262371242,
+     "damping": 22,
+     "mass": 1
+    },
+    "dampingRatio": 0.2739411556011952,
+    "sample": 8.881784197001252e-16,
+    "settleTime": 651,
+    "peakOvershoot": 0.40867199340106014,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.1565,
+      "dampingFraction": 0.2739
+     },
+     "compose": {
+      "dampingRatio": 0.2739,
+      "stiffness": 1612.3926
+     },
+     "web": {
+      "stiffness": 1612.3926262371242,
+      "damping": 22,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "damping": {
+      "$f64": "-0"
+     },
+     "mass": ""
+    },
+    "t": 0
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": {
+      "$f64": "-0"
+     },
+     "mass": 1
+    },
+    "dampingRatio": {
+     "$f64": "-0"
+    },
+    "sample": 0,
+    "settleTime": 5000,
+    "peakOvershoot": 1,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.4683,
+      "dampingFraction": 0
+     },
+     "compose": {
+      "dampingRatio": 0,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": {
+       "$f64": "-0"
+      },
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 0,
+     "damping": 1860.1174424402416,
+     "mass": {}
+    },
+    "t": -1
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 1860.1174424402416,
+     "mass": 1
+    },
+    "dampingRatio": 69.32248412382387,
+    "sample": 0,
+    "settleTime": 5000,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.4683,
+      "dampingFraction": 69.3225
+     },
+     "compose": {
+      "dampingRatio": 69.3225,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 1860.1174424402416,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": "",
+     "damping": 491.90407805144787
+    },
+    "t": 0.016
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 491.90407805144787,
+     "mass": 1
+    },
+    "dampingRatio": 18.332182615539995,
+    "sample": 0.005101113092324416,
+    "settleTime": 5000,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.4683,
+      "dampingFraction": 18.3322
+     },
+     "compose": {
+      "dampingRatio": 18.3322,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 491.90407805144787,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "damping": 1370.5195714719594,
+     "mass": {
+      "$f64": "-Infinity"
+     }
+    },
+    "t": 0
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 1370.5195714719594,
+     "mass": 1
+    },
+    "dampingRatio": 51.07624877175304,
+    "sample": 0,
+    "settleTime": 5000,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.4683,
+      "dampingFraction": 51.0762
+     },
+     "compose": {
+      "dampingRatio": 51.0762,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 1370.5195714719594,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 1274.8200739733875,
+     "damping": 1982.4112332426012,
+     "mass": {
+      "$f64": "Infinity"
+     }
+    },
+    "t": 1e-9
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 1274.8200739733875,
+     "damping": 1982.4112332426012,
+     "mass": 1
+    },
+    "dampingRatio": 27.761268565367413,
+    "sample": 6.661338147750939e-16,
+    "settleTime": 5000,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.176,
+      "dampingFraction": 27.7613
+     },
+     "compose": {
+      "dampingRatio": 27.7613,
+      "stiffness": 1274.8201
+     },
+     "web": {
+      "stiffness": 1274.8200739733875,
+      "damping": 1982.4112332426012,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": {
+      "$f64": "NaN"
+     },
+     "damping": "",
+     "mass": 1.2364707421511412
+    },
+    "t": 0.5
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 22,
+     "mass": 1.2364707421511412
+    },
+    "dampingRatio": 0.7373344241635075,
+    "sample": 1.0172255589405073,
+    "settleTime": 1062,
+    "peakOvershoot": 0.03241842092178249,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.5208,
+      "dampingFraction": 0.7373
+     },
+     "compose": {
+      "dampingRatio": 0.7373,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 22,
+      "mass": 1.2364707421511412
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 136.0068037174642,
+     "damping": 959.5066974870861,
+     "mass": 0.9175719902850688
+    },
+    "t": "0.1"
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 136.0068037174642,
+     "damping": 959.5066974870861,
+     "mass": 0.9175719902850688
+    },
+    "dampingRatio": 42.94549607014053,
+    "sample": 0.013942868600359537,
+    "settleTime": 5000,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.5161,
+      "dampingFraction": 42.9455
+     },
+     "compose": {
+      "dampingRatio": 42.9455,
+      "stiffness": 136.0068
+     },
+     "web": {
+      "stiffness": 136.0068037174642,
+      "damping": 959.5066974870861,
+      "mass": 0.9175719902850688
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": {
+      "$f64": "NaN"
+     },
+     "damping": 468.31106999889016,
+     "mass": 4.7897030506283045
+    },
+    "t": 0
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 468.31106999889016,
+     "mass": 4.7897030506283045
+    },
+    "dampingRatio": 7.9746913094929575,
+    "sample": 0,
+    "settleTime": 5000,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 1.0249,
+      "dampingFraction": 7.9747
+     },
+     "compose": {
+      "dampingRatio": 7.9747,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 468.31106999889016,
+      "mass": 4.7897030506283045
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "damping": true
+    },
+    "t": {
+     "$f64": "NaN"
+    }
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 22,
+     "mass": 1
+    },
+    "dampingRatio": 0.8198915917499229,
+    "sample": 0,
+    "settleTime": 787,
+    "peakOvershoot": 0.01112004671167495,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.4683,
+      "dampingFraction": 0.8199
+     },
+     "compose": {
+      "dampingRatio": 0.8199,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 22,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 702.8721682727337,
+     "damping": 798.4669539146125
+    },
+    "t": 2
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 702.8721682727337,
+     "damping": 798.4669539146125,
+     "mass": 1
+    },
+    "dampingRatio": 15.058744948131125,
+    "sample": 0.828194783640601,
+    "settleTime": 5000,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.237,
+      "dampingFraction": 15.0587
+     },
+     "compose": {
+      "dampingRatio": 15.0587,
+      "stiffness": 702.8722
+     },
+     "web": {
+      "stiffness": 702.8721682727337,
+      "damping": 798.4669539146125,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": {},
+     "damping": -1
+    },
+    "t": 0.016
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 22,
+     "mass": 1
+    },
+    "dampingRatio": 0.8198915917499229,
+    "sample": 0.02048179693889507,
+    "settleTime": 787,
+    "peakOvershoot": 0.01112004671167495,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.4683,
+      "dampingFraction": 0.8199
+     },
+     "compose": {
+      "dampingRatio": 0.8199,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 22,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": [],
+     "damping": 0
+    },
+    "t": {
+     "$undefined": true
+    }
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 0,
+     "mass": 1
+    },
+    "dampingRatio": 0,
+    "sample": 0,
+    "settleTime": 5000,
+    "peakOvershoot": 1,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.4683,
+      "dampingFraction": 0
+     },
+     "compose": {
+      "dampingRatio": 0,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 0,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": {
+      "$undefined": true
+     },
+     "damping": 150.5614616908133,
+     "mass": 1.9285479141399264
+    },
+    "t": null
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 150.5614616908133,
+     "mass": 1.9285479141399264
+    },
+    "dampingRatio": 4.04047438182078,
+    "sample": 0,
+    "settleTime": 5000,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.6504,
+      "dampingFraction": 4.0405
+     },
+     "compose": {
+      "dampingRatio": 4.0405,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 150.5614616908133,
+      "mass": 1.9285479141399264
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": {
+      "$f64": "-0"
+     },
+     "damping": {
+      "$undefined": true
+     },
+     "mass": 0.9594356291927397
+    },
+    "t": "0.1"
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 22,
+     "mass": 0.9594356291927397
+    },
+    "dampingRatio": 0.8370444313751166,
+    "sample": 0.436241514273367,
+    "settleTime": 792,
+    "peakOvershoot": 0.008178689317803906,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.4587,
+      "dampingFraction": 0.837
+     },
+     "compose": {
+      "dampingRatio": 0.837,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 22,
+      "mass": 0.9594356291927397
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 438.61040426418185,
+     "mass": 0
+    },
+    "t": "0.1"
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 438.61040426418185,
+     "damping": 22,
+     "mass": 1
+    },
+    "dampingRatio": 0.5252344703928358,
+    "sample": 0.8689502595553942,
+    "settleTime": 701,
+    "peakOvershoot": 0.14383655825646935,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.3,
+      "dampingFraction": 0.5252
+     },
+     "compose": {
+      "dampingRatio": 0.5252,
+      "stiffness": 438.6104
+     },
+     "web": {
+      "stiffness": 438.61040426418185,
+      "damping": 22,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "damping": 555.4876932874322,
+     "mass": []
+    },
+    "t": {
+     "$f64": "Infinity"
+    }
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 555.4876932874322,
+     "mass": 1
+    },
+    "dampingRatio": 20.701804047587533,
+    "sample": 1,
+    "settleTime": 5000,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.4683,
+      "dampingFraction": 20.7018
+     },
+     "compose": {
+      "dampingRatio": 20.7018,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 555.4876932874322,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 1384.0444632805884,
+     "damping": ""
+    },
+    "t": {
+     "$f64": "NaN"
+    }
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 1384.0444632805884,
+     "damping": 22,
+     "mass": 1
+    },
+    "dampingRatio": 0.29567708229515866,
+    "sample": 0,
+    "settleTime": 706,
+    "peakOvershoot": 0.3781842467912471,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.1689,
+      "dampingFraction": 0.2957
+     },
+     "compose": {
+      "dampingRatio": 0.2957,
+      "stiffness": 1384.0445
+     },
+     "web": {
+      "stiffness": 1384.0444632805884,
+      "damping": 22,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 81.5090462565422,
+     "damping": 967.5391134805977,
+     "mass": 7.879746160469949
+    },
+    "t": 2
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 81.5090462565422,
+     "damping": 967.5391134805977,
+     "mass": 7.879746160469949
+    },
+    "dampingRatio": 19.088839029287264,
+    "sample": 0.1545750074653639,
+    "settleTime": 5000,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 1.9536,
+      "dampingFraction": 19.0888
+     },
+     "compose": {
+      "dampingRatio": 19.0888,
+      "stiffness": 81.509
+     },
+     "web": {
+      "stiffness": 81.5090462565422,
+      "damping": 967.5391134805977,
+      "mass": 7.879746160469949
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 0,
+     "mass": 7.194215659983456
+    },
+    "t": {
+     "$f64": "Infinity"
+    }
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 22,
+     "mass": 7.194215659983456
+    },
+    "dampingRatio": 0.3056783682558521,
+    "sample": {
+     "$f64": "NaN"
+    },
+    "settleTime": 4575,
+    "peakOvershoot": 0.36473164653294476,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 1.2561,
+      "dampingFraction": 0.3057
+     },
+     "compose": {
+      "dampingRatio": 0.3057,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 22,
+      "mass": 7.194215659983456
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": {
+      "$undefined": true
+     },
+     "damping": -1,
+     "mass": 4.353456927929074
+    },
+    "t": 0.016
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 22,
+     "mass": 4.353456927929074
+    },
+    "dampingRatio": 0.3929518218135379,
+    "sample": 0.005148026536885841,
+    "settleTime": 3123,
+    "peakOvershoot": 0.26119570147975385,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.9771,
+      "dampingFraction": 0.393
+     },
+     "compose": {
+      "dampingRatio": 0.393,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 22,
+      "mass": 4.353456927929074
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 1138.2664027623832,
+     "damping": 495.25774596259,
+     "mass": 8.41620558872819
+    },
+    "t": 2
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 1138.2664027623832,
+     "damping": 495.25774596259,
+     "mass": 8.41620558872819
+    },
+    "dampingRatio": 2.5300036896257057,
+    "sample": 0.9913343418823687,
+    "settleTime": 3267,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.5403,
+      "dampingFraction": 2.53
+     },
+     "compose": {
+      "dampingRatio": 2.53,
+      "stiffness": 1138.2664
+     },
+     "web": {
+      "stiffness": 1138.2664027623832,
+      "damping": 495.25774596259,
+      "mass": 8.41620558872819
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 1451.2750050053,
+     "damping": {
+      "$f64": "NaN"
+     }
+    },
+    "t": 0.5
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 1451.2750050053,
+     "damping": 22,
+     "mass": 1
+    },
+    "dampingRatio": 0.288747230474519,
+    "sample": 0.9973667328769229,
+    "settleTime": 689,
+    "peakOvershoot": 0.3877153249461994,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.1649,
+      "dampingFraction": 0.2887
+     },
+     "compose": {
+      "dampingRatio": 0.2887,
+      "stiffness": 1451.275
+     },
+     "web": {
+      "stiffness": 1451.2750050053,
+      "damping": 22,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 1577.2071103565395,
+     "damping": 883.1728985533118,
+     "mass": {}
+    },
+    "t": {
+     "$undefined": true
+    }
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 1577.2071103565395,
+     "damping": 883.1728985533118,
+     "mass": 1
+    },
+    "dampingRatio": 11.119144516272675,
+    "sample": 0,
+    "settleTime": 4188,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.1582,
+      "dampingFraction": 11.1191
+     },
+     "compose": {
+      "dampingRatio": 11.1191,
+      "stiffness": 1577.2071
+     },
+     "web": {
+      "stiffness": 1577.2071103565395,
+      "damping": 883.1728985533118,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 959.0261429548264,
+     "damping": 1860.175671055913,
+     "mass": {
+      "$f64": "-0"
+     }
+    },
+    "t": {
+     "$undefined": true
+    }
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 959.0261429548264,
+     "damping": 1860.175671055913,
+     "mass": 1
+    },
+    "dampingRatio": 30.033693284061158,
+    "sample": 0,
+    "settleTime": 5000,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.2029,
+      "dampingFraction": 30.0337
+     },
+     "compose": {
+      "dampingRatio": 30.0337,
+      "stiffness": 959.0261
+     },
+     "web": {
+      "stiffness": 959.0261429548264,
+      "damping": 1860.175671055913,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 1630.1179709844291,
+     "damping": 1782.0145729929209,
+     "mass": 3.060207578819245
+    },
+    "t": "0.1"
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 1630.1179709844291,
+     "damping": 1782.0145729929209,
+     "mass": 3.060207578819245
+    },
+    "dampingRatio": 12.615262587508212,
+    "sample": 0.0861082857743728,
+    "settleTime": 5000,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.2722,
+      "dampingFraction": 12.6153
+     },
+     "compose": {
+      "dampingRatio": 12.6153,
+      "stiffness": 1630.118
+     },
+     "web": {
+      "stiffness": 1630.1179709844291,
+      "damping": 1782.0145729929209,
+      "mass": 3.060207578819245
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "damping": 950.5598344840109,
+     "mass": 3.571972968056798
+    },
+    "t": {
+     "$undefined": true
+    }
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 950.5598344840109,
+     "mass": 3.571972968056798
+    },
+    "dampingRatio": 18.74386421232004,
+    "sample": 0,
+    "settleTime": 5000,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.8851,
+      "dampingFraction": 18.7439
+     },
+     "compose": {
+      "dampingRatio": 18.7439,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 950.5598344840109,
+      "mass": 3.571972968056798
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 1171.7240745201707,
+     "damping": 563.0000233650208,
+     "mass": 7.960956054739654
+    },
+    "t": -1
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 1171.7240745201707,
+     "damping": 563.0000233650208,
+     "mass": 7.960956054739654
+    },
+    "dampingRatio": 2.914627963945008,
+    "sample": 0,
+    "settleTime": 3590,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.5179,
+      "dampingFraction": 2.9146
+     },
+     "compose": {
+      "dampingRatio": 2.9146,
+      "stiffness": 1171.7241
+     },
+     "web": {
+      "stiffness": 1171.7240745201707,
+      "damping": 563.0000233650208,
+      "mass": 7.960956054739654
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 927.0388395525515,
+     "damping": 493.80530836060643,
+     "mass": 3.826994742266834
+    },
+    "t": -1
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 927.0388395525515,
+     "damping": 493.80530836060643,
+     "mass": 3.826994742266834
+    },
+    "dampingRatio": 4.145222634056947,
+    "sample": 0,
+    "settleTime": 3972,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.4037,
+      "dampingFraction": 4.1452
+     },
+     "compose": {
+      "dampingRatio": 4.1452,
+      "stiffness": 927.0388
+     },
+     "web": {
+      "stiffness": 927.0388395525515,
+      "damping": 493.80530836060643,
+      "mass": 3.826994742266834
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "damping": 148.14036712050438,
+     "mass": 8.040480187628418
+    },
+    "t": "0.1"
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 148.14036712050438,
+     "mass": 8.040480187628418
+    },
+    "dampingRatio": 1.947001003227547,
+    "sample": 0.06494675558719365,
+    "settleTime": 5000,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 1.328,
+      "dampingFraction": 1.947
+     },
+     "compose": {
+      "dampingRatio": 1.947,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 148.14036712050438,
+      "mass": 8.040480187628418
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 243.12237557023764,
+     "damping": 230.59397097676992,
+     "mass": 6.962219839915633
+    },
+    "t": 0
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 243.12237557023764,
+     "damping": 230.59397097676992,
+     "mass": 6.962219839915633
+    },
+    "dampingRatio": 2.8024096576857485,
+    "sample": 0,
+    "settleTime": 5000,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 1.0633,
+      "dampingFraction": 2.8024
+     },
+     "compose": {
+      "dampingRatio": 2.8024,
+      "stiffness": 243.1224
+     },
+     "web": {
+      "stiffness": 243.12237557023764,
+      "damping": 230.59397097676992,
+      "mass": 6.962219839915633
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 184.5615841448307,
+     "mass": 0
+    },
+    "t": 0.016
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 184.5615841448307,
+     "damping": 22,
+     "mass": 1
+    },
+    "dampingRatio": 0.8096960685066236,
+    "sample": 0.0209988536230985,
+    "settleTime": 765,
+    "peakOvershoot": 0.013107616274720117,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.4625,
+      "dampingFraction": 0.8097
+     },
+     "compose": {
+      "dampingRatio": 0.8097,
+      "stiffness": 184.5616
+     },
+     "web": {
+      "stiffness": 184.5615841448307,
+      "damping": 22,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 910.9672335907817,
+     "damping": {
+      "$undefined": true
+     },
+     "mass": "180"
+    },
+    "t": "0.1"
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 910.9672335907817,
+     "damping": 22,
+     "mass": 1
+    },
+    "dampingRatio": 0.3644528133479765,
+    "sample": 1.2724738135922968,
+    "settleTime": 670,
+    "peakOvershoot": 0.29243090719893516,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.2082,
+      "dampingFraction": 0.3645
+     },
+     "compose": {
+      "dampingRatio": 0.3645,
+      "stiffness": 910.9672
+     },
+     "web": {
+      "stiffness": 910.9672335907817,
+      "damping": 22,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": {
+      "$f64": "NaN"
+     },
+     "damping": 1299.1330781951547,
+     "mass": {
+      "$f64": "-Infinity"
+     }
+    },
+    "t": null
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 1299.1330781951547,
+     "mass": 1
+    },
+    "dampingRatio": 48.41583124438193,
+    "sample": 0,
+    "settleTime": 5000,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.4683,
+      "dampingFraction": 48.4158
+     },
+     "compose": {
+      "dampingRatio": 48.4158,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 1299.1330781951547,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 48.394988756626844,
+     "damping": -1,
+     "mass": "180"
+    },
+    "t": 2
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 48.394988756626844,
+     "damping": 22,
+     "mass": 1
+    },
+    "dampingRatio": 1.5812206904852557,
+    "sample": 0.9919530794342952,
+    "settleTime": 3208,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.9032,
+      "dampingFraction": 1.5812
+     },
+     "compose": {
+      "dampingRatio": 1.5812,
+      "stiffness": 48.395
+     },
+     "web": {
+      "stiffness": 48.394988756626844,
+      "damping": 22,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": 1001.9884486682713,
+     "damping": 422.7170548401773,
+     "mass": []
+    },
+    "t": {
+     "$f64": "Infinity"
+    }
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 1001.9884486682713,
+     "damping": 422.7170548401773,
+     "mass": 1
+    },
+    "dampingRatio": 6.677108248787498,
+    "sample": 1,
+    "settleTime": 3266,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.1985,
+      "dampingFraction": 6.6771
+     },
+     "compose": {
+      "dampingRatio": 6.6771,
+      "stiffness": 1001.9884
+     },
+     "web": {
+      "stiffness": 1001.9884486682713,
+      "damping": 422.7170548401773,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": {},
+     "damping": 1585.2102329954505,
+     "mass": 6.631932687014341
+    },
+    "t": {
+     "$undefined": true
+    }
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 1585.2102329954505,
+     "mass": 6.631932687014341
+    },
+    "dampingRatio": 22.940377707815337,
+    "sample": 0,
+    "settleTime": 5000,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 1.206,
+      "dampingFraction": 22.9404
+     },
+     "compose": {
+      "dampingRatio": 22.9404,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 1585.2102329954505,
+      "mass": 6.631932687014341
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": {
+      "$f64": "Infinity"
+     },
+     "damping": {
+      "$f64": "Infinity"
+     },
+     "mass": {}
+    },
+    "t": {
+     "$f64": "Infinity"
+    }
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 22,
+     "mass": 1
+    },
+    "dampingRatio": 0.8198915917499229,
+    "sample": {
+     "$f64": "NaN"
+    },
+    "settleTime": 787,
+    "peakOvershoot": 0.01112004671167495,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.4683,
+      "dampingFraction": 0.8199
+     },
+     "compose": {
+      "dampingRatio": 0.8199,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 22,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "damping": null,
+     "mass": 1.7589759198017418
+    },
+    "t": {
+     "$f64": "NaN"
+    }
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 22,
+     "mass": 1.7589759198017418
+    },
+    "dampingRatio": 0.6181964198046371,
+    "sample": 0,
+    "settleTime": 1172,
+    "peakOvershoot": 0.08451570384242574,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.6211,
+      "dampingFraction": 0.6182
+     },
+     "compose": {
+      "dampingRatio": 0.6182,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 22,
+      "mass": 1.7589759198017418
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": -1,
+     "damping": 1210.0403388030827,
+     "mass": {
+      "$f64": "NaN"
+     }
+    },
+    "t": {
+     "$f64": "NaN"
+    }
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 1210.0403388030827,
+     "mass": 1
+    },
+    "dampingRatio": 45.095540884676154,
+    "sample": 0,
+    "settleTime": 5000,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.4683,
+      "dampingFraction": 45.0955
+     },
+     "compose": {
+      "dampingRatio": 45.0955,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 1210.0403388030827,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": -1,
+     "damping": {},
+     "mass": {
+      "$undefined": true
+     }
+    },
+    "t": 0
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 22,
+     "mass": 1
+    },
+    "dampingRatio": 0.8198915917499229,
+    "sample": 0,
+    "settleTime": 787,
+    "peakOvershoot": 0.01112004671167495,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.4683,
+      "dampingFraction": 0.8199
+     },
+     "compose": {
+      "dampingRatio": 0.8199,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 22,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "stiffness": "",
+     "damping": 1434.9453719332814
+    },
+    "t": {
+     "$f64": "Infinity"
+    }
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 1434.9453719332814,
+     "mass": 1
+    },
+    "dampingRatio": 53.4772565940256,
+    "sample": 1,
+    "settleTime": 5000,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 0.4683,
+      "dampingFraction": 53.4773
+     },
+     "compose": {
+      "dampingRatio": 53.4773,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 1434.9453719332814,
+      "mass": 1
+     }
+    }
+   }
+  },
+  {
+   "input": {
+    "spring": {
+     "damping": 219.05538719147444,
+     "mass": 9.19104325817898
+    },
+    "t": null
+   },
+   "output": {
+    "normalised": {
+     "stiffness": 180,
+     "damping": 219.05538719147444,
+     "mass": 9.19104325817898
+    },
+    "dampingRatio": 2.6928073552811185,
+    "sample": 0,
+    "settleTime": 5000,
+    "peakOvershoot": 0,
+    "toPlatform": {
+     "swiftUI": {
+      "response": 1.4198,
+      "dampingFraction": 2.6928
+     },
+     "compose": {
+      "dampingRatio": 2.6928,
+      "stiffness": 180
+     },
+     "web": {
+      "stiffness": 180,
+      "damping": 219.05538719147444,
+      "mass": 9.19104325817898
+     }
+    }
+   }
+  }
+ ]
+}

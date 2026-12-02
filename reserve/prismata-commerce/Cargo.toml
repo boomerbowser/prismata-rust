@@ -1,0 +1,10 @@
+[package]
+name = "prismata-commerce"
+version = "0.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Reserved for Prismata Rust: the commerce components. Not usable yet; see the repository."
+repository = "https://github.com/boomerbowser/prismata-rust"
+readme = "README.md"
+keywords = ["prismata", "design-system", "ui"]
+categories = ["gui"]

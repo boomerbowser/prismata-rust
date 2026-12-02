@@ -1,0 +1,318 @@
+# Disposition of core's catalogue for Prismata Rust.
+# One line per catalogue entry:
+#   id | Type | crate | disposition | compact (touch) | regular (pointer, keyboard) | room (television) | native APIs and delegation
+# disposition: build | re-expressed | delegated | not-applicable
+# "=" in a form cell means "as regular". "-" means the form is not offered.
+# tools/build-disposition.mjs checks this file against core's catalogue and writes docs/disposition.md.
+
+# 01 layout
+app-shell|AppShell|ui|build|Dock at the bottom, one stack per destination, content edge to edge under the system bars|Sidebar, title-bar toolbar, content, optional inspector|Top destination row over a focus region|Safe-area insets; window chrome; window activation
+container|Container|ui|build|Compact gutter token|Base and wide gutter tokens, capped at the container maximum|Inside the overscan-safe area|-
+grid|Grid|ui|build|Columns collapse by size class|Explicit tracks|Focus moves by row and column|-
+simple-grid|SimpleGrid|ui|build|Fewer columns, from the minimum cell width|Columns from the minimum cell width|Focus grid|-
+stack|Stack|ui|build|=|Vertical flow at the spacing scale|=|-
+group|Group|ui|build|Wraps|Horizontal flow, wraps|=|-
+divider|Divider|ui|build|Inset to align with row text|Full width|=|Snapped to one device pixel
+aspect-ratio|AspectRatio|ui|build|=|Holds a ratio|=|-
+scroll-area|ScrollArea|ui|build|Platform inertia and over-scroll, edge fade, scroll-to-top from the status bar|Prismata scrollbar by surface, stable gutter, wheel and touchpad|Scrolls to keep focus inside the safe area|System scroll physics; status-bar tap
+center|Center|ui|build|=|Centres its child|=|-
+space|Space|ui|build|=|A gap from the spacing scale|=|-
+app-bar|AppBar|ui|build|Large title that collapses into the bar on scroll; back at the leading edge|Merges into the window's title bar|Title only; actions move to the options key|Window chrome; back gesture
+masonry|Masonry|ui|build|Two columns|Columns by width|Rows with remembered focus|-
+overflow-list|OverflowList|ui|build|Overflow becomes an action sheet|Overflow becomes a menu|-|-
+
+# 02 navigation
+anchor|Anchor|ui|re-expressed|In-app destination or the system opener; long press previews|Link with a status hint; context menu to copy or open|Focusable link|System URL opener; link preview
+nav-link|NavLink|ui|re-expressed|Row that pushes onto the stack|A pill destination with icon, label and current-location dot; current by label weight|Focusable destination|-
+nav-rail|NavRail|ui|build|Not shown: the dock takes its place|A leading Frost panel of destinations: icons at medium width, expanded to a sidebar when there is room|-|-
+dock|Dock|ui|build|Floating Resin dock above the home indicator|Dock or toolbar cluster|Top row|Safe-area insets
+breadcrumbs|Breadcrumbs|ui|build|Collapses to a back control titled with the parent|Full trail; middle crumbs collapse to a menu|Not shown: Back is the remote's|Back gesture
+tabs|Tabs|ui|build|Segments at the top; panels swipe|Segments; arrow keys move, pill travels|Row; moving down enters the panel|-
+pagination|Pagination|ui|build|Becomes load-more on scroll, or previous and next|Numbered pages|Previous and next|-
+stepper|Stepper|ui|build|One step per screen with a progress header|Horizontal or vertical steps|One step per screen|-
+burger|Burger|ui|build|Opens the drawer|Toggles the sidebar|-|-
+command-palette|CommandPalette|ui|build|Pull-down search sheet over the current screen|Floating panel on the platform's shortcut; lists every registered shortcut|Search screen with the system keyboard or voice|Global shortcut; system text entry
+tree-view|TreeView|ui|build|Drill-in: a branch pushes a screen|Outline with disclosure, arrow keys, type-ahead, drag to reorder|Outline moved by direction keys|-
+affix|Affix|ui|build|Pins inside the safe area and above the keyboard|Pins once its container scrolls past a threshold|-|Safe-area and keyboard insets
+bottom-navigation|BottomNavigation|ui|build|A Resin plane of destinations with Haze label fills, above the home indicator|Not shown: the rail takes its place|-|Safe-area insets
+navigation-menu|NavigationMenu|ui|build|Each item pushes a screen holding its panel's content|A horizontal row of items whose rich panels open beneath them|Top row; an item's panel opens on Select|-
+table-of-contents|TableOfContents|ui|build|A sheet opened from the app bar|Trailing column that follows scroll|-|-
+menubar|Menubar|ui|build|Not shown; its commands stay in the command palette|In-window bar on Windows and Linux; the system menu bar on macOS|-|macOS global menu; iPad keyboard menu
+submenu|Submenu|ui|build|Pushes within the sheet|Flyout with a safe hover triangle|Pushes within the list|-
+
+# 03 actions
+button|Button|ui|build|Touch-up inside; sliding off cancels|Click, Space, Enter; optional shortcut|Select; focus rises|Haptic on press
+icon-button|IconButton|ui|build|Target padded to the minimum|Tooltip names it|Label shown beside the focused icon|-
+button-group|ButtonGroup|ui|build|Stacks vertically when it would not fit|One shared surface|=|-
+split-button|SplitButton|ui|build|Long press or the trailing part opens an action sheet|Trailing part opens a menu|Holding Select opens the list|-
+floating-action|FloatingAction|ui|build|Above the dock, inside the safe area, clear of the keyboard|Rarely used; bottom trailing of its pane|-|Safe-area and keyboard insets
+copy-button|CopyButton|ui|build|=|Writes to the system clipboard, then confirms|-|System clipboard
+close-button|CloseButton|ui|build|=|Also Escape|Not shown: Back closes|-
+action-bar|ActionBar|ui|build|Bar above the dock or keyboard while items are selected|Bar at the pane's edge|Options list|-
+speed-dial|SpeedDial|ui|build|Fans upward from the floating action|Hover or click opens|-|-
+
+# 04 inputs
+text-input|TextInput|ui|build|Software keyboard of the declared kind; scrolls clear of the keyboard|Platform editing keys and context menu|Select opens the system text entry|Input method; autofill; spell check
+textarea|Textarea|ui|build|Grows with content to a limit|Resizable by a handle|Select opens the system text entry|Input method; dictation
+number-input|NumberInput|ui|build|Numeric keyboard; steppers at the trailing edge|Arrow keys and wheel step|Stepper on left and right|Locale number format
+password-input|PasswordInput|ui|build|Offers saved and strong passwords|Reveal toggle; no clipboard history|Select opens secure text entry|Password autofill; secure entry
+search-input|SearchInput|ui|build|Search key on the keyboard; cancel beside the field; recent searches beneath|Platform find shortcut focuses it|System keyboard or voice|Voice entry where offered
+select|Select|ui|build|The system's picker for a short plain list; otherwise a sheet of rows|The system's pop-up for a short plain list; otherwise a menu at the trigger|Full-height focus list|-
+combobox|Combobox|ui|build|Full sheet with a search field|Filtered list under the field|Search screen|Input method
+multi-select|MultiSelect|ui|build|Sheet with toggling rows and Done|List with chips in the field|Focus list with toggles|-
+checkbox|Checkbox|ui|build|The whole row is the target|Space toggles|Select toggles|Haptic on change
+checkbox-group|CheckboxGroup|ui|build|Inset grouped rows|A labelled group; arrow keys move between boxes|=|-
+radio|Radio|ui|build|The whole row is the target|Arrow keys move and select|Select chooses|Haptic on change
+radio-group|RadioGroup|ui|build|Inset grouped rows|A labelled group; arrow keys move and select|=|-
+switch|Switch|ui|build|Tap or drag the thumb|Space toggles|Select toggles|Haptic on change
+slider|Slider|ui|build|Drag anywhere on the track; value label lifts above the thumb|Arrow keys step, Page keys jump|Left and right step, accelerating when held|Haptic at steps and ends
+range-slider|RangeSlider|ui|build|Two thumbs with separate targets|Tab moves between thumbs|One thumb at a time|Haptic at steps and ends
+segmented-control|SegmentedControl|ui|build|Tap or drag the pill|Arrow keys|Left and right|Haptic on change
+rating|Rating|ui|build|Tap or slide|Arrow keys|Left and right|Haptic per step
+pin-input|PinInput|ui|build|One-time-code offer from the system; numeric keyboard|Paste fills every cell|On-screen digits|One-time-code autofill
+tags-input|TagsInput|ui|build|Return adds; backspace removes|Comma or Enter adds|-|Input method
+chip|Chip|ui|build|=|Resin tag; removable chips take Delete|=|-
+color-input|ColorInput|ui|build|Sheet with area, sliders and swatches|Popover; eyedropper where the system has one|Swatch grid|System colour sampler
+date-input|DateInput|ui|build|Segments with a numeric keyboard, or the wheel form|Segmented field; arrows step each segment|Focus columns|Locale calendar and order
+date-picker|DatePicker|ui|build|Sheet with a month that pages by swipe|Popover calendar; arrows move by day and week|Focus grid of days|Locale calendar and first weekday
+date-range-picker|DateRangePicker|ui|build|Full sheet, months scrolling vertically|Two months side by side|Two steps: start, then end|Locale calendar
+time-input|TimeInput|ui|build|Wheel columns|Segmented field|Focus columns|12 or 24 hours from the system
+file-input|FileInput|ui|build|Opens the document or photo picker|Opens the file dialog; accepts a drop|-|System pickers
+dropzone|Dropzone|ui|build|A button that opens the picker; accepts a drop from another app on a tablet|Drop target for files from the desktop|-|Drag and drop; system pickers
+form-field|FormField|ui|build|Label above; error beneath and scrolled into view|Label above or beside|=|-
+fieldset|Fieldset|ui|build|Inset grouped section with a header|Titled group|=|-
+transfer|Transfer|ui|build|Two steps: choose, then review|Two lists with move controls and drag between them|-|-
+cascader|Cascader|ui|build|Drill-in sheet|Columns in a popover|Drill-in list|-
+mentions|Mentions|ui|build|Suggestions in a bar above the keyboard|Suggestions at the caret|-|Input method
+rich-text-surface|RichTextSurface|editor|build|Formatting in a keyboard accessory bar; selection uses the system edit menu|Toolbar, shortcuts and the slash menu|-|Input method; system edit menu
+helper-text|HelperText|ui|build|=|Beneath the field, related to it in the tree|=|-
+autocomplete|Autocomplete|ui|build|Suggestions above the keyboard|List under the field|Search screen|Input method
+native-select|NativeSelect|ui|delegated|The system's own picker|The system's pop-up menu where it has one|The system's list|System picker controls
+date-time-picker|DateTimePicker|ui|build|Sheet: calendar, then wheels|Popover with both|Two steps|Locale calendar and clock
+month-picker|MonthPicker|ui|build|Wheel or grid in a sheet|Grid in a popover|Focus grid|Locale calendar
+year-picker|YearPicker|ui|build|Wheel in a sheet|Grid in a popover|Focus grid|Locale calendar
+digital-clock|DigitalClock|ui|build|=|A list of selectable times at a fixed interval|Focus list|12 or 24 hours from the system
+angle-slider|AngleSlider|ui|build|Drag around the dial|Arrow keys step|-|Haptic at detents
+knob|Knob|ui|build|Vertical drag, fine with a second finger|Wheel and arrow keys|Left and right|Haptic at detents
+mask-input|MaskInput|ui|build|Keyboard chosen from the mask|Typing fills the mask; paste is reformatted|-|Input method
+json-input|JsonInput|ui|build|Monospace editor with a validation bar|Editor with formatting on a shortcut|-|-
+color-area|ColorArea|ui|build|Drag; a loupe above the finger|Arrow keys in two axes|-|-
+color-slider|ColorSlider|ui|build|=|As slider|Left and right|-
+color-wheel|ColorWheel|ui|build|Drag around the ring|Arrow keys step|-|-
+color-swatch|ColorSwatch|ui|build|=|A named colour, never hue alone|=|-
+color-swatch-picker|ColorSwatchPicker|ui|build|Grid of swatches|Arrow keys in two axes|Focus grid|-
+token-field|TokenField|ui|build|As tags-input, with suggestions above the keyboard|Tokens edit in place|-|Input method
+upload|Upload|ui|build|Picker, then rows with progress; continues in the background where the system allows|File dialog or drop; progress rows|-|System pickers; background transfer
+upload-zone|UploadZone|ui|build|A button with the accepted kinds stated|Large drop target|-|Drag and drop
+
+# 05 data display
+card|Card|ui|build|Full-width in a list; the whole card is the target when it has one action|Hover light on fine pointers|Focusable; rises on focus|-
+table|Table|ui|build|Rows become stacked records|Columns, sticky header, horizontal scroll contained|Rows focus as a unit|-
+data-table|DataTable|ui|build|Stacked records; sort and filter in a sheet; selection by long press|Sort, resize and reorder columns; grid keyboard model; context menu; multi-select|Rows focus as a unit; sort from the options key|Drag and drop of rows out of the window
+list|List|ui|build|Inset sections, swipe actions, pull to refresh, edit mode|Selection with modifiers, context menu, keyboard|One focused row|Haptics; drag and drop
+description-list|DescriptionList|ui|build|Term above value|Two columns|=|-
+avatar|Avatar|ui|build|=|Circular; initials when no image|=|System image decoders
+avatar-group|AvatarGroup|ui|build|=|Overlapping, with an overflow count|=|-
+badge|Badge|ui|build|=|Count or dot|=|-
+status-badge|StatusBadge|ui|build|=|Status pair with symbol and words|=|-
+indicator|Indicator|ui|build|=|A small circular Haze mark on a control, carrying its state; the state is named in the tree|=|-
+image|Image|ui|build|Pinch to zoom where enabled|Reserved layout box; arrives with media-in|=|System image decoders
+timeline|Timeline|ui|build|Single column|Alternating or single column|Focus by item|-
+accordion|Accordion|ui|build|Full-width rows|Arrow keys between headers|Select toggles|-
+collapse|Collapse|ui|build|=|A region that opens and closes|=|-
+spoiler|Spoiler|ui|build|=|Show more, show less|=|-
+carousel|Carousel|ui|build|Finger-driven paging with a page control|Previous and next, arrow keys, touchpad swipe|One item per focus move|Haptic on page settle
+statistic|Statistic|ui|build|=|A figure with its label|=|Locale number format
+code|Code|ui|build|=|Inline or block monospace, with an optional copy action|=|-
+kbd|Kbd|ui|build|Not shown where there is no hardware keyboard|Shows the platform's own key names and symbols|Shows remote key glyphs|Platform key names
+theme-icon|ThemeIcon|ui|build|=|An icon on a tinted ground|=|-
+authored-bubble|AuthoredBubble|ui|build|Long press opens reactions and the menu|Hover shows actions; context menu|Focusable|-
+caption|Caption|ui|build|=|Descriptive text below or over media|=|-
+calendar|Calendar|ui|build|Months scroll vertically; a day opens a sheet|Month grid; arrows move by day and week|Focus grid|Locale calendar
+data-view|DataView|ui|build|List layout only, switching to grid at medium|List and grid with a switch|Grid|-
+image-list|ImageList|ui|build|Two or three columns; opens the lightbox|Columns by width|Focus grid|-
+organization-chart|OrganizationChart|ui|build|Pan and pinch; a node opens a sheet|Pan, zoom, arrow keys along the tree|Direction keys along the tree|-
+rolling-number|RollingNumber|ui|build|=|Digits roll to a new value|=|Locale digits
+image-compare|ImageCompare|ui|build|Drag the divider|Drag, or arrow keys|Left and right|-
+marquee|Marquee|ui|build|Scrolls continuously; pauses while touched; removed under reduced motion|Scrolls continuously; pauses on hover and focus; removed under reduced motion|Scrolls continuously; pauses while focused|-
+overlay-badge|OverlayBadge|ui|build|=|A badge anchored to a corner of its host|=|-
+navigation-tree|NavigationTree|ui|build|Drill-in|Sidebar outline|Outline|-
+resizable-table|ResizableTable|ui|build|Columns fit the width; no resize handles|Drag column edges; double-click fits content|-|-
+stat-card|StatCard|ui|build|Full width, or two across|Grid cell|Focusable|-
+kpi-tile|KpiTile|ui|build|Two across|Grid cell|Focusable|-
+trend-indicator|TrendIndicator|ui|build|=|Direction by arrow and words, not colour alone|=|-
+delta-badge|DeltaBadge|ui|build|=|Signed change with its symbol|=|Locale number format
+
+# 06 feedback
+alert|Alert|ui|build|Full-width inline|Inline; dismissible|=|-
+toast|Toast|ui|build|Rises above the dock, inside the safe area; swipe to dismiss|Bottom or top corner; pauses while hovered or focused|Top, inside the safe area|Haptic by status; announced politely
+notification|Notification|ui|build|In-app row; mirrors to a system notification when the app is in the background, if the product opts in|As compact|In-app only|System notifications
+progress|Progress|ui|build|=|Determinate bar, or the travelling indicator while pending|=|App-icon progress on desktop
+ring-progress|RingProgress|ui|build|=|Determinate ring, or the turning arc while pending|=|-
+loader|Loader|ui|build|=|A continuous indicator bound to pending work|=|-
+skeleton|Skeleton|ui|build|=|Haze placeholders that resolve to content|=|-
+loading-overlay|LoadingOverlay|ui|build|=|A Resin and Haze card over a busy region; the region is marked busy|=|-
+empty-state|EmptyState|ui|build|Centred in the scroll view|Centred in the pane|Centred, action focused|-
+result|Result|ui|build|Full screen with one primary action|Centred in the pane|Centred|Haptic by status
+popconfirm|Popconfirm|ui|build|Action sheet with the consequence stated|Popover at the trigger|Dialog|Haptic: the attention cue
+tour|Tour|ui|build|Coach marks with a sheet for the text|Popover anchored to each target|Full-screen steps|-
+semi-circle-progress|SemiCircleProgress|ui|build|=|A half ring|=|-
+meter-group|MeterGroup|ui|build|=|Several proportions on one bar, with a legend|=|-
+banner|Banner|ui|build|Under the app bar, full width|Under the title bar|Top, inside the safe area|-
+
+# 07 overlays
+dialog|Dialog|ui|build|Alerts centred; anything with fields becomes a sheet|Centred Haze over Mirage|Centred; safest action focused|Back gesture
+drawer|Drawer|ui|build|From the leading edge by swipe, or from the bottom as a sheet|Side sheet, modal or docked|Trailing focus panel|Edge gestures
+menu|Menu|ui|build|Action sheet, or a menu at the control for short lists|Menu at the trigger; may leave the window|Focus list|System backdrop for out-of-window menus
+context-menu|ContextMenu|ui|build|Long press: the item lifts as a preview with its menu|Secondary click and the context-menu key|Holding Select|Haptic on open
+popover|Popover|ui|build|Becomes a sheet at compact width|Anchored, with an arrow; may leave the window|Dialog|-
+hover-card|HoverCard|ui|build|Long press previews|Hover with a delay; focus also opens|Focus dwell|-
+tooltip|Tooltip|ui|build|Long press on icon-only actions|Hover with a delay; focus; Escape dismisses|Focus dwell|-
+scrim|Scrim|ui|build|=|Mirage behind a modal|=|-
+portal|Portal|ui|re-expressed|The window's overlay layer|The overlay layer, or a separate window|The overlay layer|Child windows on desktop
+floating-window|FloatingWindow|ui|build|Becomes a sheet|A draggable, resizable panel that stays inside the window; a product may promote it to a system utility window|-|System windows
+overlay-arrow|OverlayArrow|ui|build|=|The pointer on a popover, flipped by collision|-|-
+
+# 08 typography
+title|Title|ui|build|=|Type step title; heading level set separately|=|Text scaling
+text|Text|ui|build|=|Body type|=|Text scaling
+blockquote|Blockquote|ui|build|=|Quoted text with attribution|=|-
+mark|Mark|ui|build|=|Highlighted run|=|-
+prose|Prose|ui|build|Full width with gutters|Capped at the reading measure|Capped, larger leading|Text scaling
+highlight|Highlight|ui|build|=|Marks matches of a query|=|-
+number-formatter|NumberFormatter|ui|build|=|Numbers, currency and units by locale|=|Locale formats
+display|Display|ui|build|Smaller end of the display range|Larger end of the range|=|Text scaling
+heading|Heading|ui|build|=|Type step heading|=|Text scaling
+lead|Lead|ui|build|=|Introductory paragraph|=|-
+prose-list|ProseList|ui|build|=|Ordered and unordered lists in prose|=|-
+code-block|CodeBlock|ui|build|Horizontal scroll contained; copy button|Line numbers, copy, wrap toggle|-|System clipboard
+truncate|Truncate|ui|build|Long press shows the whole text|Tooltip shows the whole text|Focus dwell shows it|-
+cite|Cite|ui|build|=|A citation|=|-
+abbreviation|Abbreviation|ui|build|Tap shows the expansion|Hover shows the expansion|-|-
+text-balance|TextBalance|ui|build|=|Balances line lengths in headings|=|-
+gradient-text|GradientText|ui|build|=|Text filled with a palette gradient|=|-
+
+# 09 utility
+visually-hidden|VisuallyHidden|ui|re-expressed|=|An accessibility-tree node with no paint|=|Accessibility tree
+skip-link|SkipLink|ui|re-expressed|Not needed: landmarks and the rotor reach content|A landmark jump on the platform's shortcut|Not needed|Accessibility landmarks
+focus-trap|FocusTrap|ui|build|=|A focus scope that contains and restores|=|-
+transition|Transition|ui|build|=|Presence bound to a recipe|=|-
+direction-provider|DirectionProvider|ui|build|=|Sets left-to-right or right-to-left for a subtree; defaults to the system's|=|System locale
+theme-provider|Themed|ui|build|=|The theme scope|=|System settings
+reduced-effects|ReducedEffects|ui|build|=|Pins the effects axis for a subtree|=|System transparency setting
+resizable|Resizable|ui|build|Not offered: panes are fixed or full-screen|Drag a divider; arrow keys resize; double-click resets|-|Resize cursors
+watermark|Watermark|ui|build|=|A repeating mark layered over content, absent from the tree|=|-
+qr-code|QrCode|ui|build|Raises screen brightness while shown full-screen, if the product asks|Renders a code|Renders a code for a phone to scan|Screen brightness
+click-away|ClickAway|ui|re-expressed|Tap outside, and Back|Click outside, and Escape|Back|Back gesture
+animate-on-scroll|AnimateOnScroll|ui|re-expressed|=|Arrival when first scrolled into view, once|Arrival when first focused into view|-
+no-ssr|-|-|not-applicable|There is no server render in a native application|||
+global-styles|-|-|not-applicable|There is no global stylesheet; the theme scope carries every value|||
+terminal|-|-|not-applicable|Not applicable on every platform, by core's catalogue|||
+border-beam|-|-|not-applicable|Not applicable on every platform, by core's catalogue|||
+pressable|Pressable|ui|build|Touch-up inside, slide-off cancels, long press|Click and keyboard activation|Select|Haptics
+focusable|Focusable|ui|build|=|Joins the focus order and shows the ring by modality|Joins directional focus|-
+drag-handle|DragHandle|ui|build|Long press, then drag; a keyboard-free alternative in the row's menu|Grab cursor; keyboard move with arrows|Move mode from the options key|Haptic on pickup and drop
+drop-indicator|DropIndicator|ui|build|=|Shows where a dragged item will land|-|-
+virtualizer|Virtualizer|ui|build|=|Windowed rows that keep the focused one|=|-
+shared-element-transition|SharedElement|ui|build|Finger-driven where the transition is|One element carried between two views|=|-
+toolbar|Toolbar|ui|build|Bar above the keyboard or the dock; overflow to an action sheet|In the title bar; arrow keys between items; customisable where the platform expects it|Options list|Window chrome
+router-provider|-|-|not-applicable|Navigation is the view stack and the Navigation model; there is no URL router|||
+ssr-provider|-|-|not-applicable|There is no server render in a native application|||
+
+# 10 charts
+chart-surface|ChartSurface|charts|build|Touch and hold shows the value; pinch zooms where enabled|Hover shows the value; keyboard steps through marks|Direction keys step through marks|Haptic on crossing a mark
+bar-chart|BarChart|charts|build|Horizontal bars when labels are long|Vertical or horizontal bars|=|-
+line-chart|LineChart|charts|build|Scrub with a finger|Hover crosshair|Step through points|-
+area-chart|AreaChart|charts|build|=|As line chart|=|-
+pie-chart|PieChart|charts|build|Tap a segment|Hover or arrow keys choose a segment|Step through segments|-
+donut-chart|DonutChart|charts|build|=|As pie chart, with a centre figure|=|-
+scatter-chart|ScatterChart|charts|build|Pinch zooms; tap chooses the nearest point|Hover the nearest point; drag to zoom|Step through points|-
+radar-chart|RadarChart|charts|build|=|Axes labelled outside the web|=|-
+spark-line|SparkLine|charts|build|=|An inline trend with a text summary|=|-
+gauge|Gauge|charts|build|=|A value on an arc with its figure|=|-
+heatmap|Heatmap|charts|build|Horizontal scroll contained; tap a cell|Hover a cell; arrow keys in two axes|Focus grid|-
+funnel-chart|FunnelChart|charts|build|Vertical stages|Horizontal or vertical stages|=|-
+chart-legend|ChartLegend|charts|build|Beneath the chart; tap toggles a series|Beside or beneath; click toggles|Focusable entries|-
+chart-tooltip|ChartTooltip|charts|build|A fixed read-out above the chart, clear of the finger|At the pointer|A fixed read-out|-
+calendar-heatmap|CalendarHeatmap|charts|build|Scrolls by month|A year across|Focus grid|Locale calendar
+treemap|Treemap|charts|build|Tap drills in|Hover names a tile; click drills in|Focus tiles|-
+sankey|Sankey|charts|build|Horizontal scroll contained; tap a flow|Hover a flow|Step through flows|-
+candlestick-chart|CandlestickChart|charts|build|Scrub and pinch|Crosshair and drag to zoom|Step through periods|-
+waterfall-chart|WaterfallChart|charts|build|=|Running total by step|=|-
+bullet-chart|BulletChart|charts|build|=|Measure against target and ranges|=|-
+box-plot|BoxPlot|charts|build|=|Distribution with its five figures in the tree|=|-
+histogram|Histogram|charts|build|=|Binned counts|=|-
+geo-map|GeoMap|charts|build|Pan and pinch|Pan, wheel zoom, keyboard pan|Step through regions|-
+network-graph|NetworkGraph|charts|build|Pan and pinch; tap a node|Drag nodes; hover highlights neighbours|Step through nodes|-
+
+# 11 media
+video-player|VideoPlayer|media|build|Controls appear on tap; double tap seeks; swipe down leaves full screen; rotates to landscape|Controls on hover; platform media keys; full screen|Transport on the remote; scrub with left and right|System decoders; picture in picture; lock-screen transport
+audio-player|AudioPlayer|media|build|Mini-player above the dock that expands|Bar at the window's foot|Full-screen with artwork|System decoders; lock-screen transport; media keys
+media-controls|MediaControls|media|build|=|Resin transport over the media, hidden after a pause in input while playing|Shown while a key was recently pressed|Media keys and remote commands
+gallery|Gallery|media|build|Grid; tap opens the lightbox with a shared element|Grid with keyboard selection|Focus grid|System image decoders
+lightbox|Lightbox|media|build|Swipe between items, pinch to zoom, swipe down to dismiss|Arrow keys, wheel zoom, Escape|Left and right; Back closes|Share
+
+# 12 commerce
+price|Price|commerce|build|=|An amount in the buyer's locale|=|Locale currency format
+price-range|PriceRange|commerce|build|=|Two amounts as a range|=|Locale currency format
+discount-badge|DiscountBadge|commerce|build|=|A reduction stated in words and figures|=|-
+quantity-stepper|QuantityStepper|commerce|build|Large minus and plus targets|Arrow keys and typing|Left and right|Haptic per step
+variant-selector|VariantSelector|commerce|build|=|Chips that wrap; unavailable ones stay visible and say so|Focus row|-
+stock-indicator|StockIndicator|commerce|build|=|Availability in words with its status|=|-
+product-card|ProductCard|commerce|build|Two across; long press previews|Grid cell with hover actions|Focusable poster|-
+product-gallery|ProductGallery|commerce|build|Swipe between images, pinch to zoom|Thumbnails beside the main image; hover zoom|One image per focus move|-
+cart-item|CartItem|commerce|build|Swipe to remove; stepper inline|Row with stepper and remove|Row with an options list|Haptic on remove
+cart-summary|CartSummary|commerce|build|Pinned above the dock with the total|Trailing column|Trailing panel|-
+coupon-input|CouponInput|commerce|build|=|A field with apply, and the result in words|-|-
+checkout-steps|CheckoutSteps|commerce|build|One step per screen|Steps across the top|One step per screen|-
+payment-method|PaymentMethod|commerce|build|The device wallet first, then other methods; never collects card data itself|Methods as radio rows|A code to finish on a phone|Device wallet sheet
+address-form|AddressForm|commerce|build|The system offers saved addresses|Fields ordered by the country's format|-|Address autofill
+order-summary|OrderSummary|commerce|build|Collapsed to a total that expands|Trailing column|Panel|-
+shipping-selector|ShippingSelector|commerce|build|=|Radio rows with price and estimate|=|-
+delivery-estimate|DeliveryEstimate|commerce|build|=|A date range in the buyer's locale|=|Locale date format
+wishlist-button|WishlistButton|commerce|build|=|A toggle, announced as pressed or not|=|Haptic on change
+review|Review|commerce|build|=|A rating, its author, date and text|=|-
+rating-summary|RatingSummary|commerce|build|=|Average and distribution, with figures|=|-
+filter-panel|FilterPanel|commerce|build|A sheet with an apply button showing the result count|Leading column that filters as it changes|Options panel|-
+sort-select|SortSelect|commerce|build|Action sheet|Menu|Focus list|-
+compare-table|CompareTable|commerce|build|Two products at a time, swiped between|Columns with a sticky first column|-|-
+recently-viewed|RecentlyViewed|commerce|build|=|Horizontal row|Focus shelf|-
+
+# 13 screens
+screen|Screen|blocks|build|A stack entry with an app bar, safe areas and the keyboard handled|A pane or a window|A focus region inside the overscan-safe area|Safe-area insets; back gesture
+page-header|PageHeader|blocks|build|Large collapsing title|Title, breadcrumb and actions in the title bar|Title only|Window chrome
+view-stack|ViewStack|blocks|build|Push and pop, pulled back from the edge|Push and pop inside a pane, with back in the toolbar|Push and pop on Select and Back|Back gesture; predictive back
+master-detail|MasterDetail|blocks|build|List pushes detail|Two columns|List, then detail|-
+split-view|SplitView|blocks|build|One region at a time|Two resizable regions; a fold is a divider|-|Fold posture
+command-bar|CommandBar|blocks|build|Toolbar above the dock|Toolbar in the title bar|Options list|Window chrome
+status-bar|StatusBar|blocks|build|A Stone line above the dock, only while there is status to report|A Stone bar at the foot of the view|-|-
+workspace|Workspace|blocks|build|One document at a time, switched from a sheet|Tabs in the title bar, panes, inspector|-|Multiple windows
+focus-mode|FocusMode|blocks|build|Hides the dock and bars; tap restores|Full screen, chrome hidden until the pointer moves|-|System full screen
+empty-screen|EmptyScreen|blocks|build|=|An empty state filling a screen|=|-
+error-screen|ErrorScreen|blocks|build|=|What failed, in words, with a way forward|=|-
+loading-screen|LoadingScreen|blocks|build|=|Skeletons of the coming layout|=|-
+offline-screen|OfflineScreen|blocks|build|=|Says the device is offline and what still works|=|System reachability
+not-found-screen|NotFoundScreen|blocks|build|=|Says the destination no longer exists, with a way back|=|-
+permission-screen|PermissionScreen|blocks|build|Explains before the system asks; links to system settings when refused|As compact|As compact|System permission prompts and settings
+
+# 14 blocks
+dashboard-shell|DashboardShell|blocks|build|Dock and stacked cards|Sidebar, toolbar and a grid of panels|Top row and focus grid|-
+metrics-row|MetricsRow|blocks|build|Two across, or a swiped row|A row of tiles|Focus row|-
+analytics-panel|AnalyticsPanel|blocks|build|Chart with its range in a segmented control|Chart with toolbar and legend|Chart with a range row|-
+data-table-block|DataTableBlock|blocks|build|Search, filter sheet and stacked records|Toolbar, table, pagination and bulk actions|-|-
+crud-form-block|CrudFormBlock|blocks|build|Full-screen sheet with Cancel and Save in the bar|Dialog or pane with a footer|-|-
+settings-block|SettingsBlock|blocks|build|Grouped inset list that pushes detail|A settings window with a sidebar|Two columns of focus rows|-
+auth-block|AuthBlock|blocks|build|System credentials first, then fields|Centred card|A code to sign in on a phone|Credentials; biometrics
+profile-block|ProfileBlock|blocks|build|Header that collapses over a list|Two columns|-|-
+activity-feed|ActivityFeed|blocks|build|Pull to refresh; rows with swipe actions|Timeline in a pane|-|-
+notification-centre|NotificationCentre|blocks|build|A full screen from the bell|A popover or trailing panel|-|System notifications
+player-shell|PlayerShell|blocks|build|Mini-player that expands; queue as a sheet|Transport bar, queue in a side panel|Full-screen with a transport overlay|System transport
+playlist-block|PlaylistBlock|blocks|build|Reorder in edit mode; swipe to remove|Drag to reorder; multi-select|Focus list|-
+storefront-block|StorefrontBlock|blocks|build|Two-column grid; filters and sort in a sheet; more loads on scroll|Product grid with a filter column, sort and pagination|Focus shelves by category|-
+product-detail-block|ProductDetailBlock|blocks|build|Gallery, then details, with the buy bar pinned|Gallery beside details|Poster beside details|Device wallet
+checkout-block|CheckoutBlock|blocks|build|One step per screen, wallet first|Steps beside the order summary|A code to finish on a phone|Device wallet; address autofill
+cart-drawer|CartDrawer|blocks|build|A sheet with detents|A trailing drawer|-|-
+pricing-block|PricingBlock|blocks|build|Plans swiped between, with a page control|Plans side by side|Focus row|In-app purchase is the product's
+onboarding-block|OnboardingBlock|blocks|build|Paged, with a page control and permission primers|A window with steps|Full-screen steps|System permission prompts
+search-block|SearchBlock|blocks|build|Field in the app bar, scopes beneath, recent and suggested|Field in the toolbar with results in the content pane|Keyboard grid or voice, results as shelves|Voice entry
+editor-block|EditorBlock|blocks|build|Document with a keyboard accessory bar|Toolbar, document and outline|-|Input method; system edit menu

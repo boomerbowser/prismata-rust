@@ -1,0 +1,22 @@
+[package]
+name = "s07-motion"
+version = "0.0.0"
+description = "Spike S-07: the closed-form spring engine, held to spring.js"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[features]
+default = ["libm"]
+libm = ["s06-core/libm"]
+std-math = ["s06-core/std-math"]
+
+[dependencies]
+s06-core.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true

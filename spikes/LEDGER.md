@@ -1,0 +1,110 @@
+# Spike ledger — plan: ../docs/development-plan.md (entries in ../docs/handoff-entries.md)
+
+Progress record for the spike phase, kept so work survives a lost context. One
+line per finished step; every deviation from an entry is a `Ruling:` line with
+what it costs if wrong. This folder is not a git repository (no repository may
+be created before M-0), so this file stands in for commit history.
+
+Pre-flight: S-06 and S-07 share `prismata-core`'s spring and resolver
+interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
+
+- 2026-12-02 Ruling: spike code lives in `spikes/<entry>/` as standalone Cargo
+  workspaces, not at the root — the root becomes the library's workspace at
+  M-0/F-01, and spike code may not be carried into it — cost if wrong: none;
+  the code is throwaway by rule.
+- 2026-12-02 Ruling: no `git init` here — M-0 says a person at Meridian creates
+  the repository; this ledger replaces commits — cost if wrong: no history of
+  intermediate states.
+- 2026-12-02 S-06: vectors generated (`vectors/gen-vectors.mjs`, seed
+  0x5eed0006): 610 cases over 9 functions plus 3,600 maths cases.
+- 2026-12-02 S-06 Ruling: the ports take a `JsValue` and reproduce
+  JavaScript's coercions, so that hostile inputs can be replayed; the typed
+  API a library would expose sits on top (`Preferences`, `GeneratedPalette`)
+  — cost if wrong: the coercion layer is spike-only work; the finding asks
+  core to state which coercions are contract (X-2).
+- 2026-12-02 S-06 Ruling: comparison rule = bit-exact, except finite numbers
+  within 2 ulp count as "within tolerance" and are reported; strings and
+  quantised outputs have no tolerance — because V8's own `pow` is the
+  platform's (matches macOS libm 1,200/1,200) and so is not portable — cost if
+  wrong: a 2-ulp drift could flip a rounding boundary in a quantised output on
+  some input not in the vectors; none did in 610 cases on either backend.
+- 2026-12-02 S-06 Ruling: values that exist only in core's JavaScript are
+  carried in files marked `// lint-tokens: ported-constants`, cited by line,
+  and reported by the lint — the alternative (no port) fails F-03 — cost if
+  wrong: none for a spike; the finding asks core to publish them (X-2).
+- 2026-12-02 S-06: conformance 610/610 on `libm` (4 numbers within 2 ulp) and
+  610/610 bit for bit on std maths (`cargo test -p s06-core [--features std-math]`).
+- 2026-12-02 S-06: Clippy clean with design 09 §2's lints as errors on both
+  maths backends; `cargo fmt --check` clean; codegen formats its own output so
+  `cargo fmt` cannot make `verify-generated` stale.
+- 2026-12-02 S-06 Ruling: `lint-tokens` accepts a same-line
+  `// lint-tokens: allow(<reason>)`, counted and printed — the clean run had 4
+  non-design literals (ECMA-262's 1e21, radix 16, two CSS `rgba(` templates) —
+  cost if wrong: an allowance could hide a design value; each is printed for
+  review, as design 09 §2 counts allowances.
+- 2026-12-02 S-06: gates against planted defects — lint-tokens (float, hex
+  string, hex integer, unit string: all caught, exit 1), verify-generated
+  (one byte in tokens.rs: stale, exit 1), verify-conformance (one vector
+  output changed: 1 of 60 differ, fails); each passes again once removed.
+- 2026-12-02 S-06: `no_std` proven by building for thumbv7em-none-eabihf; MSRV
+  1.98.1 (stable minus two) builds and passes 9/9. Not in CI: no repository.
+- 2026-12-02 S-06: one palette colour changed in a copy of core → one value
+  line changed in tokens.rs and one in flat.rs, plus the provenance banner;
+  incremental rebuild 0.19 s debug, 0.70 s release; clean build of the crate
+  0.38 s (this Mac, M-series, deps cached).
+- 2026-12-02 S-07: spring vectors from `spring.js` (57 recipes × 41 times,
+  plus 60 hostile springs, incl. three exact ζ = 1 cases): conformance 117/117
+  on `libm` and on std maths.
+- 2026-12-02 S-07 Ruling: spring displacement compares within 1e-12 of the
+  travel as well as within 2 ulp — `spring.js` is ill-conditioned near ζ = 1
+  (its over-damped branch divides by `b − a`) and `selection-travel` and
+  `mark-in` have ζ = 1 + 1e-7, so a 1-ulp `exp` difference shows as up to
+  1.7e-13; cancellation in `1 − x` at small t shows as 16 ulp of a small value
+  — cost if wrong: none visible (1e-12 of a 1000 px travel is 1 nm); every use
+  of the tolerance is counted in the test output.
+- 2026-12-02 S-07: the engine's general solution draws spring.js's curve to
+  6e-14 on all 57 springs; retargeting at ten points of every recipe changes
+  position by 0 and velocity by exactly 0; 60/90/120 Hz agree bit for bit;
+  reduced motion and resume-after-300 s are at rest with no frame requested;
+  drawer-in released at 0.5/2/6 travel/s overshoots 0.38/0.40/1.26% and rests
+  in 963/937/834 ms. `cargo test` in spikes/S-07: 9 tests, both backends;
+  bare-metal build and MSRV 1.98 pass.
+- 2026-12-02 S-07: engine cost on the M2 Pro, release: 9.2/17.4/21.7 µs a
+  frame for 50 surfaces at 2/4/5 channels (≤0.26% of a 120 Hz frame).
+- 2026-12-02 S-07: resin-caustics in WGSL on Metal via wgpu 30.0.2: rest frame
+  0/81,920 pixels differ from no shader; moving frame 964 pixels, max 51/255.
+  wgpu's default uncaptured-error handler panicked on a validation error
+  (design 09 finding for F-06).
+- 2026-12-02 S-07 Ruling: no comparison against the web's WebGL render of the
+  same shader — the S-07 entry asks only for rest frame against no shader on
+  each backend; the appearance match is F-06's `verify-appearance` — cost if
+  wrong: the port could differ from the GLSL in a way only a side-by-side shows.
+- 2026-12-02 Final verification (both spikes, both maths backends): fmt clean,
+  Clippy 0 findings, S-06 9/9 suites, S-07 9/9 tests, verify-generated
+  current, lint-tokens 0 literals. Proposal page republished as Version 5.
+- 2026-12-02 Final review: self-review (no reviewer subagent: the user did not
+  ask for subagents, so none was spawned); an advisor review follows.
+- 2026-12-02 Review fixes (advisor review): (1) S-07 gained a retarget test
+  that can fail (same-target retarget from three start velocities, 57 springs
+  plus exact-critical and over-damped ones) and a velocity-derivative test;
+  both fail on planted bugs (dropped velocity; critical-branch sign) and pass
+  once removed. (2) S-06's five behaviours cited by vector case; RangeError
+  path recorded as uncovered (none in 20,000 further random tries).
+  (3) Authored hex is mixed case (196 upper, 176 lower); resolver comment
+  corrected; finding added for F-03/X-1. (4) `pow` relabelled inferred: V8 is
+  correctly rounded in 1,198/1,200 and shares macOS's two near-halfway
+  misroundings. (5) Engine-cost tiers tied to design 03 §4's channels; the
+  unmeasured television estimate removed. MSRV: both workspaces build on
+  1.98.1 with all crates and targets.
+- 2026-12-02 Ruling recorded (Meridian): develop without test devices; beta
+  testers of release binaries cover systems with no host; development does not
+  wait. Carried into plan §12 (tiers E1–E5), M1/M2 rows, CI, risks R-15/R-16,
+  18 entries' evidence lines, design 00/04/09, README. Spike crates
+  cross-compile for all 12 targets (tvOS std is prebuilt on Rust 1.100).
+- 2026-12-02 M-0: Meridian created the repository and ran `cargo login`.
+  Prepared locally only: LICENSE-MIT/-APACHE, `reserve/` with 24 placeholder
+  crates (all pass `cargo publish --dry-run`), `git init` and one local commit
+  (author set per-repo to match prismata-react, replacing a host-derived
+  address). Nothing pushed, nothing published.
+- 2026-12-02 S-11/S-12 decisions written to docs/s11-s12-decisions.md and put
+  to Meridian. Page republished as Version 6; page.json records its address.
