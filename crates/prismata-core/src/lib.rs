@@ -10,7 +10,7 @@
 //! - The ports of core's JavaScript (F-03), each held to conformance vectors
 //!   that core's own code produced from the same release
 //!   (`tests/conformance.rs`): [`preferences`], [`resolver`], [`palette`],
-//!   [`state`] and [`spring`].
+//!   [`state`], [`spring`], [`modality`] and [`presets`].
 //! - [`js`]: the JavaScript semantics those functions are defined over, since
 //!   they accept untrusted values (preferences read back from storage,
 //!   options a product passes in); [`math`]: the maths, through `libm`.
@@ -24,9 +24,11 @@ extern crate alloc;
 pub mod generated;
 pub mod js;
 pub mod math;
+pub mod modality;
 pub mod palette;
 pub mod ported;
 pub mod preferences;
+pub mod presets;
 pub mod resolver;
 pub mod spring;
 pub mod state;
