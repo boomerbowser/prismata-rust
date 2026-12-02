@@ -1,0 +1,82 @@
+# The commit pipeline (development-plan.md §6; docs/evidence-plan.md §2).
+# Every gate is `cargo xtask <gate>` and writes an evidence stamp, uploaded
+# with each run. Runner tiers: E1 (built) and E2 (headless), plan §12.
+name: Commit
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: commit-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  gates:
+    name: Gates (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the pinned toolchain
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - name: fmt, lint-panics, tests, lint-tokens, verify-gates
+        run: cargo xtask ci
+      - name: Evidence stamps
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: evidence-${{ matrix.os }}
+          path: target/evidence/
+          if-no-files-found: warn
+
+  supply:
+    name: Supply (verify-supply)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check
+
+  msrv:
+    name: MSRV 1.98
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install 1.98
+        run: rustup toolchain install 1.98 --profile minimal
+      - uses: Swatinem/rust-cache@v2
+      - name: Build and test on 1.98
+        run: cargo +1.98 test --workspace --locked
+
+  targets:
+    name: Every system's target (E1)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the pinned toolchain and targets
+        run: |
+          rustup toolchain install
+          rustup target add aarch64-apple-ios aarch64-apple-ios-sim aarch64-apple-tvos aarch64-apple-tvos-sim aarch64-linux-android x86_64-linux-android x86_64-pc-windows-msvc aarch64-pc-windows-msvc x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu thumbv7em-none-eabihf
+      - uses: Swatinem/rust-cache@v2
+      - name: Check the library for each target
+        shell: bash
+        run: |
+          set -euo pipefail
+          for target in aarch64-apple-darwin aarch64-apple-ios aarch64-apple-ios-sim aarch64-apple-tvos aarch64-apple-tvos-sim aarch64-linux-android x86_64-linux-android x86_64-pc-windows-msvc aarch64-pc-windows-msvc x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu thumbv7em-none-eabihf; do
+            echo "::group::$target"
+            cargo check --locked --package prismata-core --target "$target"
+            echo "::endgroup::"
+          done

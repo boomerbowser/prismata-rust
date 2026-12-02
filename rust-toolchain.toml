@@ -1,0 +1,6 @@
+# The pinned toolchain (development-plan.md §5). The MSRV, 1.98, is checked
+# separately in CI (S-06).
+[toolchain]
+channel = "1.100.1"
+components = ["clippy", "rustfmt"]
+profile = "minimal"

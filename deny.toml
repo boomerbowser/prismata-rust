@@ -1,0 +1,38 @@
+# verify-supply (design 09 §9; evidence plan §2). Licences are permissive only
+# (Q-3: no copyleft, no paid or royalty-conditioned licence); sources are
+# crates.io only (Q-5: no git or forked dependency unless its change is under
+# upstream review, recorded here by name when it happens).
+
+[graph]
+all-features = true
+
+[advisories]
+version = 2
+yanked = "deny"
+
+[licenses]
+version = 2
+confidence-threshold = 0.93
+# Allowances wait for the crates that need them (docs/dependencies.md).
+unused-allowed-license = "allow"
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "CC0-1.0",
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

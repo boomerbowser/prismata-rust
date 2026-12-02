@@ -1,0 +1,66 @@
+# Dependencies
+
+Plan entry F-00. **Read from crates.io on 2 December 2026**, crate by crate,
+through its API (`max_stable_version`, the release's licence and declared
+minimum Rust version, the release date). Nothing here is taken from the design
+documents or from memory. A version is added to `Cargo.toml` only when an entry
+first uses it, at the version below or the one current on that day; the lock file
+pins it and `verify-supply` (`deny.toml`) checks every licence, advisory and source
+on every commit.
+
+| Crate | Version | Licence | Min. Rust | Released | Downloads (90 days) | For | Note |
+|---|---|---|---|---|---|---|---|
+| [`winit`](https://github.com/rust-windowing/winit) | 0.30.13 | Apache-2.0 | 1.70.0 | 2026-03-02 | 19,663,084 | `prismata-shell`: windows, event loop | Apache-2.0 only, not dual: permitted (Q-3) |
+| [`wgpu`](https://github.com/gfx-rs/wgpu) | 30.0.2 | MIT OR Apache-2.0 | 1.87.0 | 2026-11-12 | 23,495,390 | `prismata-render`: GPU |  |
+| [`vello`](https://github.com/linebender/vello) | 0.12.0 | Apache-2.0 OR MIT | 1.89 | 2026-11-11 | 537,586 | `prismata-render::content` candidate (S-05) |  |
+| [`vello_hybrid`](https://github.com/linebender/vello) | 0.2.0 | Apache-2.0 OR MIT | 1.88 | 2026-08-07 | 49,516 | `prismata-render::content` candidate (S-05) | Pre-1.0 and young; S-05 measures it |
+| [`skia-safe`](https://github.com/rust-skia/rust-skia) | 0.158.0 | MIT | 1.87 | 2026-11-25 | 2,140,615 | `prismata-render::content` candidate (S-05) | Builds or downloads Skia (BSD-3-Clause) binaries: a native build dependency on every target |
+| [`taffy`](https://github.com/DioxusLabs/taffy) | 0.16.1 | MIT | 1.85 | 2026-11-30 | 10,868,768 | `prismata-ui::layout` |  |
+| [`parley`](https://github.com/linebender/parley) | 0.13.0 | Apache-2.0 OR MIT | 1.88 | 2026-11-12 | 4,693,384 | `prismata-text`: shaping, bidi, editing |  |
+| [`fontique`](https://github.com/linebender/parley) | 0.13.0 | Apache-2.0 OR MIT | 1.88 | 2026-11-12 | 5,501,196 | `prismata-text`: font enumeration and fallback |  |
+| [`accesskit`](https://github.com/AccessKit/accesskit) | 0.25.2 | MIT OR Apache-2.0 | 1.87 | 2026-10-25 | 15,478,217 | `prismata-a11y` |  |
+| [`accesskit_winit`](https://github.com/AccessKit/accesskit) | 0.34.2 | Apache-2.0 | 1.87 | 2026-10-25 | 9,958,601 | `prismata-shell`: desktop adapters |  |
+| [`accesskit_android`](https://github.com/AccessKit/accesskit) | 0.9.1 | MIT OR Apache-2.0 | 1.87 | 2026-10-25 | 110,752 | `prismata-platform::android` |  |
+| [`icu`](https://github.com/unicode-org/icu4x) | 2.4.0 | Unicode-3.0 | 1.88 | 2026-10-22 | 1,148,463 | `prismata-ui::intl` | `Unicode-3.0`: permissive, added to the allow list explicitly |
+| [`objc2`](https://github.com/madsmtm/objc2) | 0.6.5 | MIT | 1.71 | 2026-10-05 | 75,755,307 | `prismata-platform::apple` |  |
+| [`objc2-ui-kit`](https://github.com/madsmtm/objc2) | 0.3.2 | Zlib OR Apache-2.0 OR MIT | 1.71 | 2025-10-04 | 34,860,376 | `prismata-platform::apple` (UIKit) | The framework crates last released October 2025 while `objc2` itself released October 2026; S-09 checks the API coverage needed (Liquid Glass, 04 §4.8) |
+| [`objc2-app-kit`](https://github.com/madsmtm/objc2) | 0.3.2 | Zlib OR Apache-2.0 OR MIT | 1.71 | 2025-10-04 | 48,464,362 | `prismata-platform::apple` (AppKit) | As `objc2-ui-kit` |
+| [`jni`](https://github.com/jni-rs/jni-rs) | 0.22.4 | MIT OR Apache-2.0 | 1.85.0 | 2026-03-16 | 97,134,707 | `prismata-platform::android` |  |
+| [`ndk`](https://github.com/rust-mobile/ndk) | 0.9.0 | MIT OR Apache-2.0 | 1.66 | 2024-04-26 | 26,979,956 | `prismata-platform::android` | **No release since 26 April 2024.** Maintenance risk; S-02 weighs it against `android-activity` and direct `ndk-sys` use |
+| [`windows`](https://github.com/microsoft/windows-rs) | 0.101.0 | MIT OR Apache-2.0 | 1.85 | 2026-11-30 | 125,869,220 | `prismata-platform::windows` |  |
+| [`ashpd`](https://github.com/bilelmoussaoui/ashpd) | 0.14.3 | MIT | 1.89 | 2026-11-21 | 9,293,050 | `prismata-platform::linux` (portals) |  |
+| [`wayland-client`](https://github.com/smithay/wayland-rs) | 0.31.15 | MIT | 1.71 | 2026-07-22 | 36,091,500 | `prismata-platform::linux` |  |
+| [`zbus`](https://github.com/z-galaxy/zbus/) | 6.6.0 | MIT | 1.89 | 2026-11-30 | 48,449,950 | `prismata-platform::linux` (D-Bus) |  |
+| [`cpal`](https://github.com/RustAudio/cpal) | 0.18.2 | Apache-2.0 | 1.85 | 2026-08-16 | 12,471,317 | `prismata-sound` |  |
+| [`kurbo`](https://github.com/linebender/kurbo) | 0.13.1 | Apache-2.0 OR MIT | 1.85 | 2026-05-13 | 36,758,309 | `prismata-charts`, `prismata-scene` geometry |  |
+| [`qrcode`](https://github.com/kennytm/qrcode-rust) | 0.15.0 | MIT OR Apache-2.0 | 1.85.0 | 2026-11-19 | 9,697,428 | `qr-code` component |  |
+| [`syntect`](https://github.com/trishume/syntect) | 5.3.0 | MIT | - | 2025-09-27 | 20,287,335 | `code-block` highlighting candidate | No release since September 2025; `tree-sitter` is the active alternative |
+| [`tree-sitter`](https://github.com/tree-sitter/tree-sitter) | 0.27.2 | MIT | 1.90 | 2026-11-07 | 26,276,111 | `code-block` highlighting candidate |  |
+| [`pulldown-cmark`](https://github.com/raphlinus/pulldown-cmark) | 0.13.6 | MIT | 1.71.1 | 2026-10-30 | 81,858,642 | Markdown in `prismata-editor` |  |
+| [`gstreamer`](https://gitlab.freedesktop.org/gstreamer/gstreamer-rs) | 0.25.4 | MIT OR Apache-2.0 | 1.92 | 2026-09-21 | 3,945,495 | `prismata-media` on Linux | The bindings are MIT or Apache-2.0, but GStreamer itself is LGPL-2.1, linked dynamically from the system. **Needs Meridian's ruling against Q-3 before slice M** |
+| [`libm`](https://github.com/rust-lang/compiler-builtins) | 0.2.16 | MIT | 1.63 | 2026-01-24 | 196,320,243 | `prismata-core` maths under `no_std` (S-06) |  |
+| [`serde`](https://github.com/serde-rs/serde) | 1.0.229 | MIT OR Apache-2.0 | 1.56 | 2026-07-18 | 478,614,374 | `prismata-core`, optional feature |  |
+| [`serde_json`](https://github.com/serde-rs/json) | 1.0.154 | MIT OR Apache-2.0 | 1.71 | 2026-10-11 | 482,277,523 | `prismata-codegen`; tests |  |
+| [`syn`](https://github.com/dtolnay/syn) | 3.0.10 | MIT OR Apache-2.0 | 1.71 | 2026-11-09 | 1,005,956,766 | `xtask` (`lint-tokens`) |  |
+| [`proc-macro2`](https://github.com/dtolnay/proc-macro2) | 1.0.107 | MIT OR Apache-2.0 | 1.71 | 2026-07-19 | 531,408,501 | `xtask` (`lint-tokens`) |  |
+| [`heck`](https://github.com/withoutboats/heck) | 0.5.0 | MIT OR Apache-2.0 | 1.56 | 2024-03-12 | 417,908,194 | `prismata-codegen` |  |
+| [`sha2`](https://github.com/RustCrypto/hashes) | 0.11.3 | MIT OR Apache-2.0 | 1.88 | 2026-11-30 | 440,012,084 | `xtask` (evidence stamps) |  |
+| [`cargo-deny`](https://github.com/EmbarkStudios/cargo-deny) | 0.22.2 | MIT OR Apache-2.0 | 1.95.0 | 2026-11-27 | 2,809,643 | `verify-supply` (tool) | Tool, not a dependency; MSRV 1.95 is the tool's own |
+| [`cargo-semver-checks`](https://github.com/obi1kenobi/cargo-semver-checks) | 0.52.0 | Apache-2.0 OR MIT | 1.93 | 2026-12-02 | 182,954 | `verify-semver` (tool) | Tool, released the day of this audit |
+
+## Findings
+
+- **Every candidate is permissive** (MIT, Apache-2.0, Zlib or Unicode-3.0), except
+  GStreamer's own library (LGPL-2.1), which is the platform's and is linked
+  dynamically. It is listed for Meridian's ruling before `prismata-media` is built.
+- **No library's minimum Rust version exceeds 1.92**, so the MSRV of 1.98
+  (S-06) holds for all of them.
+- **Two are slow-moving**: `ndk` (no release since April 2024) and `syntect`
+  (September 2025). Each has a named alternative and a spike that weighs it.
+- **`winit` and `cpal` are Apache-2.0 only.** That is permitted; the workspace
+  itself stays `MIT OR Apache-2.0` (D-5).
+
+## Re-reading
+
+F-00 is repeated before each minor release: the same API query, a new dated
+table, and a pull request for any version, licence or maintenance change.
