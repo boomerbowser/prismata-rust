@@ -120,3 +120,7 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
   registered on main. F-02 opened as #3: prismata-codegen from the pinned npm
   package of @prismata/core 3.2.1 (integrity-checked), verify-generated with a
   permanent one-colour-change check.
+- 2026-12-02 Ruling recorded (Meridian): move forward while GitHub Actions is
+  down. PRs merge on the local equivalent of every CI job, listed in the PR.
+  #3 local: xtask ci pass; verify-supply clean; 1.98 tests pass; 12/12 target
+  checks (after adding the targets to the pinned 1.100.1 toolchain).
