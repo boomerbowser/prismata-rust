@@ -3,7 +3,7 @@
 # builds each one; F-01 creates the workspace, its lints and its gates.
 [workspace]
 resolver = "3"
-members = ["crates/prismata-core", "xtask"]
+members = ["crates/prismata-core", "crates/prismata-codegen", "xtask"]
 # Throwaway spikes and the name placeholders are their own workspaces and are
 # never built as part of the library.
 exclude = ["spikes", "reserve"]
@@ -22,6 +22,14 @@ serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
 syn = { version = "3.0.10", features = ["full", "visit"] }
 proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
 sha2 = "0.11.3"
+heck = "0.5.0"
+
+# The @prismata/core release prismata-core is generated from (F-02). Changing
+# it is a pull request of its own: bump both, run `cargo xtask generate`, and
+# review the generated diff with the core release's notes.
+[workspace.metadata.prismata.core]
+version = "3.2.1"
+integrity = "sha512-b6mOX6yhRI1GiZEjyCe67TKgH31lKvxC21I55TKIxmBl6AkMclcr285SIBgMEAeQ2GpZ/nN/KiiuhYF+7xxXpg=="
 
 # Design 09 §2: these are errors in every crate. `unsafe_code` is denied, not
 # forbidden, so that the four crates design 01 §11 lets use it can allow it
