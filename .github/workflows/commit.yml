@@ -7,6 +7,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  # A run on demand: after an outage cancels queued runs, or to re-check main.
+  workflow_dispatch:
 
 permissions:
   contents: read
