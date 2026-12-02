@@ -324,6 +324,7 @@ Every F entry ends with its gates running in CI.
 
 ### F-02 · `prismata-core`: generated data
 
+- **Status (2 December 2026):** `prismata-codegen` (from spike S-06) generates `prismata-core/src/generated/` from the **published** `@prismata/core` 3.2.1, pinned in the root manifest by version and npm integrity. `cargo xtask fetch` downloads it and refuses it unless its SHA-512 matches. `cargo xtask verify-generated` fails on any stale byte (checked by editing one byte) and, every run, regenerates from a copy of core with one palette colour changed and requires exactly that colour's two lines to change. The output equals S-06's from the design-system checkout, byte for byte apart from the allowance reasons. **Final form waits on** X-1, X-2 and X-11 (P-1).
 - **Waits on:** S-06; X-1, X-2, X-11 for the final form.
 - **Does:** `prismata-codegen` and the generated modules of design 01 §9.
 - **Done when:** `verify-generated` is green, and a change in core's JSON

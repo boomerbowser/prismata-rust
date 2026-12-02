@@ -59,7 +59,7 @@ pub(crate) fn write(
         "commit": output("git", &["rev-parse", "HEAD"]),
         "dirty": dirty,
         "lockfile": sha256(&root.join("Cargo.lock")),
-        "core": serde_json::Value::Null,
+        "core": crate::core::pin().ok().map(|p| format!("{} ({})", p.version, p.integrity)),
         "toolchain": output("rustc", &["-V"]),
         "target": host_triple,
         "tier": tier,

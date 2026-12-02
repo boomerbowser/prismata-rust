@@ -6,6 +6,13 @@
 //! nothing beyond `alloc`, so a game engine, an embedded display or another
 //! toolkit can depend on it alone.
 //!
-//! Plan entry F-01 created it empty, with the workspace's lints and gates.
+//! - [`generated`]: every token and the flat file's values, typed, from the
+//!   release named by [`generated::CORE_VERSION`]. Never edited by hand.
+//! - [`types`]: the value types the generated code is written in.
 #![no_std]
 #![forbid(unsafe_code)]
+
+extern crate alloc;
+
+pub mod generated;
+pub mod types;
