@@ -46,6 +46,39 @@ impl Spring {
 }
 
 /// `normaliseSpring(spec)`. A field counts only if it is already a finite
+impl Spring {
+    /// A spring from typed fields, normalised as `normaliseSpring` normalises
+    /// them: a stiffness or mass that is not finite and positive, or a damping
+    /// that is not finite and non-negative, takes `spring.js`'s default.
+    #[must_use]
+    pub fn new(stiffness: f64, damping: f64, mass: f64) -> Self {
+        let pick = |value: f64, ok: bool, default: f64| {
+            if value.is_finite() && ok {
+                value
+            } else {
+                default
+            }
+        };
+        Self {
+            stiffness: pick(stiffness, stiffness > 0.0, k::DEFAULT_STIFFNESS),
+            damping: pick(damping, damping >= 0.0, k::DEFAULT_DAMPING),
+            mass: pick(mass, mass > 0.0, k::DEFAULT_MASS),
+        }
+    }
+
+    /// A recipe's spring.
+    #[must_use]
+    pub fn of(recipe: &crate::generated::motion::RecipeSpring) -> Self {
+        Self::new(recipe.stiffness, recipe.damping, recipe.mass)
+    }
+
+    /// The settle time of `spring.js`'s `settleTime`, in milliseconds.
+    #[must_use]
+    pub fn settle_ms(self) -> f64 {
+        settle(self)
+    }
+}
+
 /// number in range (no `Number()` coercion, unlike `preferences.js`).
 #[must_use]
 pub fn normalise_spring(spec: &JsValue) -> Spring {
@@ -116,7 +149,10 @@ pub fn sample_spring(spec: &JsValue, t_seconds: &JsValue) -> f64 {
 /// `REST_VELOCITY` per second, or `MAX_SETTLE_MS`.
 #[must_use]
 pub fn settle_time(spec: &JsValue) -> f64 {
-    let spring = normalise_spring(spec);
+    settle(normalise_spring(spec))
+}
+
+fn settle(spring: Spring) -> f64 {
     let mut previous = sample(spring, 0.0);
     for ms in 1..=k::MAX_SETTLE_MS {
         let current = sample(spring, f64::from(ms) * k::SETTLE_STEP_SECONDS);

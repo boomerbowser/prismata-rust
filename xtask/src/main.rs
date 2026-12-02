@@ -455,6 +455,12 @@ fn one_change(package: &Path, integrity: &str, dir: &Path) -> Result<(Vec<String
     std::fs::create_dir_all(&tokens).map_err(|e| format!("{}: {e}", tokens.display()))?;
     std::fs::copy(package.join("package.json"), source.join("package.json"))
         .map_err(|e| e.to_string())?;
+    // Files the generator reads that the change does not touch.
+    std::fs::copy(
+        package.join("tokens").join("motion-recipes.json"),
+        tokens.join("motion-recipes.json"),
+    )
+    .map_err(|e| e.to_string())?;
     let flat_text = std::fs::read_to_string(package.join("tokens").join("prismata.json"))
         .map_err(|e| e.to_string())?;
     let flat: serde_json::Value = serde_json::from_str(&flat_text).map_err(|e| e.to_string())?;

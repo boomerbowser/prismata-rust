@@ -3,7 +3,7 @@
 # builds each one; F-01 creates the workspace, its lints and its gates.
 [workspace]
 resolver = "3"
-members = ["crates/prismata-core", "crates/prismata-codegen", "xtask"]
+members = ["crates/prismata-core", "crates/prismata-codegen", "crates/prismata-motion", "xtask"]
 # Throwaway spikes and the name placeholders are their own workspaces and are
 # never built as part of the library.
 exclude = ["spikes", "reserve"]
@@ -18,6 +18,8 @@ authors = ["Meridian Digital"]
 
 # Versions read from crates.io on 2 December 2026 (docs/dependencies.md).
 [workspace.dependencies]
+# The workspace's own crates, at the one version they are published together at.
+prismata-core = { path = "crates/prismata-core", version = "=0.1.0-alpha.0" }
 serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
 syn = { version = "3.0.10", features = ["full", "visit"] }
 proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
