@@ -303,6 +303,7 @@ Every F entry ends with its gates running in CI.
 
 ### F-00 · Dependencies
 
+- **Status (2 December 2026):** every candidate of design 01 §7 and the gate tools read from crates.io and recorded in [`dependencies.md`](dependencies.md); `deny.toml` written; `verify-supply` green. **Open for Meridian:** GStreamer's own LGPL-2.1 licence against Q-3, before slice M.
 - **Does:** reads the current release, licence, maintenance state and MSRV of
   every candidate in design 01 §7 from the registry on the day; pins them;
   writes `deny.toml`.
@@ -311,6 +312,7 @@ Every F entry ends with its gates running in CI.
 
 ### F-01 · The workspace and CI
 
+- **Status (2 December 2026):** the workspace (`Cargo.toml`, `rust-toolchain.toml` at 1.100.1, MSRV 1.98), design 09 §2's lints as errors with reasons required on every allowance, an empty `prismata-core`, and `xtask` with `lint-tokens`, `lint-panics`, `verify-supply`, `verify-gates` and `ci`, each writing an evidence stamp. `verify-gates` proves the done-when: a crate under the workspace's lints fails for an `unwrap`, a literal colour and an undocumented public item, and passes once they are removed; removing `unwrap_used` from the lints makes `verify-gates` fail. CI: `.github/workflows/commit.yml` on Linux, Windows and macOS, the MSRV, the supply check and every system's target.
 - **Does:** the layout of plan §5; lints as errors; the commit and pull-request
   pipelines; `xtask`.
 - **Done when:** an empty crate fails CI for an `unwrap`, a literal colour and

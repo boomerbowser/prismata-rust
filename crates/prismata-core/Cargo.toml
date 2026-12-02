@@ -1,0 +1,16 @@
+[package]
+name = "prismata-core"
+description = "Prismata's tokens, recipes and arithmetic for Rust, with no renderer. In development."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+readme = "README.md"
+keywords = ["prismata", "design-system", "ui", "tokens"]
+categories = ["gui", "no-std"]
+
+[lints]
+workspace = true

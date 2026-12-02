@@ -1,0 +1,3 @@
+[alias]
+# Every gate is `cargo xtask <gate>` (design 09 §6, docs/evidence-plan.md).
+xtask = "run --quiet --package xtask --"
