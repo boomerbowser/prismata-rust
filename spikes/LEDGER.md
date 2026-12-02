@@ -114,3 +114,9 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
   material itself everywhere. Carried into design 00 (S-5, S-6, D-3, §5),
   02 §1/§7 and new §11, 04 §4.8 and §5, 09 gates, plan constraint, M1, sizing,
   R-17/R-18, new spike S-14, F-06 note, X-15 and Q-9, README. Page Version 7.
+- 2026-12-02 Meridian: "Let you merge". Merged #1 (S-11/S-12 rulings) and #2
+  (F-00, F-01) by rebase. #2's CI had never started (GitHub registered no
+  workflow while it lived only on a branch); after the merge the workflow is
+  registered on main. F-02 opened as #3: prismata-codegen from the pinned npm
+  package of @prismata/core 3.2.1 (integrity-checked), verify-generated with a
+  permanent one-colour-change check.
