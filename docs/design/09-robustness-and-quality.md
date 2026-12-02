@@ -125,7 +125,7 @@ name; the rest are this library's.
 | `verify-focus` | No focus ring after a pointer or touch press; a ring after keyboard, remote and programmatic focus |
 | `verify-keyboard`, `verify-touch`, `verify-remote` | Every component is fully operable by that input alone |
 | `verify-theme` | Each axis changes what it should and nothing else, per scope |
-| `verify-materials` | Every surface draws its recipe's layers and all four fallbacks, on each backend |
+| `verify-materials` | Every surface draws its recipe's layers and all four fallbacks, on each backend, through Prismata's own path on every system; every reviewed native mapping passes the automatic checks of 02 §11.3 |
 | `verify-appearance` | Device captures match the approved baseline within the reviewed tolerance |
 | `verify-a11y` | Tree snapshots match; visible labels equal accessible names; every gesture has an action |
 | `verify-faults` | The fault-injection suite ends with a responsive tree and no panic |

@@ -185,6 +185,7 @@ Three rules on these:
 | Drag and resize regions | Declared by the chrome, hit-tested by the system | Desktop |
 | Window activation | Plastic's inactive state (02 §7.3) | Desktop |
 | System backdrop | The bounded uses of 02 §7 | Windows 11, macOS, Wayland |
+| Native materials | Rendering a Prismata material on the `Native` path (02 §11) | Apple systems 26 and later, macOS, Windows 11, Wayland |
 | Multiple windows | `Window` views; a document, an inspector and a settings window are separate windows where the platform expects it | Desktop, iPadOS |
 | Scale factor | Per monitor, fractional, changing while the window moves | All |
 | Fold and posture | A fold is a layout boundary; a `SplitView` puts its divider on it | Android foldables |
@@ -257,6 +258,25 @@ floating over a film diffuses the film itself. This is the device-native form of
 | Memory warning or trim | Caches are emptied (02 §8) |
 | State restoration | Navigation paths, scroll positions and sheet detents are serialisable on request; the application chooses where they are stored |
 
+### 4.8 Native materials (ruled 2 December 2026)
+
+The platform's own materials, used to render a Prismata material on the
+`Native` path of 02 §11. Each binding is **reported** from the vendor's
+documentation and confirmed by spikes S-09 and S-14. A system or version
+without one answers `Unsupported`, and the surface takes the Prismata path.
+
+| System | Facility | Prismata material it may render |
+|---|---|---|
+| iOS, iPadOS, tvOS 26 and later | Liquid Glass: SwiftUI's glass effect, UIKit's glass visual effect, with tint and the regular and clear variants | Frost, Resin |
+| macOS 26 and later | Liquid Glass through AppKit's glass effect view | Frost, Resin |
+| macOS before 26 | `NSVisualEffectView` materials (menu, popover, sidebar, window background) | Plastic (02 §7.1), Frost |
+| Windows 11 | Mica and Acrylic, through the system-backdrop controllers and their tint and luminosity parameters | Plastic (02 §7.1), Frost |
+| Android | None that renders an application's own surface; dynamic colour as a tint input only | Plastic's tint (02 §7.1) |
+| Linux | A Wayland compositor's blur behind a surface (02 §7.2) | Frost, outside the window only |
+
+`Capabilities` reports which materials have a native facility, the system's
+major version, and whether a reviewed mapping exists for it (02 §11.3).
+
 ## 5. The shape of the trait
 
 ```rust
@@ -273,6 +293,7 @@ pub trait Platform {
     fn media(&self) -> &dyn MediaServices;               // §4.6
     fn window(&self, id: WindowId) -> &dyn WindowServices; // §4.2
     fn sensors(&self) -> &dyn Sensors;                   // §4.3
+    fn materials(&self) -> &dyn NativeMaterials;         // §4.8
 }
 ```
 

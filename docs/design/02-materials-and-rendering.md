@@ -7,8 +7,11 @@ cannot, how the renderer is built to do it, and where the limits are.
 The approved baseline in `prismata-preview`
 (`website/reference/approved-crystal/`) is the acceptance standard throughout.
 "Better optics" never means a different look: it means the same look reached
-with fewer approximations, and each one is compared with the baseline on a
-device before it ships.
+with fewer approximations, and each one is compared with the baseline before
+it ships. The one sanctioned difference is a **native flair**: Meridian ruled
+on 2 December 2026 that a platform's own materials are used to enhance
+Prismata's, within the limit of §11, and that Prismata's own rendering of every
+material stays available on every device.
 
 ## 1. What native gives that the web withholds
 
@@ -208,7 +211,8 @@ resolves to `lite`.
 ## 7. Where the system's own compositor is used
 
 S-5 in the supersession register. Three uses, each off unless the product turns
-it on, each with a capture review, and none replacing a Prismata material.
+it on, and each with a capture review. A native material standing in for a
+whole Prismata material is the separate case of §11.
 
 ### 7.1 Wallpaper influence under Plastic
 
@@ -315,3 +319,122 @@ On this renderer `resin-refraction` can displace the true backdrop instead of
 lighting a computed normal. That would be a different implementation of the
 same uniform contract. It is kept behind a flag until S-04 shows it beside the
 web's, and the one that matches the approved appearance ships.
+
+## 11. Native materials (ruled 2 December 2026)
+
+Meridian's ruling, in short (`requirements.md`, "Native materials"): a
+platform's own materials are used to give Prismata's a native flair. One that
+falls too far outside Prismata's material specification is adjusted until it
+fits, or replaced by Prismata's own material. Prismata Rust can render every
+material itself on every device, as the fallback or as the intention.
+
+### 11.1 The two paths
+
+Every material surface has a **source**, resolved per surface when its scope
+is created and when a signal changes, like the fidelity tier (§6):
+
+| Source | Diffusion and lighting from | Fill, rim, shadow, grain, Haze and Stone paint, specular, content | Used when |
+|---|---|---|---|
+| `Prismata` | Prismata's compositor (§3–§4) | Prismata | Always available. The fallback for every case below, and the product's choice wherever it wants the approved look exactly |
+| `Native` | The platform's material, through the platform backend (04 §4.8) | Prismata, drawn over the native layer, plus whatever adjustment §11.4 applies | A reviewed mapping exists for this material, system and major system version (§11.3), and no fallback condition holds |
+
+`MaterialSource::Auto`, the default, takes `Native` where a reviewed mapping
+exists and `Prismata` everywhere else. A product may pin either path, per
+theme scope or per material. The Prismata path is never compiled out:
+`verify-materials` draws every material through it on every system, so the
+fallback cannot rot unseen.
+
+### 11.2 The candidate mappings
+
+None of these is assumed to fit. Each is a candidate for spike S-14 to measure
+and for Meridian's designers to review. The API names are **reported** from
+the vendors' documentation and are confirmed by S-09 and S-14.
+
+| Prismata material | Apple (iOS, iPadOS, tvOS 26 and later; macOS 26 and later) | macOS before 26 | Windows 11 | Android | Linux |
+|---|---|---|---|---|---|
+| Plastic | The window's own background material, under Plastic's atmosphere (already §7.1) | A behind-window visual-effect view (§7.1) | Mica (§7.1) | Dynamic colour as a tint input (§7.1) | None |
+| Frost | Liquid Glass, regular variant, tinted towards the recipe's fill | A visual-effect view in a menu or popover role | Acrylic | None: Prismata's own (the platform blurs nothing for an app's own views) | A compositor blur behind a surface that leaves the window (§7.2), otherwise none |
+| Resin | Liquid Glass, interactive, tinted; its own lensing at the rim stands in for Resin's | None | None | None | None |
+| Haze, Stone | None: feathered paint has no native counterpart | None | None | None | None |
+| Mirage | None: a scrim is Prismata's | None | None | None | None |
+
+Where the table says "None", the material is always Prismata's.
+
+### 11.3 What "too far" means
+
+A native mapping is judged against CONTRACT §2's qualities and the surface's
+recipe, in two stages.
+
+**Automatic, from values core already publishes.** Each runs in
+`verify-materials`, and a mapping that fails one is not used on that system:
+
+- **Foreground clarity:** text in the material clears core's text floor, and
+  an outline core's non-text floor, measured over a black and a white backdrop
+  (the check `palette.js` already makes for Haze);
+- **Order:** Plastic, Frost and Resin stay visibly distinct, each
+  distinguishable from the next by the measure the capture review uses;
+- **Fallbacks honoured:** under reduced transparency, forced colours and
+  `opaque`, the surface shows the recipe's branch, whatever the native
+  material would have done.
+
+**A designer's capture review**, for what has no published number yet:
+diffusion, colour transmission, perimeter definition, elevation and tint.
+Each mapping is captured beside the Prismata path and the approved baseline,
+in both modes and at least two palettes, and Meridian's designers mark it
+**fits**, **fits when adjusted** (naming the adjustment of §11.4), or **too
+far**. The record names the system and its major version. Core is asked for
+tolerances per quality (`export-needs.md` X-15), so that the review can become
+a gate; no tolerance is typed in meanwhile.
+
+**Per major version of the system.** A mapping is reviewed for, say, iOS 27.
+A newer major version uses the Prismata path until its own review passes, so
+a vendor's restyle can never change Prismata's look unannounced.
+
+### 11.4 Adjusting a native material
+
+Before a mapping is replaced, these adjustments are tried, in this order:
+
+1. **The native API's own parameters**: a glass tint and its variant, an
+   Acrylic tint colour, tint opacity and luminosity opacity, a visual-effect
+   view's material and blending mode. They are set from the recipe's resolved
+   tokens, never typed in.
+2. **Prismata's layers over the native one**: the recipe's `fill` at its own
+   alpha, the rim, the elevation shadow, grain, the Haze content fill and the
+   specular, which the Prismata path draws anyway.
+3. **Narrowing its use**: a mapping that fits for menus but not for sheets is
+   used for menus only.
+
+If none of these brings it inside, the material takes the Prismata path on
+that system, and the record says why.
+
+### 11.5 How a native material is composited
+
+A native material is a layer of the platform's own compositor, not a texture
+the renderer can draw. A surface on the `Native` path therefore splits the
+frame: the strata beneath it go to one GPU layer, the native material sits in
+the platform's layer tree above that, and the surface's own content and the
+strata above go to a second GPU layer. Each needs:
+
+- the native layer's geometry, corner radius and transform updated in the same
+  frame as the GPU layers, through the platform's transaction mechanism, so a
+  moving sheet and its glass never separate;
+- a limit on how many native surfaces one window holds. Past it, the newest
+  take the Prismata path, as the motion budgets do (03 §4.1);
+- Resin never containing Resin, and text, icons, targets and focus rings never
+  under a blur, enforced on both paths.
+
+`prismata-embed` hosts (a Prismata view inside a SwiftUI or AppKit
+application) reach the same layer tree. Tier 2 islands (a texture inside
+another renderer) have no platform layer to add, so they always take the
+Prismata path.
+
+### 11.6 What is checked
+
+- Every material on the Prismata path, on every system, at every tier of
+  plan §12: the guarantee of the ruling.
+- Every reviewed native mapping against the automatic checks of §11.3, on
+  each system and major version it is reviewed for.
+- A native surface and its content stay aligned through every motion recipe
+  that moves a material surface (sheets, drawers, menus, the dock).
+- Switching `MaterialSource` at run time changes nothing but the material's
+  rendering: no layout, focus or state changes.

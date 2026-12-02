@@ -441,15 +441,15 @@ confirmed each of them on 2 December 2026, under the decision named beside it
 <td>S-5</td>
 <td>&quot;No system backdrop in Prismata's place&quot;: never Mica, Acrylic or compositor blur (old plan §6, H-00)</td>
 <td>Requirements 4 and 10</td>
-<td>The six materials are still drawn by Prismata's own renderer. System facilities are used in three bounded places only: wallpaper influence under Plastic, diffusion for a surface that leaves the window, and window activation (02 §7). Each is compared with the approved baseline before it ships</td>
-<td><strong>confirmed</strong> (D-3)</td>
+<td>The six materials are still drawn by Prismata's own renderer. System facilities are used in three bounded places only: wallpaper influence under Plastic, diffusion for a surface that leaves the window, and window activation (02 §7). Each is compared with the approved baseline before it ships. Widened on 2 December 2026: a native material may also render a whole Prismata surface, within the limit of 02 §11, with Prismata's own rendering always available</td>
+<td><strong>confirmed</strong> (D-3); widened (ruled 2 December 2026)</td>
 </tr>
 <tr>
 <td>S-6</td>
 <td>A platform's own material is not Prismata (programme rule 3)</td>
 <td>Unchanged</td>
-<td>Kept. Liquid Glass, Material You surfaces and Fluent materials are never substituted for a Prismata material</td>
-<td>kept</td>
+<td>Was kept. <strong>Changed by Meridian on 2 December 2026:</strong> native materials (Liquid Glass, Mica and Acrylic, macOS visual-effect materials) are used to give Prismata's materials a native flair; one that falls too far outside Prismata's specification is adjusted or replaced by Prismata's own; Prismata renders every material itself on every device (02 §11)</td>
+<td><strong>changed</strong> (ruled 2 December 2026)</td>
 </tr>
 <tr>
 <td>S-7</td>
@@ -575,7 +575,10 @@ and draws nothing. Above it sit motion, scene, renderer, components, platform
 services and hosts. <code>prismata</code> is the crate an application names.</li>
 <li><strong>Materials are drawn, not approximated.</strong> The renderer composites in strata,
 so a Frost panel samples the real pixels beneath it, a Resin control lenses
-them at its rim, and Mirage blends the real scene. The web cannot do the
+them at its rim, and Mirage blends the real scene. Where a platform's own
+material fits Prismata's specification, it renders the surface with a
+native flair; Prismata's own rendering is always there as the fallback
+(02 §11). The web cannot do the
 second of those outside Chromium, and cannot do it by sampling at all in a
 shader.</li>
 <li><strong>Components are designed per form, not per platform.</strong> Each catalogue entry
@@ -629,7 +632,7 @@ are kept in the table as a record of what was not chosen.</p>
 <td>S-5: the three bounded uses of system backdrops</td>
 <td>Yes, each behind its own capture review</td>
 <td>Plastic stays a fixed atmosphere, and menus stay inside their window</td>
-<td><strong>Confirmed</strong></td>
+<td><strong>Confirmed</strong>; widened on 2 December 2026 by the native-materials ruling (02 §11)</td>
 </tr>
 <tr>
 <td>D-4</td>
@@ -702,7 +705,7 @@ release binaries, and that development does not wait for them
 remain its estimate.</li>
 <li>The device forms of existing entries and the six &quot;not applicable&quot; proposals
 are ruled in plan entry S-12.</li>
-<li>The questions for core, Q-1 to Q-8, stay open.</li>
+<li>The questions for core, Q-1 to Q-9, stay open.</li>
 <li>No repository exists and no crate name is reserved. That is an action for a
 person with Meridian's account (plan entry M-0).</li>
 </ul>
@@ -1445,15 +1448,18 @@ sanitizers where the tools reach (09 §4).</li>
 </tbody>
 </table></div>
 </section>
-<section id="materials" class="doc" hidden><h1 id="materials--02-materials-and-rendering">02 · Materials and rendering</h1><nav class="on-page" aria-label="In this section"><span>In this section</span><button type="button" data-jump="materials--1-what-native-gives-that-the-web-withholds">1. What native gives that the web withholds</button><button type="button" data-jump="materials--2-the-contract-restated-for-this-renderer">2. The contract, restated for this renderer</button><button type="button" data-jump="materials--3-the-frame-graph-strata">3. The frame graph: strata</button><button type="button" data-jump="materials--4-who-draws-what">4. Who draws what</button><button type="button" data-jump="materials--5-colour">5. Colour</button><button type="button" data-jump="materials--6-fidelity-tiers">6. Fidelity tiers</button><button type="button" data-jump="materials--7-where-the-system-s-own-compositor-is-used">7. Where the system's own compositor is used</button><button type="button" data-jump="materials--8-performance-and-power">8. Performance and power</button><button type="button" data-jump="materials--9-the-software-path">9. The software path</button><button type="button" data-jump="materials--10-the-optical-layer">10. The optical layer</button></nav>
+<section id="materials" class="doc" hidden><h1 id="materials--02-materials-and-rendering">02 · Materials and rendering</h1><nav class="on-page" aria-label="In this section"><span>In this section</span><button type="button" data-jump="materials--1-what-native-gives-that-the-web-withholds">1. What native gives that the web withholds</button><button type="button" data-jump="materials--2-the-contract-restated-for-this-renderer">2. The contract, restated for this renderer</button><button type="button" data-jump="materials--3-the-frame-graph-strata">3. The frame graph: strata</button><button type="button" data-jump="materials--4-who-draws-what">4. Who draws what</button><button type="button" data-jump="materials--5-colour">5. Colour</button><button type="button" data-jump="materials--6-fidelity-tiers">6. Fidelity tiers</button><button type="button" data-jump="materials--7-where-the-system-s-own-compositor-is-used">7. Where the system's own compositor is used</button><button type="button" data-jump="materials--8-performance-and-power">8. Performance and power</button><button type="button" data-jump="materials--9-the-software-path">9. The software path</button><button type="button" data-jump="materials--10-the-optical-layer">10. The optical layer</button><button type="button" data-jump="materials--11-native-materials-ruled-2-december-2026">11. Native materials (ruled 2 December 2026)</button></nav>
 <p>Requirement 4 asks the library to take full advantage of native capability for
 Prismata's materials. This file says what a native GPU can do that a browser
 cannot, how the renderer is built to do it, and where the limits are.</p>
 <p>The approved baseline in <code>prismata-preview</code>
 (<code>website/reference/approved-crystal/</code>) is the acceptance standard throughout.
 &quot;Better optics&quot; never means a different look: it means the same look reached
-with fewer approximations, and each one is compared with the baseline on a
-device before it ships.</p>
+with fewer approximations, and each one is compared with the baseline before
+it ships. The one sanctioned difference is a <strong>native flair</strong>: Meridian ruled
+on 2 December 2026 that a platform's own materials are used to enhance
+Prismata's, within the limit of §11, and that Prismata's own rendering of every
+material stays available on every device.</p>
 <h2 id="materials--1-what-native-gives-that-the-web-withholds">1. What native gives that the web withholds</h2>
 <div class="table"><table>
 <thead>
@@ -1705,7 +1711,8 @@ platform reports power saving or a serious thermal state, the next frame at rest
 resolves to <code>lite</code>.</p>
 <h2 id="materials--7-where-the-system-s-own-compositor-is-used">7. Where the system's own compositor is used</h2>
 <p>S-5 in the supersession register. Three uses, each off unless the product turns
-it on, each with a capture review, and none replacing a Prismata material.</p>
+it on, and each with a capture review. A native material standing in for a
+whole Prismata material is the separate case of §11.</p>
 <h3 id="materials--7-1-wallpaper-influence-under-plastic">7.1 Wallpaper influence under Plastic</h3>
 <p><code>materials.md</code> says Plastic adapts Mica, that the browser cannot reach the
 wallpaper, and that &quot;native implementations should use supported OS facilities
@@ -1846,6 +1853,174 @@ shader, on each backend (old plan, H-04).</p>
 lighting a computed normal. That would be a different implementation of the
 same uniform contract. It is kept behind a flag until S-04 shows it beside the
 web's, and the one that matches the approved appearance ships.</p>
+<h2 id="materials--11-native-materials-ruled-2-december-2026">11. Native materials (ruled 2 December 2026)</h2>
+<p>Meridian's ruling, in short (<code>requirements.md</code>, &quot;Native materials&quot;): a
+platform's own materials are used to give Prismata's a native flair. One that
+falls too far outside Prismata's material specification is adjusted until it
+fits, or replaced by Prismata's own material. Prismata Rust can render every
+material itself on every device, as the fallback or as the intention.</p>
+<h3 id="materials--11-1-the-two-paths">11.1 The two paths</h3>
+<p>Every material surface has a <strong>source</strong>, resolved per surface when its scope
+is created and when a signal changes, like the fidelity tier (§6):</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Diffusion and lighting from</th>
+<th>Fill, rim, shadow, grain, Haze and Stone paint, specular, content</th>
+<th>Used when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Prismata</code></td>
+<td>Prismata's compositor (§3–§4)</td>
+<td>Prismata</td>
+<td>Always available. The fallback for every case below, and the product's choice wherever it wants the approved look exactly</td>
+</tr>
+<tr>
+<td><code>Native</code></td>
+<td>The platform's material, through the platform backend (04 §4.8)</td>
+<td>Prismata, drawn over the native layer, plus whatever adjustment §11.4 applies</td>
+<td>A reviewed mapping exists for this material, system and major system version (§11.3), and no fallback condition holds</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>MaterialSource::Auto</code>, the default, takes <code>Native</code> where a reviewed mapping
+exists and <code>Prismata</code> everywhere else. A product may pin either path, per
+theme scope or per material. The Prismata path is never compiled out:
+<code>verify-materials</code> draws every material through it on every system, so the
+fallback cannot rot unseen.</p>
+<h3 id="materials--11-2-the-candidate-mappings">11.2 The candidate mappings</h3>
+<p>None of these is assumed to fit. Each is a candidate for spike S-14 to measure
+and for Meridian's designers to review. The API names are <strong>reported</strong> from
+the vendors' documentation and are confirmed by S-09 and S-14.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Prismata material</th>
+<th>Apple (iOS, iPadOS, tvOS 26 and later; macOS 26 and later)</th>
+<th>macOS before 26</th>
+<th>Windows 11</th>
+<th>Android</th>
+<th>Linux</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Plastic</td>
+<td>The window's own background material, under Plastic's atmosphere (already §7.1)</td>
+<td>A behind-window visual-effect view (§7.1)</td>
+<td>Mica (§7.1)</td>
+<td>Dynamic colour as a tint input (§7.1)</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Frost</td>
+<td>Liquid Glass, regular variant, tinted towards the recipe's fill</td>
+<td>A visual-effect view in a menu or popover role</td>
+<td>Acrylic</td>
+<td>None: Prismata's own (the platform blurs nothing for an app's own views)</td>
+<td>A compositor blur behind a surface that leaves the window (§7.2), otherwise none</td>
+</tr>
+<tr>
+<td>Resin</td>
+<td>Liquid Glass, interactive, tinted; its own lensing at the rim stands in for Resin's</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Haze, Stone</td>
+<td>None: feathered paint has no native counterpart</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Mirage</td>
+<td>None: a scrim is Prismata's</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+<td>None</td>
+</tr>
+</tbody>
+</table></div>
+<p>Where the table says &quot;None&quot;, the material is always Prismata's.</p>
+<h3 id="materials--11-3-what-quot-too-far-quot-means">11.3 What &quot;too far&quot; means</h3>
+<p>A native mapping is judged against CONTRACT §2's qualities and the surface's
+recipe, in two stages.</p>
+<p><strong>Automatic, from values core already publishes.</strong> Each runs in
+<code>verify-materials</code>, and a mapping that fails one is not used on that system:</p>
+<ul>
+<li><strong>Foreground clarity:</strong> text in the material clears core's text floor, and
+an outline core's non-text floor, measured over a black and a white backdrop
+(the check <code>palette.js</code> already makes for Haze);</li>
+<li><strong>Order:</strong> Plastic, Frost and Resin stay visibly distinct, each
+distinguishable from the next by the measure the capture review uses;</li>
+<li><strong>Fallbacks honoured:</strong> under reduced transparency, forced colours and
+<code>opaque</code>, the surface shows the recipe's branch, whatever the native
+material would have done.</li>
+</ul>
+<p><strong>A designer's capture review</strong>, for what has no published number yet:
+diffusion, colour transmission, perimeter definition, elevation and tint.
+Each mapping is captured beside the Prismata path and the approved baseline,
+in both modes and at least two palettes, and Meridian's designers mark it
+<strong>fits</strong>, <strong>fits when adjusted</strong> (naming the adjustment of §11.4), or <strong>too
+far</strong>. The record names the system and its major version. Core is asked for
+tolerances per quality (<code>export-needs.md</code> X-15), so that the review can become
+a gate; no tolerance is typed in meanwhile.</p>
+<p><strong>Per major version of the system.</strong> A mapping is reviewed for, say, iOS 27.
+A newer major version uses the Prismata path until its own review passes, so
+a vendor's restyle can never change Prismata's look unannounced.</p>
+<h3 id="materials--11-4-adjusting-a-native-material">11.4 Adjusting a native material</h3>
+<p>Before a mapping is replaced, these adjustments are tried, in this order:</p>
+<ol>
+<li><strong>The native API's own parameters</strong>: a glass tint and its variant, an
+Acrylic tint colour, tint opacity and luminosity opacity, a visual-effect
+view's material and blending mode. They are set from the recipe's resolved
+tokens, never typed in.</li>
+<li><strong>Prismata's layers over the native one</strong>: the recipe's <code>fill</code> at its own
+alpha, the rim, the elevation shadow, grain, the Haze content fill and the
+specular, which the Prismata path draws anyway.</li>
+<li><strong>Narrowing its use</strong>: a mapping that fits for menus but not for sheets is
+used for menus only.</li>
+</ol>
+<p>If none of these brings it inside, the material takes the Prismata path on
+that system, and the record says why.</p>
+<h3 id="materials--11-5-how-a-native-material-is-composited">11.5 How a native material is composited</h3>
+<p>A native material is a layer of the platform's own compositor, not a texture
+the renderer can draw. A surface on the <code>Native</code> path therefore splits the
+frame: the strata beneath it go to one GPU layer, the native material sits in
+the platform's layer tree above that, and the surface's own content and the
+strata above go to a second GPU layer. Each needs:</p>
+<ul>
+<li>the native layer's geometry, corner radius and transform updated in the same
+frame as the GPU layers, through the platform's transaction mechanism, so a
+moving sheet and its glass never separate;</li>
+<li>a limit on how many native surfaces one window holds. Past it, the newest
+take the Prismata path, as the motion budgets do (03 §4.1);</li>
+<li>Resin never containing Resin, and text, icons, targets and focus rings never
+under a blur, enforced on both paths.</li>
+</ul>
+<p><code>prismata-embed</code> hosts (a Prismata view inside a SwiftUI or AppKit
+application) reach the same layer tree. Tier 2 islands (a texture inside
+another renderer) have no platform layer to add, so they always take the
+Prismata path.</p>
+<h3 id="materials--11-6-what-is-checked">11.6 What is checked</h3>
+<ul>
+<li>Every material on the Prismata path, on every system, at every tier of
+plan §12: the guarantee of the ruling.</li>
+<li>Every reviewed native mapping against the automatic checks of §11.3, on
+each system and major version it is reviewed for.</li>
+<li>A native surface and its content stay aligned through every motion recipe
+that moves a material surface (sheets, drawers, menus, the dock).</li>
+<li>Switching <code>MaterialSource</code> at run time changes nothing but the material's
+rendering: no layout, focus or state changes.</li>
+</ul>
 </section>
 <section id="motion" class="doc" hidden><h1 id="motion--03-motion">03 · Motion</h1><nav class="on-page" aria-label="In this section"><span>In this section</span><button type="button" data-jump="motion--1-what-is-redesigned-and-what-is-not">1. What is redesigned, and what is not</button><button type="button" data-jump="motion--2-the-physics">2. The physics</button><button type="button" data-jump="motion--3-a-recipe-is-a-spring-and-its-channels">3. A recipe is a spring and its channels</button><button type="button" data-jump="motion--4-the-four-tiers">4. The four tiers</button><button type="button" data-jump="motion--5-device-profiles">5. Device profiles</button><button type="button" data-jump="motion--6-motion-a-finger-drives">6. Motion a finger drives</button><button type="button" data-jump="motion--7-nothing-moves-at-rest">7. Nothing moves at rest</button><button type="button" data-jump="motion--8-what-triggers-a-recipe">8. What triggers a recipe</button><button type="button" data-jump="motion--9-choreography">9. Choreography</button><button type="button" data-jump="motion--10-the-api">10. The API</button><button type="button" data-jump="motion--11-recipes-this-design-asks-core-for">11. Recipes this design asks core for</button><button type="button" data-jump="motion--12-how-it-is-checked">12. How it is checked</button></nav>
 <p>Requirement 5: a redesigned animation library, organised in tiers, so that a
@@ -2826,6 +3001,11 @@ high-contrast text above is this design's proposal, carried to P-1.</li>
 <td>Windows 11, macOS, Wayland</td>
 </tr>
 <tr>
+<td>Native materials</td>
+<td>Rendering a Prismata material on the <code>Native</code> path (02 §11)</td>
+<td>Apple systems 26 and later, macOS, Windows 11, Wayland</td>
+</tr>
+<tr>
 <td>Multiple windows</td>
 <td><code>Window</code> views; a document, an inspector and a settings window are separate windows where the platform expects it</td>
 <td>Desktop, iPadOS</td>
@@ -3101,6 +3281,54 @@ floating over a film diffuses the film itself. This is the device-native form of
 </tr>
 </tbody>
 </table></div>
+<h3 id="platform--4-8-native-materials-ruled-2-december-2026">4.8 Native materials (ruled 2 December 2026)</h3>
+<p>The platform's own materials, used to render a Prismata material on the
+<code>Native</code> path of 02 §11. Each binding is <strong>reported</strong> from the vendor's
+documentation and confirmed by spikes S-09 and S-14. A system or version
+without one answers <code>Unsupported</code>, and the surface takes the Prismata path.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>System</th>
+<th>Facility</th>
+<th>Prismata material it may render</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>iOS, iPadOS, tvOS 26 and later</td>
+<td>Liquid Glass: SwiftUI's glass effect, UIKit's glass visual effect, with tint and the regular and clear variants</td>
+<td>Frost, Resin</td>
+</tr>
+<tr>
+<td>macOS 26 and later</td>
+<td>Liquid Glass through AppKit's glass effect view</td>
+<td>Frost, Resin</td>
+</tr>
+<tr>
+<td>macOS before 26</td>
+<td><code>NSVisualEffectView</code> materials (menu, popover, sidebar, window background)</td>
+<td>Plastic (02 §7.1), Frost</td>
+</tr>
+<tr>
+<td>Windows 11</td>
+<td>Mica and Acrylic, through the system-backdrop controllers and their tint and luminosity parameters</td>
+<td>Plastic (02 §7.1), Frost</td>
+</tr>
+<tr>
+<td>Android</td>
+<td>None that renders an application's own surface; dynamic colour as a tint input only</td>
+<td>Plastic's tint (02 §7.1)</td>
+</tr>
+<tr>
+<td>Linux</td>
+<td>A Wayland compositor's blur behind a surface (02 §7.2)</td>
+<td>Frost, outside the window only</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>Capabilities</code> reports which materials have a native facility, the system's
+major version, and whether a reviewed mapping exists for it (02 §11.3).</p>
 <h2 id="platform--5-the-shape-of-the-trait">5. The shape of the trait</h2>
 <pre><code class="language-rust">pub trait Platform {
     fn capabilities(&amp;self) -&gt; Capabilities;
@@ -3115,6 +3343,7 @@ floating over a film diffuses the film itself. This is the device-native form of
     fn media(&amp;self) -&gt; &amp;dyn MediaServices;               // §4.6
     fn window(&amp;self, id: WindowId) -&gt; &amp;dyn WindowServices; // §4.2
     fn sensors(&amp;self) -&gt; &amp;dyn Sensors;                   // §4.3
+    fn materials(&amp;self) -&gt; &amp;dyn NativeMaterials;         // §4.8
 }
 </code></pre>
 <ul>
@@ -5485,7 +5714,7 @@ name; the rest are this library's.</p>
 </tr>
 <tr>
 <td><code>verify-materials</code></td>
-<td>Every surface draws its recipe's layers and all four fallbacks, on each backend</td>
+<td>Every surface draws its recipe's layers and all four fallbacks, on each backend, through Prismata's own path on every system; every reviewed native mapping passes the automatic checks of 02 §11.3</td>
 </tr>
 <tr>
 <td><code>verify-appearance</code></td>
@@ -8667,6 +8896,14 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <td>§1 names the Rust export; §2 maps <code>forcedColors</code> per platform (O-6); §5's matrix names forms, fidelity and motion tiers; §6 and §7's Rust rows name all eight systems; a new section on feedback; the guide rewritten for the new scope; the registry's name set to &quot;Prismata Rust&quot; (D-4, confirmed 2 December 2026). <strong>Part opened</strong> as <a href="https://github.com/boomerbowser/prismata/pull/16" target="_blank" rel="noopener">prismata#16</a> on 2 December 2026: the guide, the registry name and the §6 and §7 row labels. The rest of this row is still owed</td>
 <td>M-0, P-2</td>
 </tr>
+<tr>
+<td>X-15</td>
+<td>Material conformance tolerances</td>
+<td>Meridian ruled on 2 December 2026 that a native material is used unless it falls &quot;too far outside&quot; Prismata's material specification. How far is too far is a value per quality, and a library that typed one in would be the only one judging that way</td>
+<td><code>requirements.md</code>, &quot;Native materials&quot;; design 02 §11.3</td>
+<td>Per material, a tolerance for each CONTRACT §2 quality a capture can measure (diffusion, colour transmission, perimeter definition, elevation, tint), in <code>surface-recipes.json</code> beside the fallbacks, with the measuring method named</td>
+<td>Turns 02 §11.3's capture review into a gate</td>
+</tr>
 </tbody>
 </table></div>
 <h2 id="exports--observations-confirmed-or-dropped">Observations confirmed or dropped</h2>
@@ -8754,6 +8991,11 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <td>Should the catalogue record, per entry, which device classes it applies to?</td>
 <td>The disposition's &quot;not offered&quot; cells are this library's proposal only</td>
 </tr>
+<tr>
+<td>Q-9</td>
+<td>Does the native-materials ruling of 2 December 2026 hold for Prismata SwiftUI, Compose and React Native too? Programme rule 3 still calls substituting a platform material a departure</td>
+<td>The other libraries' plans read the rule as written; Prismata Rust no longer does</td>
+</tr>
 </tbody>
 </table></div>
 </section>
@@ -8792,7 +9034,10 @@ sheet a <code>Select</code> raises, a list's swipe actions and a time field's wh
 built with their entries in the C slices, on existing surfaces and interim
 recipes, once S-12 has ruled the forms. Only the standalone public component
 waits on core.</li>
-<li><strong>One material implementation, one motion engine.</strong> Components wear them.</li>
+<li><strong>One material implementation, one motion engine.</strong> Components wear them.
+A platform's native material may render a surface where a reviewed mapping
+exists (design 02 §11, ruled 2 December 2026); Prismata's own
+implementation is always built and always available beneath it.</li>
 <li><strong>The approved baseline is the acceptance standard</strong>
 (<code>prismata-preview/website/reference/approved-crystal/</code>). Departing from it
 needs Meridian's approval.</li>
@@ -8882,7 +9127,7 @@ and are never waited for.</li>
 <tr>
 <td>M1</td>
 <td><strong>Spikes complete</strong></td>
-<td>S-01 to S-13 each have a written finding with captures, at the strongest tier of §12 in hand; what only a device can show is written as a beta checklist, not waited for. Every <strong>unknown</strong> in the design is now <strong>stated</strong> or has a decided fallback. <code>export-needs.md</code> is final and P-1 is open. A go or no-go on each host and device class is recorded</td>
+<td>S-01 to S-14 each have a written finding with captures, at the strongest tier of §12 in hand; what only a device can show is written as a beta checklist, not waited for. Every <strong>unknown</strong> in the design is now <strong>stated</strong> or has a decided fallback. <code>export-needs.md</code> is final and P-1 is open. A go or no-go on each host and device class is recorded</td>
 </tr>
 <tr>
 <td>M2</td>
@@ -8932,8 +9177,8 @@ unknowns. A week is one engineer for one week.</p>
 <tbody>
 <tr>
 <td>Spikes</td>
-<td>S-01 to S-13</td>
-<td>40 to 55 weeks, across four pairs: about 7 calendar weeks</td>
+<td>S-01 to S-14</td>
+<td>44 to 61 weeks, across four pairs: about 7 to 8 calendar weeks (S-14 adds 4 to 6)</td>
 </tr>
 <tr>
 <td>Foundation: workspace, codegen, core, motion</td>
@@ -9291,6 +9536,22 @@ date, in the words given.</li>
 <td>Quality</td>
 </tr>
 <tr>
+<td>R-17</td>
+<td>Compositing a native material between two GPU layers costs frames, or the layers drift apart in motion</td>
+<td>Medium</td>
+<td>Native materials on Apple systems and Windows</td>
+<td>S-14 measures it; a per-window limit on native surfaces (design 02 §11.5); the Prismata path takes over past it</td>
+<td>Engine</td>
+</tr>
+<tr>
+<td>R-18</td>
+<td>A vendor restyles its material in a new system version</td>
+<td>High (Apple did in 2025)</td>
+<td>The native flair on that system</td>
+<td>Mappings are reviewed per major version; an unreviewed version takes the Prismata path until its review (design 02 §11.3)</td>
+<td>Design</td>
+</tr>
+<tr>
 <td>R-15</td>
 <td>A defect that only a real GPU driver, a real screen reader or a real television shows is found late, by a beta tester</td>
 <td>High</td>
@@ -9572,7 +9833,7 @@ crate names are reserved on the registry by a person with Meridian's account.</l
 <p>No component is written in this phase. Spike code is thrown away. Each spike
 produces a file in <code>docs/spikes/</code> with captures, measurements and a one-line
 verdict per question, using the labels <strong>stated</strong>, <strong>reported</strong> and
-<strong>unknown</strong>. S-01 to S-10 run in parallel.</p>
+<strong>unknown</strong>. S-01 to S-10 and S-14 run in parallel.</p>
 <h3 id="entries--s-01-the-desktop-host-and-its-three-answers">S-01 · The desktop host and its three answers</h3>
 <ul>
 <li>
@@ -9860,9 +10121,35 @@ form.</li>
 <h3 id="entries--s-13-export-needs">S-13 · Export needs</h3>
 <ul>
 <li><strong>Goal:</strong> <code>export-needs.md</code> made final.</li>
-<li><strong>Does:</strong> confirms or drops X-1 to X-14 and Q-1 to Q-8 with evidence from
+<li><strong>Does:</strong> confirms or drops X-1 to X-15 and Q-1 to Q-9 with evidence from
 S-01 to S-12; hands the file to P-1.</li>
 <li><strong>Done when:</strong> every row cites a spike file, and P-1's pull request is open.</li>
+</ul>
+<h3 id="entries--s-14-native-materials-added-2-december-2026">S-14 · Native materials (added 2 December 2026)</h3>
+<ul>
+<li><strong>Goal:</strong> Meridian's native-materials ruling (<code>requirements.md</code>, design 02
+§11): find which platform materials can render which Prismata materials
+within the specification, and what it costs.</li>
+<li><strong>Reads:</strong> design 02 §11, 04 §4.8, CONTRACT §2, <code>surface-recipes.json</code>, the
+approved baseline.</li>
+<li><strong>Does:</strong> for each candidate of design 02 §11.2: draws a Frost sheet, a
+Resin control and a menu on the <code>Native</code> path and on the Prismata path,
+side by side, in both modes and two palettes; tries the adjustments of §11.4
+in order; runs the automatic checks of §11.3; measures the cost of splitting
+the frame around a native layer (§11.5) and whether a moving sheet and its
+glass stay aligned through <code>drawer-in</code>.</li>
+<li><strong>Evidence (plan §12):</strong> Liquid Glass on macOS here (E4) and in the iOS,
+iPadOS and tvOS simulators (E3); <code>NSVisualEffectView</code> on this Mac (E4);
+Mica and Acrylic on Windows 11 are beta items (E5), so Windows takes the
+Prismata path until a tester's captures are reviewed.</li>
+<li><strong>Produces:</strong> <code>docs/spikes/S-14-native-materials.md</code>: each mapping with its
+captures, its adjustment, and a proposed verdict (fits, fits when adjusted,
+too far) for Meridian's designers to review; the frame cost; the proposed
+tolerances for <code>export-needs.md</code> X-15.</li>
+<li><strong>Done when:</strong> every candidate has a reviewed verdict for the system
+versions in hand, or is recorded as waiting for a beta tester's captures.</li>
+<li><strong>Do not:</strong> use a native material anywhere a review has not passed, or let
+it replace the Prismata path in <code>verify-materials</code>.</li>
 </ul>
 <hr>
 <h2 id="entries--p-shared-entries-with-the-programme">P · Shared entries with the programme</h2>
@@ -9928,6 +10215,11 @@ inside a Resin node is refused at construction.</li>
 </ul>
 <h3 id="entries--f-06-prismata-render">F-06 · <code>prismata-render</code></h3>
 <ul>
+<li>
+<p><strong>Native materials (ruled 2 December 2026):</strong> builds the frame split of
+design 02 §11.5 and the <code>MaterialSource</code> resolver, with the Prismata path
+always built; waits on S-14 for which mappings ship.</p>
+</li>
 <li>
 <p><strong>Evidence (plan §12, ruled 2 December 2026):</strong> <strong>Done when</strong>, re-based: <code>verify-materials</code> green on Metal (E4) and on Direct3D 12 through WARP and Vulkan through lavapipe (E2); the Pixel's Vulkan and OpenGL ES at E4. Hardware Direct3D 12 captures come from the first beta.</p>
 </li>
@@ -10284,7 +10576,7 @@ record; the bill of materials. <strong>1.0 is Meridian's call.</strong></p>
 </tbody>
 </table></div>
 </section>
-<section id="brief" class="doc" hidden><h1 id="brief--the-brief">The brief</h1><nav class="on-page" aria-label="In this section"><span>In this section</span><button type="button" data-jump="brief--the-brief-of-2-december-2026">The brief of 2 December 2026</button><button type="button" data-jump="brief--go-ahead-to-begin-the-plan-2-december-2026">Go-ahead to begin the plan (2 December 2026)</button><button type="button" data-jump="brief--development-without-test-devices-2-december-2026">Development without test devices (2 December 2026)</button></nav>
+<section id="brief" class="doc" hidden><h1 id="brief--the-brief">The brief</h1><nav class="on-page" aria-label="In this section"><span>In this section</span><button type="button" data-jump="brief--the-brief-of-2-december-2026">The brief of 2 December 2026</button><button type="button" data-jump="brief--go-ahead-to-begin-the-plan-2-december-2026">Go-ahead to begin the plan (2 December 2026)</button><button type="button" data-jump="brief--development-without-test-devices-2-december-2026">Development without test devices (2 December 2026)</button><button type="button" data-jump="brief--native-materials-2-december-2026">Native materials (2 December 2026)</button></nav>
 <h2 id="brief--the-brief-of-2-december-2026">The brief of 2 December 2026</h2>
 <p>Given by Meridian Digital, verbatim. It supersedes the scope above where the two
 differ; what it supersedes, item by item, is in
@@ -10597,6 +10889,71 @@ possible from this session. Both are public and the second cannot be undone
 after 72 hours, so this session prepares them locally (<code>reserve/</code>, dry runs,
 a local first commit) and pushes or publishes only on Meridian's explicit word.
 <code>docs/m0-walkthrough.md</code> stays as the record of the steps.</p>
+<h2 id="brief--native-materials-2-december-2026">Native materials (2 December 2026)</h2>
+<p>Given by Meridian Digital in the working session, verbatim and in full, in
+reply to the question &quot;Shall I push the repository to
+<code>boomerbowser/prismata-rust</code> and then publish the 24 placeholder crates with
+your stored token?&quot;:</p>
+<blockquote>
+<p>Yes, but a note about S-6: A platform's native materials are to be used to
+enhance the look of Prismata with a native flair. If at any point in time a
+native material falls too far outside of the scope of Prismata's material
+specifications, either find a way to adjust that material's rendering or
+replace it with the corresponding Prismata material. To that end, Prismata
+Rust should be able to render it's materials on native devices, whether its
+as a fallback or the intention.</p>
+</blockquote>
+<h3 id="brief--what-it-rules">What it rules</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Ruled, 2 December 2026</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M-0</td>
+<td>&quot;Yes&quot;: push this folder to <code>boomerbowser/prismata-rust</code>, then publish the 24 placeholder crates of <code>reserve/</code> with the token Meridian stored</td>
+</tr>
+<tr>
+<td>S-6 (design 00 §2)</td>
+<td><strong>Changed.</strong> A platform's native materials (Liquid Glass, Fluent's Mica and Acrylic, macOS visual-effect materials, a Wayland compositor's blur) are used to give Prismata's materials a native flair</td>
+</tr>
+<tr>
+<td>The limit</td>
+<td>A native material that falls too far outside Prismata's material specification (CONTRACT §2 and the surface's recipe) has its rendering adjusted until it fits, or is replaced by the corresponding Prismata material</td>
+</tr>
+<tr>
+<td>The guarantee</td>
+<td>Prismata Rust renders every one of its materials itself on every native device, as the fallback or as the chosen path</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What this ruling replaces.</strong></p>
+<ul>
+<li>S-6's reading &quot;Liquid Glass, Material You surfaces and Fluent materials are
+never substituted for a Prismata material&quot;, for Prismata Rust.</li>
+<li>D-3's limit of system facilities to three bounded uses. The three uses stay;
+native materials may now also render a Prismata surface (design 02 §11).</li>
+<li>For Prismata Rust only, programme rule 3's &quot;substituting one is a
+departure&quot; (<code>../prismata-sister-libraries/README.md</code>): Meridian has approved
+the departure, within the limit above.</li>
+</ul>
+<p><strong>What this ruling does not cover.</strong></p>
+<ul>
+<li>How far is &quot;too far&quot;. This design proposes the measure (design 02 §11.3):
+core's existing floors decide automatically, and each native mapping passes
+a designer's capture review per system and per major version of the system.
+A numeric tolerance per quality would be a value, so it is asked of core
+(<code>export-needs.md</code> X-15) and none is typed in meanwhile.</li>
+<li>The other sister libraries (SwiftUI, Compose, React Native), whose plans
+still carry programme rule 3 as written (<code>export-needs.md</code> Q-9).</li>
+<li>Core's files. CONTRACT §2 already allows native optics (&quot;a native renderer
+is not obliged to reach the same result the same way&quot;), so nothing in core
+contradicts the ruling.</li>
+<li>The S-11 and S-12 decisions, still open.</li>
+</ul>
 </section>
   </main>
 </div>

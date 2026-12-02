@@ -267,3 +267,51 @@ possible from this session. Both are public and the second cannot be undone
 after 72 hours, so this session prepares them locally (`reserve/`, dry runs,
 a local first commit) and pushes or publishes only on Meridian's explicit word.
 `docs/m0-walkthrough.md` stays as the record of the steps.
+
+## Native materials (2 December 2026)
+
+Given by Meridian Digital in the working session, verbatim and in full, in
+reply to the question "Shall I push the repository to
+`boomerbowser/prismata-rust` and then publish the 24 placeholder crates with
+your stored token?":
+
+> Yes, but a note about S-6: A platform's native materials are to be used to
+> enhance the look of Prismata with a native flair. If at any point in time a
+> native material falls too far outside of the scope of Prismata's material
+> specifications, either find a way to adjust that material's rendering or
+> replace it with the corresponding Prismata material. To that end, Prismata
+> Rust should be able to render it's materials on native devices, whether its
+> as a fallback or the intention.
+
+### What it rules
+
+| Item | Ruled, 2 December 2026 |
+|---|---|
+| M-0 | "Yes": push this folder to `boomerbowser/prismata-rust`, then publish the 24 placeholder crates of `reserve/` with the token Meridian stored |
+| S-6 (design 00 §2) | **Changed.** A platform's native materials (Liquid Glass, Fluent's Mica and Acrylic, macOS visual-effect materials, a Wayland compositor's blur) are used to give Prismata's materials a native flair |
+| The limit | A native material that falls too far outside Prismata's material specification (CONTRACT §2 and the surface's recipe) has its rendering adjusted until it fits, or is replaced by the corresponding Prismata material |
+| The guarantee | Prismata Rust renders every one of its materials itself on every native device, as the fallback or as the chosen path |
+
+**What this ruling replaces.**
+
+- S-6's reading "Liquid Glass, Material You surfaces and Fluent materials are
+  never substituted for a Prismata material", for Prismata Rust.
+- D-3's limit of system facilities to three bounded uses. The three uses stay;
+  native materials may now also render a Prismata surface (design 02 §11).
+- For Prismata Rust only, programme rule 3's "substituting one is a
+  departure" (`../prismata-sister-libraries/README.md`): Meridian has approved
+  the departure, within the limit above.
+
+**What this ruling does not cover.**
+
+- How far is "too far". This design proposes the measure (design 02 §11.3):
+  core's existing floors decide automatically, and each native mapping passes
+  a designer's capture review per system and per major version of the system.
+  A numeric tolerance per quality would be a value, so it is asked of core
+  (`export-needs.md` X-15) and none is typed in meanwhile.
+- The other sister libraries (SwiftUI, Compose, React Native), whose plans
+  still carry programme rule 3 as written (`export-needs.md` Q-9).
+- Core's files. CONTRACT §2 already allows native optics ("a native renderer
+  is not obliged to reach the same result the same way"), so nothing in core
+  contradicts the ruling.
+- The S-11 and S-12 decisions, still open.

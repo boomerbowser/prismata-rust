@@ -108,3 +108,9 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
   address). Nothing pushed, nothing published.
 - 2026-12-02 S-11/S-12 decisions written to docs/s11-s12-decisions.md and put
   to Meridian. Page republished as Version 6; page.json records its address.
+- 2026-12-02 Ruling recorded (Meridian): "Yes" to the push and the 24
+  placeholders; native materials give Prismata a native flair, adjusted or
+  replaced when too far outside the specification; Prismata renders every
+  material itself everywhere. Carried into design 00 (S-5, S-6, D-3, §5),
+  02 §1/§7 and new §11, 04 §4.8 and §5, 09 gates, plan constraint, M1, sizing,
+  R-17/R-18, new spike S-14, F-06 note, X-15 and Q-9, README. Page Version 7.
