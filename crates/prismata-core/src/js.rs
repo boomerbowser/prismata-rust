@@ -90,6 +90,8 @@ pub enum ErrorKind {
     TypeError,
     /// `RangeError`
     RangeError,
+    /// `SyntaxError`
+    SyntaxError,
 }
 
 /// An error core's JavaScript would have thrown.
@@ -107,6 +109,15 @@ impl JsError {
     pub fn type_error(message: impl Into<String>) -> Self {
         Self {
             kind: ErrorKind::TypeError,
+            message: message.into(),
+        }
+    }
+
+    /// A `SyntaxError`.
+    #[must_use]
+    pub fn syntax_error(message: impl Into<String>) -> Self {
+        Self {
+            kind: ErrorKind::SyntaxError,
             message: message.into(),
         }
     }
@@ -461,4 +472,33 @@ pub fn slice(text: &str, start: usize, end: usize) -> String {
         .skip(start)
         .take(end.saturating_sub(start))
         .collect()
+}
+
+/// `ToPrimitive(value)` for the values core compares: an array or an object
+/// becomes its string.
+fn to_primitive(value: &JsValue) -> JsValue {
+    match value {
+        JsValue::Array(_) | JsValue::Object(_) => JsValue::String(to_js_string(value)),
+        other => other.clone(),
+    }
+}
+
+/// `a <= b` (ECMA-262's abstract relational comparison): two strings compare
+/// by code point, anything else as numbers, and a NaN on either side (as
+/// `undefined` becomes) is never less, equal or greater. `null` reads as 0.
+#[must_use]
+pub fn less_or_equal(a: &JsValue, b: &JsValue) -> bool {
+    match (to_primitive(a), to_primitive(b)) {
+        (JsValue::String(x), JsValue::String(y)) => x <= y,
+        (x, y) => {
+            let (nx, ny) = (to_number(&x), to_number(&y));
+            !nx.is_nan() && !ny.is_nan() && nx <= ny
+        }
+    }
+}
+
+/// `a >= b`, as [`less_or_equal`] with the operands exchanged.
+#[must_use]
+pub fn greater_or_equal(a: &JsValue, b: &JsValue) -> bool {
+    less_or_equal(b, a)
 }

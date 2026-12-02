@@ -36,6 +36,7 @@ const palette = require('./assets/core/palette.js');
 const state = require('./assets/core/state.js');
 const modality = require('./assets/core/modality.js');
 const presets = require('./assets/core/presets.js');
+const fidelity = require('./assets/core/fidelity.js');
 const resolver = require('./assets/prismata.js');
 const flat = require('./tokens/prismata.json');
 const corePackage = JSON.parse(readFileSync(join(corePackageDir, 'package.json'), 'utf8'));
@@ -260,6 +261,67 @@ files['presets.travelRole'] = [...presets.PRESETS, 'unknown', ''].map((n) => ({ 
 files['presets.squash'] = range(40, (i) => {
   const pair = i < 6 ? [[0.9, 1.1], [1.045, 0.965], [0.99, 1.015], [1, 1], [2, 0.5], [0, 1]][i] : [between(0.5, 1.5), between(0.5, 1.5)];
   return { input: enc(pair), output: call(() => presets.squash(pair[0], pair[1])) };
+});
+
+// fidelity.resolveFidelity: the tier a scope renders at, from the request,
+// the product's device rules and the device's signals.
+const gpus = ['ANGLE (Apple, Apple M2 Pro, OpenGL 4.1)', 'Google SwiftShader', 'llvmpipe (LLVM 15.0.7)', 'Microsoft Basic Render Driver',
+  'Adreno (TM) 640', 'Mali-G78', 'NVIDIA GeForce RTX 4070', 'SOFTWARE adapter', '', 7, null];
+const platforms = ['Android', 'iOS', 'macOS', 'Windows', 'Linux', 'android', 'Chrome OS', '', 3];
+const models = ['Pixel 6 Pro', 'Pixel 6a', 'SM-A515F', 'AFTMM', 'iPhone', '', undefined];
+function signalsCase() {
+  if (rand() < 0.07) return pick([null, undefined, 0, 'x', [], true]);
+  const sg = {};
+  if (rand() < 0.6) sg.gpu = pick(gpus);
+  if (rand() < 0.6) sg.platform = pick(platforms);
+  if (rand() < 0.4) sg.model = pick(models);
+  if (rand() < 0.5) sg.mobile = pick([true, false, 1, 'true', null]);
+  if (rand() < 0.5) sg.deviceMemory = pick([0.5, 1, 2, 3, 4, 8, NaN, null, '2', undefined]);
+  if (rand() < 0.5) sg.cores = pick([1, 2, 4, 6, 8, 16, NaN, null, '4']);
+  if (rand() < 0.3) sg.saveData = pick([true, false, 'yes', 1]);
+  if (rand() < 0.3) sg.brands = pick([['Google Chrome', 'Chromium'], ['Microsoft Edge'], [], ['Opera', 7], 'Chromium', null]);
+  if (rand() < 0.15) sg.reducedTransparency = pick([true, false, 'true']);
+  if (rand() < 0.15) sg.forcedColors = pick([true, false, 1]);
+  return sg;
+}
+const whens = [
+  {}, { platform: 'Android' }, { platform: 'android' }, { platform: '/^and/i' }, { platform: '/^and/' },
+  { model: '/^Pixel 6/' }, { model: ['/^Pixel/', 'AFTMM'] }, { gpu: '/adreno|mali/i' }, { mobile: true }, { mobile: 'true' },
+  { brand: 'chromium' }, { brand: '/edge/i' }, { maxDeviceMemory: 4 }, { minDeviceMemory: 4 }, { maxCores: 4 }, { minCores: 8 },
+  { maxDeviceMemory: '4' }, { platform: 'Android', maxCores: 4 }, { unknownKey: 1 }, { gpu: '/(/' }, { gpu: '/x/q' },
+  { gpu: '/mali/gi' }, { platform: 3 }, { platform: null }, [], 'when', 0, null, { model: /re/.source }];
+function rulesCase() {
+  if (rand() < 0.08) return pick([null, undefined, 'rules', {}, 3]);
+  return range(Math.floor(rand() * 4), () => {
+    if (rand() < 0.08) return pick([null, 0, 'rule', []]);
+    const rule = { when: pick(whens), tier: pick(['lite', 'full', 'baseline', 'auto', 'Lite', '', undefined]) };
+    if (rand() < 0.3) rule.name = pick(['slow phones', '', 0, 'TV sticks', 7]);
+    if (rand() < 0.1) delete rule.when;
+    return rule;
+  });
+}
+// Hand-written cases that reach every branch, then seeded random ones.
+const pixel = { platform: 'Android', model: 'Pixel 6 Pro', mobile: true, gpu: 'Mali-G78', deviceMemory: 8, cores: 8, brands: ['Google Chrome', 'Chromium'] };
+const lite = (when, extra) => ({ requested: 'auto', signals: { ...pixel, ...extra }, rules: [{ when, tier: 'lite', name: 'case' }] });
+const fidelityCases = [
+  undefined, null, {}, { requested: 'auto' }, { requested: 'full' }, { requested: 'lite' },
+  lite({ platform: 'Android' }), lite({ platform: 'android' }), lite({ platform: 'iOS' }), lite({ platform: '/^and/i' }), lite({ platform: '/^and/' }),
+  lite({ model: '/^Pixel 6/' }), lite({ model: ['/^iPhone/', 'pixel 6 pro'] }), lite({ gpu: '/adreno|mali/i' }), lite({ mobile: true }), lite({ mobile: 'true' }),
+  lite({ brand: 'chromium' }), lite({ brand: '/edge/i' }), lite({ maxDeviceMemory: 8 }), lite({ minDeviceMemory: 16 }), lite({ maxCores: 4 }), lite({ minCores: 8 }),
+  lite({ maxDeviceMemory: 4 }, { deviceMemory: null }), lite({ maxDeviceMemory: 4 }, { deviceMemory: undefined }), lite({ maxDeviceMemory: '10' }),
+  lite({ unknownKey: 1 }), lite({ gpu: '/(/' }), lite({ gpu: '/x/q' }), lite({ gpu: '/mali/gi' }), lite({ brand: 'x' }, { brands: 'Chromium' }),
+  lite([]), lite(['x']), lite('w'), lite(0), { requested: 'auto', signals: { mobile: true, cores: 4 } }, { requested: 'auto', signals: { mobile: true, cores: '4' } },
+  { requested: 'full', rules: [{ when: {}, tier: 'baseline' }] }, { requested: 'baseline', rules: [{ when: {}, tier: 'lite' }] },
+  { requested: 'full', signals: { forcedColors: true }, rules: [{ when: {}, tier: 'lite' }] }, { requested: 'auto', effects: 'opaque' },
+];
+files['fidelity.resolveFidelity'] = range(160, (i) => {
+  if (i < fidelityCases.length) return { input: enc(fidelityCases[i]), output: call(() => fidelity.resolveFidelity(fidelityCases[i])) };
+  const options = {};
+  if (rand() < 0.95) options.requested = pick(['auto', 'auto', 'auto', 'auto', 'full', 'full', 'lite', 'baseline', 'Auto', null]);
+  if (rand() < 0.85) options.signals = signalsCase();
+  if (rand() < 0.7) options.rules = rulesCase();
+  if (rand() < 0.2) options.effects = pick(['opaque', 'full', 'reduced', '', null]);
+  return { input: enc(options), output: call(() => fidelity.resolveFidelity(options)) };
 });
 
 // ---------- write ----------
