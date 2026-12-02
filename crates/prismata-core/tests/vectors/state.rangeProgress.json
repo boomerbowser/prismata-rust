@@ -1,0 +1,554 @@
+{
+ "function": "state.rangeProgress",
+ "core": {
+  "package": "@prismata/core",
+  "version": "3.2.1",
+  "integrity": "sha512-b6mOX6yhRI1GiZEjyCe67TKgH31lKvxC21I55TKIxmBl6AkMclcr285SIBgMEAeQ2GpZ/nN/KiiuhYF+7xxXpg=="
+ },
+ "engine": "node v24.22.2 darwin-arm64",
+ "generator": "crates/prismata-core/vectors/gen-core-vectors.mjs",
+ "seed": "0x5eed0006",
+ "encoding": "JSON; undefined, NaN, Infinity and -0 tagged as {\"$undefined\":true} and {\"$f64\":\"...\"}; throws as {\"$throws\":name,\"message\":...}",
+ "cases": [
+  {
+   "input": null,
+   "output": 0
+  },
+  {
+   "input": {
+    "min": 0,
+    "max": 100,
+    "value": 50
+   },
+   "output": 50
+  },
+  {
+   "input": {
+    "min": 10,
+    "max": 0,
+    "value": 5
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": 0,
+    "max": 100,
+    "value": 150
+   },
+   "output": 100
+  },
+  {
+   "input": {
+    "min": 0,
+    "max": 100,
+    "value": -1
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": 0,
+    "max": 3,
+    "value": 1
+   },
+   "output": 33.33333333333333
+  },
+  {
+   "input": {
+    "min": {
+     "$undefined": true
+    },
+    "max": 167.7066852338612,
+    "value": 88.60273621976376
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": -5.665135942399502,
+    "max": "50",
+    "value": 178.02488468587399
+   },
+   "output": 100
+  },
+  {
+   "input": {
+    "min": 0,
+    "max": 88.955719769001,
+    "value": 27.180090080946684
+   },
+   "output": 30.554628922712972
+  },
+  {
+   "input": {
+    "min": "",
+    "max": 25.282973516732454,
+    "value": ""
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": 43.191887345165014,
+    "max": "",
+    "value": true
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": -139.4725856371224,
+    "max": 154.74660145118833,
+    "value": -47.935812547802925
+   },
+   "output": 31.11176194700193
+  },
+  {
+   "input": {
+    "min": null,
+    "max": {
+     "$f64": "-Infinity"
+    },
+    "value": -6.6163070499897
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": 0,
+    "max": {
+     "$undefined": true
+    },
+    "value": ""
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": 0,
+    "max": 146.7948897741735,
+    "value": -57.49742817133665
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": {
+     "$f64": "-0"
+    },
+    "max": -102.43704849854112,
+    "value": 13.88977887108922
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": -22.48325990512967,
+    "max": {
+     "$f64": "-Infinity"
+    },
+    "value": -7.578631956130266
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": -143.0442240089178,
+    "max": [],
+    "value": 2.620803192257881
+   },
+   "output": 100
+  },
+  {
+   "input": {
+    "min": -121.08018510043621,
+    "max": 36.46474312990904,
+    "value": {
+     "$f64": "Infinity"
+    }
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": 16.8859769590199,
+    "max": {
+     "$f64": "-Infinity"
+    },
+    "value": {
+     "$undefined": true
+    }
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": {
+     "$f64": "NaN"
+    },
+    "max": -101.06963785365224,
+    "value": 80.72292730212212
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": 4.587060771882534,
+    "max": 72.15051930397749,
+    "value": -149.387167673558
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": -186.211768258363,
+    "max": {
+     "$f64": "-0"
+    },
+    "value": {
+     "$undefined": true
+    }
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": -33.552306424826384,
+    "max": true,
+    "value": -144.93545275181532
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": {
+     "$f64": "-0"
+    },
+    "max": -179.8025487922132,
+    "value": {
+     "$undefined": true
+    }
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": {
+     "$f64": "-Infinity"
+    },
+    "max": "50",
+    "value": {
+     "$undefined": true
+    }
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": -103.85125819593668,
+    "max": {
+     "$f64": "-Infinity"
+    },
+    "value": true
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": null,
+    "max": 116.41682758927345,
+    "value": 140.1859008707106
+   },
+   "output": 100
+  },
+  {
+   "input": {
+    "min": [],
+    "max": "50",
+    "value": 185.55790074169636
+   },
+   "output": 100
+  },
+  {
+   "input": {
+    "min": 0,
+    "max": "",
+    "value": true
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": null,
+    "max": -169.46771442890167,
+    "value": "50"
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": null,
+    "max": -100.74976347386837,
+    "value": 106.8368474021554
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": -157.69555354490876,
+    "max": 179.18968899175525,
+    "value": {
+     "$f64": "Infinity"
+    }
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": -7.667390815913677,
+    "max": 183.63000815734267,
+    "value": 127.00400380417705
+   },
+   "output": 70.39896796449281
+  },
+  {
+   "input": {
+    "min": true,
+    "max": [],
+    "value": null
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": -42.9048459045589,
+    "max": "50",
+    "value": -38.088416680693626
+   },
+   "output": 5.184260494671275
+  },
+  {
+   "input": {
+    "min": {
+     "$f64": "Infinity"
+    },
+    "max": [],
+    "value": {
+     "$undefined": true
+    }
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": 75.31473003327847,
+    "max": 104.86914673820138,
+    "value": -27.296681236475706
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": "",
+    "max": true,
+    "value": -88.97265736013651
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": 25.153326522558928,
+    "max": {
+     "$f64": "NaN"
+    },
+    "value": 186.8416423909366
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": {
+     "$f64": "Infinity"
+    },
+    "max": {
+     "$f64": "NaN"
+    },
+    "value": {
+     "$f64": "NaN"
+    }
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": 112.33673971146345,
+    "max": 147.0416714437306,
+    "value": -96.53820376843214
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": {
+     "$f64": "NaN"
+    },
+    "max": {
+     "$undefined": true
+    },
+    "value": []
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": {
+     "$f64": "NaN"
+    },
+    "max": 0,
+    "value": []
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": {
+     "$f64": "NaN"
+    },
+    "max": null,
+    "value": -8.436682261526585
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": 19.188444782048464,
+    "max": 170.50977163016796,
+    "value": []
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": 140.2318488806486,
+    "max": true,
+    "value": {
+     "$f64": "-0"
+    }
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": 127.63204425573349,
+    "max": -106.96261813864112,
+    "value": -102.61556915938854
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": "",
+    "max": -169.44610103964806,
+    "value": -52.3791478946805
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": null,
+    "max": -83.58251340687275,
+    "value": {
+     "$f64": "Infinity"
+    }
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": 42.324485536664724,
+    "max": 131.4010358415544,
+    "value": -144.37727248296142
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": -25.53139068186283,
+    "max": -64.14240589365363,
+    "value": 123.85903419926763
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": "50",
+    "max": 126.76973296329379,
+    "value": {
+     "$f64": "Infinity"
+    }
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": "",
+    "max": -26.632012147456408,
+    "value": 93.66614846512675
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": 50.068040471524,
+    "max": [],
+    "value": 198.0459226295352
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": -132.95587049797177,
+    "max": "",
+    "value": null
+   },
+   "output": 100
+  },
+  {
+   "input": {
+    "min": 90.36602722480893,
+    "max": "",
+    "value": -17.845979798585176
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": true,
+    "max": {
+     "$f64": "-0"
+    },
+    "value": -98.12685586512089
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": {
+     "$f64": "-0"
+    },
+    "max": 124.38549771904945,
+    "value": -183.63469811156392
+   },
+   "output": 0
+  },
+  {
+   "input": {
+    "min": -24.640522804111242,
+    "max": true,
+    "value": 198.6868480220437
+   },
+   "output": 100
+  }
+ ]
+}

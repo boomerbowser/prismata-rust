@@ -7,6 +7,7 @@
 //! cargo xtask verify-gates            the gates fail on planted defects (F-01)
 //! cargo xtask generate                regenerate prismata-core from the pinned core (F-02)
 //! cargo xtask verify-generated        regenerating changes nothing; one change in core changes one line
+//! cargo xtask verify-conformance      the ports agree with core's own vectors (F-03)
 //! cargo xtask ci                      the commit pipeline, in order
 //! ```
 //!
@@ -27,7 +28,7 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let Some((gate, rest)) = args.split_first() else {
         eprintln!(
-            "usage: cargo xtask <lint-tokens|lint-panics|verify-supply|verify-gates|generate|verify-generated|ci>"
+            "usage: cargo xtask <lint-tokens|lint-panics|verify-supply|verify-gates|generate|verify-generated|verify-conformance|ci>"
         );
         return ExitCode::FAILURE;
     };
@@ -38,6 +39,7 @@ fn main() -> ExitCode {
         "verify-gates" => verify_gates(),
         "generate" => generate(),
         "verify-generated" => verify_generated(),
+        "verify-conformance" => verify_conformance(),
         "ci" => ci(),
         other => Err(format!("unknown gate {other}")),
     };
@@ -280,7 +282,132 @@ fn codegen(package: &Path, integrity: &str, out: &Path, check: bool) -> Result<(
 fn generate() -> Result<()> {
     let pin = core::pin()?;
     let package = core::fetch()?;
-    codegen(&package, &pin.integrity, &generated_dir(), false)
+    codegen(&package, &pin.integrity, &generated_dir(), false)?;
+    write_vectors(&package, &pin.integrity, &vectors_dir())
+}
+
+fn vectors_dir() -> PathBuf {
+    root()
+        .join("crates")
+        .join("prismata-core")
+        .join("tests")
+        .join("vectors")
+}
+
+/// Runs core's own JavaScript, from the pinned package, through the vector
+/// generators of `crates/prismata-core/vectors/` (from spikes S-06 and S-07).
+fn write_vectors(package: &Path, integrity: &str, out: &Path) -> Result<()> {
+    std::fs::create_dir_all(out).map_err(|e| format!("{}: {e}", out.display()))?;
+    let scripts = root().join("crates").join("prismata-core").join("vectors");
+    for script in ["gen-core-vectors.mjs", "gen-spring-vectors.mjs"] {
+        let mut command = Command::new("node");
+        command
+            .arg(scripts.join(script))
+            .arg(package)
+            .arg(out)
+            .arg(integrity)
+            .stdout(std::process::Stdio::null());
+        run(command, &format!("node {script}"))?;
+    }
+    Ok(())
+}
+
+/// The engine the committed vectors were written by, as they record it.
+fn recorded_engine() -> Option<String> {
+    let text = std::fs::read_to_string(vectors_dir().join("state.rangeProgress.json")).ok()?;
+    let doc: serde_json::Value = serde_json::from_str(&text).ok()?;
+    doc.get("engine")
+        .and_then(serde_json::Value::as_str)
+        .map(str::to_owned)
+}
+
+fn local_engine() -> Option<String> {
+    let output = Command::new("node")
+        .args([
+            "-p",
+            "`node ${process.version} ${process.platform}-${process.arch}`",
+        ])
+        .output()
+        .ok()
+        .filter(|o| o.status.success())?;
+    String::from_utf8(output.stdout)
+        .ok()
+        .map(|s| s.trim().to_owned())
+}
+
+/// F-03's done-when: every vector passes. First, the committed vectors are
+/// checked to be what core's JavaScript produces today. V8's transcendental
+/// results depend on the platform (S-06 §3), so that check is exact and runs
+/// only where the engine and platform match the ones that wrote them; anywhere
+/// else it says so and the stamp records it. Then the ports are tested.
+fn verify_conformance() -> Result<()> {
+    let pin = core::pin()?;
+    let package = core::fetch()?;
+    let recorded = recorded_engine()
+        .ok_or("the committed vectors record no engine; run `cargo xtask generate`")?;
+    let fresh = match local_engine() {
+        Some(local) if local == recorded => {
+            let out = root().join("target").join("xtask").join("vectors");
+            write_vectors(&package, &pin.integrity, &out)?;
+            let mut stale = Vec::new();
+            for entry in std::fs::read_dir(vectors_dir())
+                .map_err(|e| e.to_string())?
+                .flatten()
+            {
+                let name = entry.file_name();
+                let committed = std::fs::read(entry.path()).map_err(|e| e.to_string())?;
+                if std::fs::read(out.join(&name)).ok().as_deref() != Some(committed.as_slice()) {
+                    stale.push(name.to_string_lossy().into_owned());
+                }
+            }
+            if !stale.is_empty() {
+                stamp::write(
+                    "verify-conformance",
+                    false,
+                    "E2",
+                    &[("stale_vector_files", stale.len())],
+                )?;
+                return Err(format!(
+                    "stale vectors: {}; run `cargo xtask generate`",
+                    stale.join(", ")
+                ));
+            }
+            println!(
+                "verify-conformance: the vectors are what @prismata/core {} produces under {recorded}",
+                pin.version
+            );
+            "checked"
+        }
+        Some(local) => {
+            println!(
+                "verify-conformance: vectors were written by {recorded}; this host runs {local}, so their freshness is not checked here"
+            );
+            "skipped: different engine or platform"
+        }
+        None => {
+            println!(
+                "verify-conformance: no node on this host, so the vectors' freshness is not checked here"
+            );
+            "skipped: no node"
+        }
+    };
+    let mut test = cargo();
+    test.args([
+        "test",
+        "--locked",
+        "--package",
+        "prismata-core",
+        "--test",
+        "conformance",
+    ]);
+    let outcome = run(test, "the conformance tests");
+    stamp::write(
+        "verify-conformance",
+        outcome.is_ok(),
+        "E2",
+        &[("freshness_checked", usize::from(fresh == "checked"))],
+    )?;
+    outcome
 }
 
 /// F-02's done-when, every run: regenerating from the pinned release changes
@@ -392,6 +519,7 @@ fn ci() -> Result<()> {
     run(fmt, "cargo fmt --check")?;
     lint_panics()?;
     verify_generated()?;
+    verify_conformance()?;
     let mut test = cargo();
     test.args(["test", "--workspace", "--locked"]);
     run(test, "cargo test")?;

@@ -1,0 +1,3558 @@
+{
+ "function": "preferences.normalise",
+ "core": {
+  "package": "@prismata/core",
+  "version": "3.2.1",
+  "integrity": "sha512-b6mOX6yhRI1GiZEjyCe67TKgH31lKvxC21I55TKIxmBl6AkMclcr285SIBgMEAeQ2GpZ/nN/KiiuhYF+7xxXpg=="
+ },
+ "engine": "node v24.22.2 darwin-arm64",
+ "generator": "crates/prismata-core/vectors/gen-core-vectors.mjs",
+ "seed": "0x5eed0006",
+ "encoding": "JSON; undefined, NaN, Infinity and -0 tagged as {\"$undefined\":true} and {\"$f64\":\"...\"}; throws as {\"$throws\":name,\"message\":...}",
+ "cases": [
+  {
+   "input": {
+    "$undefined": true
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 35,
+    "elevation": 125,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 1
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 20.281378357904032,
+    "translucency": 1.7976931348623157e+308,
+    "elevation": 59,
+    "radius": -504196.86175882816,
+    "motionSpeed": -178026.57885476947,
+    "mode": "system",
+    "density": true,
+    "font": "Light",
+    "atmosphereStyle": null,
+    "reduced": 0
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "prism",
+    "mode": "system",
+    "atmosphere": 20.281378357904032,
+    "translucency": 85,
+    "elevation": 60,
+    "radius": 14,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 0.25
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 15,
+    "translucency": 85.000000001,
+    "elevation": 151,
+    "radius": 13.999999999,
+    "motionSpeed": 3,
+    "density": "",
+    "font": "system",
+    "reduced": false,
+    "palette": "toString"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 15,
+    "translucency": 85,
+    "elevation": 150,
+    "radius": 14,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "system",
+    "reduceMotion": false,
+    "motionSpeed": 2
+   }
+  },
+  {
+   "input": {
+    "atmosphere": "89.18082544463687",
+    "translucency": 5e-324,
+    "elevation": -1.7976931348623157e+308,
+    "motionSpeed": 0.5259462750982493,
+    "mode": "DARK",
+    "density": "Light",
+    "font": "",
+    "reduced": "true",
+    "reduceMotion": "true"
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 89.18082544463687,
+    "translucency": 35,
+    "elevation": 60,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 0.5259462750982493
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 69.29892875254154,
+    "translucency": 67.33156006317586,
+    "radius": "28",
+    "motionSpeed": "1.575951905862894",
+    "mode": "dark",
+    "density": "comfortable",
+    "reduced": "true",
+    "palette": {
+     "modes": {
+      "light": {
+       "primary": "#000000",
+       "surface": "#ffffff"
+      },
+      "dark": {
+       "primary": 1,
+       "surface": "#000000"
+      }
+     }
+    }
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "prism",
+    "mode": "dark",
+    "atmosphere": 69.29892875254154,
+    "translucency": 67.33156006317586,
+    "elevation": 125,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 1.575951905862894
+   }
+  },
+  {
+   "input": 0,
+   "defaults": "bare",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 35,
+    "elevation": 125,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 1
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 90,
+    "radius": 5e-324,
+    "motionSpeed": 1.1242202470311895,
+    "mode": "Light",
+    "density": "DARK",
+    "font": "manrope",
+    "reduced": 1,
+    "reduceMotion": 1
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 35,
+    "elevation": 125,
+    "radius": 14,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 1.1242202470311895
+   }
+  },
+  {
+   "input": {
+    "atmosphere": "43",
+    "translucency": 1.7976931348623157e+308,
+    "radius": 55.008191615343094,
+    "motionSpeed": 2,
+    "mode": "DARK",
+    "palette": "fuchsia"
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "fuchsia",
+    "mode": "light",
+    "atmosphere": 43,
+    "translucency": 85,
+    "elevation": 125,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 2
+   }
+  },
+  {
+   "input": {
+    "atmosphere": "55.05215846118517",
+    "radius": -530400.5893412977,
+    "motionSpeed": 0.6172539513208903,
+    "mode": "dark",
+    "density": "",
+    "atmosphereStyle": "horizon",
+    "reduced": 1,
+    "reduceMotion": null,
+    "palette": "amethyst"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "amethyst",
+    "mode": "dark",
+    "atmosphere": 55.05215846118517,
+    "translucency": 35,
+    "elevation": 125,
+    "radius": 14,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 0.6172539513208903,
+    "atmosphereStyle": "horizon"
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 14.999999999,
+    "elevation": 60,
+    "radius": 26.380184510722756,
+    "motionSpeed": 749712758.2668213,
+    "mode": true,
+    "font": "manrope",
+    "atmosphereStyle": "Aurora",
+    "reduced": 0,
+    "reduceMotion": 1
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 15,
+    "translucency": 35,
+    "elevation": 60,
+    "radius": 26.380184510722756,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 2
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 34.4251318462193,
+    "translucency": 35,
+    "elevation": "77.54563267808408",
+    "radius": 14,
+    "motionSpeed": 1.7976931348623157e+308,
+    "mode": "DARK",
+    "density": 1,
+    "font": "",
+    "atmosphereStyle": "aurora",
+    "reduced": 1,
+    "palette": {
+     "name": "Vector",
+     "description": "Generated from #2A7F62.",
+     "generated": true,
+     "seed": "#2A7F62",
+     "companion": "#1B78B1",
+     "glow": "#E3AB70",
+     "modes": {
+      "light": {
+       "canvas": "#EEFAF5",
+       "surface": "#FBFEFD",
+       "surfaceAlt": "#E3F5ED",
+       "text": "#001C12",
+       "muted": "#00553E",
+       "primary": "#2A7F62",
+       "onPrimary": "#FFFFFF",
+       "primarySoft": "#D1ECE0",
+       "onPrimarySoft": "#084230",
+       "secondary": "#3A77A3",
+       "onSecondary": "#FFFFFF",
+       "secondarySoft": "#D2E8F9",
+       "onSecondarySoft": "#133B57",
+       "outline": "#0E8563",
+       "decorative": "#2A7F62",
+       "companion": "#1B78B1",
+       "glow": "#E3AB70",
+       "chartSeries1": "#008284",
+       "chartSeries2": "#2F70C7",
+       "chartSeries3": "#9351AB",
+       "chartSeries4": "#B84452",
+       "chartSeries5": "#976700",
+       "chartSeries6": "#43841C",
+       "chartHeat1": "#DDF5EA",
+       "chartOnHeat1": "#000000",
+       "chartHeat2": "#B1E3CD",
+       "chartOnHeat2": "#000000",
+       "chartHeat3": "#83D1B1",
+       "chartOnHeat3": "#000000",
+       "chartHeat4": "#68B999",
+       "chartOnHeat4": "#000000",
+       "chartHeat5": "#50A183",
+       "chartOnHeat5": "#000000",
+       "chartAxis": "#0E8563",
+       "chartGrid": "rgba(0, 28, 18, 0.12)"
+      },
+      "dark": {
+       "canvas": "#07120D",
+       "surface": "#0E1D17",
+       "surfaceAlt": "#182A22",
+       "text": "#E3F3EB",
+       "muted": "#9FD1BC",
+       "primary": "#66B798",
+       "onPrimary": "#00140C",
+       "primarySoft": "#1C3A2E",
+       "onPrimarySoft": "#BBE2D1",
+       "secondary": "#6EACDA",
+       "onSecondary": "#01111E",
+       "secondarySoft": "#1F3546",
+       "onSecondarySoft": "#BEDCF4",
+       "outline": "#3F9979",
+       "decorative": "#2A7F62",
+       "companion": "#1B78B1",
+       "glow": "#E3AB70",
+       "chartSeries1": "#00BCBE",
+       "chartSeries2": "#68A6FB",
+       "chartSeries3": "#C787DF",
+       "chartSeries4": "#EF7D85",
+       "chartSeries5": "#D59726",
+       "chartSeries6": "#7AB85D",
+       "chartHeat1": "#1F332A",
+       "chartOnHeat1": "#FFFFFF",
+       "chartHeat2": "#235241",
+       "chartOnHeat2": "#FFFFFF",
+       "chartHeat3": "#217358",
+       "chartOnHeat3": "#FFFFFF",
+       "chartHeat4": "#409274",
+       "chartOnHeat4": "#000000",
+       "chartHeat5": "#60B192",
+       "chartOnHeat5": "#000000",
+       "chartAxis": "#3F9979",
+       "chartGrid": "rgba(227, 243, 235, 0.12)"
+      }
+     },
+     "checks": [
+      {
+       "mode": "light",
+       "role": "text on canvas",
+       "fg": "#001C12",
+       "bg": "#EEFAF5",
+       "floor": 4.5,
+       "ratio": 16.71,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "muted on canvas",
+       "fg": "#00553E",
+       "bg": "#EEFAF5",
+       "floor": 4.5,
+       "ratio": 8.29,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "outline on canvas",
+       "fg": "#0E8563",
+       "bg": "#EEFAF5",
+       "floor": 3,
+       "ratio": 4.31,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "primary on canvas",
+       "fg": "#2A7F62",
+       "bg": "#EEFAF5",
+       "floor": 3,
+       "ratio": 4.55,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "text on surface",
+       "fg": "#001C12",
+       "bg": "#FBFEFD",
+       "floor": 4.5,
+       "ratio": 17.62,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "muted on surface",
+       "fg": "#00553E",
+       "bg": "#FBFEFD",
+       "floor": 4.5,
+       "ratio": 8.74,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "outline on surface",
+       "fg": "#0E8563",
+       "bg": "#FBFEFD",
+       "floor": 3,
+       "ratio": 4.54,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "primary on surface",
+       "fg": "#2A7F62",
+       "bg": "#FBFEFD",
+       "floor": 3,
+       "ratio": 4.8,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "text on surfaceAlt",
+       "fg": "#001C12",
+       "bg": "#E3F5ED",
+       "floor": 4.5,
+       "ratio": 15.79,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "muted on surfaceAlt",
+       "fg": "#00553E",
+       "bg": "#E3F5ED",
+       "floor": 4.5,
+       "ratio": 7.83,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "outline on surfaceAlt",
+       "fg": "#0E8563",
+       "bg": "#E3F5ED",
+       "floor": 3,
+       "ratio": 4.07,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "primary on surfaceAlt",
+       "fg": "#2A7F62",
+       "bg": "#E3F5ED",
+       "floor": 3,
+       "ratio": 4.3,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "text on Haze over #000000",
+       "fg": "#001C12",
+       "bg": "#C6C9C8",
+       "floor": 4.5,
+       "ratio": 10.72,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "text on Haze over #FFFFFF",
+       "fg": "#001C12",
+       "bg": "#FCFEFD",
+       "floor": 4.5,
+       "ratio": 17.65,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "onPrimary on primary",
+       "fg": "#FFFFFF",
+       "bg": "#2A7F62",
+       "floor": 4.5,
+       "ratio": 4.87,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "onPrimarySoft on primarySoft",
+       "fg": "#084230",
+       "bg": "#D1ECE0",
+       "floor": 4.5,
+       "ratio": 9.16,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "onSecondary on secondary",
+       "fg": "#FFFFFF",
+       "bg": "#3A77A3",
+       "floor": 4.5,
+       "ratio": 4.83,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "onSecondarySoft on secondarySoft",
+       "fg": "#133B57",
+       "bg": "#D2E8F9",
+       "floor": 4.5,
+       "ratio": 9.3,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "secondary on surface",
+       "fg": "#3A77A3",
+       "bg": "#FBFEFD",
+       "floor": 3,
+       "ratio": 4.76,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "chartSeries1 on surface",
+       "fg": "#008284",
+       "bg": "#FBFEFD",
+       "floor": 3,
+       "ratio": 4.57,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "chartSeries2 on surface",
+       "fg": "#2F70C7",
+       "bg": "#FBFEFD",
+       "floor": 3,
+       "ratio": 4.85,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "chartSeries3 on surface",
+       "fg": "#9351AB",
+       "bg": "#FBFEFD",
+       "floor": 3,
+       "ratio": 5.17,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "chartSeries4 on surface",
+       "fg": "#B84452",
+       "bg": "#FBFEFD",
+       "floor": 3,
+       "ratio": 5.19,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "chartSeries5 on surface",
+       "fg": "#976700",
+       "bg": "#FBFEFD",
+       "floor": 3,
+       "ratio": 4.86,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "chartSeries6 on surface",
+       "fg": "#43841C",
+       "bg": "#FBFEFD",
+       "floor": 3,
+       "ratio": 4.54,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "chartOnHeat1 on chartHeat1",
+       "fg": "#000000",
+       "bg": "#DDF5EA",
+       "floor": 4.5,
+       "ratio": 18.32,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "chartOnHeat2 on chartHeat2",
+       "fg": "#000000",
+       "bg": "#B1E3CD",
+       "floor": 4.5,
+       "ratio": 14.74,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "chartOnHeat3 on chartHeat3",
+       "fg": "#000000",
+       "bg": "#83D1B1",
+       "floor": 4.5,
+       "ratio": 11.72,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "chartOnHeat4 on chartHeat4",
+       "fg": "#000000",
+       "bg": "#68B999",
+       "floor": 4.5,
+       "ratio": 8.99,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "chartOnHeat5 on chartHeat5",
+       "fg": "#000000",
+       "bg": "#50A183",
+       "floor": 4.5,
+       "ratio": 6.77,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "text on canvas",
+       "fg": "#E3F3EB",
+       "bg": "#07120D",
+       "floor": 4.5,
+       "ratio": 16.6,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "muted on canvas",
+       "fg": "#9FD1BC",
+       "bg": "#07120D",
+       "floor": 4.5,
+       "ratio": 11.19,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "outline on canvas",
+       "fg": "#3F9979",
+       "bg": "#07120D",
+       "floor": 3,
+       "ratio": 5.49,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "primary on canvas",
+       "fg": "#66B798",
+       "bg": "#07120D",
+       "floor": 3,
+       "ratio": 7.98,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "text on surface",
+       "fg": "#E3F3EB",
+       "bg": "#0E1D17",
+       "floor": 4.5,
+       "ratio": 15.15,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "muted on surface",
+       "fg": "#9FD1BC",
+       "bg": "#0E1D17",
+       "floor": 4.5,
+       "ratio": 10.21,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "outline on surface",
+       "fg": "#3F9979",
+       "bg": "#0E1D17",
+       "floor": 3,
+       "ratio": 5.01,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "primary on surface",
+       "fg": "#66B798",
+       "bg": "#0E1D17",
+       "floor": 3,
+       "ratio": 7.29,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "text on surfaceAlt",
+       "fg": "#E3F3EB",
+       "bg": "#182A22",
+       "floor": 4.5,
+       "ratio": 13.13,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "muted on surfaceAlt",
+       "fg": "#9FD1BC",
+       "bg": "#182A22",
+       "floor": 4.5,
+       "ratio": 8.84,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "outline on surfaceAlt",
+       "fg": "#3F9979",
+       "bg": "#182A22",
+       "floor": 3,
+       "ratio": 4.34,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "primary on surfaceAlt",
+       "fg": "#66B798",
+       "bg": "#182A22",
+       "floor": 3,
+       "ratio": 6.31,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "text on Haze over #000000",
+       "fg": "#E3F3EB",
+       "bg": "#0B1712",
+       "floor": 4.5,
+       "ratio": 15.96,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "text on Haze over #FFFFFF",
+       "fg": "#E3F3EB",
+       "bg": "#414C48",
+       "floor": 4.5,
+       "ratio": 7.77,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "onPrimary on primary",
+       "fg": "#00140C",
+       "bg": "#66B798",
+       "floor": 4.5,
+       "ratio": 7.95,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "onPrimarySoft on primarySoft",
+       "fg": "#BBE2D1",
+       "bg": "#1C3A2E",
+       "floor": 4.5,
+       "ratio": 8.8,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "onSecondary on secondary",
+       "fg": "#01111E",
+       "bg": "#6EACDA",
+       "floor": 4.5,
+       "ratio": 7.8,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "onSecondarySoft on secondarySoft",
+       "fg": "#BEDCF4",
+       "bg": "#1F3546",
+       "floor": 4.5,
+       "ratio": 8.9,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "secondary on surface",
+       "fg": "#6EACDA",
+       "bg": "#0E1D17",
+       "floor": 3,
+       "ratio": 7.11,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "chartSeries1 on surface",
+       "fg": "#00BCBE",
+       "bg": "#0E1D17",
+       "floor": 3,
+       "ratio": 7.41,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "chartSeries2 on surface",
+       "fg": "#68A6FB",
+       "bg": "#0E1D17",
+       "floor": 3,
+       "ratio": 6.99,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "chartSeries3 on surface",
+       "fg": "#C787DF",
+       "bg": "#0E1D17",
+       "floor": 3,
+       "ratio": 6.6,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "chartSeries4 on surface",
+       "fg": "#EF7D85",
+       "bg": "#0E1D17",
+       "floor": 3,
+       "ratio": 6.58,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "chartSeries5 on surface",
+       "fg": "#D59726",
+       "bg": "#0E1D17",
+       "floor": 3,
+       "ratio": 6.86,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "chartSeries6 on surface",
+       "fg": "#7AB85D",
+       "bg": "#0E1D17",
+       "floor": 3,
+       "ratio": 7.33,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "chartOnHeat1 on chartHeat1",
+       "fg": "#FFFFFF",
+       "bg": "#1F332A",
+       "floor": 4.5,
+       "ratio": 13.42,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "chartOnHeat2 on chartHeat2",
+       "fg": "#FFFFFF",
+       "bg": "#235241",
+       "floor": 4.5,
+       "ratio": 8.92,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "chartOnHeat3 on chartHeat3",
+       "fg": "#FFFFFF",
+       "bg": "#217358",
+       "floor": 4.5,
+       "ratio": 5.74,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "chartOnHeat4 on chartHeat4",
+       "fg": "#000000",
+       "bg": "#409274",
+       "floor": 4.5,
+       "ratio": 5.58,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "chartOnHeat5 on chartHeat5",
+       "fg": "#000000",
+       "bg": "#60B192",
+       "floor": 4.5,
+       "ratio": 8.2,
+       "pass": true
+      }
+     ]
+    },
+    "unknownKey": "dropped"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": {
+     "name": "Vector",
+     "description": "Generated from #2A7F62.",
+     "generated": true,
+     "seed": "#2A7F62",
+     "companion": "#1B78B1",
+     "glow": "#E3AB70",
+     "modes": {
+      "light": {
+       "canvas": "#EEFAF5",
+       "surface": "#FBFEFD",
+       "surfaceAlt": "#E3F5ED",
+       "text": "#001C12",
+       "muted": "#00553E",
+       "primary": "#2A7F62",
+       "onPrimary": "#FFFFFF",
+       "primarySoft": "#D1ECE0",
+       "onPrimarySoft": "#084230",
+       "secondary": "#3A77A3",
+       "onSecondary": "#FFFFFF",
+       "secondarySoft": "#D2E8F9",
+       "onSecondarySoft": "#133B57",
+       "outline": "#0E8563",
+       "decorative": "#2A7F62",
+       "companion": "#1B78B1",
+       "glow": "#E3AB70",
+       "chartSeries1": "#008284",
+       "chartSeries2": "#2F70C7",
+       "chartSeries3": "#9351AB",
+       "chartSeries4": "#B84452",
+       "chartSeries5": "#976700",
+       "chartSeries6": "#43841C",
+       "chartHeat1": "#DDF5EA",
+       "chartOnHeat1": "#000000",
+       "chartHeat2": "#B1E3CD",
+       "chartOnHeat2": "#000000",
+       "chartHeat3": "#83D1B1",
+       "chartOnHeat3": "#000000",
+       "chartHeat4": "#68B999",
+       "chartOnHeat4": "#000000",
+       "chartHeat5": "#50A183",
+       "chartOnHeat5": "#000000",
+       "chartAxis": "#0E8563",
+       "chartGrid": "rgba(0, 28, 18, 0.12)"
+      },
+      "dark": {
+       "canvas": "#07120D",
+       "surface": "#0E1D17",
+       "surfaceAlt": "#182A22",
+       "text": "#E3F3EB",
+       "muted": "#9FD1BC",
+       "primary": "#66B798",
+       "onPrimary": "#00140C",
+       "primarySoft": "#1C3A2E",
+       "onPrimarySoft": "#BBE2D1",
+       "secondary": "#6EACDA",
+       "onSecondary": "#01111E",
+       "secondarySoft": "#1F3546",
+       "onSecondarySoft": "#BEDCF4",
+       "outline": "#3F9979",
+       "decorative": "#2A7F62",
+       "companion": "#1B78B1",
+       "glow": "#E3AB70",
+       "chartSeries1": "#00BCBE",
+       "chartSeries2": "#68A6FB",
+       "chartSeries3": "#C787DF",
+       "chartSeries4": "#EF7D85",
+       "chartSeries5": "#D59726",
+       "chartSeries6": "#7AB85D",
+       "chartHeat1": "#1F332A",
+       "chartOnHeat1": "#FFFFFF",
+       "chartHeat2": "#235241",
+       "chartOnHeat2": "#FFFFFF",
+       "chartHeat3": "#217358",
+       "chartOnHeat3": "#FFFFFF",
+       "chartHeat4": "#409274",
+       "chartOnHeat4": "#000000",
+       "chartHeat5": "#60B192",
+       "chartOnHeat5": "#000000",
+       "chartAxis": "#3F9979",
+       "chartGrid": "rgba(227, 243, 235, 0.12)"
+      }
+     },
+     "checks": [
+      {
+       "mode": "light",
+       "role": "text on canvas",
+       "fg": "#001C12",
+       "bg": "#EEFAF5",
+       "floor": 4.5,
+       "ratio": 16.71,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "muted on canvas",
+       "fg": "#00553E",
+       "bg": "#EEFAF5",
+       "floor": 4.5,
+       "ratio": 8.29,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "outline on canvas",
+       "fg": "#0E8563",
+       "bg": "#EEFAF5",
+       "floor": 3,
+       "ratio": 4.31,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "primary on canvas",
+       "fg": "#2A7F62",
+       "bg": "#EEFAF5",
+       "floor": 3,
+       "ratio": 4.55,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "text on surface",
+       "fg": "#001C12",
+       "bg": "#FBFEFD",
+       "floor": 4.5,
+       "ratio": 17.62,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "muted on surface",
+       "fg": "#00553E",
+       "bg": "#FBFEFD",
+       "floor": 4.5,
+       "ratio": 8.74,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "outline on surface",
+       "fg": "#0E8563",
+       "bg": "#FBFEFD",
+       "floor": 3,
+       "ratio": 4.54,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "primary on surface",
+       "fg": "#2A7F62",
+       "bg": "#FBFEFD",
+       "floor": 3,
+       "ratio": 4.8,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "text on surfaceAlt",
+       "fg": "#001C12",
+       "bg": "#E3F5ED",
+       "floor": 4.5,
+       "ratio": 15.79,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "muted on surfaceAlt",
+       "fg": "#00553E",
+       "bg": "#E3F5ED",
+       "floor": 4.5,
+       "ratio": 7.83,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "outline on surfaceAlt",
+       "fg": "#0E8563",
+       "bg": "#E3F5ED",
+       "floor": 3,
+       "ratio": 4.07,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "primary on surfaceAlt",
+       "fg": "#2A7F62",
+       "bg": "#E3F5ED",
+       "floor": 3,
+       "ratio": 4.3,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "text on Haze over #000000",
+       "fg": "#001C12",
+       "bg": "#C6C9C8",
+       "floor": 4.5,
+       "ratio": 10.72,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "text on Haze over #FFFFFF",
+       "fg": "#001C12",
+       "bg": "#FCFEFD",
+       "floor": 4.5,
+       "ratio": 17.65,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "onPrimary on primary",
+       "fg": "#FFFFFF",
+       "bg": "#2A7F62",
+       "floor": 4.5,
+       "ratio": 4.87,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "onPrimarySoft on primarySoft",
+       "fg": "#084230",
+       "bg": "#D1ECE0",
+       "floor": 4.5,
+       "ratio": 9.16,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "onSecondary on secondary",
+       "fg": "#FFFFFF",
+       "bg": "#3A77A3",
+       "floor": 4.5,
+       "ratio": 4.83,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "onSecondarySoft on secondarySoft",
+       "fg": "#133B57",
+       "bg": "#D2E8F9",
+       "floor": 4.5,
+       "ratio": 9.3,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "secondary on surface",
+       "fg": "#3A77A3",
+       "bg": "#FBFEFD",
+       "floor": 3,
+       "ratio": 4.76,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "chartSeries1 on surface",
+       "fg": "#008284",
+       "bg": "#FBFEFD",
+       "floor": 3,
+       "ratio": 4.57,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "chartSeries2 on surface",
+       "fg": "#2F70C7",
+       "bg": "#FBFEFD",
+       "floor": 3,
+       "ratio": 4.85,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "chartSeries3 on surface",
+       "fg": "#9351AB",
+       "bg": "#FBFEFD",
+       "floor": 3,
+       "ratio": 5.17,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "chartSeries4 on surface",
+       "fg": "#B84452",
+       "bg": "#FBFEFD",
+       "floor": 3,
+       "ratio": 5.19,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "chartSeries5 on surface",
+       "fg": "#976700",
+       "bg": "#FBFEFD",
+       "floor": 3,
+       "ratio": 4.86,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "chartSeries6 on surface",
+       "fg": "#43841C",
+       "bg": "#FBFEFD",
+       "floor": 3,
+       "ratio": 4.54,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "chartOnHeat1 on chartHeat1",
+       "fg": "#000000",
+       "bg": "#DDF5EA",
+       "floor": 4.5,
+       "ratio": 18.32,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "chartOnHeat2 on chartHeat2",
+       "fg": "#000000",
+       "bg": "#B1E3CD",
+       "floor": 4.5,
+       "ratio": 14.74,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "chartOnHeat3 on chartHeat3",
+       "fg": "#000000",
+       "bg": "#83D1B1",
+       "floor": 4.5,
+       "ratio": 11.72,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "chartOnHeat4 on chartHeat4",
+       "fg": "#000000",
+       "bg": "#68B999",
+       "floor": 4.5,
+       "ratio": 8.99,
+       "pass": true
+      },
+      {
+       "mode": "light",
+       "role": "chartOnHeat5 on chartHeat5",
+       "fg": "#000000",
+       "bg": "#50A183",
+       "floor": 4.5,
+       "ratio": 6.77,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "text on canvas",
+       "fg": "#E3F3EB",
+       "bg": "#07120D",
+       "floor": 4.5,
+       "ratio": 16.6,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "muted on canvas",
+       "fg": "#9FD1BC",
+       "bg": "#07120D",
+       "floor": 4.5,
+       "ratio": 11.19,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "outline on canvas",
+       "fg": "#3F9979",
+       "bg": "#07120D",
+       "floor": 3,
+       "ratio": 5.49,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "primary on canvas",
+       "fg": "#66B798",
+       "bg": "#07120D",
+       "floor": 3,
+       "ratio": 7.98,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "text on surface",
+       "fg": "#E3F3EB",
+       "bg": "#0E1D17",
+       "floor": 4.5,
+       "ratio": 15.15,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "muted on surface",
+       "fg": "#9FD1BC",
+       "bg": "#0E1D17",
+       "floor": 4.5,
+       "ratio": 10.21,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "outline on surface",
+       "fg": "#3F9979",
+       "bg": "#0E1D17",
+       "floor": 3,
+       "ratio": 5.01,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "primary on surface",
+       "fg": "#66B798",
+       "bg": "#0E1D17",
+       "floor": 3,
+       "ratio": 7.29,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "text on surfaceAlt",
+       "fg": "#E3F3EB",
+       "bg": "#182A22",
+       "floor": 4.5,
+       "ratio": 13.13,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "muted on surfaceAlt",
+       "fg": "#9FD1BC",
+       "bg": "#182A22",
+       "floor": 4.5,
+       "ratio": 8.84,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "outline on surfaceAlt",
+       "fg": "#3F9979",
+       "bg": "#182A22",
+       "floor": 3,
+       "ratio": 4.34,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "primary on surfaceAlt",
+       "fg": "#66B798",
+       "bg": "#182A22",
+       "floor": 3,
+       "ratio": 6.31,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "text on Haze over #000000",
+       "fg": "#E3F3EB",
+       "bg": "#0B1712",
+       "floor": 4.5,
+       "ratio": 15.96,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "text on Haze over #FFFFFF",
+       "fg": "#E3F3EB",
+       "bg": "#414C48",
+       "floor": 4.5,
+       "ratio": 7.77,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "onPrimary on primary",
+       "fg": "#00140C",
+       "bg": "#66B798",
+       "floor": 4.5,
+       "ratio": 7.95,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "onPrimarySoft on primarySoft",
+       "fg": "#BBE2D1",
+       "bg": "#1C3A2E",
+       "floor": 4.5,
+       "ratio": 8.8,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "onSecondary on secondary",
+       "fg": "#01111E",
+       "bg": "#6EACDA",
+       "floor": 4.5,
+       "ratio": 7.8,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "onSecondarySoft on secondarySoft",
+       "fg": "#BEDCF4",
+       "bg": "#1F3546",
+       "floor": 4.5,
+       "ratio": 8.9,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "secondary on surface",
+       "fg": "#6EACDA",
+       "bg": "#0E1D17",
+       "floor": 3,
+       "ratio": 7.11,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "chartSeries1 on surface",
+       "fg": "#00BCBE",
+       "bg": "#0E1D17",
+       "floor": 3,
+       "ratio": 7.41,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "chartSeries2 on surface",
+       "fg": "#68A6FB",
+       "bg": "#0E1D17",
+       "floor": 3,
+       "ratio": 6.99,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "chartSeries3 on surface",
+       "fg": "#C787DF",
+       "bg": "#0E1D17",
+       "floor": 3,
+       "ratio": 6.6,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "chartSeries4 on surface",
+       "fg": "#EF7D85",
+       "bg": "#0E1D17",
+       "floor": 3,
+       "ratio": 6.58,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "chartSeries5 on surface",
+       "fg": "#D59726",
+       "bg": "#0E1D17",
+       "floor": 3,
+       "ratio": 6.86,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "chartSeries6 on surface",
+       "fg": "#7AB85D",
+       "bg": "#0E1D17",
+       "floor": 3,
+       "ratio": 7.33,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "chartOnHeat1 on chartHeat1",
+       "fg": "#FFFFFF",
+       "bg": "#1F332A",
+       "floor": 4.5,
+       "ratio": 13.42,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "chartOnHeat2 on chartHeat2",
+       "fg": "#FFFFFF",
+       "bg": "#235241",
+       "floor": 4.5,
+       "ratio": 8.92,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "chartOnHeat3 on chartHeat3",
+       "fg": "#FFFFFF",
+       "bg": "#217358",
+       "floor": 4.5,
+       "ratio": 5.74,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "chartOnHeat4 on chartHeat4",
+       "fg": "#000000",
+       "bg": "#409274",
+       "floor": 4.5,
+       "ratio": 5.58,
+       "pass": true
+      },
+      {
+       "mode": "dark",
+       "role": "chartOnHeat5 on chartHeat5",
+       "fg": "#000000",
+       "bg": "#60B192",
+       "floor": 4.5,
+       "ratio": 8.2,
+       "pass": true
+      }
+     ]
+    },
+    "mode": "light",
+    "atmosphere": 34.4251318462193,
+    "translucency": 35,
+    "elevation": 77.54563267808408,
+    "radius": 14,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 2,
+    "atmosphereStyle": "aurora"
+   }
+  },
+  {
+   "input": {
+    "translucency": "76.55271153431386",
+    "elevation": 151,
+    "radius": 5e-324,
+    "motionSpeed": 0.9724306116695516,
+    "density": "Light",
+    "atmosphereStyle": "spotlight",
+    "reduced": 0,
+    "reduceMotion": "true",
+    "palette": "__proto__",
+    "unknownKey": "dropped"
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "__proto__",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 76.55271153431386,
+    "elevation": 150,
+    "radius": 14,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 0.9724306116695516,
+    "atmosphereStyle": "spotlight"
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 49.735741635086015,
+    "translucency": 469.79503287002444,
+    "elevation": 150.000000001,
+    "radius": 25.146919989958405,
+    "motionSpeed": -538.249893579632,
+    "mode": "dark",
+    "density": "Light",
+    "font": "manrope",
+    "reduced": false,
+    "reduceMotion": 1,
+    "palette": "ion"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "ion",
+    "mode": "dark",
+    "atmosphere": 49.735741635086015,
+    "translucency": 85,
+    "elevation": 150,
+    "radius": 25.146919989958405,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 0.25
+   }
+  },
+  {
+   "input": {
+    "translucency": 86,
+    "elevation": 128.73395731905475,
+    "motionSpeed": -639689.7251252085,
+    "density": "DARK",
+    "font": "",
+    "atmosphereStyle": "",
+    "reduced": 1,
+    "reduceMotion": 0,
+    "palette": null
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 85,
+    "elevation": 128.73395731905475,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 0.25
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 15,
+    "elevation": 94.5763350580819,
+    "radius": 0,
+    "motionSpeed": 2,
+    "mode": true,
+    "atmosphereStyle": 3,
+    "reduced": null,
+    "reduceMotion": "true",
+    "palette": "Prism",
+    "unknownKey": "dropped"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 15,
+    "translucency": 35,
+    "elevation": 94.5763350580819,
+    "radius": 14,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 2
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 91,
+    "translucency": 85,
+    "elevation": -1.7976931348623157e+308,
+    "radius": "14.952557559125125",
+    "motionSpeed": "1.4451368146110326",
+    "mode": 1,
+    "atmosphereStyle": null,
+    "reduced": 1,
+    "reduceMotion": 1,
+    "palette": "cobalt"
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "cobalt",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 85,
+    "elevation": 60,
+    "radius": 14.952557559125125,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 1.4451368146110326
+   }
+  },
+  {
+   "input": {
+    "atmosphere": " 12 ",
+    "translucency": 35,
+    "elevation": 483751776.7656677,
+    "motionSpeed": -1.7976931348623157e+308,
+    "mode": "light",
+    "density": "",
+    "font": null,
+    "reduced": true,
+    "reduceMotion": 0,
+    "palette": "cobalt"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "cobalt",
+    "mode": "light",
+    "atmosphere": 15,
+    "translucency": 35,
+    "elevation": 150,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": true,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 0.25
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 14,
+    "elevation": 121.35383981047198,
+    "radius": 26.2605975526385,
+    "motionSpeed": 2.000000001,
+    "mode": "",
+    "density": null,
+    "reduceMotion": null,
+    "palette": "prism"
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 15,
+    "translucency": 35,
+    "elevation": 121.35383981047198,
+    "radius": 26.2605975526385,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 2
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 1.7976931348623157e+308,
+    "translucency": "48.15493000438437",
+    "elevation": 60,
+    "density": "Light",
+    "font": 1,
+    "atmosphereStyle": "mesh",
+    "reduced": null,
+    "reduceMotion": 0,
+    "palette": "fuchsia"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "fuchsia",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 48.15493000438437,
+    "elevation": 60,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 1,
+    "atmosphereStyle": "mesh"
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 14.999999999,
+    "translucency": "50.062679175753146",
+    "radius": -14091.422548517585,
+    "motionSpeed": 896.2448751553893,
+    "mode": "Light",
+    "reduced": 0,
+    "reduceMotion": true,
+    "unknownKey": "dropped"
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 15,
+    "translucency": 50.062679175753146,
+    "elevation": 125,
+    "radius": 14,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": true,
+    "motionSpeed": 2
+   }
+  },
+  {
+   "input": {
+    "elevation": 151,
+    "radius": 21.416860716883093,
+    "motionSpeed": "0.6074452219763771",
+    "mode": null,
+    "density": "compact",
+    "atmosphereStyle": "horizon",
+    "palette": "prism"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 35,
+    "elevation": 150,
+    "radius": 21.416860716883093,
+    "density": "compact",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 0.6074452219763771,
+    "atmosphereStyle": "horizon"
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 47.785335526568815,
+    "elevation": 63.63040502183139,
+    "radius": 19.48391686147079,
+    "motionSpeed": -0.75,
+    "density": "Light",
+    "font": null,
+    "atmosphereStyle": "mesh",
+    "reduced": true,
+    "reduceMotion": false
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 47.785335526568815,
+    "translucency": 35,
+    "elevation": 63.63040502183139,
+    "radius": 19.48391686147079,
+    "density": "comfortable",
+    "reduced": true,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 0.25,
+    "atmosphereStyle": "mesh"
+   }
+  },
+  {
+   "input": {
+    "atmosphere": -1.7976931348623157e+308,
+    "translucency": 34,
+    "elevation": 1.7976931348623157e+308,
+    "motionSpeed": "1",
+    "mode": "",
+    "density": "comfortable",
+    "reduced": true,
+    "reduceMotion": "true"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 15,
+    "translucency": 35,
+    "elevation": 150,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": true,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 1
+   }
+  },
+  {
+   "input": {
+    "translucency": 34,
+    "radius": 0,
+    "motionSpeed": 2.000000001,
+    "mode": "system",
+    "density": "comfortable",
+    "reduced": null,
+    "palette": {
+     "modes": {
+      "light": {
+       "primary": "#000000",
+       "surface": "#ffffff"
+      }
+     }
+    }
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "prism",
+    "mode": "system",
+    "atmosphere": 90,
+    "translucency": 35,
+    "elevation": 125,
+    "radius": 14,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 2
+   }
+  },
+  {
+   "input": {
+    "atmosphere": "73",
+    "translucency": 34.999999999,
+    "radius": "20.541297524701804",
+    "motionSpeed": 2.000000001,
+    "mode": true,
+    "density": "compact",
+    "font": "manrope",
+    "reduced": true,
+    "reduceMotion": false,
+    "palette": "harbor"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "harbor",
+    "mode": "light",
+    "atmosphere": 73,
+    "translucency": 35,
+    "elevation": 125,
+    "radius": 20.541297524701804,
+    "density": "compact",
+    "reduced": true,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 2
+   }
+  },
+  {
+   "input": {
+    "atmosphere": -1.7976931348623157e+308,
+    "translucency": "66",
+    "elevation": 150,
+    "radius": "19.934924200177193",
+    "motionSpeed": 0.9633460162440315,
+    "mode": "Light",
+    "density": "comfortable",
+    "reduced": 0,
+    "reduceMotion": true,
+    "palette": {
+     "modes": {
+      "light": {
+       "primary": "#000000",
+       "surface": "#ffffff"
+      },
+      "dark": {
+       "primary": "#ffffff",
+       "surface": "#000000"
+      }
+     }
+    }
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": {
+     "modes": {
+      "light": {
+       "primary": "#000000",
+       "surface": "#ffffff"
+      },
+      "dark": {
+       "primary": "#ffffff",
+       "surface": "#000000"
+      }
+     }
+    },
+    "mode": "light",
+    "atmosphere": 15,
+    "translucency": 66,
+    "elevation": 150,
+    "radius": 19.934924200177193,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": true,
+    "motionSpeed": 0.9633460162440315
+   }
+  },
+  {
+   "input": {
+    "atmosphere": "40.269444880541414",
+    "elevation": {},
+    "radius": " 12 ",
+    "motionSpeed": 0.25,
+    "density": "DARK",
+    "font": "DARK",
+    "atmosphereStyle": "Aurora",
+    "reduced": 1,
+    "reduceMotion": 1,
+    "palette": "prism"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 40.269444880541414,
+    "translucency": 35,
+    "elevation": 125,
+    "radius": 14,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 0.25
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 91,
+    "translucency": 5e-324,
+    "elevation": "79",
+    "radius": "22",
+    "density": "compact",
+    "font": 1,
+    "reduced": "true",
+    "reduceMotion": 1,
+    "palette": "fuchsia"
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "fuchsia",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 35,
+    "elevation": 79,
+    "radius": 22,
+    "density": "compact",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 1
+   }
+  },
+  {
+   "input": {
+    "translucency": 86,
+    "radius": 28.000000001,
+    "mode": "light",
+    "font": "DARK",
+    "reduceMotion": 0
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 85,
+    "elevation": 125,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 1
+   }
+  },
+  {
+   "input": {
+    "elevation": "82.3744609253481",
+    "radius": {
+     "$f64": "NaN"
+    },
+    "motionSpeed": 1.7976931348623157e+308,
+    "mode": null,
+    "density": "compact",
+    "font": 1,
+    "reduced": "true",
+    "palette": "ion"
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "ion",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 35,
+    "elevation": 82.3744609253481,
+    "radius": 28,
+    "density": "compact",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 2
+   }
+  },
+  {
+   "input": {
+    "translucency": 66.47843901533633,
+    "elevation": 1.7976931348623157e+308,
+    "radius": 29,
+    "motionSpeed": 2.000000001,
+    "font": "DARK",
+    "reduced": 0,
+    "reduceMotion": null,
+    "palette": {
+     "modes": {
+      "light": {
+       "primary": "#000000",
+       "surface": "#ffffff"
+      },
+      "dark": {
+       "primary": "#ffffff",
+       "surface": "#000000"
+      }
+     }
+    }
+   },
+   "defaults": "named",
+   "output": {
+    "palette": {
+     "modes": {
+      "light": {
+       "primary": "#000000",
+       "surface": "#ffffff"
+      },
+      "dark": {
+       "primary": "#ffffff",
+       "surface": "#000000"
+      }
+     }
+    },
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 66.47843901533633,
+    "elevation": 150,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 2
+   }
+  },
+  {
+   "input": {
+    "translucency": 0,
+    "elevation": 432.0910251699388,
+    "radius": 28.000000001,
+    "motionSpeed": 0.7851884114206769,
+    "mode": true,
+    "font": null,
+    "reduceMotion": false,
+    "palette": "fuchsia"
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "fuchsia",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 35,
+    "elevation": 150,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 0.7851884114206769
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 90.000000001,
+    "translucency": -1.7976931348623157e+308,
+    "elevation": 59,
+    "radius": "23",
+    "mode": "light",
+    "font": "system",
+    "atmosphereStyle": "mesh",
+    "palette": "",
+    "unknownKey": "dropped"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 35,
+    "elevation": 60,
+    "radius": 23,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "system",
+    "reduceMotion": false,
+    "motionSpeed": 1,
+    "atmosphereStyle": "mesh"
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 161380366.69371185,
+    "translucency": 85.000000001,
+    "elevation": 59,
+    "radius": 28,
+    "motionSpeed": "1",
+    "mode": "dark",
+    "density": "comfortable",
+    "font": null,
+    "reduceMotion": false,
+    "unknownKey": "dropped"
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "prism",
+    "mode": "dark",
+    "atmosphere": 90,
+    "translucency": 85,
+    "elevation": 60,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 1
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 47.79689659830183,
+    "translucency": 80.74832445941865,
+    "elevation": 151,
+    "radius": -526.5375943854451,
+    "motionSpeed": "1.6677629014011472",
+    "font": 1,
+    "palette": "prism"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 47.79689659830183,
+    "translucency": 80.74832445941865,
+    "elevation": 150,
+    "radius": 14,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 1.6677629014011472
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 5e-324,
+    "elevation": 59,
+    "radius": -1.7976931348623157e+308,
+    "motionSpeed": 0.25,
+    "density": "DARK",
+    "font": "manrope",
+    "atmosphereStyle": "aurora",
+    "reduced": false,
+    "reduceMotion": "true",
+    "palette": "ion"
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "ion",
+    "mode": "light",
+    "atmosphere": 15,
+    "translucency": 35,
+    "elevation": 60,
+    "radius": 14,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 0.25,
+    "atmosphereStyle": "aurora"
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 14.999999999,
+    "elevation": -1.7976931348623157e+308,
+    "motionSpeed": 1.979443026590161,
+    "mode": "light",
+    "density": "comfortable",
+    "atmosphereStyle": "horizon",
+    "reduceMotion": true,
+    "palette": "amethyst"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "amethyst",
+    "mode": "light",
+    "atmosphere": 15,
+    "translucency": 35,
+    "elevation": 60,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": true,
+    "motionSpeed": 1.979443026590161,
+    "atmosphereStyle": "horizon"
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 1.7976931348623157e+308,
+    "elevation": 59.999999999,
+    "radius": 28.000000001,
+    "motionSpeed": 1.5461639238637872,
+    "density": "DARK",
+    "reduceMotion": 0,
+    "palette": 7
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 35,
+    "elevation": 60,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 1.5461639238637872
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 90.000000001,
+    "translucency": 85.000000001,
+    "elevation": 1.7976931348623157e+308,
+    "radius": -1.7976931348623157e+308,
+    "motionSpeed": -0.75,
+    "mode": "dark",
+    "density": null,
+    "font": "Light",
+    "atmosphereStyle": null,
+    "reduceMotion": false,
+    "palette": "ion"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "ion",
+    "mode": "dark",
+    "atmosphere": 90,
+    "translucency": 85,
+    "elevation": 150,
+    "radius": 14,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 0.25
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 44.037441371474415,
+    "elevation": "128.3461848506704",
+    "motionSpeed": -0.75,
+    "mode": "dark",
+    "font": "manrope",
+    "palette": "amethyst"
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "amethyst",
+    "mode": "dark",
+    "atmosphere": 44.037441371474415,
+    "translucency": 35,
+    "elevation": 128.3461848506704,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 0.25
+   }
+  },
+  {
+   "input": {
+    "translucency": 74.56491075223312,
+    "elevation": 5e-324,
+    "motionSpeed": -0.75,
+    "density": "compact",
+    "atmosphereStyle": "still",
+    "reduceMotion": 1,
+    "palette": "prism",
+    "unknownKey": "dropped"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 74.56491075223312,
+    "elevation": 60,
+    "radius": 28,
+    "density": "compact",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 0.25,
+    "atmosphereStyle": "still"
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 14,
+    "translucency": 1.7976931348623157e+308,
+    "motionSpeed": 0.249999999,
+    "mode": "light",
+    "reduced": 1,
+    "reduceMotion": 0,
+    "palette": "harbor"
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "harbor",
+    "mode": "light",
+    "atmosphere": 15,
+    "translucency": 85,
+    "elevation": 125,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 0.25
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 15,
+    "elevation": -182607.12339542806,
+    "radius": -1.7976931348623157e+308,
+    "motionSpeed": 0.249999999,
+    "font": "system",
+    "reduced": 0,
+    "reduceMotion": true,
+    "palette": {
+     "modes": {
+      "light": {
+       "primary": "#000000",
+       "surface": "#ffffff"
+      },
+      "dark": {
+       "primary": "#ffffff",
+       "surface": "#000000"
+      }
+     }
+    }
+   },
+   "defaults": "named",
+   "output": {
+    "palette": {
+     "modes": {
+      "light": {
+       "primary": "#000000",
+       "surface": "#ffffff"
+      },
+      "dark": {
+       "primary": "#ffffff",
+       "surface": "#000000"
+      }
+     }
+    },
+    "mode": "light",
+    "atmosphere": 15,
+    "translucency": 35,
+    "elevation": 60,
+    "radius": 14,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "system",
+    "reduceMotion": true,
+    "motionSpeed": 0.25
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 182990719.2877869,
+    "elevation": "63",
+    "radius": 1.7976931348623157e+308,
+    "motionSpeed": -1.7976931348623157e+308,
+    "mode": "light",
+    "density": "compact",
+    "font": "manrope",
+    "reduced": 0
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 35,
+    "elevation": 63,
+    "radius": 28,
+    "density": "compact",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 0.25
+   }
+  },
+  {
+   "input": {
+    "translucency": "75",
+    "elevation": 118.51295095402747,
+    "radius": [
+     "5"
+    ],
+    "motionSpeed": {
+     "$f64": "Infinity"
+    },
+    "mode": "dark",
+    "density": "comfortable",
+    "reduced": null,
+    "palette": "ion"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "ion",
+    "mode": "dark",
+    "atmosphere": 90,
+    "translucency": 75,
+    "elevation": 118.51295095402747,
+    "radius": 14,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 1
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 5e-324,
+    "translucency": 584011365.1626527,
+    "elevation": 76.84584650443867,
+    "radius": -746362.4333031476,
+    "motionSpeed": 3,
+    "mode": "",
+    "density": true,
+    "font": "system",
+    "atmosphereStyle": null,
+    "reduceMotion": "true",
+    "palette": {
+     "modes": {
+      "light": {
+       "primary": "#000000",
+       "surface": "#ffffff"
+      }
+     }
+    }
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 15,
+    "translucency": 85,
+    "elevation": 76.84584650443867,
+    "radius": 14,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "system",
+    "reduceMotion": false,
+    "motionSpeed": 2
+   }
+  },
+  {
+   "input": {
+    "atmosphere": -818944.6865580976,
+    "translucency": 34,
+    "elevation": 60,
+    "radius": "17",
+    "motionSpeed": 1.7976931348623157e+308,
+    "density": "DARK",
+    "font": "system",
+    "reduced": 0,
+    "palette": "prism"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 15,
+    "translucency": 35,
+    "elevation": 60,
+    "radius": 17,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "system",
+    "reduceMotion": false,
+    "motionSpeed": 2
+   }
+  },
+  {
+   "input": {
+    "translucency": 35,
+    "motionSpeed": "1",
+    "mode": "system",
+    "density": "compact",
+    "font": "manrope",
+    "atmosphereStyle": "spotlight",
+    "reduced": 0,
+    "reduceMotion": false
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "prism",
+    "mode": "system",
+    "atmosphere": 90,
+    "translucency": 35,
+    "elevation": 125,
+    "radius": 28,
+    "density": "compact",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 1,
+    "atmosphereStyle": "spotlight"
+   }
+  },
+  {
+   "input": {
+    "translucency": 59.04915380757302,
+    "elevation": "135.65303306328133",
+    "radius": 430.271471850574,
+    "motionSpeed": 2,
+    "mode": 1,
+    "font": "manrope",
+    "reduceMotion": "true",
+    "palette": "Prism"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 59.04915380757302,
+    "elevation": 135.65303306328133,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 2
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 319802561.9909962,
+    "translucency": -974564.9378746748,
+    "elevation": 5e-324,
+    "radius": 13.999999999,
+    "motionSpeed": -1.7976931348623157e+308,
+    "mode": "Light",
+    "font": 1,
+    "reduceMotion": "true",
+    "palette": "ion"
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "ion",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 35,
+    "elevation": 60,
+    "radius": 14,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 0.25
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 91,
+    "translucency": 34,
+    "elevation": 151,
+    "radius": 29,
+    "motionSpeed": "0.9715447989292443",
+    "mode": "light",
+    "density": null,
+    "font": "system",
+    "reduced": 1,
+    "reduceMotion": "true",
+    "palette": "unknown"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 35,
+    "elevation": 150,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "system",
+    "reduceMotion": false,
+    "motionSpeed": 0.9715447989292443
+   }
+  },
+  {
+   "input": {
+    "atmosphere": "31.210449003847316",
+    "translucency": 85,
+    "elevation": 5e-324,
+    "radius": 13,
+    "motionSpeed": 1.7976931348623157e+308,
+    "mode": "light",
+    "density": 1,
+    "font": "manrope",
+    "reduced": 1,
+    "reduceMotion": true,
+    "palette": "harbor",
+    "unknownKey": "dropped"
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "harbor",
+    "mode": "light",
+    "atmosphere": 31.210449003847316,
+    "translucency": 85,
+    "elevation": 60,
+    "radius": 14,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": true,
+    "motionSpeed": 2
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 83.61832475988194,
+    "translucency": "72.61760267661884",
+    "radius": "19.65968700358644",
+    "motionSpeed": 1.7976931348623157e+308,
+    "mode": "light",
+    "font": "Light",
+    "reduced": 1,
+    "palette": "toString"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 83.61832475988194,
+    "translucency": 72.61760267661884,
+    "elevation": 125,
+    "radius": 19.65968700358644,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 2
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 767.0706110075116,
+    "translucency": 832.671535667032,
+    "elevation": -1.7976931348623157e+308,
+    "radius": 29,
+    "motionSpeed": "1",
+    "density": "",
+    "font": "system",
+    "reduced": false,
+    "reduceMotion": null,
+    "palette": "amethyst"
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "amethyst",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 85,
+    "elevation": 60,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "system",
+    "reduceMotion": false,
+    "motionSpeed": 1
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 212944512.54280505,
+    "translucency": 85,
+    "elevation": 59,
+    "radius": 13,
+    "motionSpeed": 34723702.88606274,
+    "density": 1,
+    "reduced": "true",
+    "palette": "harbor"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "harbor",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 85,
+    "elevation": 60,
+    "radius": 14,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 2
+   }
+  },
+  {
+   "input": {
+    "translucency": 46.27795916981995,
+    "elevation": -280736.2999301404,
+    "radius": 28.000000001,
+    "motionSpeed": [],
+    "density": "Light",
+    "atmosphereStyle": "aurora",
+    "reduced": null
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 46.27795916981995,
+    "elevation": 60,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 0.25,
+    "atmosphereStyle": "aurora"
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 74.62458842550404,
+    "elevation": -814640.806755051,
+    "motionSpeed": 1.672935631533619,
+    "mode": "DARK",
+    "density": null,
+    "font": true,
+    "reduced": false,
+    "reduceMotion": true,
+    "unknownKey": "dropped"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 74.62458842550404,
+    "translucency": 35,
+    "elevation": 60,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": true,
+    "motionSpeed": 1.672935631533619
+   }
+  },
+  {
+   "input": null,
+   "defaults": "bare",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 35,
+    "elevation": 125,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 1
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 91,
+    "elevation": 5e-324,
+    "mode": null,
+    "density": true,
+    "font": "system",
+    "reduced": null,
+    "reduceMotion": null,
+    "palette": "__proto__"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 35,
+    "elevation": 60,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "system",
+    "reduceMotion": false,
+    "motionSpeed": 1
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 944341090.3948334,
+    "translucency": 47.063352309633046,
+    "elevation": 59.999999999,
+    "motionSpeed": 1.7976931348623157e+308,
+    "mode": "system",
+    "font": "system",
+    "reduced": null,
+    "reduceMotion": true
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "prism",
+    "mode": "system",
+    "atmosphere": 90,
+    "translucency": 47.063352309633046,
+    "elevation": 60,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "system",
+    "reduceMotion": true,
+    "motionSpeed": 2
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 91,
+    "translucency": 45.54496606811881,
+    "elevation": 59.999999999,
+    "radius": "26",
+    "motionSpeed": "1",
+    "mode": "dark",
+    "density": "compact",
+    "font": "manrope",
+    "atmosphereStyle": "mesh",
+    "reduced": 1,
+    "palette": "fuchsia"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "fuchsia",
+    "mode": "dark",
+    "atmosphere": 90,
+    "translucency": 45.54496606811881,
+    "elevation": 60,
+    "radius": 26,
+    "density": "compact",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 1,
+    "atmosphereStyle": "mesh"
+   }
+  },
+  {
+   "input": {
+    "atmosphere": {
+     "$f64": "-Infinity"
+    },
+    "elevation": 5e-324,
+    "radius": 5e-324,
+    "motionSpeed": -1.7976931348623157e+308,
+    "mode": "dark",
+    "density": 1,
+    "reduced": "true",
+    "reduceMotion": false,
+    "palette": "Prism",
+    "unknownKey": "dropped"
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "Prism",
+    "mode": "dark",
+    "atmosphere": 90,
+    "translucency": 35,
+    "elevation": 60,
+    "radius": 14,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 0.25
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 91,
+    "translucency": -1.7976931348623157e+308,
+    "elevation": -195.64516562968493,
+    "radius": -312926.7923068255,
+    "mode": "dark",
+    "atmosphereStyle": "spotlight",
+    "reduced": true,
+    "reduceMotion": true,
+    "palette": "cobalt"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "cobalt",
+    "mode": "dark",
+    "atmosphere": 90,
+    "translucency": 35,
+    "elevation": 60,
+    "radius": 14,
+    "density": "comfortable",
+    "reduced": true,
+    "font": "manrope",
+    "reduceMotion": true,
+    "motionSpeed": 1,
+    "atmosphereStyle": "spotlight"
+   }
+  },
+  {
+   "input": {
+    "atmosphere": {
+     "$f64": "Infinity"
+    },
+    "translucency": 85.000000001,
+    "elevation": "0x10",
+    "motionSpeed": 0.25,
+    "font": "manrope",
+    "atmosphereStyle": "still",
+    "reduced": 1,
+    "palette": {
+     "modes": {
+      "light": {
+       "primary": "#000000",
+       "surface": "#ffffff"
+      },
+      "dark": {
+       "primary": 1,
+       "surface": "#000000"
+      }
+     }
+    }
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 85,
+    "elevation": 60,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 0.25,
+    "atmosphereStyle": "still"
+   }
+  },
+  {
+   "input": {
+    "$undefined": true
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 35,
+    "elevation": 125,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 1
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 88.46744416281581,
+    "translucency": 63.8132117013447,
+    "elevation": "97.56759548792616",
+    "radius": 29,
+    "motionSpeed": 0.9420929030166008,
+    "density": "DARK",
+    "font": null,
+    "atmosphereStyle": "horizon",
+    "reduced": 1,
+    "reduceMotion": "true"
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 88.46744416281581,
+    "translucency": 63.8132117013447,
+    "elevation": 97.56759548792616,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 0.9420929030166008,
+    "atmosphereStyle": "horizon"
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 50.64977799542248,
+    "translucency": "76.15557714831084",
+    "elevation": 151,
+    "radius": -1.7976931348623157e+308,
+    "mode": "dark",
+    "font": 1,
+    "atmosphereStyle": "aurora",
+    "reduced": true,
+    "reduceMotion": false
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "prism",
+    "mode": "dark",
+    "atmosphere": 50.64977799542248,
+    "translucency": 76.15557714831084,
+    "elevation": 150,
+    "radius": 14,
+    "density": "comfortable",
+    "reduced": true,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 1,
+    "atmosphereStyle": "aurora"
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 5e-324,
+    "translucency": 85.000000001,
+    "elevation": 150,
+    "radius": 5e-324,
+    "motionSpeed": -1.7976931348623157e+308,
+    "density": "compact",
+    "font": 1,
+    "atmosphereStyle": "still",
+    "reduced": false,
+    "palette": "fuchsia"
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "fuchsia",
+    "mode": "light",
+    "atmosphere": 15,
+    "translucency": 85,
+    "elevation": 150,
+    "radius": 14,
+    "density": "compact",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 0.25,
+    "atmosphereStyle": "still"
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 90,
+    "translucency": 86,
+    "elevation": 60,
+    "radius": 814567310.5725939,
+    "motionSpeed": -766240.8528849483,
+    "mode": "Light",
+    "density": null,
+    "font": null,
+    "reduced": 1,
+    "reduceMotion": null
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 85,
+    "elevation": 60,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 0.25
+   }
+  },
+  {
+   "input": {
+    "translucency": 34,
+    "elevation": 59,
+    "radius": 22.519065483938903,
+    "motionSpeed": "1.3322665857267566",
+    "mode": "light",
+    "density": "",
+    "atmosphereStyle": "aurora",
+    "palette": "constructor",
+    "unknownKey": "dropped"
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "constructor",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 35,
+    "elevation": 60,
+    "radius": 22.519065483938903,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 1.3322665857267566,
+    "atmosphereStyle": "aurora"
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 91,
+    "translucency": 5e-324,
+    "elevation": "142",
+    "radius": "28",
+    "mode": "Light",
+    "density": "Light",
+    "reduceMotion": "true",
+    "palette": "harbor",
+    "unknownKey": "dropped"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "harbor",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 35,
+    "elevation": 142,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 1
+   }
+  },
+  {
+   "input": {
+    "translucency": 85,
+    "elevation": 150.000000001,
+    "radius": -763976.9669622183,
+    "motionSpeed": -0.75,
+    "mode": "system",
+    "density": "",
+    "atmosphereStyle": "spotlight",
+    "reduced": false,
+    "reduceMotion": false
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "prism",
+    "mode": "system",
+    "atmosphere": 90,
+    "translucency": 85,
+    "elevation": 150,
+    "radius": 14,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 0.25,
+    "atmosphereStyle": "spotlight"
+   }
+  },
+  {
+   "input": {
+    "atmosphere": "15.58876351104118",
+    "elevation": " ",
+    "radius": -930647.7725040168,
+    "mode": "DARK",
+    "density": "compact",
+    "reduced": 0,
+    "palette": "harbor"
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "harbor",
+    "mode": "light",
+    "atmosphere": 15.58876351104118,
+    "translucency": 35,
+    "elevation": 60,
+    "radius": 14,
+    "density": "compact",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 1
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 90,
+    "translucency": 1.7976931348623157e+308,
+    "elevation": 150.000000001,
+    "motionSpeed": 1.7976931348623157e+308,
+    "mode": "system",
+    "font": true,
+    "atmosphereStyle": "mesh",
+    "reduceMotion": null,
+    "palette": {
+     "modes": {
+      "light": {
+       "primary": "#000000",
+       "surface": "#ffffff"
+      },
+      "dark": {
+       "primary": "#ffffff",
+       "surface": "#000000"
+      }
+     }
+    }
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": {
+     "modes": {
+      "light": {
+       "primary": "#000000",
+       "surface": "#ffffff"
+      },
+      "dark": {
+       "primary": "#ffffff",
+       "surface": "#000000"
+      }
+     }
+    },
+    "mode": "system",
+    "atmosphere": 90,
+    "translucency": 85,
+    "elevation": 150,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 2,
+    "atmosphereStyle": "mesh"
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 55.434664010535926,
+    "translucency": "76",
+    "elevation": 60,
+    "radius": -1.7976931348623157e+308,
+    "motionSpeed": 0.4800621863687411,
+    "density": "Light",
+    "font": "",
+    "reduced": "true",
+    "palette": {
+     "modes": {
+      "light": {
+       "primary": "#000000",
+       "surface": "#ffffff"
+      }
+     }
+    }
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 55.434664010535926,
+    "translucency": 76,
+    "elevation": 60,
+    "radius": 14,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 0.4800621863687411
+   }
+  },
+  {
+   "input": {
+    "translucency": 72.03882230911404,
+    "elevation": 60,
+    "radius": 13.999999999,
+    "motionSpeed": -827029.2701199651,
+    "font": "system",
+    "reduceMotion": true
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 72.03882230911404,
+    "elevation": 60,
+    "radius": 14,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "system",
+    "reduceMotion": true,
+    "motionSpeed": 0.25
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 108.83713280782104,
+    "translucency": -841925.5211483687,
+    "elevation": -1.7976931348623157e+308,
+    "radius": -713095.2002480626,
+    "motionSpeed": 0.25,
+    "mode": "light",
+    "density": 1,
+    "font": "manrope",
+    "reduced": false,
+    "reduceMotion": 0
+   },
+   "defaults": "named",
+   "output": {
+    "palette": "prism",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 35,
+    "elevation": 60,
+    "radius": 14,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 0.25
+   }
+  },
+  {
+   "input": {
+    "atmosphere": -884801.9000142813,
+    "translucency": "77",
+    "elevation": 150.000000001,
+    "radius": "-5",
+    "density": "compact",
+    "font": true,
+    "reduced": "true",
+    "reduceMotion": 0,
+    "palette": "Prism"
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "Prism",
+    "mode": "light",
+    "atmosphere": 15,
+    "translucency": 77,
+    "elevation": 150,
+    "radius": 14,
+    "density": "compact",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 1
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 5e-324,
+    "translucency": 34.999999999,
+    "elevation": -19744.248827919364,
+    "motionSpeed": 70938487.76551375,
+    "mode": "Light",
+    "density": "Light",
+    "font": "Light",
+    "reduced": 1,
+    "reduceMotion": false,
+    "palette": {
+     "modes": {
+      "light": {
+       "primary": "#000000",
+       "surface": "#ffffff"
+      },
+      "dark": {
+       "primary": "#ffffff",
+       "surface": "#000000"
+      }
+     }
+    }
+   },
+   "defaults": "named",
+   "output": {
+    "palette": {
+     "modes": {
+      "light": {
+       "primary": "#000000",
+       "surface": "#ffffff"
+      },
+      "dark": {
+       "primary": "#ffffff",
+       "surface": "#000000"
+      }
+     }
+    },
+    "mode": "light",
+    "atmosphere": 15,
+    "translucency": 35,
+    "elevation": 60,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 2
+   }
+  },
+  {
+   "input": {
+    "atmosphere": 240299496.2548884,
+    "translucency": 86,
+    "elevation": -230080.89629001915,
+    "motionSpeed": "1.7880346509045921",
+    "atmosphereStyle": "horizon",
+    "reduced": "true",
+    "reduceMotion": 0,
+    "palette": "Prism"
+   },
+   "defaults": "bare",
+   "output": {
+    "palette": "Prism",
+    "mode": "light",
+    "atmosphere": 90,
+    "translucency": 85,
+    "elevation": 60,
+    "radius": 28,
+    "density": "comfortable",
+    "reduced": false,
+    "font": "manrope",
+    "reduceMotion": false,
+    "motionSpeed": 1.7880346509045921,
+    "atmosphereStyle": "horizon"
+   }
+  }
+ ]
+}
