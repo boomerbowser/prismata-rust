@@ -1,0 +1,31 @@
+# Placeholders that claim Prismata Rust's crate names on crates.io (plan entry
+# M-0, docs/m0-walkthrough.md). Each is version 0.0.0, says what it will be and
+# contains nothing else. F-01's real workspace replaces each under its name.
+[workspace]
+resolver = "3"
+members = [
+    "cargo-prismata",
+    "prismata",
+    "prismata-a11y",
+    "prismata-bevy",
+    "prismata-blocks",
+    "prismata-catalogue",
+    "prismata-charts",
+    "prismata-codegen",
+    "prismata-commerce",
+    "prismata-core",
+    "prismata-editor",
+    "prismata-egui",
+    "prismata-embed",
+    "prismata-iced",
+    "prismata-media",
+    "prismata-motion",
+    "prismata-platform",
+    "prismata-render",
+    "prismata-scene",
+    "prismata-shell",
+    "prismata-sound",
+    "prismata-testkit",
+    "prismata-text",
+    "prismata-ui",
+]

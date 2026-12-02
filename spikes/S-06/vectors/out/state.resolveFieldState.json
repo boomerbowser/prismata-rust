@@ -1,0 +1,361 @@
+{
+ "function": "state.resolveFieldState",
+ "core": {
+  "package": "@prismata/core",
+  "version": "3.2.1",
+  "commit": "51e876c"
+ },
+ "generator": "prismata-rust/spikes/S-06/vectors/gen-vectors.mjs",
+ "seed": "0x5eed0006",
+ "encoding": "JSON; undefined, NaN, Infinity and -0 tagged as {\"$undefined\":true} and {\"$f64\":\"...\"}; throws as {\"$throws\":name,\"message\":...}",
+ "cases": [
+  {
+   "input": {
+    "$undefined": true
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "invalid": "false"
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "invalid": "step",
+    "focused": 0
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "required": "page",
+    "focused": true
+   },
+   "output": "focused"
+  },
+  {
+   "input": {
+    "focused": "false"
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "invalid": "page",
+    "required": ""
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "required": "true"
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "invalid": "true",
+    "required": {
+     "$undefined": true
+    },
+    "focused": ""
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "required": "",
+    "focused": null
+   },
+   "output": "idle"
+  },
+  {
+   "input": {},
+   "output": "idle"
+  },
+  {
+   "input": {
+    "required": 0,
+    "focused": null
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "invalid": "",
+    "focused": 1
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "required": "false",
+    "focused": true
+   },
+   "output": "focused"
+  },
+  {
+   "input": {
+    "invalid": false
+   },
+   "output": "idle"
+  },
+  {
+   "input": {},
+   "output": "idle"
+  },
+  {
+   "input": {
+    "required": false,
+    "focused": {
+     "$undefined": true
+    }
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "invalid": "page",
+    "required": ""
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "invalid": "false",
+    "required": "true",
+    "focused": "true"
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "invalid": {
+     "$undefined": true
+    }
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "invalid": "false"
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "invalid": null
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "invalid": 1
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "invalid": "page"
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "invalid": 1,
+    "focused": 0
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "invalid": {
+     "$undefined": true
+    },
+    "required": "",
+    "focused": ""
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "invalid": "step",
+    "required": ""
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "invalid": "",
+    "focused": "true"
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "invalid": false
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "invalid": {
+     "$undefined": true
+    },
+    "required": {
+     "$undefined": true
+    }
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "invalid": "false",
+    "required": "page",
+    "focused": false
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "focused": {
+     "$undefined": true
+    }
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "invalid": true,
+    "focused": "true"
+   },
+   "output": "invalid"
+  },
+  {
+   "input": {
+    "invalid": "false",
+    "required": "step"
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "invalid": null,
+    "focused": "step"
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "focused": "false"
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "required": 1,
+    "focused": true
+   },
+   "output": "focused"
+  },
+  {
+   "input": {
+    "invalid": true,
+    "required": "false",
+    "focused": "step"
+   },
+   "output": "invalid"
+  },
+  {
+   "input": {
+    "focused": "page"
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "required": "page",
+    "focused": {
+     "$undefined": true
+    }
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "invalid": 1,
+    "required": true,
+    "focused": "false"
+   },
+   "output": "required"
+  },
+  {
+   "input": {},
+   "output": "idle"
+  },
+  {
+   "input": {
+    "required": "page"
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "required": null,
+    "focused": ""
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "required": null
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "invalid": ""
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "invalid": "true"
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "invalid": null,
+    "required": {
+     "$undefined": true
+    },
+    "focused": "page"
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "invalid": true,
+    "focused": false
+   },
+   "output": "invalid"
+  },
+  {
+   "input": {
+    "invalid": "step"
+   },
+   "output": "idle"
+  },
+  {
+   "input": {
+    "invalid": "page",
+    "required": 0,
+    "focused": "false"
+   },
+   "output": "idle"
+  }
+ ]
+}

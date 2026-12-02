@@ -1,0 +1,34 @@
+# Spike S-07 (the motion engine). Throwaway, standalone, like S-06's. It reuses
+# S-06's JavaScript-semantics and maths modules by path.
+[workspace]
+resolver = "3"
+members = ["s07-motion", "s07-wgsl"]
+
+[workspace.package]
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+rust-version = "1.98"
+
+[workspace.dependencies]
+s06-core = { path = "../S-06/s06-core", default-features = false }
+serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
+# Read with `cargo info` on 2 December 2026.
+wgpu = "30.0.2"
+pollster = "1.0.3"
+bytemuck = "1.25.2"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"
+
+[workspace.lints.clippy]
+pedantic = { level = "deny", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+unreachable = "deny"
+todo = "deny"
+unimplemented = "deny"
+indexing_slicing = "deny"
+arithmetic_side_effects = "deny"

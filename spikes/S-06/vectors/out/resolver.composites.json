@@ -1,0 +1,4103 @@
+{
+ "function": "resolver.composites",
+ "core": {
+  "package": "@prismata/core",
+  "version": "3.2.1",
+  "commit": "51e876c"
+ },
+ "generator": "prismata-rust/spikes/S-06/vectors/gen-vectors.mjs",
+ "seed": "0x5eed0006",
+ "encoding": "JSON; undefined, NaN, Infinity and -0 tagged as {\"$undefined\":true} and {\"$f64\":\"...\"}; throws as {\"$throws\":name,\"message\":...}",
+ "cases": [
+  {
+   "input": [
+    {
+     "palette": "prism",
+     "elevation": 60,
+     "translucency": 35
+    },
+    "Dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 1.2px 1.7999999999999998px rgba(107, 40, 112, .15), 0 4.2px 9px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 1.7999999999999998px 3px rgba(107, 40, 112, .15), 0 8.4px 16.8px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 2.4px 4.32px rgba(107, 40, 112, .15), 0 7.68px 14.399999999999999px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.216)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.171)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "palette": "fuchsia",
+     "elevation": 150,
+     "translucency": 35
+    },
+    "system"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(68, 42, 132, .15)",
+    "--pr-shadow-cast": "rgba(68, 42, 132, .18)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(68, 42, 132, .15), 0 10.5px 22.5px rgba(68, 42, 132, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 4.5px 7.5px rgba(68, 42, 132, .15), 0 21px 42px rgba(68, 42, 132, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 6px 10.8px rgba(68, 42, 132, .15), 0 19.200000000000003px 36px rgba(68, 42, 132, .18)",
+    "--pr-atmosphere-one": "rgba(192, 25, 147, 0.216)",
+    "--pr-atmosphere-two": "rgba(124, 77, 255, 0.171)",
+    "--pr-atmosphere-glow": "rgba(255, 150, 218, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(192, 25, 147, 0.46)",
+    "--pr-focus-feather-2": "rgba(192, 25, 147, 0.3)",
+    "--pr-focus-feather-3": "rgba(192, 25, 147, 0.17)",
+    "--pr-focus-feather-4": "rgba(192, 25, 147, 0.08)",
+    "--pr-focus-shadow": "rgba(192, 25, 147, 0.27)",
+    "--pr-edge": "rgba(129, 62, 122, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(129, 62, 122, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "palette": "cobalt",
+     "elevation": 60,
+     "translucency": 85
+    },
+    "Dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(63, 40, 127, .15)",
+    "--pr-shadow-cast": "rgba(63, 40, 127, .18)",
+    "--pr-shadow-content": "0 1.2px 1.7999999999999998px rgba(63, 40, 127, .15), 0 4.2px 9px rgba(63, 40, 127, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 1.7999999999999998px 3px rgba(63, 40, 127, .15), 0 8.4px 16.8px rgba(63, 40, 127, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 2.4px 4.32px rgba(63, 40, 127, .15), 0 7.68px 14.399999999999999px rgba(63, 40, 127, .18)",
+    "--pr-atmosphere-one": "rgba(39, 88, 232, 0.216)",
+    "--pr-atmosphere-two": "rgba(109, 71, 242, 0.171)",
+    "--pr-atmosphere-glow": "rgba(72, 198, 240, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.94)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(39, 88, 232, 0.46)",
+    "--pr-focus-feather-2": "rgba(39, 88, 232, 0.3)",
+    "--pr-focus-feather-3": "rgba(39, 88, 232, 0.17)",
+    "--pr-focus-feather-4": "rgba(39, 88, 232, 0.08)",
+    "--pr-focus-shadow": "rgba(39, 88, 232, 0.27)",
+    "--pr-edge": "rgba(68, 87, 156, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(68, 87, 156, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "palette": "ion",
+     "elevation": 150,
+     "translucency": 85
+    },
+    "dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(24, 28, 92, .50)",
+    "--pr-shadow-cast": "rgba(24, 28, 92, .55)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(24, 28, 92, .50), 0 10.5px 22.5px rgba(24, 28, 92, .55)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.17), 0 4.5px 7.5px rgba(24, 28, 92, .50), 0 21px 42px rgba(24, 28, 92, .55)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.17), inset 0 -1px 1px rgba(255,255,255,.17), 0 6px 10.8px rgba(24, 28, 92, .50), 0 19.200000000000003px 36px rgba(24, 28, 92, .55)",
+    "--pr-atmosphere-one": "rgba(20, 136, 159, 0.261)",
+    "--pr-atmosphere-two": "rgba(61, 69, 229, 0.207)",
+    "--pr-atmosphere-glow": "rgba(54, 220, 209, 0.162)",
+    "--pr-acrylic-fill": "rgba(17, 30, 39, 0.94)",
+    "--pr-glass-fill": "rgba(17, 30, 39, 0.2)",
+    "--pr-content-fill": "rgba(17, 30, 39, 0.8)",
+    "--pr-focus-feather-1": "rgba(156, 205, 214, 0.56)",
+    "--pr-focus-feather-2": "rgba(156, 205, 214, 0.38)",
+    "--pr-focus-feather-3": "rgba(156, 205, 214, 0.22)",
+    "--pr-focus-feather-4": "rgba(156, 205, 214, 0.11)",
+    "--pr-focus-shadow": "rgba(20, 136, 159, 0.27)",
+    "--pr-edge": "rgba(138, 196, 207, 0.34)",
+    "--pr-rim": "rgba(255,255,255,.17)",
+    "--pr-control-edge": "rgba(138, 196, 207, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "palette": "amethyst",
+     "elevation": 60,
+     "translucency": 35
+    },
+    "dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(82, 29, 71, .50)",
+    "--pr-shadow-cast": "rgba(82, 29, 71, .55)",
+    "--pr-shadow-content": "0 1.2px 1.7999999999999998px rgba(82, 29, 71, .50), 0 4.2px 9px rgba(82, 29, 71, .55)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.17), 0 1.7999999999999998px 3px rgba(82, 29, 71, .50), 0 8.4px 16.8px rgba(82, 29, 71, .55)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.17), inset 0 -1px 1px rgba(255,255,255,.17), 0 2.4px 4.32px rgba(82, 29, 71, .50), 0 7.68px 14.399999999999999px rgba(82, 29, 71, .55)",
+    "--pr-atmosphere-one": "rgba(142, 65, 203, 0.261)",
+    "--pr-atmosphere-two": "rgba(206, 73, 178, 0.207)",
+    "--pr-atmosphere-glow": "rgba(145, 152, 255, 0.162)",
+    "--pr-acrylic-fill": "rgba(30, 22, 44, 0.45)",
+    "--pr-glass-fill": "rgba(30, 22, 44, 0.2)",
+    "--pr-content-fill": "rgba(30, 22, 44, 0.8)",
+    "--pr-focus-feather-1": "rgba(207, 174, 233, 0.56)",
+    "--pr-focus-feather-2": "rgba(207, 174, 233, 0.38)",
+    "--pr-focus-feather-3": "rgba(207, 174, 233, 0.22)",
+    "--pr-focus-feather-4": "rgba(207, 174, 233, 0.11)",
+    "--pr-focus-shadow": "rgba(142, 65, 203, 0.27)",
+    "--pr-edge": "rgba(198, 160, 229, 0.34)",
+    "--pr-rim": "rgba(255,255,255,.17)",
+    "--pr-control-edge": "rgba(198, 160, 229, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "palette": "harbor",
+     "elevation": 150,
+     "translucency": 35
+    },
+    {
+     "$undefined": true
+    }
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(72, 54, 106, .15)",
+    "--pr-shadow-cast": "rgba(72, 54, 106, .18)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(72, 54, 106, .15), 0 10.5px 22.5px rgba(72, 54, 106, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 4.5px 7.5px rgba(72, 54, 106, .15), 0 21px 42px rgba(72, 54, 106, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 6px 10.8px rgba(72, 54, 106, .15), 0 19.200000000000003px 36px rgba(72, 54, 106, .18)",
+    "--pr-atmosphere-one": "rgba(70, 105, 178, 0.216)",
+    "--pr-atmosphere-two": "rgba(137, 112, 181, 0.171)",
+    "--pr-atmosphere-glow": "rgba(114, 196, 223, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(75, 94, 139, 0.46)",
+    "--pr-focus-feather-2": "rgba(75, 94, 139, 0.3)",
+    "--pr-focus-feather-3": "rgba(75, 94, 139, 0.17)",
+    "--pr-focus-feather-4": "rgba(75, 94, 139, 0.08)",
+    "--pr-focus-shadow": "rgba(70, 105, 178, 0.27)",
+    "--pr-edge": "rgba(120, 122, 132, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(120, 122, 132, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "palette": "prism",
+     "elevation": 60,
+     "translucency": 85
+    },
+    "system"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 1.2px 1.7999999999999998px rgba(107, 40, 112, .15), 0 4.2px 9px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 1.7999999999999998px 3px rgba(107, 40, 112, .15), 0 8.4px 16.8px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 2.4px 4.32px rgba(107, 40, 112, .15), 0 7.68px 14.399999999999999px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.216)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.171)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.94)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "palette": "fuchsia",
+     "elevation": 150,
+     "translucency": 85
+    },
+    "dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(50, 31, 102, .50)",
+    "--pr-shadow-cast": "rgba(50, 31, 102, .55)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(50, 31, 102, .50), 0 10.5px 22.5px rgba(50, 31, 102, .55)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.17), 0 4.5px 7.5px rgba(50, 31, 102, .50), 0 21px 42px rgba(50, 31, 102, .55)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.17), inset 0 -1px 1px rgba(255,255,255,.17), 0 6px 10.8px rgba(50, 31, 102, .50), 0 19.200000000000003px 36px rgba(50, 31, 102, .55)",
+    "--pr-atmosphere-one": "rgba(197, 43, 156, 0.261)",
+    "--pr-atmosphere-two": "rgba(124, 77, 255, 0.207)",
+    "--pr-atmosphere-glow": "rgba(255, 150, 218, 0.162)",
+    "--pr-acrylic-fill": "rgba(36, 20, 39, 0.94)",
+    "--pr-glass-fill": "rgba(36, 20, 39, 0.2)",
+    "--pr-content-fill": "rgba(36, 20, 39, 0.8)",
+    "--pr-focus-feather-1": "rgba(230, 165, 213, 0.56)",
+    "--pr-focus-feather-2": "rgba(230, 165, 213, 0.38)",
+    "--pr-focus-feather-3": "rgba(230, 165, 213, 0.22)",
+    "--pr-focus-feather-4": "rgba(230, 165, 213, 0.11)",
+    "--pr-focus-shadow": "rgba(197, 43, 156, 0.27)",
+    "--pr-edge": "rgba(226, 149, 205, 0.34)",
+    "--pr-rim": "rgba(255,255,255,.17)",
+    "--pr-control-edge": "rgba(226, 149, 205, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "palette": "cobalt",
+     "elevation": 60,
+     "translucency": 35
+    },
+    {
+     "$undefined": true
+    }
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(63, 40, 127, .15)",
+    "--pr-shadow-cast": "rgba(63, 40, 127, .18)",
+    "--pr-shadow-content": "0 1.2px 1.7999999999999998px rgba(63, 40, 127, .15), 0 4.2px 9px rgba(63, 40, 127, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 1.7999999999999998px 3px rgba(63, 40, 127, .15), 0 8.4px 16.8px rgba(63, 40, 127, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 2.4px 4.32px rgba(63, 40, 127, .15), 0 7.68px 14.399999999999999px rgba(63, 40, 127, .18)",
+    "--pr-atmosphere-one": "rgba(39, 88, 232, 0.216)",
+    "--pr-atmosphere-two": "rgba(109, 71, 242, 0.171)",
+    "--pr-atmosphere-glow": "rgba(72, 198, 240, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(39, 88, 232, 0.46)",
+    "--pr-focus-feather-2": "rgba(39, 88, 232, 0.3)",
+    "--pr-focus-feather-3": "rgba(39, 88, 232, 0.17)",
+    "--pr-focus-feather-4": "rgba(39, 88, 232, 0.08)",
+    "--pr-focus-shadow": "rgba(39, 88, 232, 0.27)",
+    "--pr-edge": "rgba(68, 87, 156, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(68, 87, 156, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "palette": "ion",
+     "elevation": 150,
+     "translucency": 35
+    },
+    "light"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(46, 39, 123, .15)",
+    "--pr-shadow-cast": "rgba(46, 39, 123, .18)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(46, 39, 123, .15), 0 10.5px 22.5px rgba(46, 39, 123, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 4.5px 7.5px rgba(46, 39, 123, .15), 0 21px 42px rgba(46, 39, 123, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 6px 10.8px rgba(46, 39, 123, .15), 0 19.200000000000003px 36px rgba(46, 39, 123, .18)",
+    "--pr-atmosphere-one": "rgba(0, 126, 151, 0.216)",
+    "--pr-atmosphere-two": "rgba(61, 69, 229, 0.171)",
+    "--pr-atmosphere-glow": "rgba(54, 220, 209, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(0, 126, 151, 0.46)",
+    "--pr-focus-feather-2": "rgba(0, 126, 151, 0.3)",
+    "--pr-focus-feather-3": "rgba(0, 126, 151, 0.17)",
+    "--pr-focus-feather-4": "rgba(0, 126, 151, 0.08)",
+    "--pr-focus-shadow": "rgba(0, 126, 151, 0.27)",
+    "--pr-edge": "rgba(52, 102, 124, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(52, 102, 124, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "palette": "amethyst",
+     "elevation": 60,
+     "translucency": 85
+    },
+    {
+     "$undefined": true
+    }
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(96, 41, 105, .15)",
+    "--pr-shadow-cast": "rgba(96, 41, 105, .18)",
+    "--pr-shadow-content": "0 1.2px 1.7999999999999998px rgba(96, 41, 105, .15), 0 4.2px 9px rgba(96, 41, 105, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 1.7999999999999998px 3px rgba(96, 41, 105, .15), 0 8.4px 16.8px rgba(96, 41, 105, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 2.4px 4.32px rgba(96, 41, 105, .15), 0 7.68px 14.399999999999999px rgba(96, 41, 105, .18)",
+    "--pr-atmosphere-one": "rgba(132, 48, 198, 0.216)",
+    "--pr-atmosphere-two": "rgba(206, 73, 178, 0.171)",
+    "--pr-atmosphere-glow": "rgba(145, 152, 255, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.94)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(132, 48, 198, 0.46)",
+    "--pr-focus-feather-2": "rgba(132, 48, 198, 0.3)",
+    "--pr-focus-feather-3": "rgba(132, 48, 198, 0.17)",
+    "--pr-focus-feather-4": "rgba(132, 48, 198, 0.08)",
+    "--pr-focus-shadow": "rgba(132, 48, 198, 0.27)",
+    "--pr-edge": "rgba(105, 71, 143, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(105, 71, 143, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "palette": "harbor",
+     "elevation": 150,
+     "translucency": 85
+    },
+    "dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(55, 45, 72, .50)",
+    "--pr-shadow-cast": "rgba(55, 45, 72, .55)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(55, 45, 72, .50), 0 10.5px 22.5px rgba(55, 45, 72, .55)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.17), 0 4.5px 7.5px rgba(55, 45, 72, .50), 0 21px 42px rgba(55, 45, 72, .55)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.17), inset 0 -1px 1px rgba(255,255,255,.17), 0 6px 10.8px rgba(55, 45, 72, .50), 0 19.200000000000003px 36px rgba(55, 45, 72, .55)",
+    "--pr-atmosphere-one": "rgba(70, 105, 178, 0.261)",
+    "--pr-atmosphere-two": "rgba(137, 112, 181, 0.207)",
+    "--pr-atmosphere-glow": "rgba(114, 196, 223, 0.162)",
+    "--pr-acrylic-fill": "rgba(17, 19, 24, 0.94)",
+    "--pr-glass-fill": "rgba(17, 19, 24, 0.2)",
+    "--pr-content-fill": "rgba(17, 19, 24, 0.8)",
+    "--pr-focus-feather-1": "rgba(184, 198, 238, 0.56)",
+    "--pr-focus-feather-2": "rgba(184, 198, 238, 0.38)",
+    "--pr-focus-feather-3": "rgba(184, 198, 238, 0.22)",
+    "--pr-focus-feather-4": "rgba(184, 198, 238, 0.11)",
+    "--pr-focus-shadow": "rgba(70, 105, 178, 0.27)",
+    "--pr-edge": "rgba(115, 117, 127, 0.34)",
+    "--pr-rim": "rgba(255,255,255,.17)",
+    "--pr-control-edge": "rgba(115, 117, 127, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 14.999999999,
+     "translucency": 34.999999999,
+     "elevation": -1.7976931348623157e+308,
+     "radius": 1.7976931348623157e+308,
+     "motionSpeed": -1.7976931348623157e+308,
+     "mode": null,
+     "font": "system",
+     "reduceMotion": null,
+     "palette": "harbor"
+    },
+    "light"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(72, 54, 106, .15)",
+    "--pr-shadow-cast": "rgba(72, 54, 106, .18)",
+    "--pr-shadow-content": "0 1.2px 1.7999999999999998px rgba(72, 54, 106, .15), 0 4.2px 9px rgba(72, 54, 106, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 1.7999999999999998px 3px rgba(72, 54, 106, .15), 0 8.4px 16.8px rgba(72, 54, 106, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 2.4px 4.32px rgba(72, 54, 106, .15), 0 7.68px 14.399999999999999px rgba(72, 54, 106, .18)",
+    "--pr-atmosphere-one": "rgba(70, 105, 178, 0.036)",
+    "--pr-atmosphere-two": "rgba(137, 112, 181, 0.028)",
+    "--pr-atmosphere-glow": "rgba(114, 196, 223, 0.021)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(75, 94, 139, 0.46)",
+    "--pr-focus-feather-2": "rgba(75, 94, 139, 0.3)",
+    "--pr-focus-feather-3": "rgba(75, 94, 139, 0.17)",
+    "--pr-focus-feather-4": "rgba(75, 94, 139, 0.08)",
+    "--pr-focus-shadow": "rgba(70, 105, 178, 0.27)",
+    "--pr-edge": "rgba(120, 122, 132, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(120, 122, 132, 0.18)",
+    "--pr-press": "480ms",
+    "--pr-state": "853.32ms",
+    "--pr-spatial": "1173.32ms",
+    "--pr-exit": "640ms",
+    "--pr-material": "4000ms",
+    "--pr-liquid": "5000ms",
+    "--pr-flow": "4800ms",
+    "--pr-departure": "2600ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "translucency": 85,
+     "elevation": -1.7976931348623157e+308,
+     "motionSpeed": 3354418.9206139115,
+     "density": "compact",
+     "atmosphereStyle": "still",
+     "palette": {
+      "modes": {
+       "light": {
+        "primary": "#000000",
+        "surface": "#ffffff"
+       }
+      }
+     }
+    },
+    "system"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 1.2px 1.7999999999999998px rgba(107, 40, 112, .15), 0 4.2px 9px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 1.7999999999999998px 3px rgba(107, 40, 112, .15), 0 8.4px 16.8px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 2.4px 4.32px rgba(107, 40, 112, .15), 0 7.68px 14.399999999999999px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.216)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.171)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.94)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "60ms",
+    "--pr-state": "106.67ms",
+    "--pr-spatial": "146.67ms",
+    "--pr-exit": "80ms",
+    "--pr-material": "500ms",
+    "--pr-liquid": "700ms",
+    "--pr-flow": "600ms",
+    "--pr-departure": "325ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": -1.7976931348623157e+308,
+     "translucency": 85,
+     "elevation": 59,
+     "radius": 164.7129077464342,
+     "motionSpeed": -1.7976931348623157e+308,
+     "mode": "",
+     "density": "DARK",
+     "font": "DARK",
+     "reduced": 1,
+     "reduceMotion": 1,
+     "palette": "__proto__"
+    },
+    "system"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 1.2px 1.7999999999999998px rgba(107, 40, 112, .15), 0 4.2px 9px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 1.7999999999999998px 3px rgba(107, 40, 112, .15), 0 8.4px 16.8px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 2.4px 4.32px rgba(107, 40, 112, .15), 0 7.68px 14.399999999999999px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.036)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.028)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.021)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.94)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "480ms",
+    "--pr-state": "853.32ms",
+    "--pr-spatial": "1173.32ms",
+    "--pr-exit": "640ms",
+    "--pr-material": "4000ms",
+    "--pr-liquid": "5000ms",
+    "--pr-flow": "4800ms",
+    "--pr-departure": "2600ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "translucency": 60.37937780143693,
+     "elevation": 66.43628797028214,
+     "motionSpeed": 5e-324,
+     "mode": "light",
+     "density": "Light",
+     "reduced": false,
+     "reduceMotion": 0,
+     "unknownKey": "dropped"
+    },
+    "light"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 1.3287257594056427px 1.9930886391084641px rgba(107, 40, 112, .15), 0 4.65054015791975px 9.96544319554232px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 1.9930886391084641px 3.321814398514107px rgba(107, 40, 112, .15), 0 9.3010803158395px 18.602160631679px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 2.6574515188112855px 4.783412733860314px rgba(107, 40, 112, .15), 0 8.503844860196114px 15.944709112867713px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.216)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.171)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.704)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "480ms",
+    "--pr-state": "853.32ms",
+    "--pr-spatial": "1173.32ms",
+    "--pr-exit": "640ms",
+    "--pr-material": "4000ms",
+    "--pr-liquid": "5000ms",
+    "--pr-flow": "4800ms",
+    "--pr-departure": "2600ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 91,
+     "elevation": 59.999999999,
+     "radius": 14,
+     "motionSpeed": 0.7298924955539405,
+     "density": "compact",
+     "font": "",
+     "atmosphereStyle": null,
+     "reduced": 0,
+     "reduceMotion": false,
+     "palette": ""
+    },
+    "dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(96, 29, 79, .50)",
+    "--pr-shadow-cast": "rgba(96, 29, 79, .55)",
+    "--pr-shadow-content": "0 1.2px 1.7999999999999998px rgba(96, 29, 79, .50), 0 4.2px 9px rgba(96, 29, 79, .55)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.17), 0 1.7999999999999998px 3px rgba(96, 29, 79, .50), 0 8.4px 16.8px rgba(96, 29, 79, .55)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.17), inset 0 -1px 1px rgba(255,255,255,.17), 0 2.4px 4.32px rgba(96, 29, 79, .50), 0 7.68px 14.399999999999999px rgba(96, 29, 79, .55)",
+    "--pr-atmosphere-one": "rgba(126, 72, 240, 0.261)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.207)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.162)",
+    "--pr-acrylic-fill": "rgba(29, 23, 48, 0.45)",
+    "--pr-glass-fill": "rgba(29, 23, 48, 0.2)",
+    "--pr-content-fill": "rgba(29, 23, 48, 0.8)",
+    "--pr-focus-feather-1": "rgba(200, 177, 249, 0.56)",
+    "--pr-focus-feather-2": "rgba(200, 177, 249, 0.38)",
+    "--pr-focus-feather-3": "rgba(200, 177, 249, 0.22)",
+    "--pr-focus-feather-4": "rgba(200, 177, 249, 0.11)",
+    "--pr-focus-shadow": "rgba(126, 72, 240, 0.27)",
+    "--pr-edge": "rgba(191, 163, 248, 0.34)",
+    "--pr-rim": "rgba(255,255,255,.17)",
+    "--pr-control-edge": "rgba(191, 163, 248, 0.18)",
+    "--pr-press": "164.41ms",
+    "--pr-state": "292.28ms",
+    "--pr-spatial": "401.88ms",
+    "--pr-exit": "219.21ms",
+    "--pr-material": "1370.06ms",
+    "--pr-liquid": "1918.09ms",
+    "--pr-flow": "1644.08ms",
+    "--pr-departure": "890.54ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": -318658.47622975707,
+     "translucency": {},
+     "elevation": "111.53045980492607",
+     "motionSpeed": 61.81910261511803,
+     "density": "Light",
+     "reduced": 1,
+     "palette": {
+      "modes": {
+       "light": {
+        "primary": "#000000",
+        "surface": "#ffffff"
+       },
+       "dark": {
+        "primary": "#ffffff",
+        "surface": "#000000"
+       }
+      }
+     }
+    },
+    "Dark"
+   ],
+   "output": {
+    "$throws": "TypeError",
+    "message": "Cannot read properties of undefined (reading 'slice')"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": "25",
+     "radius": 13,
+     "motionSpeed": 1.8987735118716955,
+     "density": "comfortable",
+     "atmosphereStyle": "spotlight",
+     "reduceMotion": "true",
+     "palette": "fuchsia"
+    },
+    "light"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(68, 42, 132, .15)",
+    "--pr-shadow-cast": "rgba(68, 42, 132, .18)",
+    "--pr-shadow-content": "0 2.5px 3.75px rgba(68, 42, 132, .15), 0 8.75px 18.75px rgba(68, 42, 132, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 3.75px 6.25px rgba(68, 42, 132, .15), 0 17.5px 35px rgba(68, 42, 132, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 5px 9px rgba(68, 42, 132, .15), 0 16px 30px rgba(68, 42, 132, .18)",
+    "--pr-atmosphere-one": "rgba(192, 25, 147, 0.216)",
+    "--pr-atmosphere-two": "rgba(124, 77, 255, 0.171)",
+    "--pr-atmosphere-glow": "rgba(255, 150, 218, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(192, 25, 147, 0.46)",
+    "--pr-focus-feather-2": "rgba(192, 25, 147, 0.3)",
+    "--pr-focus-feather-3": "rgba(192, 25, 147, 0.17)",
+    "--pr-focus-feather-4": "rgba(192, 25, 147, 0.08)",
+    "--pr-focus-shadow": "rgba(192, 25, 147, 0.27)",
+    "--pr-edge": "rgba(129, 62, 122, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(129, 62, 122, 0.18)",
+    "--pr-press": "63.2ms",
+    "--pr-state": "112.35ms",
+    "--pr-spatial": "154.48ms",
+    "--pr-exit": "84.26ms",
+    "--pr-material": "526.66ms",
+    "--pr-liquid": "737.32ms",
+    "--pr-flow": "631.99ms",
+    "--pr-departure": "342.33ms"
+   }
+  },
+  {
+   "input": [
+    true,
+    "Dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 2.5px 3.75px rgba(107, 40, 112, .15), 0 8.75px 18.75px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 3.75px 6.25px rgba(107, 40, 112, .15), 0 17.5px 35px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 5px 9px rgba(107, 40, 112, .15), 0 16px 30px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.216)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.171)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "translucency": 86,
+     "elevation": 688831122.2356402,
+     "radius": 28.000000001,
+     "motionSpeed": null,
+     "mode": "Light",
+     "reduced": true,
+     "reduceMotion": null
+    },
+    "dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(96, 29, 79, .50)",
+    "--pr-shadow-cast": "rgba(96, 29, 79, .55)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(96, 29, 79, .50), 0 10.5px 22.5px rgba(96, 29, 79, .55)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.17), 0 4.5px 7.5px rgba(96, 29, 79, .50), 0 21px 42px rgba(96, 29, 79, .55)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.17), inset 0 -1px 1px rgba(255,255,255,.17), 0 6px 10.8px rgba(96, 29, 79, .50), 0 19.200000000000003px 36px rgba(96, 29, 79, .55)",
+    "--pr-atmosphere-one": "rgba(126, 72, 240, 0.261)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.207)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.162)",
+    "--pr-acrylic-fill": "#1d1730",
+    "--pr-glass-fill": "#1d1730",
+    "--pr-content-fill": "#1d1730",
+    "--pr-focus-feather-1": "rgba(200, 177, 249, 0.56)",
+    "--pr-focus-feather-2": "rgba(200, 177, 249, 0.38)",
+    "--pr-focus-feather-3": "rgba(200, 177, 249, 0.22)",
+    "--pr-focus-feather-4": "rgba(200, 177, 249, 0.11)",
+    "--pr-focus-shadow": "rgba(126, 72, 240, 0.27)",
+    "--pr-edge": "rgba(191, 163, 248, 0.34)",
+    "--pr-rim": "rgba(255,255,255,.17)",
+    "--pr-control-edge": "rgba(191, 163, 248, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "elevation": "79.8047414724715",
+     "radius": 20.906576017383486,
+     "motionSpeed": 427552552.8744995,
+     "mode": "light",
+     "density": null,
+     "atmosphereStyle": "horizon",
+     "reduceMotion": 1,
+     "unknownKey": "dropped"
+    },
+    {
+     "$undefined": true
+    }
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 2.5px 3.75px rgba(107, 40, 112, .15), 0 8.75px 18.75px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 3.75px 6.25px rgba(107, 40, 112, .15), 0 17.5px 35px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 5px 9px rgba(107, 40, 112, .15), 0 16px 30px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.216)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.171)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "60ms",
+    "--pr-state": "106.67ms",
+    "--pr-spatial": "146.67ms",
+    "--pr-exit": "80ms",
+    "--pr-material": "500ms",
+    "--pr-liquid": "700ms",
+    "--pr-flow": "600ms",
+    "--pr-departure": "325ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": -1.7976931348623157e+308,
+     "translucency": 53.043766694609076,
+     "elevation": 215029574.63111302,
+     "radius": "27",
+     "motionSpeed": "1",
+     "density": "",
+     "atmosphereStyle": "aurora",
+     "palette": 7
+    },
+    "dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(96, 29, 79, .50)",
+    "--pr-shadow-cast": "rgba(96, 29, 79, .55)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(96, 29, 79, .50), 0 10.5px 22.5px rgba(96, 29, 79, .55)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.17), 0 4.5px 7.5px rgba(96, 29, 79, .50), 0 21px 42px rgba(96, 29, 79, .55)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.17), inset 0 -1px 1px rgba(255,255,255,.17), 0 6px 10.8px rgba(96, 29, 79, .50), 0 19.200000000000003px 36px rgba(96, 29, 79, .55)",
+    "--pr-atmosphere-one": "rgba(126, 72, 240, 0.043)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.035)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.027)",
+    "--pr-acrylic-fill": "rgba(29, 23, 48, 0.63)",
+    "--pr-glass-fill": "rgba(29, 23, 48, 0.2)",
+    "--pr-content-fill": "rgba(29, 23, 48, 0.8)",
+    "--pr-focus-feather-1": "rgba(200, 177, 249, 0.56)",
+    "--pr-focus-feather-2": "rgba(200, 177, 249, 0.38)",
+    "--pr-focus-feather-3": "rgba(200, 177, 249, 0.22)",
+    "--pr-focus-feather-4": "rgba(200, 177, 249, 0.11)",
+    "--pr-focus-shadow": "rgba(126, 72, 240, 0.27)",
+    "--pr-edge": "rgba(191, 163, 248, 0.34)",
+    "--pr-rim": "rgba(255,255,255,.17)",
+    "--pr-control-edge": "rgba(191, 163, 248, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "translucency": 867372990.2176282,
+     "elevation": 150.000000001,
+     "radius": 22.883787945844233,
+     "motionSpeed": -0.75,
+     "mode": "system",
+     "density": "comfortable",
+     "font": "manrope",
+     "reduceMotion": false,
+     "palette": "harbor",
+     "unknownKey": "dropped"
+    },
+    "dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(55, 45, 72, .50)",
+    "--pr-shadow-cast": "rgba(55, 45, 72, .55)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(55, 45, 72, .50), 0 10.5px 22.5px rgba(55, 45, 72, .55)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.17), 0 4.5px 7.5px rgba(55, 45, 72, .50), 0 21px 42px rgba(55, 45, 72, .55)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.17), inset 0 -1px 1px rgba(255,255,255,.17), 0 6px 10.8px rgba(55, 45, 72, .50), 0 19.200000000000003px 36px rgba(55, 45, 72, .55)",
+    "--pr-atmosphere-one": "rgba(70, 105, 178, 0.261)",
+    "--pr-atmosphere-two": "rgba(137, 112, 181, 0.207)",
+    "--pr-atmosphere-glow": "rgba(114, 196, 223, 0.162)",
+    "--pr-acrylic-fill": "rgba(17, 19, 24, 0.94)",
+    "--pr-glass-fill": "rgba(17, 19, 24, 0.2)",
+    "--pr-content-fill": "rgba(17, 19, 24, 0.8)",
+    "--pr-focus-feather-1": "rgba(184, 198, 238, 0.56)",
+    "--pr-focus-feather-2": "rgba(184, 198, 238, 0.38)",
+    "--pr-focus-feather-3": "rgba(184, 198, 238, 0.22)",
+    "--pr-focus-feather-4": "rgba(184, 198, 238, 0.11)",
+    "--pr-focus-shadow": "rgba(70, 105, 178, 0.27)",
+    "--pr-edge": "rgba(115, 117, 127, 0.34)",
+    "--pr-rim": "rgba(255,255,255,.17)",
+    "--pr-control-edge": "rgba(115, 117, 127, 0.18)",
+    "--pr-press": "480ms",
+    "--pr-state": "853.32ms",
+    "--pr-spatial": "1173.32ms",
+    "--pr-exit": "640ms",
+    "--pr-material": "4000ms",
+    "--pr-liquid": "5000ms",
+    "--pr-flow": "4800ms",
+    "--pr-departure": "2600ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": "84",
+     "translucency": 79.66367533896118,
+     "radius": 730.8644698932767,
+     "motionSpeed": 538148111.1904787,
+     "density": "DARK",
+     "font": "manrope",
+     "reduceMotion": 1,
+     "palette": "harbor"
+    },
+    {
+     "$undefined": true
+    }
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(72, 54, 106, .15)",
+    "--pr-shadow-cast": "rgba(72, 54, 106, .18)",
+    "--pr-shadow-content": "0 2.5px 3.75px rgba(72, 54, 106, .15), 0 8.75px 18.75px rgba(72, 54, 106, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 3.75px 6.25px rgba(72, 54, 106, .15), 0 17.5px 35px rgba(72, 54, 106, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 5px 9px rgba(72, 54, 106, .15), 0 16px 30px rgba(72, 54, 106, .18)",
+    "--pr-atmosphere-one": "rgba(70, 105, 178, 0.216)",
+    "--pr-atmosphere-two": "rgba(137, 112, 181, 0.171)",
+    "--pr-atmosphere-glow": "rgba(114, 196, 223, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.897)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(75, 94, 139, 0.46)",
+    "--pr-focus-feather-2": "rgba(75, 94, 139, 0.3)",
+    "--pr-focus-feather-3": "rgba(75, 94, 139, 0.17)",
+    "--pr-focus-feather-4": "rgba(75, 94, 139, 0.08)",
+    "--pr-focus-shadow": "rgba(70, 105, 178, 0.27)",
+    "--pr-edge": "rgba(120, 122, 132, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(120, 122, 132, 0.18)",
+    "--pr-press": "60ms",
+    "--pr-state": "106.67ms",
+    "--pr-spatial": "146.67ms",
+    "--pr-exit": "80ms",
+    "--pr-material": "500ms",
+    "--pr-liquid": "700ms",
+    "--pr-flow": "600ms",
+    "--pr-departure": "325ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "translucency": 85.000000001,
+     "elevation": 1.7976931348623157e+308,
+     "radius": 5e-324,
+     "motionSpeed": -173.36366046220064,
+     "density": "Light",
+     "font": "",
+     "reduced": 1,
+     "palette": 7
+    },
+    "Dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(107, 40, 112, .15), 0 10.5px 22.5px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 4.5px 7.5px rgba(107, 40, 112, .15), 0 21px 42px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 6px 10.8px rgba(107, 40, 112, .15), 0 19.200000000000003px 36px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.216)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.171)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.94)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "480ms",
+    "--pr-state": "853.32ms",
+    "--pr-spatial": "1173.32ms",
+    "--pr-exit": "640ms",
+    "--pr-material": "4000ms",
+    "--pr-liquid": "5000ms",
+    "--pr-flow": "4800ms",
+    "--pr-departure": "2600ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 91,
+     "translucency": 5e-324,
+     "elevation": -1.7976931348623157e+308,
+     "radius": 16.914589173626155,
+     "motionSpeed": 1.7976931348623157e+308,
+     "density": null,
+     "font": null,
+     "reduced": 0,
+     "palette": {
+      "modes": {
+       "light": {
+        "primary": "#000000",
+        "surface": "#ffffff"
+       },
+       "dark": {
+        "primary": "#ffffff",
+        "surface": "#000000"
+       }
+      }
+     }
+    },
+    "dark"
+   ],
+   "output": {
+    "$throws": "TypeError",
+    "message": "Cannot read properties of undefined (reading 'slice')"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 14.999999999,
+     "translucency": -1.7976931348623157e+308,
+     "elevation": 5e-324,
+     "radius": 13,
+     "motionSpeed": -1.7976931348623157e+308,
+     "density": "comfortable",
+     "font": "manrope",
+     "atmosphereStyle": null,
+     "reduced": 1,
+     "reduceMotion": true,
+     "palette": "ion"
+    },
+    "dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(24, 28, 92, .50)",
+    "--pr-shadow-cast": "rgba(24, 28, 92, .55)",
+    "--pr-shadow-content": "0 1.2px 1.7999999999999998px rgba(24, 28, 92, .50), 0 4.2px 9px rgba(24, 28, 92, .55)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.17), 0 1.7999999999999998px 3px rgba(24, 28, 92, .50), 0 8.4px 16.8px rgba(24, 28, 92, .55)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.17), inset 0 -1px 1px rgba(255,255,255,.17), 0 2.4px 4.32px rgba(24, 28, 92, .50), 0 7.68px 14.399999999999999px rgba(24, 28, 92, .55)",
+    "--pr-atmosphere-one": "rgba(20, 136, 159, 0.043)",
+    "--pr-atmosphere-two": "rgba(61, 69, 229, 0.035)",
+    "--pr-atmosphere-glow": "rgba(54, 220, 209, 0.027)",
+    "--pr-acrylic-fill": "rgba(17, 30, 39, 0.45)",
+    "--pr-glass-fill": "rgba(17, 30, 39, 0.2)",
+    "--pr-content-fill": "rgba(17, 30, 39, 0.8)",
+    "--pr-focus-feather-1": "rgba(156, 205, 214, 0.56)",
+    "--pr-focus-feather-2": "rgba(156, 205, 214, 0.38)",
+    "--pr-focus-feather-3": "rgba(156, 205, 214, 0.22)",
+    "--pr-focus-feather-4": "rgba(156, 205, 214, 0.11)",
+    "--pr-focus-shadow": "rgba(20, 136, 159, 0.27)",
+    "--pr-edge": "rgba(138, 196, 207, 0.34)",
+    "--pr-rim": "rgba(255,255,255,.17)",
+    "--pr-control-edge": "rgba(138, 196, 207, 0.18)",
+    "--pr-press": "0ms",
+    "--pr-state": "0ms",
+    "--pr-spatial": "0ms",
+    "--pr-exit": "0ms",
+    "--pr-material": "0ms",
+    "--pr-liquid": "0ms",
+    "--pr-flow": "0ms",
+    "--pr-departure": "0ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": -457.32091180980206,
+     "translucency": 1.7976931348623157e+308,
+     "elevation": 689.480674918741,
+     "radius": 14,
+     "motionSpeed": -1.7976931348623157e+308,
+     "density": "",
+     "font": true,
+     "atmosphereStyle": "aurora",
+     "reduced": 0,
+     "palette": "Prism"
+    },
+    {
+     "$undefined": true
+    }
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(107, 40, 112, .15), 0 10.5px 22.5px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 4.5px 7.5px rgba(107, 40, 112, .15), 0 21px 42px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 6px 10.8px rgba(107, 40, 112, .15), 0 19.200000000000003px 36px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.036)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.028)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.021)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.94)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "480ms",
+    "--pr-state": "853.32ms",
+    "--pr-spatial": "1173.32ms",
+    "--pr-exit": "640ms",
+    "--pr-material": "4000ms",
+    "--pr-liquid": "5000ms",
+    "--pr-flow": "4800ms",
+    "--pr-departure": "2600ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 1.7976931348623157e+308,
+     "translucency": 86,
+     "elevation": 150,
+     "radius": 28,
+     "motionSpeed": 3,
+     "density": "comfortable",
+     "font": "Light",
+     "reduced": 0,
+     "reduceMotion": null,
+     "palette": {
+      "modes": {
+       "light": {
+        "primary": "#000000",
+        "surface": "#ffffff"
+       }
+      }
+     }
+    },
+    "dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(96, 29, 79, .50)",
+    "--pr-shadow-cast": "rgba(96, 29, 79, .55)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(96, 29, 79, .50), 0 10.5px 22.5px rgba(96, 29, 79, .55)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.17), 0 4.5px 7.5px rgba(96, 29, 79, .50), 0 21px 42px rgba(96, 29, 79, .55)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.17), inset 0 -1px 1px rgba(255,255,255,.17), 0 6px 10.8px rgba(96, 29, 79, .50), 0 19.200000000000003px 36px rgba(96, 29, 79, .55)",
+    "--pr-atmosphere-one": "rgba(126, 72, 240, 0.261)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.207)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.162)",
+    "--pr-acrylic-fill": "rgba(29, 23, 48, 0.94)",
+    "--pr-glass-fill": "rgba(29, 23, 48, 0.2)",
+    "--pr-content-fill": "rgba(29, 23, 48, 0.8)",
+    "--pr-focus-feather-1": "rgba(200, 177, 249, 0.56)",
+    "--pr-focus-feather-2": "rgba(200, 177, 249, 0.38)",
+    "--pr-focus-feather-3": "rgba(200, 177, 249, 0.22)",
+    "--pr-focus-feather-4": "rgba(200, 177, 249, 0.11)",
+    "--pr-focus-shadow": "rgba(126, 72, 240, 0.27)",
+    "--pr-edge": "rgba(191, 163, 248, 0.34)",
+    "--pr-rim": "rgba(255,255,255,.17)",
+    "--pr-control-edge": "rgba(191, 163, 248, 0.18)",
+    "--pr-press": "60ms",
+    "--pr-state": "106.67ms",
+    "--pr-spatial": "146.67ms",
+    "--pr-exit": "80ms",
+    "--pr-material": "500ms",
+    "--pr-liquid": "700ms",
+    "--pr-flow": "600ms",
+    "--pr-departure": "325ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "translucency": 5e-324,
+     "elevation": 151,
+     "radius": 13,
+     "motionSpeed": 0.249999999,
+     "mode": "system",
+     "density": "compact"
+    },
+    "system"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(107, 40, 112, .15), 0 10.5px 22.5px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 4.5px 7.5px rgba(107, 40, 112, .15), 0 21px 42px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 6px 10.8px rgba(107, 40, 112, .15), 0 19.200000000000003px 36px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.216)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.171)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "480ms",
+    "--pr-state": "853.32ms",
+    "--pr-spatial": "1173.32ms",
+    "--pr-exit": "640ms",
+    "--pr-material": "4000ms",
+    "--pr-liquid": "5000ms",
+    "--pr-flow": "4800ms",
+    "--pr-departure": "2600ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": -1.7976931348623157e+308,
+     "translucency": 86,
+     "elevation": -552222.1177816391,
+     "radius": 1.7976931348623157e+308,
+     "font": "",
+     "atmosphereStyle": "aurora",
+     "reduced": 1,
+     "reduceMotion": "true",
+     "palette": ""
+    },
+    "dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(96, 29, 79, .50)",
+    "--pr-shadow-cast": "rgba(96, 29, 79, .55)",
+    "--pr-shadow-content": "0 1.2px 1.7999999999999998px rgba(96, 29, 79, .50), 0 4.2px 9px rgba(96, 29, 79, .55)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.17), 0 1.7999999999999998px 3px rgba(96, 29, 79, .50), 0 8.4px 16.8px rgba(96, 29, 79, .55)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.17), inset 0 -1px 1px rgba(255,255,255,.17), 0 2.4px 4.32px rgba(96, 29, 79, .50), 0 7.68px 14.399999999999999px rgba(96, 29, 79, .55)",
+    "--pr-atmosphere-one": "rgba(126, 72, 240, 0.043)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.035)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.027)",
+    "--pr-acrylic-fill": "rgba(29, 23, 48, 0.94)",
+    "--pr-glass-fill": "rgba(29, 23, 48, 0.2)",
+    "--pr-content-fill": "rgba(29, 23, 48, 0.8)",
+    "--pr-focus-feather-1": "rgba(200, 177, 249, 0.56)",
+    "--pr-focus-feather-2": "rgba(200, 177, 249, 0.38)",
+    "--pr-focus-feather-3": "rgba(200, 177, 249, 0.22)",
+    "--pr-focus-feather-4": "rgba(200, 177, 249, 0.11)",
+    "--pr-focus-shadow": "rgba(126, 72, 240, 0.27)",
+    "--pr-edge": "rgba(191, 163, 248, 0.34)",
+    "--pr-rim": "rgba(255,255,255,.17)",
+    "--pr-control-edge": "rgba(191, 163, 248, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 32.65823228051886,
+     "translucency": 1.7976931348623157e+308,
+     "elevation": 919.984208419919,
+     "radius": 28.000000001,
+     "motionSpeed": 1.7976931348623157e+308,
+     "mode": "dark",
+     "font": "manrope",
+     "atmosphereStyle": "mesh",
+     "reduced": false,
+     "reduceMotion": 1,
+     "palette": "amethyst"
+    },
+    "Dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(96, 41, 105, .15)",
+    "--pr-shadow-cast": "rgba(96, 41, 105, .18)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(96, 41, 105, .15), 0 10.5px 22.5px rgba(96, 41, 105, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 4.5px 7.5px rgba(96, 41, 105, .15), 0 21px 42px rgba(96, 41, 105, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 6px 10.8px rgba(96, 41, 105, .15), 0 19.200000000000003px 36px rgba(96, 41, 105, .18)",
+    "--pr-atmosphere-one": "rgba(132, 48, 198, 0.078)",
+    "--pr-atmosphere-two": "rgba(206, 73, 178, 0.062)",
+    "--pr-atmosphere-glow": "rgba(145, 152, 255, 0.046)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.94)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(132, 48, 198, 0.46)",
+    "--pr-focus-feather-2": "rgba(132, 48, 198, 0.3)",
+    "--pr-focus-feather-3": "rgba(132, 48, 198, 0.17)",
+    "--pr-focus-feather-4": "rgba(132, 48, 198, 0.08)",
+    "--pr-focus-shadow": "rgba(132, 48, 198, 0.27)",
+    "--pr-edge": "rgba(105, 71, 143, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(105, 71, 143, 0.18)",
+    "--pr-press": "60ms",
+    "--pr-state": "106.67ms",
+    "--pr-spatial": "146.67ms",
+    "--pr-exit": "80ms",
+    "--pr-material": "500ms",
+    "--pr-liquid": "700ms",
+    "--pr-flow": "600ms",
+    "--pr-departure": "325ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "translucency": 0,
+     "elevation": 60,
+     "radius": 17.179448493756354,
+     "motionSpeed": 2.000000001,
+     "density": "comfortable",
+     "font": "system",
+     "reduced": true,
+     "reduceMotion": 1,
+     "palette": ""
+    },
+    {
+     "$undefined": true
+    }
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 1.2px 1.7999999999999998px rgba(107, 40, 112, .15), 0 4.2px 9px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 1.7999999999999998px 3px rgba(107, 40, 112, .15), 0 8.4px 16.8px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 2.4px 4.32px rgba(107, 40, 112, .15), 0 7.68px 14.399999999999999px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.216)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.171)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.126)",
+    "--pr-acrylic-fill": "#ffffff",
+    "--pr-glass-fill": "#ffffff",
+    "--pr-content-fill": "#ffffff",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "60ms",
+    "--pr-state": "106.67ms",
+    "--pr-spatial": "146.67ms",
+    "--pr-exit": "80ms",
+    "--pr-material": "500ms",
+    "--pr-liquid": "700ms",
+    "--pr-flow": "600ms",
+    "--pr-departure": "325ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": -1.7976931348623157e+308,
+     "translucency": 49.592454745434225,
+     "elevation": "65",
+     "radius": 5e-324,
+     "motionSpeed": 0.249999999,
+     "mode": "light",
+     "density": true,
+     "atmosphereStyle": "horizon",
+     "reduced": "true",
+     "palette": "__proto__"
+    },
+    "system"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 2.5px 3.75px rgba(107, 40, 112, .15), 0 8.75px 18.75px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 3.75px 6.25px rgba(107, 40, 112, .15), 0 17.5px 35px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 5px 9px rgba(107, 40, 112, .15), 0 16px 30px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.036)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.028)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.021)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.596)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "480ms",
+    "--pr-state": "853.32ms",
+    "--pr-spatial": "1173.32ms",
+    "--pr-exit": "640ms",
+    "--pr-material": "4000ms",
+    "--pr-liquid": "5000ms",
+    "--pr-flow": "4800ms",
+    "--pr-departure": "2600ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "translucency": 86,
+     "elevation": 150,
+     "radius": 14,
+     "mode": "system",
+     "density": "",
+     "font": "system",
+     "atmosphereStyle": "horizon",
+     "reduceMotion": false,
+     "palette": "fuchsia"
+    },
+    {
+     "$undefined": true
+    }
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(68, 42, 132, .15)",
+    "--pr-shadow-cast": "rgba(68, 42, 132, .18)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(68, 42, 132, .15), 0 10.5px 22.5px rgba(68, 42, 132, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 4.5px 7.5px rgba(68, 42, 132, .15), 0 21px 42px rgba(68, 42, 132, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 6px 10.8px rgba(68, 42, 132, .15), 0 19.200000000000003px 36px rgba(68, 42, 132, .18)",
+    "--pr-atmosphere-one": "rgba(192, 25, 147, 0.216)",
+    "--pr-atmosphere-two": "rgba(124, 77, 255, 0.171)",
+    "--pr-atmosphere-glow": "rgba(255, 150, 218, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.94)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(192, 25, 147, 0.46)",
+    "--pr-focus-feather-2": "rgba(192, 25, 147, 0.3)",
+    "--pr-focus-feather-3": "rgba(192, 25, 147, 0.17)",
+    "--pr-focus-feather-4": "rgba(192, 25, 147, 0.08)",
+    "--pr-focus-shadow": "rgba(192, 25, 147, 0.27)",
+    "--pr-edge": "rgba(129, 62, 122, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(129, 62, 122, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 14.999999999,
+     "translucency": "69.12539263954386",
+     "elevation": 60,
+     "radius": 13.999999999,
+     "motionSpeed": 2.000000001,
+     "font": "system",
+     "atmosphereStyle": null,
+     "reduceMotion": 1,
+     "palette": "constructor"
+    },
+    "dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(96, 29, 79, .50)",
+    "--pr-shadow-cast": "rgba(96, 29, 79, .55)",
+    "--pr-shadow-content": "0 1.2px 1.7999999999999998px rgba(96, 29, 79, .50), 0 4.2px 9px rgba(96, 29, 79, .55)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.17), 0 1.7999999999999998px 3px rgba(96, 29, 79, .50), 0 8.4px 16.8px rgba(96, 29, 79, .55)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.17), inset 0 -1px 1px rgba(255,255,255,.17), 0 2.4px 4.32px rgba(96, 29, 79, .50), 0 7.68px 14.399999999999999px rgba(96, 29, 79, .55)",
+    "--pr-atmosphere-one": "rgba(126, 72, 240, 0.043)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.035)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.027)",
+    "--pr-acrylic-fill": "rgba(29, 23, 48, 0.45)",
+    "--pr-glass-fill": "rgba(29, 23, 48, 0.2)",
+    "--pr-content-fill": "rgba(29, 23, 48, 0.8)",
+    "--pr-focus-feather-1": "rgba(200, 177, 249, 0.56)",
+    "--pr-focus-feather-2": "rgba(200, 177, 249, 0.38)",
+    "--pr-focus-feather-3": "rgba(200, 177, 249, 0.22)",
+    "--pr-focus-feather-4": "rgba(200, 177, 249, 0.11)",
+    "--pr-focus-shadow": "rgba(126, 72, 240, 0.27)",
+    "--pr-edge": "rgba(191, 163, 248, 0.34)",
+    "--pr-rim": "rgba(255,255,255,.17)",
+    "--pr-control-edge": "rgba(191, 163, 248, 0.18)",
+    "--pr-press": "60ms",
+    "--pr-state": "106.67ms",
+    "--pr-spatial": "146.67ms",
+    "--pr-exit": "80ms",
+    "--pr-material": "500ms",
+    "--pr-liquid": "700ms",
+    "--pr-flow": "600ms",
+    "--pr-departure": "325ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "translucency": "abc",
+     "elevation": 650813592.1232551,
+     "radius": 5e-324,
+     "motionSpeed": "1",
+     "mode": "light",
+     "font": "",
+     "atmosphereStyle": "aurora",
+     "palette": "constructor"
+    },
+    "light"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(107, 40, 112, .15), 0 10.5px 22.5px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 4.5px 7.5px rgba(107, 40, 112, .15), 0 21px 42px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 6px 10.8px rgba(107, 40, 112, .15), 0 19.200000000000003px 36px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.216)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.171)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": -1.7976931348623157e+308,
+     "translucency": -1.7976931348623157e+308,
+     "elevation": 629817838.6613907,
+     "radius": 29,
+     "density": null,
+     "atmosphereStyle": 3,
+     "reduced": 0,
+     "reduceMotion": null
+    },
+    "dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(96, 29, 79, .50)",
+    "--pr-shadow-cast": "rgba(96, 29, 79, .55)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(96, 29, 79, .50), 0 10.5px 22.5px rgba(96, 29, 79, .55)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.17), 0 4.5px 7.5px rgba(96, 29, 79, .50), 0 21px 42px rgba(96, 29, 79, .55)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.17), inset 0 -1px 1px rgba(255,255,255,.17), 0 6px 10.8px rgba(96, 29, 79, .50), 0 19.200000000000003px 36px rgba(96, 29, 79, .55)",
+    "--pr-atmosphere-one": "rgba(126, 72, 240, 0.043)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.035)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.027)",
+    "--pr-acrylic-fill": "rgba(29, 23, 48, 0.45)",
+    "--pr-glass-fill": "rgba(29, 23, 48, 0.2)",
+    "--pr-content-fill": "rgba(29, 23, 48, 0.8)",
+    "--pr-focus-feather-1": "rgba(200, 177, 249, 0.56)",
+    "--pr-focus-feather-2": "rgba(200, 177, 249, 0.38)",
+    "--pr-focus-feather-3": "rgba(200, 177, 249, 0.22)",
+    "--pr-focus-feather-4": "rgba(200, 177, 249, 0.11)",
+    "--pr-focus-shadow": "rgba(126, 72, 240, 0.27)",
+    "--pr-edge": "rgba(191, 163, 248, 0.34)",
+    "--pr-rim": "rgba(255,255,255,.17)",
+    "--pr-control-edge": "rgba(191, 163, 248, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 15,
+     "elevation": {
+      "$f64": "Infinity"
+     },
+     "radius": 28,
+     "density": "DARK",
+     "font": ""
+    },
+    "system"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 2.5px 3.75px rgba(107, 40, 112, .15), 0 8.75px 18.75px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 3.75px 6.25px rgba(107, 40, 112, .15), 0 17.5px 35px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 5px 9px rgba(107, 40, 112, .15), 0 16px 30px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.036)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.028)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.021)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 14.999999999,
+     "elevation": "70",
+     "radius": 26.768026879057288,
+     "motionSpeed": 2,
+     "mode": 1,
+     "font": "DARK",
+     "reduceMotion": true,
+     "palette": "prism"
+    },
+    "dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(96, 29, 79, .50)",
+    "--pr-shadow-cast": "rgba(96, 29, 79, .55)",
+    "--pr-shadow-content": "0 2.5px 3.75px rgba(96, 29, 79, .50), 0 8.75px 18.75px rgba(96, 29, 79, .55)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.17), 0 3.75px 6.25px rgba(96, 29, 79, .50), 0 17.5px 35px rgba(96, 29, 79, .55)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.17), inset 0 -1px 1px rgba(255,255,255,.17), 0 5px 9px rgba(96, 29, 79, .50), 0 16px 30px rgba(96, 29, 79, .55)",
+    "--pr-atmosphere-one": "rgba(126, 72, 240, 0.043)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.035)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.027)",
+    "--pr-acrylic-fill": "rgba(29, 23, 48, 0.45)",
+    "--pr-glass-fill": "rgba(29, 23, 48, 0.2)",
+    "--pr-content-fill": "rgba(29, 23, 48, 0.8)",
+    "--pr-focus-feather-1": "rgba(200, 177, 249, 0.56)",
+    "--pr-focus-feather-2": "rgba(200, 177, 249, 0.38)",
+    "--pr-focus-feather-3": "rgba(200, 177, 249, 0.22)",
+    "--pr-focus-feather-4": "rgba(200, 177, 249, 0.11)",
+    "--pr-focus-shadow": "rgba(126, 72, 240, 0.27)",
+    "--pr-edge": "rgba(191, 163, 248, 0.34)",
+    "--pr-rim": "rgba(255,255,255,.17)",
+    "--pr-control-edge": "rgba(191, 163, 248, 0.18)",
+    "--pr-press": "0ms",
+    "--pr-state": "0ms",
+    "--pr-spatial": "0ms",
+    "--pr-exit": "0ms",
+    "--pr-material": "0ms",
+    "--pr-liquid": "0ms",
+    "--pr-flow": "0ms",
+    "--pr-departure": "0ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": -1.7976931348623157e+308,
+     "translucency": "44.483216726221144",
+     "elevation": 150.000000001,
+     "motionSpeed": "1",
+     "density": "compact",
+     "font": true,
+     "reduced": "true",
+     "reduceMotion": true,
+     "palette": "cobalt"
+    },
+    "dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(44, 28, 97, .50)",
+    "--pr-shadow-cast": "rgba(44, 28, 97, .55)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(44, 28, 97, .50), 0 10.5px 22.5px rgba(44, 28, 97, .55)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.17), 0 4.5px 7.5px rgba(44, 28, 97, .50), 0 21px 42px rgba(44, 28, 97, .55)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.17), inset 0 -1px 1px rgba(255,255,255,.17), 0 6px 10.8px rgba(44, 28, 97, .50), 0 19.200000000000003px 36px rgba(44, 28, 97, .55)",
+    "--pr-atmosphere-one": "rgba(56, 101, 234, 0.043)",
+    "--pr-atmosphere-two": "rgba(109, 71, 242, 0.035)",
+    "--pr-atmosphere-glow": "rgba(72, 198, 240, 0.027)",
+    "--pr-acrylic-fill": "rgba(21, 26, 48, 0.45)",
+    "--pr-glass-fill": "rgba(21, 26, 48, 0.2)",
+    "--pr-content-fill": "rgba(21, 26, 48, 0.8)",
+    "--pr-focus-feather-1": "rgba(171, 190, 246, 0.56)",
+    "--pr-focus-feather-2": "rgba(171, 190, 246, 0.38)",
+    "--pr-focus-feather-3": "rgba(171, 190, 246, 0.22)",
+    "--pr-focus-feather-4": "rgba(171, 190, 246, 0.11)",
+    "--pr-focus-shadow": "rgba(56, 101, 234, 0.27)",
+    "--pr-edge": "rgba(156, 178, 244, 0.34)",
+    "--pr-rim": "rgba(255,255,255,.17)",
+    "--pr-control-edge": "rgba(156, 178, 244, 0.18)",
+    "--pr-press": "0ms",
+    "--pr-state": "0ms",
+    "--pr-spatial": "0ms",
+    "--pr-exit": "0ms",
+    "--pr-material": "0ms",
+    "--pr-liquid": "0ms",
+    "--pr-flow": "0ms",
+    "--pr-departure": "0ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 75.87236562743783,
+     "elevation": 605.0941785797477,
+     "motionSpeed": "0",
+     "mode": "system",
+     "density": "compact",
+     "atmosphereStyle": "aurora",
+     "reduced": false,
+     "palette": 7,
+     "unknownKey": "dropped"
+    },
+    "dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(96, 29, 79, .50)",
+    "--pr-shadow-cast": "rgba(96, 29, 79, .55)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(96, 29, 79, .50), 0 10.5px 22.5px rgba(96, 29, 79, .55)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.17), 0 4.5px 7.5px rgba(96, 29, 79, .50), 0 21px 42px rgba(96, 29, 79, .55)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.17), inset 0 -1px 1px rgba(255,255,255,.17), 0 6px 10.8px rgba(96, 29, 79, .50), 0 19.200000000000003px 36px rgba(96, 29, 79, .55)",
+    "--pr-atmosphere-one": "rgba(126, 72, 240, 0.22)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.175)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.137)",
+    "--pr-acrylic-fill": "rgba(29, 23, 48, 0.45)",
+    "--pr-glass-fill": "rgba(29, 23, 48, 0.2)",
+    "--pr-content-fill": "rgba(29, 23, 48, 0.8)",
+    "--pr-focus-feather-1": "rgba(200, 177, 249, 0.56)",
+    "--pr-focus-feather-2": "rgba(200, 177, 249, 0.38)",
+    "--pr-focus-feather-3": "rgba(200, 177, 249, 0.22)",
+    "--pr-focus-feather-4": "rgba(200, 177, 249, 0.11)",
+    "--pr-focus-shadow": "rgba(126, 72, 240, 0.27)",
+    "--pr-edge": "rgba(191, 163, 248, 0.34)",
+    "--pr-rim": "rgba(255,255,255,.17)",
+    "--pr-control-edge": "rgba(191, 163, 248, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": -1.7976931348623157e+308,
+     "translucency": "84",
+     "radius": "20.77790010534227",
+     "motionSpeed": -1.7976931348623157e+308,
+     "mode": "light",
+     "reduceMotion": 0,
+     "palette": "harbor"
+    },
+    "light"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(72, 54, 106, .15)",
+    "--pr-shadow-cast": "rgba(72, 54, 106, .18)",
+    "--pr-shadow-content": "0 2.5px 3.75px rgba(72, 54, 106, .15), 0 8.75px 18.75px rgba(72, 54, 106, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 3.75px 6.25px rgba(72, 54, 106, .15), 0 17.5px 35px rgba(72, 54, 106, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 5px 9px rgba(72, 54, 106, .15), 0 16px 30px rgba(72, 54, 106, .18)",
+    "--pr-atmosphere-one": "rgba(70, 105, 178, 0.036)",
+    "--pr-atmosphere-two": "rgba(137, 112, 181, 0.028)",
+    "--pr-atmosphere-glow": "rgba(114, 196, 223, 0.021)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(75, 94, 139, 0.46)",
+    "--pr-focus-feather-2": "rgba(75, 94, 139, 0.3)",
+    "--pr-focus-feather-3": "rgba(75, 94, 139, 0.17)",
+    "--pr-focus-feather-4": "rgba(75, 94, 139, 0.08)",
+    "--pr-focus-shadow": "rgba(70, 105, 178, 0.27)",
+    "--pr-edge": "rgba(120, 122, 132, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(120, 122, 132, 0.18)",
+    "--pr-press": "480ms",
+    "--pr-state": "853.32ms",
+    "--pr-spatial": "1173.32ms",
+    "--pr-exit": "640ms",
+    "--pr-material": "4000ms",
+    "--pr-liquid": "5000ms",
+    "--pr-flow": "4800ms",
+    "--pr-departure": "2600ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 599.5505889877677,
+     "translucency": 5e-324,
+     "radius": 26.456113643944263,
+     "motionSpeed": 1.6616175782401115,
+     "density": "Light",
+     "reduced": 0,
+     "reduceMotion": 1,
+     "palette": "harbor"
+    },
+    "dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(55, 45, 72, .50)",
+    "--pr-shadow-cast": "rgba(55, 45, 72, .55)",
+    "--pr-shadow-content": "0 2.5px 3.75px rgba(55, 45, 72, .50), 0 8.75px 18.75px rgba(55, 45, 72, .55)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.17), 0 3.75px 6.25px rgba(55, 45, 72, .50), 0 17.5px 35px rgba(55, 45, 72, .55)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.17), inset 0 -1px 1px rgba(255,255,255,.17), 0 5px 9px rgba(55, 45, 72, .50), 0 16px 30px rgba(55, 45, 72, .55)",
+    "--pr-atmosphere-one": "rgba(70, 105, 178, 0.261)",
+    "--pr-atmosphere-two": "rgba(137, 112, 181, 0.207)",
+    "--pr-atmosphere-glow": "rgba(114, 196, 223, 0.162)",
+    "--pr-acrylic-fill": "rgba(17, 19, 24, 0.45)",
+    "--pr-glass-fill": "rgba(17, 19, 24, 0.2)",
+    "--pr-content-fill": "rgba(17, 19, 24, 0.8)",
+    "--pr-focus-feather-1": "rgba(184, 198, 238, 0.56)",
+    "--pr-focus-feather-2": "rgba(184, 198, 238, 0.38)",
+    "--pr-focus-feather-3": "rgba(184, 198, 238, 0.22)",
+    "--pr-focus-feather-4": "rgba(184, 198, 238, 0.11)",
+    "--pr-focus-shadow": "rgba(70, 105, 178, 0.27)",
+    "--pr-edge": "rgba(115, 117, 127, 0.34)",
+    "--pr-rim": "rgba(255,255,255,.17)",
+    "--pr-control-edge": "rgba(115, 117, 127, 0.18)",
+    "--pr-press": "72.22ms",
+    "--pr-state": "128.39ms",
+    "--pr-spatial": "176.53ms",
+    "--pr-exit": "96.29ms",
+    "--pr-material": "601.82ms",
+    "--pr-liquid": "842.55ms",
+    "--pr-flow": "722.19ms",
+    "--pr-departure": "391.19ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 90.000000001,
+     "translucency": -1.7976931348623157e+308,
+     "elevation": -256322.74174131453,
+     "motionSpeed": 3,
+     "font": true,
+     "atmosphereStyle": null,
+     "reduced": 1,
+     "reduceMotion": true,
+     "palette": "harbor"
+    },
+    "light"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(72, 54, 106, .15)",
+    "--pr-shadow-cast": "rgba(72, 54, 106, .18)",
+    "--pr-shadow-content": "0 1.2px 1.7999999999999998px rgba(72, 54, 106, .15), 0 4.2px 9px rgba(72, 54, 106, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 1.7999999999999998px 3px rgba(72, 54, 106, .15), 0 8.4px 16.8px rgba(72, 54, 106, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 2.4px 4.32px rgba(72, 54, 106, .15), 0 7.68px 14.399999999999999px rgba(72, 54, 106, .18)",
+    "--pr-atmosphere-one": "rgba(70, 105, 178, 0.216)",
+    "--pr-atmosphere-two": "rgba(137, 112, 181, 0.171)",
+    "--pr-atmosphere-glow": "rgba(114, 196, 223, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(75, 94, 139, 0.46)",
+    "--pr-focus-feather-2": "rgba(75, 94, 139, 0.3)",
+    "--pr-focus-feather-3": "rgba(75, 94, 139, 0.17)",
+    "--pr-focus-feather-4": "rgba(75, 94, 139, 0.08)",
+    "--pr-focus-shadow": "rgba(70, 105, 178, 0.27)",
+    "--pr-edge": "rgba(120, 122, 132, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(120, 122, 132, 0.18)",
+    "--pr-press": "0ms",
+    "--pr-state": "0ms",
+    "--pr-spatial": "0ms",
+    "--pr-exit": "0ms",
+    "--pr-material": "0ms",
+    "--pr-liquid": "0ms",
+    "--pr-flow": "0ms",
+    "--pr-departure": "0ms"
+   }
+  },
+  {
+   "input": [
+    0,
+    "dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(96, 29, 79, .50)",
+    "--pr-shadow-cast": "rgba(96, 29, 79, .55)",
+    "--pr-shadow-content": "0 2.5px 3.75px rgba(96, 29, 79, .50), 0 8.75px 18.75px rgba(96, 29, 79, .55)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.17), 0 3.75px 6.25px rgba(96, 29, 79, .50), 0 17.5px 35px rgba(96, 29, 79, .55)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.17), inset 0 -1px 1px rgba(255,255,255,.17), 0 5px 9px rgba(96, 29, 79, .50), 0 16px 30px rgba(96, 29, 79, .55)",
+    "--pr-atmosphere-one": "rgba(126, 72, 240, 0.261)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.207)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.162)",
+    "--pr-acrylic-fill": "rgba(29, 23, 48, 0.45)",
+    "--pr-glass-fill": "rgba(29, 23, 48, 0.2)",
+    "--pr-content-fill": "rgba(29, 23, 48, 0.8)",
+    "--pr-focus-feather-1": "rgba(200, 177, 249, 0.56)",
+    "--pr-focus-feather-2": "rgba(200, 177, 249, 0.38)",
+    "--pr-focus-feather-3": "rgba(200, 177, 249, 0.22)",
+    "--pr-focus-feather-4": "rgba(200, 177, 249, 0.11)",
+    "--pr-focus-shadow": "rgba(126, 72, 240, 0.27)",
+    "--pr-edge": "rgba(191, 163, 248, 0.34)",
+    "--pr-rim": "rgba(255,255,255,.17)",
+    "--pr-control-edge": "rgba(191, 163, 248, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "translucency": "41.253001280128956",
+     "elevation": 59,
+     "radius": 5e-324,
+     "motionSpeed": 0.6766922399983741,
+     "mode": "",
+     "density": "DARK",
+     "reduced": 0,
+     "reduceMotion": 0
+    },
+    "Dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 1.2px 1.7999999999999998px rgba(107, 40, 112, .15), 0 4.2px 9px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 1.7999999999999998px 3px rgba(107, 40, 112, .15), 0 8.4px 16.8px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 2.4px 4.32px rgba(107, 40, 112, .15), 0 7.68px 14.399999999999999px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.216)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.171)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "177.33ms",
+    "--pr-state": "315.25ms",
+    "--pr-spatial": "433.48ms",
+    "--pr-exit": "236.44ms",
+    "--pr-material": "1477.78ms",
+    "--pr-liquid": "2068.89ms",
+    "--pr-flow": "1773.33ms",
+    "--pr-departure": "960.55ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 90,
+     "elevation": 59.999999999,
+     "radius": 13.999999999,
+     "motionSpeed": 1.054781278828159,
+     "density": "Light",
+     "font": "DARK",
+     "reduceMotion": true,
+     "palette": "amethyst"
+    },
+    "Dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(96, 41, 105, .15)",
+    "--pr-shadow-cast": "rgba(96, 41, 105, .18)",
+    "--pr-shadow-content": "0 1.2px 1.7999999999999998px rgba(96, 41, 105, .15), 0 4.2px 9px rgba(96, 41, 105, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 1.7999999999999998px 3px rgba(96, 41, 105, .15), 0 8.4px 16.8px rgba(96, 41, 105, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 2.4px 4.32px rgba(96, 41, 105, .15), 0 7.68px 14.399999999999999px rgba(96, 41, 105, .18)",
+    "--pr-atmosphere-one": "rgba(132, 48, 198, 0.216)",
+    "--pr-atmosphere-two": "rgba(206, 73, 178, 0.171)",
+    "--pr-atmosphere-glow": "rgba(145, 152, 255, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(132, 48, 198, 0.46)",
+    "--pr-focus-feather-2": "rgba(132, 48, 198, 0.3)",
+    "--pr-focus-feather-3": "rgba(132, 48, 198, 0.17)",
+    "--pr-focus-feather-4": "rgba(132, 48, 198, 0.08)",
+    "--pr-focus-shadow": "rgba(132, 48, 198, 0.27)",
+    "--pr-edge": "rgba(105, 71, 143, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(105, 71, 143, 0.18)",
+    "--pr-press": "0ms",
+    "--pr-state": "0ms",
+    "--pr-spatial": "0ms",
+    "--pr-exit": "0ms",
+    "--pr-material": "0ms",
+    "--pr-liquid": "0ms",
+    "--pr-flow": "0ms",
+    "--pr-departure": "0ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "translucency": "45.698941454757005",
+     "elevation": -840.442854911089,
+     "radius": "15.815922825131565",
+     "motionSpeed": 378.4314333461225,
+     "density": "comfortable",
+     "font": "",
+     "reduced": true,
+     "reduceMotion": true,
+     "palette": {
+      "name": "Vector",
+      "description": "Generated from #2A7F62.",
+      "generated": true,
+      "seed": "#2A7F62",
+      "companion": "#1B78B1",
+      "glow": "#E3AB70",
+      "modes": {
+       "light": {
+        "canvas": "#EEFAF5",
+        "surface": "#FBFEFD",
+        "surfaceAlt": "#E3F5ED",
+        "text": "#001C12",
+        "muted": "#00553E",
+        "primary": "#2A7F62",
+        "onPrimary": "#FFFFFF",
+        "primarySoft": "#D1ECE0",
+        "onPrimarySoft": "#084230",
+        "secondary": "#3A77A3",
+        "onSecondary": "#FFFFFF",
+        "secondarySoft": "#D2E8F9",
+        "onSecondarySoft": "#133B57",
+        "outline": "#0E8563",
+        "decorative": "#2A7F62",
+        "companion": "#1B78B1",
+        "glow": "#E3AB70",
+        "chartSeries1": "#008284",
+        "chartSeries2": "#2F70C7",
+        "chartSeries3": "#9351AB",
+        "chartSeries4": "#B84452",
+        "chartSeries5": "#976700",
+        "chartSeries6": "#43841C",
+        "chartHeat1": "#DDF5EA",
+        "chartOnHeat1": "#000000",
+        "chartHeat2": "#B1E3CD",
+        "chartOnHeat2": "#000000",
+        "chartHeat3": "#83D1B1",
+        "chartOnHeat3": "#000000",
+        "chartHeat4": "#68B999",
+        "chartOnHeat4": "#000000",
+        "chartHeat5": "#50A183",
+        "chartOnHeat5": "#000000",
+        "chartAxis": "#0E8563",
+        "chartGrid": "rgba(0, 28, 18, 0.12)"
+       },
+       "dark": {
+        "canvas": "#07120D",
+        "surface": "#0E1D17",
+        "surfaceAlt": "#182A22",
+        "text": "#E3F3EB",
+        "muted": "#9FD1BC",
+        "primary": "#66B798",
+        "onPrimary": "#00140C",
+        "primarySoft": "#1C3A2E",
+        "onPrimarySoft": "#BBE2D1",
+        "secondary": "#6EACDA",
+        "onSecondary": "#01111E",
+        "secondarySoft": "#1F3546",
+        "onSecondarySoft": "#BEDCF4",
+        "outline": "#3F9979",
+        "decorative": "#2A7F62",
+        "companion": "#1B78B1",
+        "glow": "#E3AB70",
+        "chartSeries1": "#00BCBE",
+        "chartSeries2": "#68A6FB",
+        "chartSeries3": "#C787DF",
+        "chartSeries4": "#EF7D85",
+        "chartSeries5": "#D59726",
+        "chartSeries6": "#7AB85D",
+        "chartHeat1": "#1F332A",
+        "chartOnHeat1": "#FFFFFF",
+        "chartHeat2": "#235241",
+        "chartOnHeat2": "#FFFFFF",
+        "chartHeat3": "#217358",
+        "chartOnHeat3": "#FFFFFF",
+        "chartHeat4": "#409274",
+        "chartOnHeat4": "#000000",
+        "chartHeat5": "#60B192",
+        "chartOnHeat5": "#000000",
+        "chartAxis": "#3F9979",
+        "chartGrid": "rgba(227, 243, 235, 0.12)"
+       }
+      },
+      "checks": [
+       {
+        "mode": "light",
+        "role": "text on canvas",
+        "fg": "#001C12",
+        "bg": "#EEFAF5",
+        "floor": 4.5,
+        "ratio": 16.71,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "muted on canvas",
+        "fg": "#00553E",
+        "bg": "#EEFAF5",
+        "floor": 4.5,
+        "ratio": 8.29,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "outline on canvas",
+        "fg": "#0E8563",
+        "bg": "#EEFAF5",
+        "floor": 3,
+        "ratio": 4.31,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "primary on canvas",
+        "fg": "#2A7F62",
+        "bg": "#EEFAF5",
+        "floor": 3,
+        "ratio": 4.55,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "text on surface",
+        "fg": "#001C12",
+        "bg": "#FBFEFD",
+        "floor": 4.5,
+        "ratio": 17.62,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "muted on surface",
+        "fg": "#00553E",
+        "bg": "#FBFEFD",
+        "floor": 4.5,
+        "ratio": 8.74,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "outline on surface",
+        "fg": "#0E8563",
+        "bg": "#FBFEFD",
+        "floor": 3,
+        "ratio": 4.54,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "primary on surface",
+        "fg": "#2A7F62",
+        "bg": "#FBFEFD",
+        "floor": 3,
+        "ratio": 4.8,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "text on surfaceAlt",
+        "fg": "#001C12",
+        "bg": "#E3F5ED",
+        "floor": 4.5,
+        "ratio": 15.79,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "muted on surfaceAlt",
+        "fg": "#00553E",
+        "bg": "#E3F5ED",
+        "floor": 4.5,
+        "ratio": 7.83,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "outline on surfaceAlt",
+        "fg": "#0E8563",
+        "bg": "#E3F5ED",
+        "floor": 3,
+        "ratio": 4.07,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "primary on surfaceAlt",
+        "fg": "#2A7F62",
+        "bg": "#E3F5ED",
+        "floor": 3,
+        "ratio": 4.3,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "text on Haze over #000000",
+        "fg": "#001C12",
+        "bg": "#C6C9C8",
+        "floor": 4.5,
+        "ratio": 10.72,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "text on Haze over #FFFFFF",
+        "fg": "#001C12",
+        "bg": "#FCFEFD",
+        "floor": 4.5,
+        "ratio": 17.65,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "onPrimary on primary",
+        "fg": "#FFFFFF",
+        "bg": "#2A7F62",
+        "floor": 4.5,
+        "ratio": 4.87,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "onPrimarySoft on primarySoft",
+        "fg": "#084230",
+        "bg": "#D1ECE0",
+        "floor": 4.5,
+        "ratio": 9.16,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "onSecondary on secondary",
+        "fg": "#FFFFFF",
+        "bg": "#3A77A3",
+        "floor": 4.5,
+        "ratio": 4.83,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "onSecondarySoft on secondarySoft",
+        "fg": "#133B57",
+        "bg": "#D2E8F9",
+        "floor": 4.5,
+        "ratio": 9.3,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "secondary on surface",
+        "fg": "#3A77A3",
+        "bg": "#FBFEFD",
+        "floor": 3,
+        "ratio": 4.76,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "chartSeries1 on surface",
+        "fg": "#008284",
+        "bg": "#FBFEFD",
+        "floor": 3,
+        "ratio": 4.57,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "chartSeries2 on surface",
+        "fg": "#2F70C7",
+        "bg": "#FBFEFD",
+        "floor": 3,
+        "ratio": 4.85,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "chartSeries3 on surface",
+        "fg": "#9351AB",
+        "bg": "#FBFEFD",
+        "floor": 3,
+        "ratio": 5.17,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "chartSeries4 on surface",
+        "fg": "#B84452",
+        "bg": "#FBFEFD",
+        "floor": 3,
+        "ratio": 5.19,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "chartSeries5 on surface",
+        "fg": "#976700",
+        "bg": "#FBFEFD",
+        "floor": 3,
+        "ratio": 4.86,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "chartSeries6 on surface",
+        "fg": "#43841C",
+        "bg": "#FBFEFD",
+        "floor": 3,
+        "ratio": 4.54,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "chartOnHeat1 on chartHeat1",
+        "fg": "#000000",
+        "bg": "#DDF5EA",
+        "floor": 4.5,
+        "ratio": 18.32,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "chartOnHeat2 on chartHeat2",
+        "fg": "#000000",
+        "bg": "#B1E3CD",
+        "floor": 4.5,
+        "ratio": 14.74,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "chartOnHeat3 on chartHeat3",
+        "fg": "#000000",
+        "bg": "#83D1B1",
+        "floor": 4.5,
+        "ratio": 11.72,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "chartOnHeat4 on chartHeat4",
+        "fg": "#000000",
+        "bg": "#68B999",
+        "floor": 4.5,
+        "ratio": 8.99,
+        "pass": true
+       },
+       {
+        "mode": "light",
+        "role": "chartOnHeat5 on chartHeat5",
+        "fg": "#000000",
+        "bg": "#50A183",
+        "floor": 4.5,
+        "ratio": 6.77,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "text on canvas",
+        "fg": "#E3F3EB",
+        "bg": "#07120D",
+        "floor": 4.5,
+        "ratio": 16.6,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "muted on canvas",
+        "fg": "#9FD1BC",
+        "bg": "#07120D",
+        "floor": 4.5,
+        "ratio": 11.19,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "outline on canvas",
+        "fg": "#3F9979",
+        "bg": "#07120D",
+        "floor": 3,
+        "ratio": 5.49,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "primary on canvas",
+        "fg": "#66B798",
+        "bg": "#07120D",
+        "floor": 3,
+        "ratio": 7.98,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "text on surface",
+        "fg": "#E3F3EB",
+        "bg": "#0E1D17",
+        "floor": 4.5,
+        "ratio": 15.15,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "muted on surface",
+        "fg": "#9FD1BC",
+        "bg": "#0E1D17",
+        "floor": 4.5,
+        "ratio": 10.21,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "outline on surface",
+        "fg": "#3F9979",
+        "bg": "#0E1D17",
+        "floor": 3,
+        "ratio": 5.01,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "primary on surface",
+        "fg": "#66B798",
+        "bg": "#0E1D17",
+        "floor": 3,
+        "ratio": 7.29,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "text on surfaceAlt",
+        "fg": "#E3F3EB",
+        "bg": "#182A22",
+        "floor": 4.5,
+        "ratio": 13.13,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "muted on surfaceAlt",
+        "fg": "#9FD1BC",
+        "bg": "#182A22",
+        "floor": 4.5,
+        "ratio": 8.84,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "outline on surfaceAlt",
+        "fg": "#3F9979",
+        "bg": "#182A22",
+        "floor": 3,
+        "ratio": 4.34,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "primary on surfaceAlt",
+        "fg": "#66B798",
+        "bg": "#182A22",
+        "floor": 3,
+        "ratio": 6.31,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "text on Haze over #000000",
+        "fg": "#E3F3EB",
+        "bg": "#0B1712",
+        "floor": 4.5,
+        "ratio": 15.96,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "text on Haze over #FFFFFF",
+        "fg": "#E3F3EB",
+        "bg": "#414C48",
+        "floor": 4.5,
+        "ratio": 7.77,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "onPrimary on primary",
+        "fg": "#00140C",
+        "bg": "#66B798",
+        "floor": 4.5,
+        "ratio": 7.95,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "onPrimarySoft on primarySoft",
+        "fg": "#BBE2D1",
+        "bg": "#1C3A2E",
+        "floor": 4.5,
+        "ratio": 8.8,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "onSecondary on secondary",
+        "fg": "#01111E",
+        "bg": "#6EACDA",
+        "floor": 4.5,
+        "ratio": 7.8,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "onSecondarySoft on secondarySoft",
+        "fg": "#BEDCF4",
+        "bg": "#1F3546",
+        "floor": 4.5,
+        "ratio": 8.9,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "secondary on surface",
+        "fg": "#6EACDA",
+        "bg": "#0E1D17",
+        "floor": 3,
+        "ratio": 7.11,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "chartSeries1 on surface",
+        "fg": "#00BCBE",
+        "bg": "#0E1D17",
+        "floor": 3,
+        "ratio": 7.41,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "chartSeries2 on surface",
+        "fg": "#68A6FB",
+        "bg": "#0E1D17",
+        "floor": 3,
+        "ratio": 6.99,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "chartSeries3 on surface",
+        "fg": "#C787DF",
+        "bg": "#0E1D17",
+        "floor": 3,
+        "ratio": 6.6,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "chartSeries4 on surface",
+        "fg": "#EF7D85",
+        "bg": "#0E1D17",
+        "floor": 3,
+        "ratio": 6.58,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "chartSeries5 on surface",
+        "fg": "#D59726",
+        "bg": "#0E1D17",
+        "floor": 3,
+        "ratio": 6.86,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "chartSeries6 on surface",
+        "fg": "#7AB85D",
+        "bg": "#0E1D17",
+        "floor": 3,
+        "ratio": 7.33,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "chartOnHeat1 on chartHeat1",
+        "fg": "#FFFFFF",
+        "bg": "#1F332A",
+        "floor": 4.5,
+        "ratio": 13.42,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "chartOnHeat2 on chartHeat2",
+        "fg": "#FFFFFF",
+        "bg": "#235241",
+        "floor": 4.5,
+        "ratio": 8.92,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "chartOnHeat3 on chartHeat3",
+        "fg": "#FFFFFF",
+        "bg": "#217358",
+        "floor": 4.5,
+        "ratio": 5.74,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "chartOnHeat4 on chartHeat4",
+        "fg": "#000000",
+        "bg": "#409274",
+        "floor": 4.5,
+        "ratio": 5.58,
+        "pass": true
+       },
+       {
+        "mode": "dark",
+        "role": "chartOnHeat5 on chartHeat5",
+        "fg": "#000000",
+        "bg": "#60B192",
+        "floor": 4.5,
+        "ratio": 8.2,
+        "pass": true
+       }
+      ]
+     }
+    },
+    "dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(11, 48, 71, .50)",
+    "--pr-shadow-cast": "rgba(11, 48, 71, .55)",
+    "--pr-shadow-content": "0 1.2px 1.7999999999999998px rgba(11, 48, 71, .50), 0 4.2px 9px rgba(11, 48, 71, .55)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.17), 0 1.7999999999999998px 3px rgba(11, 48, 71, .50), 0 8.4px 16.8px rgba(11, 48, 71, .55)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.17), inset 0 -1px 1px rgba(255,255,255,.17), 0 2.4px 4.32px rgba(11, 48, 71, .50), 0 7.68px 14.399999999999999px rgba(11, 48, 71, .55)",
+    "--pr-atmosphere-one": "rgba(42, 127, 98, 0.261)",
+    "--pr-atmosphere-two": "rgba(27, 120, 177, 0.207)",
+    "--pr-atmosphere-glow": "rgba(227, 171, 112, 0.162)",
+    "--pr-acrylic-fill": "#0E1D17",
+    "--pr-glass-fill": "#0E1D17",
+    "--pr-content-fill": "#0E1D17",
+    "--pr-focus-feather-1": "rgba(102, 183, 152, 0.56)",
+    "--pr-focus-feather-2": "rgba(102, 183, 152, 0.38)",
+    "--pr-focus-feather-3": "rgba(102, 183, 152, 0.22)",
+    "--pr-focus-feather-4": "rgba(102, 183, 152, 0.11)",
+    "--pr-focus-shadow": "rgba(42, 127, 98, 0.27)",
+    "--pr-edge": "rgba(63, 153, 121, 0.34)",
+    "--pr-rim": "rgba(255,255,255,.17)",
+    "--pr-control-edge": "rgba(63, 153, 121, 0.18)",
+    "--pr-press": "0ms",
+    "--pr-state": "0ms",
+    "--pr-spatial": "0ms",
+    "--pr-exit": "0ms",
+    "--pr-material": "0ms",
+    "--pr-liquid": "0ms",
+    "--pr-flow": "0ms",
+    "--pr-departure": "0ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 90.000000001,
+     "translucency": -1.7976931348623157e+308,
+     "elevation": 60,
+     "radius": -615.5469524674118,
+     "motionSpeed": 1.561048076080624,
+     "mode": "light",
+     "density": "DARK",
+     "font": "manrope",
+     "atmosphereStyle": "spotlight",
+     "reduceMotion": true,
+     "palette": "cobalt"
+    },
+    "system"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(63, 40, 127, .15)",
+    "--pr-shadow-cast": "rgba(63, 40, 127, .18)",
+    "--pr-shadow-content": "0 1.2px 1.7999999999999998px rgba(63, 40, 127, .15), 0 4.2px 9px rgba(63, 40, 127, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 1.7999999999999998px 3px rgba(63, 40, 127, .15), 0 8.4px 16.8px rgba(63, 40, 127, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 2.4px 4.32px rgba(63, 40, 127, .15), 0 7.68px 14.399999999999999px rgba(63, 40, 127, .18)",
+    "--pr-atmosphere-one": "rgba(39, 88, 232, 0.216)",
+    "--pr-atmosphere-two": "rgba(109, 71, 242, 0.171)",
+    "--pr-atmosphere-glow": "rgba(72, 198, 240, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(39, 88, 232, 0.46)",
+    "--pr-focus-feather-2": "rgba(39, 88, 232, 0.3)",
+    "--pr-focus-feather-3": "rgba(39, 88, 232, 0.17)",
+    "--pr-focus-feather-4": "rgba(39, 88, 232, 0.08)",
+    "--pr-focus-shadow": "rgba(39, 88, 232, 0.27)",
+    "--pr-edge": "rgba(68, 87, 156, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(68, 87, 156, 0.18)",
+    "--pr-press": "0ms",
+    "--pr-state": "0ms",
+    "--pr-spatial": "0ms",
+    "--pr-exit": "0ms",
+    "--pr-material": "0ms",
+    "--pr-liquid": "0ms",
+    "--pr-flow": "0ms",
+    "--pr-departure": "0ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 55.12429736321792,
+     "translucency": -1.7976931348623157e+308,
+     "elevation": 150,
+     "motionSpeed": 2.000000001,
+     "mode": "light",
+     "density": true,
+     "font": "manrope",
+     "atmosphereStyle": "Aurora",
+     "reduced": "true",
+     "reduceMotion": null,
+     "palette": "Prism"
+    },
+    "light"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(107, 40, 112, .15), 0 10.5px 22.5px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 4.5px 7.5px rgba(107, 40, 112, .15), 0 21px 42px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 6px 10.8px rgba(107, 40, 112, .15), 0 19.200000000000003px 36px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.132)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.105)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.077)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "60ms",
+    "--pr-state": "106.67ms",
+    "--pr-spatial": "146.67ms",
+    "--pr-exit": "80ms",
+    "--pr-material": "500ms",
+    "--pr-liquid": "700ms",
+    "--pr-flow": "600ms",
+    "--pr-departure": "325ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 5e-324,
+     "elevation": 60,
+     "radius": 14,
+     "motionSpeed": 2,
+     "density": "DARK",
+     "font": "system",
+     "reduceMotion": null
+    },
+    "light"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 1.2px 1.7999999999999998px rgba(107, 40, 112, .15), 0 4.2px 9px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 1.7999999999999998px 3px rgba(107, 40, 112, .15), 0 8.4px 16.8px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 2.4px 4.32px rgba(107, 40, 112, .15), 0 7.68px 14.399999999999999px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.036)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.028)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.021)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "60ms",
+    "--pr-state": "106.67ms",
+    "--pr-spatial": "146.67ms",
+    "--pr-exit": "80ms",
+    "--pr-material": "500ms",
+    "--pr-liquid": "700ms",
+    "--pr-flow": "600ms",
+    "--pr-departure": "325ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "translucency": {
+      "$f64": "Infinity"
+     },
+     "elevation": 59.999999999,
+     "radius": 14,
+     "motionSpeed": -0.75,
+     "font": "Light",
+     "atmosphereStyle": "spotlight",
+     "reduceMotion": true,
+     "palette": ""
+    },
+    "light"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 1.2px 1.7999999999999998px rgba(107, 40, 112, .15), 0 4.2px 9px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 1.7999999999999998px 3px rgba(107, 40, 112, .15), 0 8.4px 16.8px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 2.4px 4.32px rgba(107, 40, 112, .15), 0 7.68px 14.399999999999999px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.216)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.171)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "0ms",
+    "--pr-state": "0ms",
+    "--pr-spatial": "0ms",
+    "--pr-exit": "0ms",
+    "--pr-material": "0ms",
+    "--pr-liquid": "0ms",
+    "--pr-flow": "0ms",
+    "--pr-departure": "0ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "elevation": 444585499.0796934,
+     "motionSpeed": 613.2403118535876,
+     "mode": "light",
+     "density": "",
+     "font": "system",
+     "reduced": true,
+     "reduceMotion": false
+    },
+    {
+     "$undefined": true
+    }
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(107, 40, 112, .15), 0 10.5px 22.5px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 4.5px 7.5px rgba(107, 40, 112, .15), 0 21px 42px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 6px 10.8px rgba(107, 40, 112, .15), 0 19.200000000000003px 36px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.216)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.171)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.126)",
+    "--pr-acrylic-fill": "#ffffff",
+    "--pr-glass-fill": "#ffffff",
+    "--pr-content-fill": "#ffffff",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "60ms",
+    "--pr-state": "106.67ms",
+    "--pr-spatial": "146.67ms",
+    "--pr-exit": "80ms",
+    "--pr-material": "500ms",
+    "--pr-liquid": "700ms",
+    "--pr-flow": "600ms",
+    "--pr-departure": "325ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 14.999999999,
+     "translucency": 85,
+     "elevation": -1.7976931348623157e+308,
+     "radius": -871.6508219949901,
+     "motionSpeed": 2,
+     "density": 1,
+     "font": "system",
+     "atmosphereStyle": "aurora",
+     "reduced": 1,
+     "reduceMotion": 1,
+     "palette": {
+      "modes": {
+       "light": {
+        "primary": "#000000",
+        "surface": "#ffffff"
+       }
+      }
+     }
+    },
+    {
+     "$undefined": true
+    }
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 1.2px 1.7999999999999998px rgba(107, 40, 112, .15), 0 4.2px 9px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 1.7999999999999998px 3px rgba(107, 40, 112, .15), 0 8.4px 16.8px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 2.4px 4.32px rgba(107, 40, 112, .15), 0 7.68px 14.399999999999999px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.036)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.028)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.021)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.94)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "60ms",
+    "--pr-state": "106.67ms",
+    "--pr-spatial": "146.67ms",
+    "--pr-exit": "80ms",
+    "--pr-material": "500ms",
+    "--pr-liquid": "700ms",
+    "--pr-flow": "600ms",
+    "--pr-departure": "325ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 901928961.7214991,
+     "translucency": 34.999999999,
+     "elevation": 1.7976931348623157e+308,
+     "radius": 24.696057972032577,
+     "density": "compact",
+     "font": null,
+     "reduced": 0,
+     "reduceMotion": false,
+     "palette": "ion"
+    },
+    "dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(24, 28, 92, .50)",
+    "--pr-shadow-cast": "rgba(24, 28, 92, .55)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(24, 28, 92, .50), 0 10.5px 22.5px rgba(24, 28, 92, .55)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.17), 0 4.5px 7.5px rgba(24, 28, 92, .50), 0 21px 42px rgba(24, 28, 92, .55)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.17), inset 0 -1px 1px rgba(255,255,255,.17), 0 6px 10.8px rgba(24, 28, 92, .50), 0 19.200000000000003px 36px rgba(24, 28, 92, .55)",
+    "--pr-atmosphere-one": "rgba(20, 136, 159, 0.261)",
+    "--pr-atmosphere-two": "rgba(61, 69, 229, 0.207)",
+    "--pr-atmosphere-glow": "rgba(54, 220, 209, 0.162)",
+    "--pr-acrylic-fill": "rgba(17, 30, 39, 0.45)",
+    "--pr-glass-fill": "rgba(17, 30, 39, 0.2)",
+    "--pr-content-fill": "rgba(17, 30, 39, 0.8)",
+    "--pr-focus-feather-1": "rgba(156, 205, 214, 0.56)",
+    "--pr-focus-feather-2": "rgba(156, 205, 214, 0.38)",
+    "--pr-focus-feather-3": "rgba(156, 205, 214, 0.22)",
+    "--pr-focus-feather-4": "rgba(156, 205, 214, 0.11)",
+    "--pr-focus-shadow": "rgba(20, 136, 159, 0.27)",
+    "--pr-edge": "rgba(138, 196, 207, 0.34)",
+    "--pr-rim": "rgba(255,255,255,.17)",
+    "--pr-control-edge": "rgba(138, 196, 207, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "translucency": 35,
+     "elevation": 272.8040348738432,
+     "radius": -612915.992969647,
+     "motionSpeed": 90909552.71595798,
+     "font": "",
+     "atmosphereStyle": "spotlight",
+     "reduceMotion": true,
+     "palette": "toString"
+    },
+    "dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(96, 29, 79, .50)",
+    "--pr-shadow-cast": "rgba(96, 29, 79, .55)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(96, 29, 79, .50), 0 10.5px 22.5px rgba(96, 29, 79, .55)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.17), 0 4.5px 7.5px rgba(96, 29, 79, .50), 0 21px 42px rgba(96, 29, 79, .55)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.17), inset 0 -1px 1px rgba(255,255,255,.17), 0 6px 10.8px rgba(96, 29, 79, .50), 0 19.200000000000003px 36px rgba(96, 29, 79, .55)",
+    "--pr-atmosphere-one": "rgba(126, 72, 240, 0.261)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.207)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.162)",
+    "--pr-acrylic-fill": "rgba(29, 23, 48, 0.45)",
+    "--pr-glass-fill": "rgba(29, 23, 48, 0.2)",
+    "--pr-content-fill": "rgba(29, 23, 48, 0.8)",
+    "--pr-focus-feather-1": "rgba(200, 177, 249, 0.56)",
+    "--pr-focus-feather-2": "rgba(200, 177, 249, 0.38)",
+    "--pr-focus-feather-3": "rgba(200, 177, 249, 0.22)",
+    "--pr-focus-feather-4": "rgba(200, 177, 249, 0.11)",
+    "--pr-focus-shadow": "rgba(126, 72, 240, 0.27)",
+    "--pr-edge": "rgba(191, 163, 248, 0.34)",
+    "--pr-rim": "rgba(255,255,255,.17)",
+    "--pr-control-edge": "rgba(191, 163, 248, 0.18)",
+    "--pr-press": "0ms",
+    "--pr-state": "0ms",
+    "--pr-spatial": "0ms",
+    "--pr-exit": "0ms",
+    "--pr-material": "0ms",
+    "--pr-liquid": "0ms",
+    "--pr-flow": "0ms",
+    "--pr-departure": "0ms"
+   }
+  },
+  {
+   "input": [
+    true,
+    "system"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 2.5px 3.75px rgba(107, 40, 112, .15), 0 8.75px 18.75px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 3.75px 6.25px rgba(107, 40, 112, .15), 0 17.5px 35px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 5px 9px rgba(107, 40, 112, .15), 0 16px 30px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.216)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.171)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 1.7976931348623157e+308,
+     "translucency": -455526.33656188846,
+     "elevation": 151,
+     "radius": "16",
+     "motionSpeed": 0.9312613933579996,
+     "mode": "",
+     "density": "comfortable",
+     "font": "system",
+     "atmosphereStyle": null,
+     "reduced": true,
+     "reduceMotion": false,
+     "palette": ""
+    },
+    "dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(96, 29, 79, .50)",
+    "--pr-shadow-cast": "rgba(96, 29, 79, .55)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(96, 29, 79, .50), 0 10.5px 22.5px rgba(96, 29, 79, .55)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.17), 0 4.5px 7.5px rgba(96, 29, 79, .50), 0 21px 42px rgba(96, 29, 79, .55)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.17), inset 0 -1px 1px rgba(255,255,255,.17), 0 6px 10.8px rgba(96, 29, 79, .50), 0 19.200000000000003px 36px rgba(96, 29, 79, .55)",
+    "--pr-atmosphere-one": "rgba(126, 72, 240, 0.261)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.207)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.162)",
+    "--pr-acrylic-fill": "#1d1730",
+    "--pr-glass-fill": "#1d1730",
+    "--pr-content-fill": "#1d1730",
+    "--pr-focus-feather-1": "rgba(200, 177, 249, 0.56)",
+    "--pr-focus-feather-2": "rgba(200, 177, 249, 0.38)",
+    "--pr-focus-feather-3": "rgba(200, 177, 249, 0.22)",
+    "--pr-focus-feather-4": "rgba(200, 177, 249, 0.11)",
+    "--pr-focus-shadow": "rgba(126, 72, 240, 0.27)",
+    "--pr-edge": "rgba(191, 163, 248, 0.34)",
+    "--pr-rim": "rgba(255,255,255,.17)",
+    "--pr-control-edge": "rgba(191, 163, 248, 0.18)",
+    "--pr-press": "128.86ms",
+    "--pr-state": "229.08ms",
+    "--pr-spatial": "314.98ms",
+    "--pr-exit": "171.81ms",
+    "--pr-material": "1073.81ms",
+    "--pr-liquid": "1503.34ms",
+    "--pr-flow": "1288.57ms",
+    "--pr-departure": "697.98ms"
+   }
+  },
+  {
+   "input": [
+    true,
+    "light"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 2.5px 3.75px rgba(107, 40, 112, .15), 0 8.75px 18.75px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 3.75px 6.25px rgba(107, 40, 112, .15), 0 17.5px 35px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 5px 9px rgba(107, 40, 112, .15), 0 16px 30px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.216)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.171)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": "19",
+     "translucency": 86,
+     "elevation": -167945.5847479403,
+     "radius": 28.000000001,
+     "motionSpeed": -1.7976931348623157e+308,
+     "mode": "dark",
+     "density": true,
+     "font": "DARK",
+     "atmosphereStyle": "aurora",
+     "reduced": 0,
+     "palette": {
+      "modes": {
+       "light": {
+        "primary": "#000000",
+        "surface": "#ffffff"
+       },
+       "dark": {
+        "primary": "#ffffff",
+        "surface": "#000000"
+       }
+      }
+     }
+    },
+    "Dark"
+   ],
+   "output": {
+    "$throws": "TypeError",
+    "message": "Cannot read properties of undefined (reading 'slice')"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 15,
+     "translucency": 85,
+     "radius": 5e-324,
+     "motionSpeed": 0.249999999,
+     "mode": "light",
+     "font": true,
+     "atmosphereStyle": "horizon",
+     "reduced": null,
+     "reduceMotion": true,
+     "palette": "fuchsia"
+    },
+    "Dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(68, 42, 132, .15)",
+    "--pr-shadow-cast": "rgba(68, 42, 132, .18)",
+    "--pr-shadow-content": "0 2.5px 3.75px rgba(68, 42, 132, .15), 0 8.75px 18.75px rgba(68, 42, 132, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 3.75px 6.25px rgba(68, 42, 132, .15), 0 17.5px 35px rgba(68, 42, 132, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 5px 9px rgba(68, 42, 132, .15), 0 16px 30px rgba(68, 42, 132, .18)",
+    "--pr-atmosphere-one": "rgba(192, 25, 147, 0.036)",
+    "--pr-atmosphere-two": "rgba(124, 77, 255, 0.028)",
+    "--pr-atmosphere-glow": "rgba(255, 150, 218, 0.021)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.94)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(192, 25, 147, 0.46)",
+    "--pr-focus-feather-2": "rgba(192, 25, 147, 0.3)",
+    "--pr-focus-feather-3": "rgba(192, 25, 147, 0.17)",
+    "--pr-focus-feather-4": "rgba(192, 25, 147, 0.08)",
+    "--pr-focus-shadow": "rgba(192, 25, 147, 0.27)",
+    "--pr-edge": "rgba(129, 62, 122, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(129, 62, 122, 0.18)",
+    "--pr-press": "0ms",
+    "--pr-state": "0ms",
+    "--pr-spatial": "0ms",
+    "--pr-exit": "0ms",
+    "--pr-material": "0ms",
+    "--pr-liquid": "0ms",
+    "--pr-flow": "0ms",
+    "--pr-departure": "0ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 83.28477067756467,
+     "motionSpeed": 287988458.08863,
+     "font": true,
+     "atmosphereStyle": "mesh",
+     "reduced": "true",
+     "palette": "prism"
+    },
+    {
+     "$undefined": true
+    }
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 2.5px 3.75px rgba(107, 40, 112, .15), 0 8.75px 18.75px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 3.75px 6.25px rgba(107, 40, 112, .15), 0 17.5px 35px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 5px 9px rgba(107, 40, 112, .15), 0 16px 30px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.2)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.158)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.117)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "60ms",
+    "--pr-state": "106.67ms",
+    "--pr-spatial": "146.67ms",
+    "--pr-exit": "80ms",
+    "--pr-material": "500ms",
+    "--pr-liquid": "700ms",
+    "--pr-flow": "600ms",
+    "--pr-departure": "325ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "elevation": 151,
+     "radius": -906736.0986955464,
+     "motionSpeed": 1.7976931348623157e+308,
+     "mode": "",
+     "density": "DARK",
+     "font": "",
+     "reduced": null,
+     "reduceMotion": "true",
+     "palette": "ion",
+     "unknownKey": "dropped"
+    },
+    "Dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(46, 39, 123, .15)",
+    "--pr-shadow-cast": "rgba(46, 39, 123, .18)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(46, 39, 123, .15), 0 10.5px 22.5px rgba(46, 39, 123, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 4.5px 7.5px rgba(46, 39, 123, .15), 0 21px 42px rgba(46, 39, 123, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 6px 10.8px rgba(46, 39, 123, .15), 0 19.200000000000003px 36px rgba(46, 39, 123, .18)",
+    "--pr-atmosphere-one": "rgba(0, 126, 151, 0.216)",
+    "--pr-atmosphere-two": "rgba(61, 69, 229, 0.171)",
+    "--pr-atmosphere-glow": "rgba(54, 220, 209, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(0, 126, 151, 0.46)",
+    "--pr-focus-feather-2": "rgba(0, 126, 151, 0.3)",
+    "--pr-focus-feather-3": "rgba(0, 126, 151, 0.17)",
+    "--pr-focus-feather-4": "rgba(0, 126, 151, 0.08)",
+    "--pr-focus-shadow": "rgba(0, 126, 151, 0.27)",
+    "--pr-edge": "rgba(52, 102, 124, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(52, 102, 124, 0.18)",
+    "--pr-press": "60ms",
+    "--pr-state": "106.67ms",
+    "--pr-spatial": "146.67ms",
+    "--pr-exit": "80ms",
+    "--pr-material": "500ms",
+    "--pr-liquid": "700ms",
+    "--pr-flow": "600ms",
+    "--pr-departure": "325ms"
+   }
+  },
+  {
+   "input": [
+    null,
+    {
+     "$undefined": true
+    }
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 2.5px 3.75px rgba(107, 40, 112, .15), 0 8.75px 18.75px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 3.75px 6.25px rgba(107, 40, 112, .15), 0 17.5px 35px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 5px 9px rgba(107, 40, 112, .15), 0 16px 30px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.216)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.171)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 14.999999999,
+     "translucency": 36.959464501123875,
+     "radius": -638.1992334499955,
+     "motionSpeed": 2,
+     "font": "Light",
+     "atmosphereStyle": "spotlight",
+     "reduced": false,
+     "reduceMotion": null
+    },
+    "Dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 2.5px 3.75px rgba(107, 40, 112, .15), 0 8.75px 18.75px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 3.75px 6.25px rgba(107, 40, 112, .15), 0 17.5px 35px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 5px 9px rgba(107, 40, 112, .15), 0 16px 30px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.036)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.028)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.021)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.47)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "60ms",
+    "--pr-state": "106.67ms",
+    "--pr-spatial": "146.67ms",
+    "--pr-exit": "80ms",
+    "--pr-material": "500ms",
+    "--pr-liquid": "700ms",
+    "--pr-flow": "600ms",
+    "--pr-departure": "325ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 91,
+     "translucency": {},
+     "elevation": 105.95675684278831,
+     "radius": 13.999999999,
+     "motionSpeed": -523908.2598127425,
+     "mode": "DARK",
+     "density": null,
+     "font": "",
+     "reduced": 0,
+     "reduceMotion": 1
+    },
+    "dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(96, 29, 79, .50)",
+    "--pr-shadow-cast": "rgba(96, 29, 79, .55)",
+    "--pr-shadow-content": "0 2.1191351368557663px 3.1787027052836496px rgba(96, 29, 79, .50), 0 7.416972978995182px 15.893513526418246px rgba(96, 29, 79, .55)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.17), 0 3.1787027052836496px 5.297837842139415px rgba(96, 29, 79, .50), 0 14.833945957990364px 29.66789191598073px rgba(96, 29, 79, .55)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.17), inset 0 -1px 1px rgba(255,255,255,.17), 0 4.2382702737115325px 7.628886492680759px rgba(96, 29, 79, .50), 0 13.562464875876906px 25.429621642269197px rgba(96, 29, 79, .55)",
+    "--pr-atmosphere-one": "rgba(126, 72, 240, 0.261)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.207)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.162)",
+    "--pr-acrylic-fill": "rgba(29, 23, 48, 0.45)",
+    "--pr-glass-fill": "rgba(29, 23, 48, 0.2)",
+    "--pr-content-fill": "rgba(29, 23, 48, 0.8)",
+    "--pr-focus-feather-1": "rgba(200, 177, 249, 0.56)",
+    "--pr-focus-feather-2": "rgba(200, 177, 249, 0.38)",
+    "--pr-focus-feather-3": "rgba(200, 177, 249, 0.22)",
+    "--pr-focus-feather-4": "rgba(200, 177, 249, 0.11)",
+    "--pr-focus-shadow": "rgba(126, 72, 240, 0.27)",
+    "--pr-edge": "rgba(191, 163, 248, 0.34)",
+    "--pr-rim": "rgba(255,255,255,.17)",
+    "--pr-control-edge": "rgba(191, 163, 248, 0.18)",
+    "--pr-press": "480ms",
+    "--pr-state": "853.32ms",
+    "--pr-spatial": "1173.32ms",
+    "--pr-exit": "640ms",
+    "--pr-material": "4000ms",
+    "--pr-liquid": "5000ms",
+    "--pr-flow": "4800ms",
+    "--pr-departure": "2600ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": -1.7976931348623157e+308,
+     "elevation": -137.96882657334208,
+     "radius": 14,
+     "motionSpeed": 0.9548884503892623,
+     "mode": "DARK",
+     "density": "compact",
+     "font": "manrope",
+     "atmosphereStyle": "horizon",
+     "reduced": true,
+     "reduceMotion": null,
+     "unknownKey": "dropped"
+    },
+    "system"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 1.2px 1.7999999999999998px rgba(107, 40, 112, .15), 0 4.2px 9px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 1.7999999999999998px 3px rgba(107, 40, 112, .15), 0 8.4px 16.8px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 2.4px 4.32px rgba(107, 40, 112, .15), 0 7.68px 14.399999999999999px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.036)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.028)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.021)",
+    "--pr-acrylic-fill": "#ffffff",
+    "--pr-glass-fill": "#ffffff",
+    "--pr-content-fill": "#ffffff",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "125.67ms",
+    "--pr-state": "223.41ms",
+    "--pr-spatial": "307.19ms",
+    "--pr-exit": "167.56ms",
+    "--pr-material": "1047.24ms",
+    "--pr-liquid": "1466.14ms",
+    "--pr-flow": "1256.69ms",
+    "--pr-departure": "680.71ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 15,
+     "motionSpeed": 0.9704812972922809,
+     "mode": "light",
+     "density": "comfortable",
+     "font": "system",
+     "reduced": "true",
+     "reduceMotion": 0,
+     "palette": "ion"
+    },
+    "dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(24, 28, 92, .50)",
+    "--pr-shadow-cast": "rgba(24, 28, 92, .55)",
+    "--pr-shadow-content": "0 2.5px 3.75px rgba(24, 28, 92, .50), 0 8.75px 18.75px rgba(24, 28, 92, .55)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.17), 0 3.75px 6.25px rgba(24, 28, 92, .50), 0 17.5px 35px rgba(24, 28, 92, .55)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.17), inset 0 -1px 1px rgba(255,255,255,.17), 0 5px 9px rgba(24, 28, 92, .50), 0 16px 30px rgba(24, 28, 92, .55)",
+    "--pr-atmosphere-one": "rgba(20, 136, 159, 0.043)",
+    "--pr-atmosphere-two": "rgba(61, 69, 229, 0.035)",
+    "--pr-atmosphere-glow": "rgba(54, 220, 209, 0.027)",
+    "--pr-acrylic-fill": "rgba(17, 30, 39, 0.45)",
+    "--pr-glass-fill": "rgba(17, 30, 39, 0.2)",
+    "--pr-content-fill": "rgba(17, 30, 39, 0.8)",
+    "--pr-focus-feather-1": "rgba(156, 205, 214, 0.56)",
+    "--pr-focus-feather-2": "rgba(156, 205, 214, 0.38)",
+    "--pr-focus-feather-3": "rgba(156, 205, 214, 0.22)",
+    "--pr-focus-feather-4": "rgba(156, 205, 214, 0.11)",
+    "--pr-focus-shadow": "rgba(20, 136, 159, 0.27)",
+    "--pr-edge": "rgba(138, 196, 207, 0.34)",
+    "--pr-rim": "rgba(255,255,255,.17)",
+    "--pr-control-edge": "rgba(138, 196, 207, 0.18)",
+    "--pr-press": "123.65ms",
+    "--pr-state": "219.82ms",
+    "--pr-spatial": "302.25ms",
+    "--pr-exit": "164.87ms",
+    "--pr-material": "1030.42ms",
+    "--pr-liquid": "1442.58ms",
+    "--pr-flow": "1236.5ms",
+    "--pr-departure": "669.77ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 90.000000001,
+     "translucency": 34,
+     "elevation": 151,
+     "radius": 5e-324,
+     "motionSpeed": 2.000000001,
+     "reduceMotion": false,
+     "palette": "prism"
+    },
+    "dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(96, 29, 79, .50)",
+    "--pr-shadow-cast": "rgba(96, 29, 79, .55)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(96, 29, 79, .50), 0 10.5px 22.5px rgba(96, 29, 79, .55)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.17), 0 4.5px 7.5px rgba(96, 29, 79, .50), 0 21px 42px rgba(96, 29, 79, .55)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.17), inset 0 -1px 1px rgba(255,255,255,.17), 0 6px 10.8px rgba(96, 29, 79, .50), 0 19.200000000000003px 36px rgba(96, 29, 79, .55)",
+    "--pr-atmosphere-one": "rgba(126, 72, 240, 0.261)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.207)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.162)",
+    "--pr-acrylic-fill": "rgba(29, 23, 48, 0.45)",
+    "--pr-glass-fill": "rgba(29, 23, 48, 0.2)",
+    "--pr-content-fill": "rgba(29, 23, 48, 0.8)",
+    "--pr-focus-feather-1": "rgba(200, 177, 249, 0.56)",
+    "--pr-focus-feather-2": "rgba(200, 177, 249, 0.38)",
+    "--pr-focus-feather-3": "rgba(200, 177, 249, 0.22)",
+    "--pr-focus-feather-4": "rgba(200, 177, 249, 0.11)",
+    "--pr-focus-shadow": "rgba(126, 72, 240, 0.27)",
+    "--pr-edge": "rgba(191, 163, 248, 0.34)",
+    "--pr-rim": "rgba(255,255,255,.17)",
+    "--pr-control-edge": "rgba(191, 163, 248, 0.18)",
+    "--pr-press": "60ms",
+    "--pr-state": "106.67ms",
+    "--pr-spatial": "146.67ms",
+    "--pr-exit": "80ms",
+    "--pr-material": "500ms",
+    "--pr-liquid": "700ms",
+    "--pr-flow": "600ms",
+    "--pr-departure": "325ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 5e-324,
+     "translucency": "84",
+     "elevation": 150.000000001,
+     "motionSpeed": 189.74252929911017,
+     "mode": "light",
+     "density": "",
+     "font": "system",
+     "reduceMotion": true,
+     "palette": "unknown"
+    },
+    "light"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(107, 40, 112, .15), 0 10.5px 22.5px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 4.5px 7.5px rgba(107, 40, 112, .15), 0 21px 42px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 6px 10.8px rgba(107, 40, 112, .15), 0 19.200000000000003px 36px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.036)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.028)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.021)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "0ms",
+    "--pr-state": "0ms",
+    "--pr-spatial": "0ms",
+    "--pr-exit": "0ms",
+    "--pr-material": "0ms",
+    "--pr-liquid": "0ms",
+    "--pr-flow": "0ms",
+    "--pr-departure": "0ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 618486185.668282,
+     "translucency": 83.51641164859757,
+     "elevation": 60,
+     "radius": 598.4699185937643,
+     "motionSpeed": 1.3509639546391554,
+     "mode": "light",
+     "atmosphereStyle": "",
+     "reduceMotion": 1,
+     "palette": ""
+    },
+    "system"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 1.2px 1.7999999999999998px rgba(107, 40, 112, .15), 0 4.2px 9px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 1.7999999999999998px 3px rgba(107, 40, 112, .15), 0 8.4px 16.8px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 2.4px 4.32px rgba(107, 40, 112, .15), 0 7.68px 14.399999999999999px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.216)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.171)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.935)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "88.83ms",
+    "--pr-state": "157.91ms",
+    "--pr-spatial": "217.13ms",
+    "--pr-exit": "118.43ms",
+    "--pr-material": "740.21ms",
+    "--pr-liquid": "1036.3ms",
+    "--pr-flow": "888.25ms",
+    "--pr-departure": "481.14ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 1.7976931348623157e+308,
+     "translucency": 69.09157141577452,
+     "elevation": 1.7976931348623157e+308,
+     "radius": 28.000000001,
+     "density": "Light",
+     "font": "system",
+     "reduced": null,
+     "reduceMotion": true,
+     "palette": "prism"
+    },
+    "dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(96, 29, 79, .50)",
+    "--pr-shadow-cast": "rgba(96, 29, 79, .55)",
+    "--pr-shadow-content": "0 3px 4.5px rgba(96, 29, 79, .50), 0 10.5px 22.5px rgba(96, 29, 79, .55)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.17), 0 4.5px 7.5px rgba(96, 29, 79, .50), 0 21px 42px rgba(96, 29, 79, .55)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.17), inset 0 -1px 1px rgba(255,255,255,.17), 0 6px 10.8px rgba(96, 29, 79, .50), 0 19.200000000000003px 36px rgba(96, 29, 79, .55)",
+    "--pr-atmosphere-one": "rgba(126, 72, 240, 0.261)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.207)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.162)",
+    "--pr-acrylic-fill": "rgba(29, 23, 48, 0.791)",
+    "--pr-glass-fill": "rgba(29, 23, 48, 0.2)",
+    "--pr-content-fill": "rgba(29, 23, 48, 0.8)",
+    "--pr-focus-feather-1": "rgba(200, 177, 249, 0.56)",
+    "--pr-focus-feather-2": "rgba(200, 177, 249, 0.38)",
+    "--pr-focus-feather-3": "rgba(200, 177, 249, 0.22)",
+    "--pr-focus-feather-4": "rgba(200, 177, 249, 0.11)",
+    "--pr-focus-shadow": "rgba(126, 72, 240, 0.27)",
+    "--pr-edge": "rgba(191, 163, 248, 0.34)",
+    "--pr-rim": "rgba(255,255,255,.17)",
+    "--pr-control-edge": "rgba(191, 163, 248, 0.18)",
+    "--pr-press": "0ms",
+    "--pr-state": "0ms",
+    "--pr-spatial": "0ms",
+    "--pr-exit": "0ms",
+    "--pr-material": "0ms",
+    "--pr-liquid": "0ms",
+    "--pr-flow": "0ms",
+    "--pr-departure": "0ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": -974857.4267141521,
+     "translucency": "58.85536754736677",
+     "elevation": "72",
+     "radius": 13.999999999,
+     "density": "comfortable",
+     "font": true,
+     "reduced": true,
+     "palette": "harbor"
+    },
+    "light"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(72, 54, 106, .15)",
+    "--pr-shadow-cast": "rgba(72, 54, 106, .18)",
+    "--pr-shadow-content": "0 2.5px 3.75px rgba(72, 54, 106, .15), 0 8.75px 18.75px rgba(72, 54, 106, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 3.75px 6.25px rgba(72, 54, 106, .15), 0 17.5px 35px rgba(72, 54, 106, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 5px 9px rgba(72, 54, 106, .15), 0 16px 30px rgba(72, 54, 106, .18)",
+    "--pr-atmosphere-one": "rgba(70, 105, 178, 0.036)",
+    "--pr-atmosphere-two": "rgba(137, 112, 181, 0.028)",
+    "--pr-atmosphere-glow": "rgba(114, 196, 223, 0.021)",
+    "--pr-acrylic-fill": "#ffffff",
+    "--pr-glass-fill": "#ffffff",
+    "--pr-content-fill": "#ffffff",
+    "--pr-focus-feather-1": "rgba(75, 94, 139, 0.46)",
+    "--pr-focus-feather-2": "rgba(75, 94, 139, 0.3)",
+    "--pr-focus-feather-3": "rgba(75, 94, 139, 0.17)",
+    "--pr-focus-feather-4": "rgba(75, 94, 139, 0.08)",
+    "--pr-focus-shadow": "rgba(70, 105, 178, 0.27)",
+    "--pr-edge": "rgba(120, 122, 132, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(120, 122, 132, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 15,
+     "translucency": "84.82748036272824",
+     "motionSpeed": "1.511089000850916",
+     "density": "comfortable",
+     "reduced": false,
+     "reduceMotion": 0,
+     "palette": "fuchsia"
+    },
+    "Dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(68, 42, 132, .15)",
+    "--pr-shadow-cast": "rgba(68, 42, 132, .18)",
+    "--pr-shadow-content": "0 2.5px 3.75px rgba(68, 42, 132, .15), 0 8.75px 18.75px rgba(68, 42, 132, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 3.75px 6.25px rgba(68, 42, 132, .15), 0 17.5px 35px rgba(68, 42, 132, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 5px 9px rgba(68, 42, 132, .15), 0 16px 30px rgba(68, 42, 132, .18)",
+    "--pr-atmosphere-one": "rgba(192, 25, 147, 0.036)",
+    "--pr-atmosphere-two": "rgba(124, 77, 255, 0.028)",
+    "--pr-atmosphere-glow": "rgba(255, 150, 218, 0.021)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(192, 25, 147, 0.46)",
+    "--pr-focus-feather-2": "rgba(192, 25, 147, 0.3)",
+    "--pr-focus-feather-3": "rgba(192, 25, 147, 0.17)",
+    "--pr-focus-feather-4": "rgba(192, 25, 147, 0.08)",
+    "--pr-focus-shadow": "rgba(192, 25, 147, 0.27)",
+    "--pr-edge": "rgba(129, 62, 122, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(129, 62, 122, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 143.25590757653117,
+     "translucency": "45.29397309757769",
+     "motionSpeed": -1.7976931348623157e+308,
+     "reduced": true,
+     "reduceMotion": "true",
+     "palette": {
+      "modes": {
+       "light": {
+        "primary": "#000000",
+        "surface": "#ffffff"
+       },
+       "dark": {
+        "primary": 1,
+        "surface": "#000000"
+       }
+      }
+     }
+    },
+    "Dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 2.5px 3.75px rgba(107, 40, 112, .15), 0 8.75px 18.75px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 3.75px 6.25px rgba(107, 40, 112, .15), 0 17.5px 35px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 5px 9px rgba(107, 40, 112, .15), 0 16px 30px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.216)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.171)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.126)",
+    "--pr-acrylic-fill": "#ffffff",
+    "--pr-glass-fill": "#ffffff",
+    "--pr-content-fill": "#ffffff",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "480ms",
+    "--pr-state": "853.32ms",
+    "--pr-spatial": "1173.32ms",
+    "--pr-exit": "640ms",
+    "--pr-material": "4000ms",
+    "--pr-liquid": "5000ms",
+    "--pr-flow": "4800ms",
+    "--pr-departure": "2600ms"
+   }
+  },
+  {
+   "input": [
+    [],
+    "Dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 2.5px 3.75px rgba(107, 40, 112, .15), 0 8.75px 18.75px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 3.75px 6.25px rgba(107, 40, 112, .15), 0 17.5px 35px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 5px 9px rgba(107, 40, 112, .15), 0 16px 30px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.216)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.171)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "atmosphere": 90,
+     "translucency": 85.000000001,
+     "elevation": 5e-324,
+     "radius": 13.999999999,
+     "motionSpeed": 3,
+     "mode": "",
+     "density": "",
+     "font": 1,
+     "atmosphereStyle": "spotlight",
+     "reduceMotion": 0,
+     "palette": "cobalt"
+    },
+    "dark"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(44, 28, 97, .50)",
+    "--pr-shadow-cast": "rgba(44, 28, 97, .55)",
+    "--pr-shadow-content": "0 1.2px 1.7999999999999998px rgba(44, 28, 97, .50), 0 4.2px 9px rgba(44, 28, 97, .55)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.17), 0 1.7999999999999998px 3px rgba(44, 28, 97, .50), 0 8.4px 16.8px rgba(44, 28, 97, .55)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.17), inset 0 -1px 1px rgba(255,255,255,.17), 0 2.4px 4.32px rgba(44, 28, 97, .50), 0 7.68px 14.399999999999999px rgba(44, 28, 97, .55)",
+    "--pr-atmosphere-one": "rgba(56, 101, 234, 0.261)",
+    "--pr-atmosphere-two": "rgba(109, 71, 242, 0.207)",
+    "--pr-atmosphere-glow": "rgba(72, 198, 240, 0.162)",
+    "--pr-acrylic-fill": "rgba(21, 26, 48, 0.94)",
+    "--pr-glass-fill": "rgba(21, 26, 48, 0.2)",
+    "--pr-content-fill": "rgba(21, 26, 48, 0.8)",
+    "--pr-focus-feather-1": "rgba(171, 190, 246, 0.56)",
+    "--pr-focus-feather-2": "rgba(171, 190, 246, 0.38)",
+    "--pr-focus-feather-3": "rgba(171, 190, 246, 0.22)",
+    "--pr-focus-feather-4": "rgba(171, 190, 246, 0.11)",
+    "--pr-focus-shadow": "rgba(56, 101, 234, 0.27)",
+    "--pr-edge": "rgba(156, 178, 244, 0.34)",
+    "--pr-rim": "rgba(255,255,255,.17)",
+    "--pr-control-edge": "rgba(156, 178, 244, 0.18)",
+    "--pr-press": "60ms",
+    "--pr-state": "106.67ms",
+    "--pr-spatial": "146.67ms",
+    "--pr-exit": "80ms",
+    "--pr-material": "500ms",
+    "--pr-liquid": "700ms",
+    "--pr-flow": "600ms",
+    "--pr-departure": "325ms"
+   }
+  },
+  {
+   "input": [
+    {
+     "elevation": 116.44487549783662,
+     "radius": 233513324.097029,
+     "mode": "",
+     "density": "DARK",
+     "font": "Light",
+     "atmosphereStyle": "still",
+     "reduced": 0
+    },
+    "system"
+   ],
+   "output": {
+    "--pr-shadow-contact": "rgba(107, 40, 112, .15)",
+    "--pr-shadow-cast": "rgba(107, 40, 112, .18)",
+    "--pr-shadow-content": "0 2.3288975099567324px 3.4933462649350986px rgba(107, 40, 112, .15), 0 8.151141284848563px 17.466731324675493px rgba(107, 40, 112, .18)",
+    "--pr-shadow-panel": "inset 0 1px 0 rgba(255,255,255,.85), 0 3.4933462649350986px 5.822243774891831px rgba(107, 40, 112, .15), 0 16.302282569697127px 32.60456513939425px rgba(107, 40, 112, .18)",
+    "--pr-shadow-float": "inset 0 2px 1px rgba(255,255,255,.85), inset 0 -1px 1px rgba(255,255,255,.85), 0 4.657795019913465px 8.384031035844236px rgba(107, 40, 112, .15), 0 14.904944063723088px 27.94677011948079px rgba(107, 40, 112, .18)",
+    "--pr-atmosphere-one": "rgba(115, 56, 239, 0.216)",
+    "--pr-atmosphere-two": "rgba(239, 72, 198, 0.171)",
+    "--pr-atmosphere-glow": "rgba(82, 189, 243, 0.126)",
+    "--pr-acrylic-fill": "rgba(255, 255, 255, 0.45)",
+    "--pr-glass-fill": "rgba(255, 255, 255, 0.2)",
+    "--pr-content-fill": "rgba(255, 255, 255, 0.8)",
+    "--pr-focus-feather-1": "rgba(115, 56, 239, 0.46)",
+    "--pr-focus-feather-2": "rgba(115, 56, 239, 0.3)",
+    "--pr-focus-feather-3": "rgba(115, 56, 239, 0.17)",
+    "--pr-focus-feather-4": "rgba(115, 56, 239, 0.08)",
+    "--pr-focus-shadow": "rgba(115, 56, 239, 0.27)",
+    "--pr-edge": "rgba(98, 74, 159, 0.25)",
+    "--pr-rim": "rgba(255,255,255,.85)",
+    "--pr-control-edge": "rgba(98, 74, 159, 0.18)",
+    "--pr-press": "120ms",
+    "--pr-state": "213.33ms",
+    "--pr-spatial": "293.33ms",
+    "--pr-exit": "160ms",
+    "--pr-material": "1000ms",
+    "--pr-liquid": "1400ms",
+    "--pr-flow": "1200ms",
+    "--pr-departure": "650ms"
+   }
+  }
+ ]
+}

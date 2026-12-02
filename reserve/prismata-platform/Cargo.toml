@@ -1,0 +1,10 @@
+[package]
+name = "prismata-platform"
+version = "0.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+description = "Reserved for Prismata Rust: platform services for Windows, Linux, macOS, iOS, iPadOS, tvOS and Android. Not usable yet; see the repository."
+repository = "https://github.com/boomerbowser/prismata-rust"
+readme = "README.md"
+keywords = ["prismata", "design-system", "ui"]
+categories = ["gui"]

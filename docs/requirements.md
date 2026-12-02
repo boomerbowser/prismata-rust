@@ -1,0 +1,269 @@
+# Prismata for Rust: the brief, as given
+
+## The brief (2026-11-28)
+
+> Please start planning Prismata's sister libraries, creating folders (alongside
+> prismata-react and prismata-design-system, NOT inside of them) handoff entries
+> for our team to create UI component libraries comparable to or greater than
+> Prismata React
+
+> Bear in mind that the necessary exports from Prismata to it's sister libraries
+> might be unknown until the libraries themselves are designed and ready to start
+> being made
+
+## Clarifications
+
+**Rust joins the programme (2026-11-29).** Core's maintainer session pointed out
+that the library registry and React's documentation Platforms page also plan a
+Rust library for Windows and Linux. Asked whether it belonged in the
+sister-library programme, so that the plans don't diverge, the user answered:
+"Yes, a fourth library". It is built on core's `libraries/rust/PARITY.md`, which is attributed to
+Meridian Digital and was merged as core PR #9 (`441d6b3`).
+
+## Carried over from Prismata React's brief, to confirm
+
+Meridian's 18 September 2026 brief for Prismata React
+(`prismata-react/docs/requirements.md`), translated to this platform. Each line
+is **proposed** until Meridian confirms it:
+
+| React's requirement | Proposed for Rust |
+|---|---|
+| React Aria as the unstyled primitive | A Rust UI toolkit with a real accessibility tree on both desktops, chosen in H-02. Prismata supplies the surface, and the toolkit supplies behaviour and accessibility |
+| Parity with PrimeReact, Mantine, MUI and MUI X, Ant Design, including add-ons | The same catalogue: 284 entries, 2 of them ruled not applicable everywhere and 282 to triage in H-01. The guide expects desktop entries to weigh more here |
+| Prismata's animations at every appropriate step | The damped oscillator integrated from core's `stiffness`, `damping` and `mass`, as the web does |
+| Theme provider, theme object, colour scheme and typography context, hooks | A theme scope in the toolkit's idiom, with the same axes and the 3.1 additions |
+| 100% functional and correct TypeScript | Stable Rust: `#![forbid(unsafe_code)]` outside one audited module that renders, `clippy` pedantic clean, documented public items |
+| Next.js, TanStack Start, React Router, Gatsby, Redwood | Translated: applications built on the chosen toolkit, on Windows 10 and 11, and on GNOME and KDE Plasma under Wayland and X11 |
+| Vitest, Jest, Storybook, LLMs | `cargo test`, a catalogue application, `llms.txt` and the component manifest |
+| SCSS and PostCSS, not CSS-in-JS | Not applicable; values come from a generated Rust export (H-03) |
+| Forms: state, validation, submission, mutations | The same four, with `async` submission |
+| Named Prismata React, `@prismata/react` | Prismata for Rust, crate `prismata` (PD-8, ruled 29 November 2026) |
+| Separate repositories, `@prismata` namespace, no paid licences | Its own repository; every crate MIT, Apache-2.0 or similar, with no paid or royalty-conditioned licence. Slint is out for this reason (ruled 29 November 2026) |
+| A documentation site | As PD-5: a catalogue application, rustdoc on docs.rs, and guides under Platforms on Prismata React's documentation site |
+
+## Rulings (2026-11-29)
+
+Ruled by the user on 29 November 2026, each as recommended:
+
+- **PD-8.** The name is Prismata for Rust and the crate `prismata`. Nothing is
+  reserved on crates.io; the team claims the name when it creates the
+  repository. *(The name was changed to Prismata Rust by ruling D-4 of
+  2 December 2026, below. The crate name `prismata` stands.)*
+- **Slint.** Left out of H-02. Under GPL-3.0 or Slint's royalty-free licence,
+  that licence's terms would pass to every application built on Prismata for
+  Rust, and the other option is a paid licence. H-02 scores the four other
+  candidates.
+
+- **H-02 shortlist.** egui and Masonry get the first test screens. iced and GPUI
+  are held unless both fail. This approves the order of the work, not a toolkit
+  (Q-1 stays open).
+
+- **Forks (Q-5).** The library depends on published toolkit releases. A fork is
+  allowed only while its change is a pull request the toolkit's maintainers are
+  reviewing, and the library returns to the release once it lands.
+
+The programme decisions PD-5 to PD-7 (`../prismata-sister-libraries/README.md`
+§7) apply here as written. The toolkit itself is still open (Q-1).
+
+---
+
+## The brief of 2 December 2026
+
+Given by Meridian Digital, verbatim. It supersedes the scope above where the two
+differ; what it supersedes, item by item, is in
+[`design/00-overview.md`](design/00-overview.md) §2.
+
+> Hello! You are an independent desktop software designer and developer,
+> contracted by Meridian Digital to help us work on an extension of our in-house
+> design system titled Prismata. We would like you to design and plan the
+> development of Prismata’s Sister library Prismata Rust. We have a few
+> requirements and ideas for this library:
+>
+> 1. Prismata Rust should be as framework-agnostic as possible, so that apps
+>    built with it can target whatever platform developers may need.
+> 2. Prismata Rust should have a comparable amount of components to Prismata
+>    React.
+> 3. Prismata Rust should be designed with native device integration in-mind,
+>    and components should not simply be a copy of existing web components.
+> 4. Prismata Rust should take full advantage of the capabilities of native
+>    applications when implementing Prismata’s materials and design aesthetic.
+> 5. Prismata Rust should have a redesigned and overhauled animation library,
+>    organized into tiers so that different device types (i.e. mobile, desktop,
+>    tablet, tv) can balance aesthetics with performance (and also so that
+>    developers and designers can tailor experiences per-platform.
+> 6. Prismata Rust should have a core crate for the same reasons Prismata React
+>    has a core package (@prismata/core)
+> 7. When designing blocks and screens for Prismata Rust, heavily consider
+>    layouts and formats that are unfamiliar to the web but deeply familiar to
+>    device users.
+> 8. Prismata Rust should have an optional sound library for developers and
+>    designers to utilize if needed.
+> 9. Prismata Rust needs to be robust and fully-functional, so that developers
+>    can use it without worrying about app-breaking bugs coming from this crate.
+> 10. Prismata Rust should leverage native device APIs wherever possible.
+>
+> Please familiarize yourself with Rust, Prismata, and Prismata React, then
+> begin designing Prismata Rust. Research whatever you need to in order to
+> accomplish this task. Use all relevant skills at your disposal to accomplish
+> this task. Create a comprehensive design proposal with every single detail of
+> Prismata Rust designed as if it were ready to ship tomorrow, and then create a
+> robust and thoroughly comprehensive development plan that includes every
+> single detail necessary for our development team to create this library. If
+> we have an issue with your work, we will inform you after receiving the design
+> proposal.
+
+### How each requirement is answered
+
+| # | Requirement | Design file |
+|---|---|---|
+| 1 | Framework-agnostic | `design/00-overview.md` §3–§4, `01-architecture.md` |
+| 2 | A comparable number of components | `design/05-components.md`, `disposition.md` |
+| 3 | Native device integration; not copies of web components | `design/05-components.md` §1–§2, `04-platform-integration.md` |
+| 4 | Native capability for the materials | `design/02-materials-and-rendering.md` |
+| 5 | A redesigned animation library in tiers | `design/03-motion.md` |
+| 6 | A core crate | `design/01-architecture.md` §2.1 |
+| 7 | Device formats for blocks and screens | `design/06-screens-and-blocks.md` |
+| 8 | An optional sound library | `design/07-sound-and-haptics.md` |
+| 9 | Robust | `design/09-robustness-and-quality.md` |
+| 10 | Native device APIs | `design/04-platform-integration.md` §4 |
+
+### Rulings on this brief
+
+**Ruled on 2 December 2026.** The eleven decisions of
+`design/00-overview.md` §6 were presented to Meridian in the working session,
+each with its recommendation and what happens if it is declined. Meridian's
+reply, in full:
+
+> Confirm all
+
+Each decision is therefore ruled **as recommended**. What was put, and so what
+was confirmed:
+
+| # | Decision | Ruled, 2 December 2026 |
+|---|---|---|
+| D-1 | Platform scope and the overlap with the other libraries | All eight systems: Windows, Linux, macOS, iOS, iPadOS, tvOS, Android and Android TV. The overlap with Prismata SwiftUI, Compose and React Native is accepted |
+| D-2 | A hosted library that owns its components | Yes. The library owns components, layout, paint and the accessibility tree, and wraps maintained crates for everything below them. No toolkit is chosen |
+| D-3 | System backdrops | Three bounded uses: wallpaper influence under Plastic, the compositor's blur for a surface that leaves the window, and window activation. Each is compared with the approved baseline before it ships |
+| D-4 | The name | Prismata Rust. The crate is `prismata`, with a `prismata-*` family beneath it |
+| D-5 | The licence | `MIT OR Apache-2.0` |
+| D-6 | Native catalogue entries and blocks | The 30 native components and 16 native blocks are accepted for core's catalogue, for every platform library to weigh |
+| D-7 | Motion tiers and new recipes | The four tiers and the 11 new recipes are accepted for core's motion data |
+| D-8 | Sound and haptic recipes | Accepted as core data |
+| D-9 | The television focus treatment | The contract's focus ring plus a lift of the focused item, within the existing travel limits |
+| D-10 | The device matrix for evidence | The matrix of `design/09-robustness-and-quality.md` §7, as proposed |
+| D-11 | Who owns the library | One foundation squad first, then three squads working component slices in parallel |
+
+**What this ruling replaces.** D-1 replaces the Windows and Linux scope and the
+platform split of PD-1 to PD-4 as they applied to Rust. D-2 replaces Q-1's "one
+toolkit" and closes H-02 as a choice; its findings remain evidence. D-3
+replaces "never Mica, Acrylic or compositor blur" for those three uses only.
+D-4 replaces the name in PD-8.
+
+**What this ruling does not cover.** It rules on the eleven items as they were
+presented, and nothing else:
+
+- **Core has published nothing yet.** D-6, D-7 and D-8 accept the proposals.
+  The entries, recipes, tiers, sounds and haptic patterns still reach the
+  library only when core publishes them (`export-needs.md` X-3 to X-8, through
+  plan entry P-1), and no value is typed into the library meanwhile.
+- **D-10** approves the device matrix. The minimum system versions for Windows,
+  Linux and tvOS, which plan entry S-11 proposes, are not yet ruled.
+- **D-11** confirms the shape of the team. The headcount, sizing and timeline in
+  `development-plan.md` §3 and §4 were not put for ruling and remain the plan's
+  estimate.
+- **The device forms** of the 284 existing entries and the six "not applicable"
+  proposals are ruled in plan entry S-12.
+- **The questions for core**, Q-1 to Q-8 in `export-needs.md`, stay open. D-3
+  answers Q-5 in principle and D-9 settles the treatment Q-7 asks about; whether
+  each needs its own approved baseline image is still a question.
+- **The names are not reserved.** Nothing is claimed on crates.io and no
+  repository exists. Reserving them is an action for a person with Meridian's
+  account (plan entry M-0).
+
+## Go-ahead to begin the plan (2 December 2026)
+
+Given by Meridian Digital in the working session, verbatim:
+
+> Hello, you are a software developer working for Meridian Digital, with the
+> goal of helping us extend and improve our in-house design system titled
+> Prismata. We had an independent team design and create a development plan
+> for Prismata's Rust component library, titled Prismata Rust. Please
+> familiarize yourself with Prismata, this parent folder, Rust, the design and
+> development plans inside the Prismata Rust folder (prismata-rust), and all
+> other requirements of this project, then use any and all skills at your
+> disposal to begin working through the design and development plans.
+
+**This session's reading.** The plan's spike phase (S) begins. Spike code
+lives in `spikes/<entry>/`, outside any future workspace, and is thrown away as
+the plan requires. Findings go to `docs/spikes/`. The go-ahead does not cover
+what plan entry M-0 reserves for a person with Meridian's account: no
+repository is created on GitHub and no crate name is claimed on crates.io.
+Core and Prismata React are still not edited from here. The development plan
+itself is left as written (the user's instruction of 2 December 2026); each
+entry's progress is recorded in its spike file and in a status line in
+`handoff-entries.md`.
+
+## Development without test devices (2 December 2026)
+
+Given by Meridian Digital in the working session, verbatim and in full:
+
+> Walk us through creating the GitHub repository and reserving crate names on
+> crates.io, we don't have the listed hosts for testing so you will have to
+> develop for them without having testing devices on-hand (adjust your
+> requirements to allow this with the caveat that beta testers of release
+> binaries targeted for platforms we don't have test-ready hosts for will serve
+> as testers and development should not wait for them), elaborate on S-10, and
+> present the S-11 and S-12 decisions here for us to rule on.
+
+And, sent during the same turn:
+
+> Side note, we have created an empty prismata-rust repo on GitHub
+
+### What it rules
+
+| Item | Ruled, 2 December 2026 |
+|---|---|
+| Test hosts | Meridian does not have the hosts of the device matrix. The library is developed for every system without devices in hand |
+| Who tests those systems | Beta testers of **release binaries**, for each platform with no test-ready host |
+| Whether work waits for them | **No.** "Development should not wait for them." Beta testing runs alongside development and its findings come back as defects |
+| The requirements | To be adjusted to allow this. The adjustment is [`development-plan.md`](development-plan.md) §12 ("Evidence without devices"), applied to every entry, milestone, gate and design section that required a device |
+| The repository | Meridian created `boomerbowser/prismata-rust` on GitHub, empty and public (read with `gh` on 2 December 2026: created 17:13 UTC, no commits, no licence) |
+
+**What this ruling replaces.**
+
+- The plan's global constraint "Evidence from release builds, on devices. A
+  simulator shows layout; only a device shows a renderer."
+- D-10's use of the device matrix as the condition every entry, milestone and
+  slice waits on. The matrix stays as the **target** set beta testers cover;
+  it no longer gates development.
+- The user's earlier instruction to leave the development plan as it is, for
+  the parts this ruling asks to be adjusted, and only those.
+
+**What this ruling does not cover.**
+
+- Who the beta testers are, how many, and on which devices. Meridian supplies
+  them.
+- The developer accounts and signing that distributing release binaries needs
+  (Apple's TestFlight and notarisation, an Android channel, Windows signing).
+  Put to Meridian as decision S11-4.
+- The floors of S-11 and the applicability rows of S-12. Presented in the same
+  turn, still to be ruled.
+- Whether 1.0 may ship with a system whose only evidence is beta testing. 1.0
+  stays Meridian's call (M7).
+- Creating or changing anything on GitHub or crates.io. The walkthrough
+  describes the steps; a person with Meridian's accounts takes them, or tells
+  this session to take the GitHub ones.
+
+### M-0 progress (2 December 2026)
+
+Given by Meridian Digital in the working session, verbatim:
+
+> No need for the walkthrough, we have created the GitHub repo and run cargo
+> login with our API token
+
+**Reading.** The repository exists and a crates.io token is stored on this
+machine by `cargo login`. That makes the first push and the placeholder crates
+possible from this session. Both are public and the second cannot be undone
+after 72 hours, so this session prepares them locally (`reserve/`, dry runs,
+a local first commit) and pushes or publishes only on Meridian's explicit word.
+`docs/m0-walkthrough.md` stays as the record of the steps.
