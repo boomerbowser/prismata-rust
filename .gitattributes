@@ -1,0 +1,6 @@
+# LF everywhere, on every platform: generated files are compared byte for
+# byte (cargo xtask verify-generated), and Windows checkouts would otherwise
+# turn them into CRLF.
+* text=auto eol=lf
+*.tgz binary
+*.png binary
