@@ -5,8 +5,9 @@
 #   docker run --rm -v "$PWD:/work" -v s05-cargo:/cargo -w /work debian:trixie-slim sh spikes/S-05/container/run.sh
 #
 # It builds the runner for Linux, then runs every task for every candidate
-# on Vulkan (lavapipe), OpenGL ES 3.2 (llvmpipe) and OpenGL ES 3.0 (llvmpipe
-# told to report 3.0, so no compute shaders: the television class).
+# on Vulkan (lavapipe) and OpenGL (llvmpipe). The television class (no
+# compute shaders) is nocompute.sh: on Mesa, wgpu opens desktop OpenGL 4.5
+# whenever EGL offers it, so a GLES version override changes nothing.
 set -eu
 export DEBIAN_FRONTEND=noninteractive CARGO_HOME=/cargo RUSTUP_HOME=/cargo/rustup
 apt-get update -qq
@@ -32,10 +33,8 @@ for task in smoke blend calibrate glyphs frame; do
   for c in vello gpu; do
     $B $task $c vulkan $OUT || true
     $B $task $c gl $OUT || true
-    MESA_GLES_VERSION_OVERRIDE=3.0 $B $task $c gl $OUT.es30 || true
   done
   for c in cpu skia; do $B $task $c none $OUT || true; done
   [ $task = frame ] && { $B frame cpu-mt none $OUT || true; }
 done
-cat $OUT.es30/results.tsv >> $OUT/results-es30.tsv 2>/dev/null || true
 echo finished
