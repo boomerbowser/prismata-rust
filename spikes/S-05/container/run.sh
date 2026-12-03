@@ -19,12 +19,12 @@ export PATH=/cargo/bin:$PATH
 cd spikes/S-05
 export CARGO_TARGET_DIR=/work/target/s05/linux-target
 cargo build --release -p s05-run 2>&1 | tail -3
-cargo build --profile size -p s05-empty -p s05-base -p s05-vello -p s05-gpu -p s05-cpu -p s05-skia 2>&1 | tail -3
+cargo build --profile size -p s05-empty -p s05-base -p s05-vello -p s05-gpu -p s05-cpu -p s05-skia -p s05-pair 2>&1 | tail -3
 cd /work
 B=$CARGO_TARGET_DIR/release/s05-run
 OUT=target/s05/out-linux
 rm -rf $OUT; mkdir -p $OUT
-for c in empty base vello gpu cpu skia; do
+for c in empty base vello gpu cpu skia pair; do
   echo "size	$c	$(stat -c %s $CARGO_TARGET_DIR/size/s05-$c)" >> $OUT/sizes.tsv
 done
 dpkg-query -W mesa-vulkan-drivers libegl-mesa0 > $OUT/mesa.txt
