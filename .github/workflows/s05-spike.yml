@@ -75,10 +75,9 @@ jobs:
             for c in vello gpu; do
               $B $task $c vulkan $OUT || true
               $B $task $c gl $OUT || true
-              # The television class: OpenGL 3.3 without GL_ARB_compute_shader
-              # (container/nocompute.sh says why not a GLES override).
-              MESA_GL_VERSION_OVERRIDE=3.3 MESA_GLSL_VERSION_OVERRIDE=330 MESA_EXTENSION_OVERRIDE=-GL_ARB_compute_shader \
-                $B $task $c gl $OUT-nocompute || true
+              # The television class: OpenGL ES 3.0, no compute shaders
+              # (container/nocompute.sh says how and why).
+              MESA_GL_VERSION_OVERRIDE=3.0 MESA_GLES_VERSION_OVERRIDE=3.0 $B $task $c gl $OUT-nocompute || true
             done
             for c in cpu skia; do $B $task $c none $OUT || true; done
           done
