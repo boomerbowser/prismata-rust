@@ -2,7 +2,7 @@
 # and S-07's: nothing here is carried into the library's workspace.
 [workspace]
 resolver = "3"
-members = ["s05-scene", "s05-run", "s05-empty", "s05-base", "s05-vello", "s05-gpu", "s05-cpu", "s05-skia"]
+members = ["s05-scene", "s05-run", "s05-empty", "s05-base", "s05-vello", "s05-gpu", "s05-cpu", "s05-skia", "s05-pair"]
 
 [workspace.package]
 edition = "2024"

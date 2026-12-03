@@ -276,7 +276,20 @@ pub fn surface(width: u32, height: u32) -> Option<sk::Surface> {
         sk::AlphaType::Premul,
         None,
     );
-    sk::surfaces::raster(&info, None, None)
+    // `S05_SKIA_TEXT=neutral` turns off Skia's text contrast and gamma
+    // adjustment (contrast 0, gamma 1), to test whether it is what makes
+    // dark-on-light text lighter than the reference.
+    let props = std::env::var("S05_SKIA_TEXT")
+        .is_ok_and(|v| v == "neutral")
+        .then(|| {
+            sk::SurfaceProps::new_with_text_properties(
+                sk::SurfacePropsFlags::default(),
+                sk::PixelGeometry::Unknown,
+                0.0,
+                1.0,
+            )
+        });
+    sk::surfaces::raster(&info, None, props.as_ref())
 }
 
 /// Draws the scene onto `surface`.
