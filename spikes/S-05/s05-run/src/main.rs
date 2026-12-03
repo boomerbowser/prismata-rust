@@ -595,6 +595,21 @@ fn main() -> std::process::ExitCode {
         for (diff, x, y, p, q) in d.iter().take(25) {
             println!("({x},{y}) reference {p} image {q} diff {diff}");
         }
+        // How many pixels differ by more than 2, 8 and 32 levels, and where
+        // the ones above 8 lie.
+        let over = |t: u8| d.iter().filter(|e| e.0 > t).count();
+        let big: Vec<_> = d.iter().filter(|e| e.0 > 8).collect();
+        let bounds = big.iter().fold((u32::MAX, u32::MAX, 0, 0), |b, e| {
+            (b.0.min(e.1), b.1.min(e.2), b.2.max(e.1), b.3.max(e.2))
+        });
+        println!(
+            "pixels {} over2 {} over8 {} over32 {} over8_bounds {:?}",
+            d.len(),
+            over(2),
+            over(8),
+            over(32),
+            bounds
+        );
         return std::process::ExitCode::SUCCESS;
     }
     let [task, candidate, backend, rest @ ..] = args.as_slice() else {
