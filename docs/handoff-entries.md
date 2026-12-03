@@ -126,6 +126,14 @@ verdict per question, using the labels **stated**, **reported** and
 
 ### S-05 · The content renderer
 
+- **Status (3 December 2026):** run on the Mac (Metal), in a Linux container
+  (lavapipe; llvmpipe on OpenGL 4.5 and OpenGL ES 3.0) and in CI (x86_64,
+  WARP); findings in
+  [`spikes/S-05-content-renderer.md`](spikes/S-05-content-renderer.md).
+  Leading choice: `vello_gpu` plus `vello_cpu`. `vello` fails the OpenGL ES 3.0
+  class, and Skia fails tvOS. **Open:** Q-S05-1 (no candidate passes the glyph
+  rule's tests (a) and (b), because of a fixed 0.25 px flattening tolerance);
+  the Pixel's Vulkan and OpenGL ES runs; the low-end phone's frame time (S-04).
 - **Evidence (plan §12, ruled 2 December 2026):** Measured at E4 (Metal, the Pixel's Vulkan and OpenGL ES) and E2 (WARP, lavapipe, the software path).
 
 - **Goal:** choose the `ContentRasterizer` backend by the five criteria of
