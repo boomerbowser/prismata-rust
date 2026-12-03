@@ -31,7 +31,9 @@ rasterisation differs.
 | | | | **The pair:** +2.29 MB over wgpu (**stated**) | |
 | 5. Licence; published release has what is needed | Apache-2.0 OR MIT; yes (**stated**) | Apache-2.0 OR MIT. Yes for this scene. Mask layers and pixmap images are `unimplemented!`, and the flattening tolerance cannot be set (**reported**, from source) | Apache-2.0 OR MIT. Yes; the tolerance cannot be set (**reported**) | MIT, with Skia under BSD-3-Clause; no tvOS binary (**stated**) |
 
-**The choice, provisional.** The leading choice is `vello_gpu` for the GPU path
+**The choice.** Q-S05-1 was ruled on 3 December 2026 (option 3, §9), so the
+choice stands for criterion 2; it stays provisional only on the Pixel's runs.
+The choice is `vello_gpu` for the GPU path
 and `vello_cpu` for the software path (02 §9), behind one `ContentRasterizer`
 adapter:
 - They share `vello_common` and the same drawing API. In the spike, one macro
@@ -45,15 +47,19 @@ adapter:
 
 **Done-when, against the entry.** The entry is done when "one candidate, or
 one per target, meets all five criteria on every backend in the matrix, with
-the numbers recorded". It is **not met**, for three reasons:
-1. Under the glyph rule as the ledger wrote it, no candidate passes (a) and (b).
-   That is Meridian's ruling (Q-S05-1, §9).
-2. The low-end phone's frame time is unknown, because the Pixel 6 Pro is not
+the numbers recorded". It is **not met**, for two reasons:
+1. The low-end phone's frame time is unknown, because the Pixel 6 Pro is not
    attached here.
-3. The E4 runs on the Pixel's Vulkan and OpenGL ES are not done.
+2. The E4 runs on the Pixel's Vulkan and OpenGL ES are not done.
 
-S-05 therefore **stays open**. F-06 should not take the choice as final until
-Q-S05-1 is ruled.
+The glyph half is settled. Under the rule as the ledger wrote it, no candidate
+passes (a) and (b); Meridian ruled on 3 December 2026 that (c) and (d) meet
+criterion 2 for the Vello family, with (a) and (b) a known deviation (Q-S05-1,
+§9).
+
+S-05 therefore **stays open** on the Pixel only. F-06 may build on the choice;
+what the Pixel finds comes back as a defect, under the device ruling of
+2 December 2026.
 
 ## 1. Method
 
@@ -296,7 +302,8 @@ flattened at 0.25 px:
 
 So the gap is the flattening tolerance. It is not antialiasing, gamma or
 hinting. At 12 px a 0.25 px chord error is visible in a zoomed crop.
-Whether it is visible at 1× is the judgement Q-S05-1 asks Meridian to make.
+Whether it is visible at 1× was the judgement Q-S05-1 put to Meridian; the
+ruling (§9) accepts it as a known deviation.
 
 **Skia's lighter text is a setting, not a defect.** With default surface
 properties, Skia's dark-on-light text carries 11–23% less ink than the
@@ -317,7 +324,7 @@ other grounds.
 - Arabic at 125%: ![Arabic at 125%, 6×](figures/S-05-arabic-125.png)
 - CJK at 100%: ![CJK at 100%, 6×](figures/S-05-cjk-100.png)
 
-At 1×, which is the size Q-S05-1 asks about, each figure shows the reference
+At 1×, which is the size Q-S05-1 asked about, each figure shows the reference
 on the left and `vello_cpu` on the right. View them at 100% on a 1× display;
 a browser's own scaling resamples them:
 
@@ -487,4 +494,18 @@ My recommendation is **3**:
 - A setting upstream would let Prismata tighten the tolerance for small text,
   where the error matters most.
 
-I have not contacted upstream; that is Meridian's to authorise.
+**Ruled, 3 December 2026.** Meridian's reply, verbatim: "Accept option 3".
+Recorded in [`../requirements.md`](../requirements.md) ("Q-S05-1 ruling").
+- **Known deviation.** For `vello_gpu` and `vello_cpu`, glyph tests (a) and (b)
+  are not met: the mean difference is 6.5–10.5 levels against the rule's 6, and
+  up to 8% of inked pixels differ by more than 32 levels against its 2%. The
+  cause is the fixed 0.25 px flattening tolerance. Tests (c) and (d) are met
+  and are what criterion 2 is judged on for this choice.
+- **Upstream.** An issue asking for this setting was already open:
+  [linebender/vello#2036](https://github.com/linebender/vello/issues/2036)
+  (29 October 2026, by another user). A maintainer agreed to a `RenderSettings`
+  parameter on 3 November; there was no pull request on 3 December. Prismata's
+  measurements are drafted as a comment there
+  ([`../upstream/vello-2036-comment.md`](../upstream/vello-2036-comment.md)),
+  to be posted on Meridian's word. When a release carries the setting, S-05's
+  rule is re-run with the tolerance Prismata chooses for text.

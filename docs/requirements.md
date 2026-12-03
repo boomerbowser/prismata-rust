@@ -367,3 +367,37 @@ merged on the **local equivalent of every CI job**: `cargo xtask ci` (format,
 target. Its body lists those runs and their evidence stamps. Windows and Linux
 runners have no local equivalent, so their first CI run, when GitHub recovers,
 runs on `main`, and anything it finds is fixed in a pull request of its own.
+
+## Q-S05-1 ruling (3 December 2026)
+
+Q-S05-1 was put in the working session on 3 December 2026, with the S-05
+finding (`docs/spikes/S-05-content-renderer.md` §9): its three options, the
+recommendation (option 3) and its reasons, and the question "Do you accept
+option 3 for Q-S05-1, and may I open an issue with the Vello maintainers asking
+for that setting?" Meridian's reply, verbatim and in full:
+
+> Accept option 3
+
+### Rulings on this decision
+
+| # | Ruled, 3 December 2026, as recommended |
+|---|---|
+| Q-S05-1 | **Option 3.** (1) The published release is accepted: for the Vello family, glyph tests (c) and (d) of the ledger's rule (ink within 0.92–1.08 of the reference; partly covered pixels at most 1.15 times) meet criterion 2 of design 02 §4.1. Tests (a) and (b) are recorded as a **known deviation**, caused by `vello_common`'s fixed 0.25 px flattening tolerance. The ledger's rule stays as written. (2) Alongside, a setting for the flattening tolerance is pursued upstream, so Prismata can tighten it for small text and re-measure |
+
+**What this ruling replaces.** Nothing earlier: the question was open.
+
+**What this ruling does not cover.**
+
+- The rest of S-05's done-when: the Pixel's Vulkan and OpenGL ES runs (E4) and
+  the low-end phone's frame time (S-04). S-05 stays open on those, under the
+  device ruling of 2 December 2026.
+- The text of anything posted upstream. Before this session could ask, an issue
+  for this setting was already open: linebender/vello#2036 (opened
+  29 October 2026 by another user; a maintainer agreed to a `RenderSettings`
+  parameter on 3 November; no pull request yet, read 3 December 2026). Adding
+  to it is a different act from opening an issue, so the drafted comment
+  (`docs/upstream/vello-2036-comment.md`) is posted only on Meridian's word.
+- A fork of `vello_common`. Q-5 allows one only while a change is under
+  upstream review, and none is asked for here.
+- Tightening the tolerance in Prismata: that waits on a published release that
+  carries the setting, and is then a re-measure under S-05's rule.
