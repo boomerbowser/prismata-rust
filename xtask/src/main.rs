@@ -420,7 +420,14 @@ fn verify_generated() -> Result<()> {
 
     let mutated = root().join("target").join("xtask").join("core-mutated");
     let (changed, expected) = one_change(&package, &pin.integrity, &mutated)?;
-    let one_change_ok = changed.len() == 2 && changed.iter().all(|line| line.contains(&expected));
+    // Every changed line carries the new colour, typed (`0xC8, 0xB1, 0xF0`) or
+    // as core wrote it (`#c8b1f0`), and nothing else changed.
+    let one_change_ok = !changed.is_empty()
+        && changed.iter().all(|line| {
+            expected
+                .iter()
+                .any(|spelling| line.contains(spelling.as_str()))
+        });
     if !one_change_ok {
         eprintln!(
             "verify-generated: one changed colour changed these lines:\n{}",
@@ -437,7 +444,7 @@ fn verify_generated() -> Result<()> {
     fresh?;
     if one_change_ok {
         println!(
-            "verify-generated: current with @prismata/core {}; one changed colour changes exactly its two lines",
+            "verify-generated: current with @prismata/core {}; one changed colour changes only the lines that carry it",
             pin.version
         );
         Ok(())
@@ -449,7 +456,7 @@ fn verify_generated() -> Result<()> {
 /// Copies the package, toggles the last digit of Prism's dark `primary` in
 /// both token files, regenerates, and returns the generated lines that differ
 /// from the committed ones, with the generator's spelling of the new colour.
-fn one_change(package: &Path, integrity: &str, dir: &Path) -> Result<(Vec<String>, String)> {
+fn one_change(package: &Path, integrity: &str, dir: &Path) -> Result<(Vec<String>, Vec<String>)> {
     let source = dir.join("package");
     let tokens = source.join("tokens");
     std::fs::create_dir_all(&tokens).map_err(|e| format!("{}: {e}", tokens.display()))?;
@@ -513,7 +520,10 @@ fn one_change(package: &Path, integrity: &str, dir: &Path) -> Result<(Vec<String
     };
     Ok((
         changed,
-        format!("0x{}, 0x{}, 0x{}", byte(0), byte(2), byte(4)),
+        vec![
+            format!("0x{}, 0x{}, 0x{}", byte(0), byte(2), byte(4)),
+            new.clone(),
+        ],
     ))
 }
 

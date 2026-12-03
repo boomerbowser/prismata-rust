@@ -142,25 +142,14 @@ files['preferences.resolveDuration'] = range(80, () => {
   return { input: enc([base, speed, reduce]), output: call(() => preferences.resolveDuration(base, speed, reduce)) };
 });
 
-// The resolver's elevation-scaled shadows, rgba composites and scaled durations:
-// the subset of resolve() that is arithmetic rather than a copied token.
-const compositeKeys = [
-  '--pr-shadow-contact', '--pr-shadow-cast', '--pr-shadow-content', '--pr-shadow-panel', '--pr-shadow-float',
-  '--pr-atmosphere-one', '--pr-atmosphere-two', '--pr-atmosphere-glow', '--pr-acrylic-fill', '--pr-glass-fill',
-  '--pr-content-fill', '--pr-focus-feather-1', '--pr-focus-feather-2', '--pr-focus-feather-3', '--pr-focus-feather-4',
-  '--pr-focus-shadow', '--pr-edge', '--pr-rim', '--pr-control-edge',
-  '--pr-press', '--pr-state', '--pr-spatial', '--pr-exit', '--pr-material', '--pr-liquid', '--pr-flow', '--pr-departure',
-];
-files['resolver.composites'] = range(80, (i) => {
+// resolve(value, mode): every custom property, in core's order. The same
+// seeded inputs the F-03 first slice compared a 27-key subset of.
+files['resolver.resolve'] = range(80, (i) => {
   const input = i < 12
     ? { palette: Object.keys(flat.palettes)[i % 6], elevation: [60, 150][i % 2], translucency: [35, 85][(i >> 1) % 2] }
     : preferenceInput();
   const mode = pick(['light', 'dark', 'dark', 'system', undefined, 'Dark']);
-  const out = call(() => {
-    const t = resolver.resolve(input, mode);
-    return Object.fromEntries(compositeKeys.map((k) => [k, t[k]]));
-  });
-  return { input: enc([input, mode]), output: out };
+  return { input: enc([input, mode]), output: call(() => resolver.resolve(input, mode)) };
 });
 
 // palette.contrast
