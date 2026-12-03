@@ -111,6 +111,7 @@ fn generate(core: &Path, integrity: &str) -> Result<Vec<(String, String)>> {
     let dtcg = read_json(&core.join("tokens/prismata.tokens.json"))?;
     let flat = read_json(&core.join("tokens/prismata.json"))?;
     let recipes = read_json(&core.join("tokens/motion-recipes.json"))?;
+    let surfaces = read_json(&core.join("tokens/surface-recipes.json"))?;
     let package = read_json(&core.join("package.json"))?;
     let version = package
         .get("version")
@@ -149,10 +150,17 @@ fn generate(core: &Path, integrity: &str) -> Result<Vec<(String, String)>> {
     motion_out.push_str("#[allow(unused_imports, reason = \"the policies may carry a colour; today they do not\")]\nuse crate::types::{Color, ColorA, Ms};\n\n");
     let recipe_count = emit_motion(&recipes, &mut motion_out)?;
 
+    let mut surfaces_out = banner.clone();
+    surfaces_out.push_str("//! `tokens/surface-recipes.json`, whole, as a static [`Json`] tree. Every\n//! value is core's CSS text; `crate::surfaces` reads it through typed views.\n\n");
+    surfaces_out.push_str("#![allow(clippy::unreadable_literal, clippy::excessive_precision, reason = \"generated: numbers are written exactly as core publishes them\")]\n\n");
+    surfaces_out.push_str("use crate::json::Json;\n\n/// The surface recipe file.\npub static SURFACE_RECIPES: Json = ");
+    surfaces_out.push_str(&json_expr(&surfaces)?);
+    surfaces_out.push_str(";\n");
+
     let mut module = banner;
     let _ = write!(
         module,
-        "//! Generated from `@prismata/core`. Never edited by hand.\n\npub mod flat;\npub mod motion;\npub mod tokens;\n\n/// The `@prismata/core` version these files were generated from.\npub const CORE_VERSION: &str = {version:?};\n/// The npm integrity of the `@prismata/core` package these files were generated from.\npub const CORE_INTEGRITY: &str = {integrity:?};\n/// Tokens generated from the DTCG file.\npub const TOKEN_COUNT: usize = {};\n/// Values of the flat file the generator could not type and left out.\npub const FLAT_SKIPPED: &[&str] = &{skipped:?};\n/// Motion recipes generated.\npub const RECIPE_COUNT: usize = {recipe_count};\n",
+        "//! Generated from `@prismata/core`. Never edited by hand.\n\npub mod flat;\npub mod motion;\npub mod surfaces;\npub mod tokens;\n\n/// The `@prismata/core` version these files were generated from.\npub const CORE_VERSION: &str = {version:?};\n/// The npm integrity of the `@prismata/core` package these files were generated from.\npub const CORE_INTEGRITY: &str = {integrity:?};\n/// Tokens generated from the DTCG file.\npub const TOKEN_COUNT: usize = {};\n/// Values of the flat file the generator could not type and left out.\npub const FLAT_SKIPPED: &[&str] = &{skipped:?};\n/// Motion recipes generated.\npub const RECIPE_COUNT: usize = {recipe_count};\n",
         dtcg_emitter.count
     );
     // Formatted here, so that `cargo fmt` over the workspace leaves generated
@@ -162,6 +170,7 @@ fn generate(core: &Path, integrity: &str) -> Result<Vec<(String, String)>> {
         ("tokens.rs".to_owned(), rustfmt(&tokens)?),
         ("flat.rs".to_owned(), rustfmt(&flat_out)?),
         ("motion.rs".to_owned(), rustfmt(&motion_out)?),
+        ("surfaces.rs".to_owned(), rustfmt(&surfaces_out)?),
     ])
 }
 
@@ -1227,4 +1236,32 @@ fn emit_entries(out: &mut String, map: &Map<String, Value>, at: &str, depth: usi
         rows.join(", ")
     );
     Ok(())
+}
+
+/// A JSON value as a `crate::json::Json` constant expression.
+fn json_expr(value: &Value) -> Result<String> {
+    Ok(match value {
+        Value::Null => "Json::Null".to_owned(),
+        Value::Bool(b) => format!("Json::Bool({b})"),
+        Value::Number(n) => format!(
+            "Json::Number({})",
+            float(n.as_f64().ok_or("a number out of range")?)?
+        ),
+        Value::String(text) => format!("Json::Text({text:?})"),
+        Value::Array(items) => format!(
+            "Json::Array(&[{}])",
+            items
+                .iter()
+                .map(json_expr)
+                .collect::<Result<Vec<_>>>()?
+                .join(", ")
+        ),
+        Value::Object(map) => format!(
+            "Json::Object(&[{}])",
+            map.iter()
+                .map(|(k, v)| Ok(format!("({k:?}, {})", json_expr(v)?)))
+                .collect::<Result<Vec<_>>>()?
+                .join(", ")
+        ),
+    })
 }

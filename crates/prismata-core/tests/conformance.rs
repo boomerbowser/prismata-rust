@@ -92,17 +92,28 @@ fn diff(path: &str, got: &JsValue, want: &JsValue) -> Option<String> {
                 .find_map(|(i, (x, y))| diff(&format!("{path}[{i}]"), x, y))
         }
         (JsValue::Object(a), JsValue::Object(b)) => {
-            for (k, y) in b {
-                let Some((_, x)) = a.iter().find(|(key, _)| key == k) else {
-                    return Some(format!("{path}.{k}: missing"));
-                };
-                if let Some(d) = diff(&format!("{path}.{k}"), x, y) {
-                    return Some(d);
-                }
+            // Key order is part of the contract: JavaScript objects keep
+            // insertion order, and core's output (resolve()'s custom
+            // properties, exportCSS) is written in it.
+            let (ka, kb): (Vec<&String>, Vec<&String>) = (
+                a.iter().map(|(k, _)| k).collect(),
+                b.iter().map(|(k, _)| k).collect(),
+            );
+            if ka != kb {
+                let at = ka
+                    .iter()
+                    .zip(&kb)
+                    .position(|(x, y)| x != y)
+                    .unwrap_or(ka.len().min(kb.len()));
+                return Some(format!(
+                    "{path}: keys differ at {at}: got {:?} want {:?}",
+                    ka.get(at),
+                    kb.get(at)
+                ));
             }
             a.iter()
-                .find(|(k, _)| !b.iter().any(|(key, _)| key == k))
-                .map(|(k, _)| format!("{path}.{k}: unexpected"))
+                .zip(b)
+                .find_map(|((k, x), (_, y))| diff(&format!("{path}.{k}"), x, y))
         }
         _ => (got != want).then(|| format!("{path}: got {got:?} want {want:?}")),
     }

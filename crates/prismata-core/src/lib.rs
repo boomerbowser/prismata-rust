@@ -6,7 +6,9 @@
 //!
 //! - [`generated`]: every token and the flat file's values, typed, from the
 //!   `@prismata/core` release named by [`generated::CORE_VERSION`] (F-02).
-//! - [`types`]: the value types the generated code is written in.
+//! - [`types`]: the value types the generated code is written in;
+//!   [`surfaces`]: core's surface recipes, read through typed views over a
+//!   generated [`json::Json`] tree.
 //! - The ports of core's JavaScript (F-03), each held to conformance vectors
 //!   that core's own code produced from the same release
 //!   (`tests/conformance.rs`): [`preferences`], [`resolver`], [`palette`],
@@ -24,6 +26,7 @@ extern crate alloc;
 pub mod fidelity;
 pub mod generated;
 pub mod js;
+pub mod json;
 pub mod math;
 pub mod modality;
 pub mod palette;
@@ -33,4 +36,5 @@ pub mod presets;
 pub mod resolver;
 pub mod spring;
 pub mod state;
+pub mod surfaces;
 pub mod types;

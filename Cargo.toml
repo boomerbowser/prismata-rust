@@ -20,7 +20,7 @@ authors = ["Meridian Digital"]
 [workspace.dependencies]
 # The workspace's own crates, at the one version they are published together at.
 prismata-core = { path = "crates/prismata-core", version = "=0.1.0-alpha.0" }
-serde_json = { version = "1.0.154", features = ["float_roundtrip"] }
+serde_json = { version = "1.0.154", features = ["float_roundtrip", "preserve_order"] }
 syn = { version = "3.0.10", features = ["full", "visit"] }
 proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
 sha2 = "0.11.3"

@@ -530,15 +530,15 @@ pub static SLIDER_STEP: Recipe = Recipe {
         Keyframe {
             offset: Some(0.0),
             declarations: &[
-                ("opacity", KeyframeValue::Number(0.75)),
                 ("transform", KeyframeValue::Text("scale(1.05,0.95238)")),
+                ("opacity", KeyframeValue::Number(0.75)),
             ],
         },
         Keyframe {
             offset: Some(1.0),
             declarations: &[
-                ("opacity", KeyframeValue::Number(1.0)),
                 ("transform", KeyframeValue::Text("scale(1,1)")),
+                ("opacity", KeyframeValue::Number(1.0)),
             ],
         },
     ],
@@ -987,20 +987,20 @@ pub static PAGE_OUT: Recipe = Recipe {
         Keyframe {
             offset: None,
             declarations: &[
-                ("opacity", KeyframeValue::Number(1.0)),
                 ("transform", KeyframeValue::Text("scale(1)")),
+                ("opacity", KeyframeValue::Number(1.0)),
             ],
         },
         Keyframe {
             offset: None,
             declarations: &[
-                ("opacity", KeyframeValue::Number(0.0)),
                 (
                     "transform",
                     KeyframeValue::Text(
                         "perspective(900px) translateY(-75px) rotateX(-5deg) scale(.94)",
                     ),
                 ),
+                ("opacity", KeyframeValue::Number(0.0)),
             ],
         },
     ],
@@ -1089,21 +1089,21 @@ pub static VIEW_PUSH_OUT: Recipe = Recipe {
         Keyframe {
             offset: Some(0.0),
             declarations: &[
-                ("opacity", KeyframeValue::Number(1.0)),
                 (
                     "transform",
                     KeyframeValue::Text("perspective(1400px) translateX(0) rotateY(0)"),
                 ),
+                ("opacity", KeyframeValue::Number(1.0)),
             ],
         },
         Keyframe {
             offset: Some(1.0),
             declarations: &[
-                ("opacity", KeyframeValue::Number(0.55)),
                 (
                     "transform",
                     KeyframeValue::Text("perspective(1400px) translateX(-28%) rotateY(2deg)"),
                 ),
+                ("opacity", KeyframeValue::Number(0.55)),
             ],
         },
     ],
@@ -1142,22 +1142,22 @@ pub static BREADCRUMB: Recipe = Recipe {
         Keyframe {
             offset: Some(0.0),
             declarations: &[
-                ("opacity", KeyframeValue::Number(0.0)),
                 ("transform", KeyframeValue::Text("translateX(-10px)")),
+                ("opacity", KeyframeValue::Number(0.0)),
             ],
         },
         Keyframe {
             offset: Some(0.62),
             declarations: &[
-                ("opacity", KeyframeValue::Number(1.0)),
                 ("transform", KeyframeValue::Text("translateX(2px)")),
+                ("opacity", KeyframeValue::Number(1.0)),
             ],
         },
         Keyframe {
             offset: Some(1.0),
             declarations: &[
-                ("opacity", KeyframeValue::Number(1.0)),
                 ("transform", KeyframeValue::Text("translateX(0)")),
+                ("opacity", KeyframeValue::Number(1.0)),
             ],
         },
     ],
@@ -1291,22 +1291,22 @@ pub static MENU_IN: Recipe = Recipe {
         Keyframe {
             offset: None,
             declarations: &[
-                ("opacity", KeyframeValue::Number(0.0)),
                 ("transform", KeyframeValue::Text("scale(.96,1.04)")),
+                ("opacity", KeyframeValue::Number(0.0)),
             ],
         },
         Keyframe {
             offset: None,
             declarations: &[
-                ("opacity", KeyframeValue::Number(1.0)),
                 ("transform", KeyframeValue::Text("scale(1.02,.98)")),
+                ("opacity", KeyframeValue::Number(1.0)),
             ],
         },
         Keyframe {
             offset: None,
             declarations: &[
-                ("opacity", KeyframeValue::Number(1.0)),
                 ("transform", KeyframeValue::Text("scale(1,1)")),
+                ("opacity", KeyframeValue::Number(1.0)),
             ],
         },
     ],
@@ -1343,22 +1343,22 @@ pub static MENU_OUT: Recipe = Recipe {
         Keyframe {
             offset: None,
             declarations: &[
-                ("opacity", KeyframeValue::Number(1.0)),
                 ("transform", KeyframeValue::Text("scale(1,1)")),
-            ],
-        },
-        Keyframe {
-            offset: None,
-            declarations: &[
                 ("opacity", KeyframeValue::Number(1.0)),
-                ("transform", KeyframeValue::Text("scale(1.02,.98)")),
             ],
         },
         Keyframe {
             offset: None,
             declarations: &[
-                ("opacity", KeyframeValue::Number(0.0)),
+                ("transform", KeyframeValue::Text("scale(1.02,.98)")),
+                ("opacity", KeyframeValue::Number(1.0)),
+            ],
+        },
+        Keyframe {
+            offset: None,
+            declarations: &[
                 ("transform", KeyframeValue::Text("scale(.96,1.04)")),
+                ("opacity", KeyframeValue::Number(0.0)),
             ],
         },
     ],
@@ -1485,22 +1485,22 @@ pub static POPOVER_IN: Recipe = Recipe {
         Keyframe {
             offset: None,
             declarations: &[
-                ("opacity", KeyframeValue::Number(0.0)),
                 ("transform", KeyframeValue::Text("scale(.96,1.04)")),
+                ("opacity", KeyframeValue::Number(0.0)),
             ],
         },
         Keyframe {
             offset: None,
             declarations: &[
-                ("opacity", KeyframeValue::Number(1.0)),
                 ("transform", KeyframeValue::Text("scale(1.02,.98)")),
+                ("opacity", KeyframeValue::Number(1.0)),
             ],
         },
         Keyframe {
             offset: None,
             declarations: &[
-                ("opacity", KeyframeValue::Number(1.0)),
                 ("transform", KeyframeValue::Text("scale(1,1)")),
+                ("opacity", KeyframeValue::Number(1.0)),
             ],
         },
     ],
@@ -1537,22 +1537,22 @@ pub static POPOVER_OUT: Recipe = Recipe {
         Keyframe {
             offset: None,
             declarations: &[
-                ("opacity", KeyframeValue::Number(1.0)),
                 ("transform", KeyframeValue::Text("scale(1,1)")),
-            ],
-        },
-        Keyframe {
-            offset: None,
-            declarations: &[
                 ("opacity", KeyframeValue::Number(1.0)),
-                ("transform", KeyframeValue::Text("scale(1.02,.98)")),
             ],
         },
         Keyframe {
             offset: None,
             declarations: &[
-                ("opacity", KeyframeValue::Number(0.0)),
+                ("transform", KeyframeValue::Text("scale(1.02,.98)")),
+                ("opacity", KeyframeValue::Number(1.0)),
+            ],
+        },
+        Keyframe {
+            offset: None,
+            declarations: &[
                 ("transform", KeyframeValue::Text("scale(.96,1.04)")),
+                ("opacity", KeyframeValue::Number(0.0)),
             ],
         },
     ],
@@ -1685,15 +1685,15 @@ pub static LIST_IN: Recipe = Recipe {
         Keyframe {
             offset: None,
             declarations: &[
-                ("clipPath", KeyframeValue::Text("inset(8% 4% round 36px)")),
                 ("opacity", KeyframeValue::Number(0.0)),
+                ("clipPath", KeyframeValue::Text("inset(8% 4% round 36px)")),
             ],
         },
         Keyframe {
             offset: None,
             declarations: &[
-                ("clipPath", KeyframeValue::Text("inset(0% 0% round 0px)")),
                 ("opacity", KeyframeValue::Number(1.0)),
+                ("clipPath", KeyframeValue::Text("inset(0% 0% round 0px)")),
             ],
         },
     ],
@@ -1730,15 +1730,15 @@ pub static LIST_OUT: Recipe = Recipe {
         Keyframe {
             offset: None,
             declarations: &[
-                ("clipPath", KeyframeValue::Text("inset(0% 0% round 0px)")),
                 ("opacity", KeyframeValue::Number(1.0)),
+                ("clipPath", KeyframeValue::Text("inset(0% 0% round 0px)")),
             ],
         },
         Keyframe {
             offset: None,
             declarations: &[
-                ("clipPath", KeyframeValue::Text("inset(8% 4% round 36px)")),
                 ("opacity", KeyframeValue::Number(0.0)),
+                ("clipPath", KeyframeValue::Text("inset(8% 4% round 36px)")),
             ],
         },
     ],
@@ -1865,15 +1865,15 @@ pub static MESSAGE_IN: Recipe = Recipe {
         Keyframe {
             offset: None,
             declarations: &[
-                ("clipPath", KeyframeValue::Text("inset(8% 4% round 36px)")),
                 ("opacity", KeyframeValue::Number(0.0)),
+                ("clipPath", KeyframeValue::Text("inset(8% 4% round 36px)")),
             ],
         },
         Keyframe {
             offset: None,
             declarations: &[
-                ("clipPath", KeyframeValue::Text("inset(0% 0% round 0px)")),
                 ("opacity", KeyframeValue::Number(1.0)),
+                ("clipPath", KeyframeValue::Text("inset(0% 0% round 0px)")),
             ],
         },
     ],
@@ -1910,15 +1910,15 @@ pub static TOAST_IN: Recipe = Recipe {
         Keyframe {
             offset: None,
             declarations: &[
-                ("clipPath", KeyframeValue::Text("inset(8% 4% round 36px)")),
                 ("opacity", KeyframeValue::Number(0.0)),
+                ("clipPath", KeyframeValue::Text("inset(8% 4% round 36px)")),
             ],
         },
         Keyframe {
             offset: None,
             declarations: &[
-                ("clipPath", KeyframeValue::Text("inset(0% 0% round 0px)")),
                 ("opacity", KeyframeValue::Number(1.0)),
+                ("clipPath", KeyframeValue::Text("inset(0% 0% round 0px)")),
             ],
         },
     ],
@@ -1955,15 +1955,15 @@ pub static TOAST_OUT: Recipe = Recipe {
         Keyframe {
             offset: None,
             declarations: &[
-                ("clipPath", KeyframeValue::Text("inset(0% 0% round 0px)")),
                 ("opacity", KeyframeValue::Number(1.0)),
+                ("clipPath", KeyframeValue::Text("inset(0% 0% round 0px)")),
             ],
         },
         Keyframe {
             offset: None,
             declarations: &[
-                ("clipPath", KeyframeValue::Text("inset(8% 4% round 36px)")),
                 ("opacity", KeyframeValue::Number(0.0)),
+                ("clipPath", KeyframeValue::Text("inset(8% 4% round 36px)")),
             ],
         },
     ],
@@ -2039,22 +2039,22 @@ pub static ATTENTION: Recipe = Recipe {
         Keyframe {
             offset: Some(0.0),
             declarations: &[
-                ("opacity", KeyframeValue::Number(1.0)),
                 ("transform", KeyframeValue::Text("scale(1,1)")),
+                ("opacity", KeyframeValue::Number(1.0)),
             ],
         },
         Keyframe {
             offset: Some(0.5),
             declarations: &[
-                ("opacity", KeyframeValue::Number(0.82)),
                 ("transform", KeyframeValue::Text("scale(1.04,0.96154)")),
+                ("opacity", KeyframeValue::Number(0.82)),
             ],
         },
         Keyframe {
             offset: Some(1.0),
             declarations: &[
-                ("opacity", KeyframeValue::Number(1.0)),
                 ("transform", KeyframeValue::Text("scale(1,1)")),
+                ("opacity", KeyframeValue::Number(1.0)),
             ],
         },
     ],
@@ -2130,15 +2130,15 @@ pub static SKELETON_RESOLVE: Recipe = Recipe {
         Keyframe {
             offset: None,
             declarations: &[
-                ("clipPath", KeyframeValue::Text("inset(8% 4% round 36px)")),
                 ("opacity", KeyframeValue::Number(0.0)),
+                ("clipPath", KeyframeValue::Text("inset(8% 4% round 36px)")),
             ],
         },
         Keyframe {
             offset: None,
             declarations: &[
-                ("clipPath", KeyframeValue::Text("inset(0% 0% round 0px)")),
                 ("opacity", KeyframeValue::Number(1.0)),
+                ("clipPath", KeyframeValue::Text("inset(0% 0% round 0px)")),
             ],
         },
     ],
@@ -2713,22 +2713,22 @@ pub static HAZE_TIDE: Recipe = Recipe {
         Keyframe {
             offset: Some(0.0),
             declarations: &[
-                ("opacity", KeyframeValue::Number(0.82)),
                 ("transform", KeyframeValue::Text("scale(0.972)")),
+                ("opacity", KeyframeValue::Number(0.82)),
             ],
         },
         Keyframe {
             offset: Some(0.55),
             declarations: &[
-                ("opacity", KeyframeValue::Number(1.0)),
                 ("transform", KeyframeValue::Text("scale(1.022)")),
+                ("opacity", KeyframeValue::Number(1.0)),
             ],
         },
         Keyframe {
             offset: Some(1.0),
             declarations: &[
-                ("opacity", KeyframeValue::Number(0.82)),
                 ("transform", KeyframeValue::Text("scale(0.972)")),
+                ("opacity", KeyframeValue::Number(0.82)),
             ],
         },
     ],
@@ -2948,15 +2948,15 @@ pub static MARK_IN: Recipe = Recipe {
         Keyframe {
             offset: Some(0.0),
             declarations: &[
-                ("opacity", KeyframeValue::Number(0.0)),
                 ("transform", KeyframeValue::Text("scaleY(0)")),
+                ("opacity", KeyframeValue::Number(0.0)),
             ],
         },
         Keyframe {
             offset: Some(1.0),
             declarations: &[
-                ("opacity", KeyframeValue::Number(1.0)),
                 ("transform", KeyframeValue::Text("scaleY(1)")),
+                ("opacity", KeyframeValue::Number(1.0)),
             ],
         },
     ],
@@ -3041,21 +3041,21 @@ pub static RECIPES: [&Recipe; 60] = [
 pub mod policies {
     #[allow(unused_imports, reason = "a module may use none of the value types")]
     use super::*;
-    /// `ambientPolicy`
-    pub const AMBIENT_POLICY: &str = "Ambient motion is what a surface does at rest. It is a capability tier: a platform declares support, and a surface opts in. Two rules are absolute. Ambient runs on the rim and the fill and never on a surface the user is reading, for the same reason Resin lenses at its edge rather than rippling through its middle. It is also the first motion that prefers-reduced-motion removes. WCAG 2.2.2 requires that anything moving for more than five seconds can be stopped, and an ambient loop never stops on its own. Where a platform cannot honour it, ambient degrades to a static surface with no other change.";
-    /// `continuousPolicy`
-    pub const CONTINUOUS_POLICY: &str = "A continuous recipe is the one kind of motion that repeats, and it is not ambient: it reports work that is genuinely pending, runs only while that work is pending, and stops when it resolves. Nothing loops at rest. Every continuous recipe travels linearly at one period, motion.flow, so no two indicators in a view tick against each other, and none carries a spring, because a loop has no rest position to settle to. Reduced motion removes it and leaves the whole track or fill in place, never a partial segment, which would report a measurement nobody took.";
-    /// `incompressibility`
-    pub const INCOMPRESSIBILITY: &str = "Deformations conserve volume: every scale(sx, sy) satisfies sx*sy = 1 within 0.005. Corrected by dividing both axes by the square root of the area, which preserves each deformation's aspect ratio exactly and removes only the compressibility error. Enforced by tools/validate-motion.cjs.";
+    /// `version`
+    pub const VERSION: f64 = 2.0;
     /// `scope`
     pub const SCOPE: &str =
         "Framework-independent animation recipes; component semantics remain caller-owned.";
-    /// `springPolicy`
-    pub const SPRING_POLICY: &str = "Every recipe carries a spring fitted to its authored duration, which remains the authority. Damping ratio is chosen by signature: inertia and coalesce overshoot because momentum is their material claim, feather and caustic do not because a soft edge that bounces is wrong. Disabling springs must reproduce the keyframes exactly.";
-    /// `staggerPolicy`
-    pub const STAGGER_POLICY: &str = "A recipe that animates many marks at once may declare a stagger: a step between consecutive marks and a ceiling on how many are staggered. Past the ceiling every mark arrives together. The whole staggered sequence stays within the recipe's duration ceiling, and a recipe that shows data declares overshoot never and is critically damped. A mark that overshoots its value has shown a number that is not true.";
     /// `travelPolicy`
     pub const TRAVEL_POLICY: &str = "5 to 30px ordinary, 50px guidance; justified large transitions may exceed it. Haze and Stone paint moves locally while text stays fixed.";
-    /// `version`
-    pub const VERSION: f64 = 2.0;
+    /// `springPolicy`
+    pub const SPRING_POLICY: &str = "Every recipe carries a spring fitted to its authored duration, which remains the authority. Damping ratio is chosen by signature: inertia and coalesce overshoot because momentum is their material claim, feather and caustic do not because a soft edge that bounces is wrong. Disabling springs must reproduce the keyframes exactly.";
+    /// `continuousPolicy`
+    pub const CONTINUOUS_POLICY: &str = "A continuous recipe is the one kind of motion that repeats, and it is not ambient: it reports work that is genuinely pending, runs only while that work is pending, and stops when it resolves. Nothing loops at rest. Every continuous recipe travels linearly at one period, motion.flow, so no two indicators in a view tick against each other, and none carries a spring, because a loop has no rest position to settle to. Reduced motion removes it and leaves the whole track or fill in place, never a partial segment, which would report a measurement nobody took.";
+    /// `staggerPolicy`
+    pub const STAGGER_POLICY: &str = "A recipe that animates many marks at once may declare a stagger: a step between consecutive marks and a ceiling on how many are staggered. Past the ceiling every mark arrives together. The whole staggered sequence stays within the recipe's duration ceiling, and a recipe that shows data declares overshoot never and is critically damped. A mark that overshoots its value has shown a number that is not true.";
+    /// `incompressibility`
+    pub const INCOMPRESSIBILITY: &str = "Deformations conserve volume: every scale(sx, sy) satisfies sx*sy = 1 within 0.005. Corrected by dividing both axes by the square root of the area, which preserves each deformation's aspect ratio exactly and removes only the compressibility error. Enforced by tools/validate-motion.cjs.";
+    /// `ambientPolicy`
+    pub const AMBIENT_POLICY: &str = "Ambient motion is what a surface does at rest. It is a capability tier: a platform declares support, and a surface opts in. Two rules are absolute. Ambient runs on the rim and the fill and never on a surface the user is reading, for the same reason Resin lenses at its edge rather than rippling through its middle. It is also the first motion that prefers-reduced-motion removes. WCAG 2.2.2 requires that anything moving for more than five seconds can be stopped, and an ambient loop never stops on its own. Where a platform cannot honour it, ambient degrades to a static surface with no other change.";
 }
