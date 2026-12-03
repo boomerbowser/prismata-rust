@@ -1,0 +1,36 @@
+# Spike S-05 (the content renderer). Throwaway and standalone, like S-06's
+# and S-07's: nothing here is carried into the library's workspace.
+[workspace]
+resolver = "3"
+members = ["s05-scene", "s05-run", "s05-empty", "s05-base", "s05-vello", "s05-gpu", "s05-cpu", "s05-skia"]
+
+[workspace.package]
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+rust-version = "1.98"
+
+[workspace.dependencies]
+# Read with `cargo info` on 3 December 2026.
+wgpu = "30.0.2"
+vello = "0.12.0"
+vello_gpu = "0.4.0"
+vello_cpu = "0.4.0"
+skia-safe = "0.158.0"
+parley = "0.14.0"
+pollster = "1.0.3"
+kurbo = "0.13.1"
+skrifa = "0.49.0"
+png = "0.18.1"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+lto = "thin"
+
+# What a release build of the library would ship: release, with symbols
+# stripped, for comparing sizes.
+[profile.size]
+inherits = "release"
+strip = true

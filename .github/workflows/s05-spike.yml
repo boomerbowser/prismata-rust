@@ -1,0 +1,126 @@
+# Spike S-05 (the content renderer) at E2: Mesa's lavapipe and llvmpipe on
+# x86_64 Linux, and WARP on Windows. Throwaway, like the spike: it runs only
+# when the spike changes, is not a required check, and goes when S-05 is
+# closed. Results are uploaded; docs/spikes/S-05-content-renderer.md reads
+# them.
+name: Spike S-05
+
+on:
+  pull_request:
+    paths:
+      - "spikes/S-05/**"
+      - ".github/workflows/s05-spike.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  fonts:
+    name: Fonts (Manrope from core, Noto from Ubuntu)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the pinned toolchain
+        run: rustup toolchain install
+      - name: Fetch core (integrity-checked) and the Noto fonts
+        run: |
+          cargo xtask generate
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends woff2 fonts-noto-core fonts-noto-cjk
+          mkdir -p target/s05/fonts
+          cp target/core/3.2.1/package/assets/fonts/manrope.woff2 target/s05/fonts/
+          woff2_decompress target/s05/fonts/manrope.woff2
+          cp /usr/share/fonts/truetype/noto/NotoSansArabic-Regular.ttf /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc target/s05/fonts/
+          dpkg-query -W fonts-noto-core fonts-noto-cjk > target/s05/fonts/versions.txt
+          sha256sum target/s05/fonts/*.tt? >> target/s05/fonts/versions.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: s05-fonts
+          path: target/s05/fonts/
+
+  linux:
+    name: lavapipe and llvmpipe (x86_64)
+    needs: fonts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: s05-fonts
+          path: target/s05/fonts
+      - name: Install the pinned toolchain and Mesa
+        run: |
+          rustup toolchain install
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends mesa-vulkan-drivers libvulkan1 libegl1 libegl-mesa0 libgles2 libgl1-mesa-dri libfontconfig1-dev
+      - name: Build
+        working-directory: spikes/S-05
+        run: |
+          cargo build --release -p s05-run
+          cargo build --profile size -p s05-empty -p s05-base -p s05-vello -p s05-gpu -p s05-cpu -p s05-skia
+      - name: Run
+        env:
+          EGL_PLATFORM: surfaceless
+        run: |
+          B=spikes/S-05/target/release/s05-run
+          OUT=target/s05/out
+          mkdir -p $OUT $OUT-es30
+          for c in empty base vello gpu cpu skia; do echo "size	$c	$(stat -c %s spikes/S-05/target/size/s05-$c)" >> $OUT/sizes.tsv; done
+          dpkg-query -W mesa-vulkan-drivers libegl-mesa0 > $OUT/mesa.txt
+          for task in smoke blend calibrate glyphs frame; do
+            for c in vello gpu; do
+              $B $task $c vulkan $OUT || true
+              $B $task $c gl $OUT || true
+              MESA_GLES_VERSION_OVERRIDE=3.0 $B $task $c gl $OUT-es30 || true
+            done
+            for c in cpu skia; do $B $task $c none $OUT || true; done
+          done
+          $B frame cpu-mt none $OUT || true
+          cat $OUT/results.tsv $OUT-es30/results.tsv
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: s05-linux
+          path: |
+            target/s05/out/
+            target/s05/out-es30/
+
+  windows:
+    name: WARP (x86_64)
+    needs: fonts
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: s05-fonts
+          path: target/s05/fonts
+      - name: Install the pinned toolchain
+        run: rustup toolchain install
+      - name: Build
+        working-directory: spikes/S-05
+        run: |
+          cargo build --release -p s05-run
+          cargo build --profile size -p s05-empty -p s05-base -p s05-vello -p s05-gpu -p s05-cpu -p s05-skia
+      - name: Run
+        shell: bash
+        run: |
+          B=spikes/S-05/target/release/s05-run.exe
+          OUT=target/s05/out
+          mkdir -p $OUT
+          for c in empty base vello gpu cpu skia; do echo "size	$c	$(stat -c %s spikes/S-05/target/size/s05-$c.exe)" >> $OUT/sizes.tsv; done
+          for task in smoke blend calibrate glyphs frame; do
+            for c in vello gpu; do $B $task $c warp $OUT || true; done
+            for c in cpu skia; do $B $task $c none $OUT || true; done
+          done
+          $B frame cpu-mt none $OUT || true
+          cat $OUT/results.tsv
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: s05-windows
+          path: target/s05/out/
