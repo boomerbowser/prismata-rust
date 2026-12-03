@@ -13,10 +13,12 @@ on every commit.
 | [`winit`](https://github.com/rust-windowing/winit) | 0.30.13 | Apache-2.0 | 1.70.0 | 2026-03-02 | 19,663,084 | `prismata-shell`: windows, event loop | Apache-2.0 only, not dual: permitted (Q-3) |
 | [`wgpu`](https://github.com/gfx-rs/wgpu) | 30.0.2 | MIT OR Apache-2.0 | 1.87.0 | 2026-11-12 | 23,495,390 | `prismata-render`: GPU |  |
 | [`vello`](https://github.com/linebender/vello) | 0.12.0 | Apache-2.0 OR MIT | 1.89 | 2026-11-11 | 537,586 | `prismata-render::content` candidate (S-05) |  |
-| [`vello_hybrid`](https://github.com/linebender/vello) | 0.2.0 | Apache-2.0 OR MIT | 1.88 | 2026-08-07 | 49,516 | `prismata-render::content` candidate (S-05) | Pre-1.0 and young; S-05 measures it |
+| [`vello_hybrid`](https://github.com/linebender/vello) | 0.2.0 | Apache-2.0 OR MIT | 1.88 | 2026-08-07 | 49,516 | `prismata-render::content` candidate (S-05) | Superseded: renamed `vello_gpu` (below). This release is still on wgpu 29 (S-05, 3 December) |
+| [`vello_gpu`](https://github.com/linebender/vello) | 0.4.0 | Apache-2.0 OR MIT | 1.89 | 2026-11-11 | 78,017 | `prismata-render::content` candidate (S-05) | Read 3 December 2026 by S-05: the hybrid renderer under its new name, on wgpu 30 and `vello_common` 0.4 |
+| [`vello_cpu`](https://github.com/linebender/vello) | 0.4.0 | Apache-2.0 OR MIT | 1.89 | 2026-11-11 | 12,940,588 | `prismata-render` software path candidate (02 §9, S-05) | Read 3 December 2026 by S-05; shares `vello_common` 0.4 and its drawing API with `vello_gpu` |
 | [`skia-safe`](https://github.com/rust-skia/rust-skia) | 0.158.0 | MIT | 1.87 | 2026-11-25 | 2,140,615 | `prismata-render::content` candidate (S-05) | Builds or downloads Skia (BSD-3-Clause) binaries: a native build dependency on every target |
 | [`taffy`](https://github.com/DioxusLabs/taffy) | 0.16.1 | MIT | 1.85 | 2026-11-30 | 10,868,768 | `prismata-ui::layout` |  |
-| [`parley`](https://github.com/linebender/parley) | 0.13.0 | Apache-2.0 OR MIT | 1.88 | 2026-11-12 | 4,693,384 | `prismata-text`: shaping, bidi, editing |  |
+| [`parley`](https://github.com/linebender/parley) | 0.13.0 | Apache-2.0 OR MIT | 1.88 | 2026-11-12 | 4,693,384 | `prismata-text`: shaping, bidi, editing | 0.14.0 followed on 2 December 2026 (minimum Rust 1.96, still within the MSRV); S-05 shaped with it |
 | [`fontique`](https://github.com/linebender/parley) | 0.13.0 | Apache-2.0 OR MIT | 1.88 | 2026-11-12 | 5,501,196 | `prismata-text`: font enumeration and fallback |  |
 | [`accesskit`](https://github.com/AccessKit/accesskit) | 0.25.2 | MIT OR Apache-2.0 | 1.87 | 2026-10-25 | 15,478,217 | `prismata-a11y` |  |
 | [`accesskit_winit`](https://github.com/AccessKit/accesskit) | 0.34.2 | Apache-2.0 | 1.87 | 2026-10-25 | 9,958,601 | `prismata-shell`: desktop adapters |  |

@@ -1,0 +1,18 @@
+[package]
+name = "s05-scene"
+version = "0.0.0"
+description = "S-05: the reference scene, shaping, the exact-coverage reference and the comparison."
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+prismata-scene = { path = "../../../crates/prismata-scene" }
+parley = { workspace = true, default-features = false, features = ["std"] }
+skrifa.workspace = true
+kurbo.workspace = true
+png.workspace = true
+
+[lints]
+workspace = true

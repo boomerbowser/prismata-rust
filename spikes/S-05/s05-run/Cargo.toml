@@ -1,0 +1,26 @@
+[package]
+name = "s05-run"
+version = "0.0.0"
+description = "S-05: draws the scenes through each candidate on each backend and measures."
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+s05-scene = { path = "../s05-scene" }
+prismata-scene = { path = "../../../crates/prismata-scene" }
+wgpu.workspace = true
+vello.workspace = true
+vello_gpu.workspace = true
+vello_cpu = { workspace = true, features = ["multithreading"] }
+skia-safe = { workspace = true, optional = true }
+kurbo.workspace = true
+pollster.workspace = true
+
+[features]
+default = ["skia"]
+skia = ["dep:skia-safe"]
+
+[lints]
+workspace = true
