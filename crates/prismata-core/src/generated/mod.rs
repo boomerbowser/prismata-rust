@@ -4,6 +4,7 @@
 
 pub mod flat;
 pub mod motion;
+pub mod surfaces;
 pub mod tokens;
 
 /// The `@prismata/core` version these files were generated from.

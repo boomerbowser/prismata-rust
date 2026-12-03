@@ -146,3 +146,12 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
   (67f4239) passed the gates on Linux, Windows and macOS; #9 adds
   workflow_dispatch and its run passed Linux, Windows, MSRV and supply (macOS
   jobs stopped at 15m01s with no error from the jobs; re-run requested).
+- 2026-12-03 Found and fixed: the generator emitted every JSON object in
+  sorted key order (serde_json without `preserve_order`), so palettes, the
+  ENTRIES tables and anything walking them were not in core's order; the
+  conformance comparison ignored key order, so 1,131 cases passed anyway.
+  Fixed by `preserve_order` and an order-sensitive comparison (a planted swap
+  in resolve() now fails 77 cases). Surface recipes generated as a static
+  Json tree with typed views. Ruling: recipe values stay core's CSS text
+  until core publishes a structured model (X-14) — cost if wrong: the
+  renderer parses CSS values itself in the meantime.
