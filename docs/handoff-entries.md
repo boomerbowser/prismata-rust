@@ -353,6 +353,20 @@ Every F entry ends with its gates running in CI.
 
 ### F-05 · `prismata-scene`
 
+- **Status (3 December 2026):** `prismata-scene` (`no_std`, no unsafe code) is a scene as an immutable display list:
+  - **Nodes:** groups (transform, rounded clip, opacity), shapes (rounded rectangles and paths, filled and stroked), shaped text runs (with their source text and box), images, external textures and hit regions.
+  - **Surfaces:** a surface carries a recipe by reference (a record, an `also` part or an alternative), its form (*opening* a stratum, or *nested* in one), and the branch in force (fallback, fidelity tier and atmosphere style, chosen in design 02 §2's order; an accessibility fallback lowers the tier to baseline, as `fidelity.js` does). It never carries the recipe's values. Floating point is fenced at construction.
+  - **Resin never contains Resin** is refused when a surface is built: no Resin plane may open inside the stratum another Resin plane opened. The check looks through groups, Haze wells and nested surfaces, stops at an overlay that opens its own stratum, and gives the same verdict under every branch.
+  - **Strata** follow the paint order of the surfaces that sample. Panels that do not come within the renderer's `reach` of each other share a stratum. The three-pyramid budget is left to F-06.
+  - **Hit test:** returns the topmost region, honouring transforms, clips and rounded corners. The flattened items F-06 draws (each with its composed transform, clip chain and opacity) are tested for composition order.
+  - **Debug form:** `Display` writes the scene as text and `Scene::parse` reads it back through the same constructors, so text cannot build a Resin-in-Resin scene either. Numbers are the shortest digits that read back to the same bits. A scene nested deeper than 256 levels prints but does not read back.
+  - **Tests (29):**
+    - Round trips: the reference scene, every record and part by reference, and 1,000 generated scenes (extreme, subnormal and non-finite floats; text with quotes, newlines, bidirectional controls and NUL) all round-trip exactly.
+    - Hostile input: every prefix of a dump, every line removed and 5,000 seeded corruptions return a result without panicking; hostile counts and depths are refused.
+    - Planted bugs: eleven (float digits, the refusal, a nested surface hiding a plane, ground-stratum sampling, overlap, escapes, `noBackdropFilter`, clips, swapped transform composition, a dropped opacity product) each fail the tests.
+  - **Both "done when" lines are met.** The tests ran on a hosted target (E2 in CI). The `no_std` build is checked for an embedded target, but only built (E1). What F-06 adds to the scene (a typed theme over `resolve()`, the shadow and blur reach it passes to `strata`) belongs to F-06.
+  - **Recorded:** X-16 (which records are Resin planes, as data); the stylesheet treats three of the data's eight as planes differently.
+  - **Added to `prismata-core`:** `Branch::conditions` (core nests two branches in `variants.fidelity.full`), `Branch::removes_backdrop` and `Tier::from_name`.
 - **Does:** strata, surface nodes carrying a `SurfaceRecipe` and its resolved
   branch, shapes, text runs, images, external textures, hit regions.
 - **Done when:** a scene round-trips through its debug form, and a Resin node

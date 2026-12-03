@@ -45,13 +45,19 @@ impl Tier {
         }
     }
 
-    fn parse(value: &JsValue) -> Option<Self> {
-        match value.as_str()? {
+    /// Parses core's name for it.
+    #[must_use]
+    pub fn from_name(name: &str) -> Option<Self> {
+        match name {
             "baseline" => Some(Self::Baseline),
             "full" => Some(Self::Full),
             "lite" => Some(Self::Lite),
             _ => None,
         }
+    }
+
+    fn parse(value: &JsValue) -> Option<Self> {
+        Self::from_name(value.as_str()?)
     }
 }
 

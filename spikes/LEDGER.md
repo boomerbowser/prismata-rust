@@ -155,3 +155,8 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
   Json tree with typed views. Ruling: recipe values stay core's CSS text
   until core publishes a structured model (X-14) — cost if wrong: the
   renderer parses CSS values itself in the meantime.
+- 2026-12-03 F-05 first slice: prismata-scene. Rulings:
+  - "Resin never contains Resin" is a rule about strata, not about nesting materials. A surface is drawn either opening a stratum or nested in one, and only a Resin plane opening inside a stratum another Resin plane opened is refused. The verdict is taken from the tree, never from the branch in force. Cost if wrong: a component that should have been refused builds, though it cannot sample twice.
+  - Resin planes are derived from the data (made of Resin, names a blur); three differ from the stylesheet's list (X-16). Cost if wrong: the field shell, status and table refuse a sampling control the web would allow.
+  - Strata are shared by surfaces that sample and do not come within the renderer's `reach` of anything earlier in the stratum. Cost if wrong: an extra pyramid, never a wrong picture.
+  - Text runs carry their source text for the debug form and snapshots. Cost if wrong: memory per run.

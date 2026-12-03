@@ -1,0 +1,19 @@
+[package]
+name = "prismata-scene"
+description = "Prismata's paint model: a display list in strata, with material surfaces as first-class nodes. In development."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+readme = "README.md"
+keywords = ["prismata", "scene", "display-list", "materials"]
+categories = ["gui", "graphics", "no-std"]
+
+[dependencies]
+prismata-core.workspace = true
+
+[lints]
+workspace = true
