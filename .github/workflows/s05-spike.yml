@@ -61,7 +61,7 @@ jobs:
         working-directory: spikes/S-05
         run: |
           cargo build --release -p s05-run
-          cargo build --profile size -p s05-empty -p s05-base -p s05-vello -p s05-gpu -p s05-cpu -p s05-skia
+          cargo build --profile size -p s05-empty -p s05-base -p s05-vello -p s05-gpu -p s05-cpu -p s05-skia -p s05-pair
       - name: Run
         env:
           EGL_PLATFORM: surfaceless
@@ -69,7 +69,7 @@ jobs:
           B=spikes/S-05/target/release/s05-run
           OUT=target/s05/out
           mkdir -p $OUT $OUT-nocompute
-          for c in empty base vello gpu cpu skia; do echo "size	$c	$(stat -c %s spikes/S-05/target/size/s05-$c)" >> $OUT/sizes.tsv; done
+          for c in empty base vello gpu cpu skia pair; do echo "size	$c	$(stat -c %s spikes/S-05/target/size/s05-$c)" >> $OUT/sizes.tsv; done
           dpkg-query -W mesa-vulkan-drivers libegl-mesa0 > $OUT/mesa.txt
           for task in smoke blend calibrate glyphs frame; do
             for c in vello gpu; do
@@ -107,14 +107,14 @@ jobs:
         working-directory: spikes/S-05
         run: |
           cargo build --release -p s05-run
-          cargo build --profile size -p s05-empty -p s05-base -p s05-vello -p s05-gpu -p s05-cpu -p s05-skia
+          cargo build --profile size -p s05-empty -p s05-base -p s05-vello -p s05-gpu -p s05-cpu -p s05-skia -p s05-pair
       - name: Run
         shell: bash
         run: |
           B=spikes/S-05/target/release/s05-run.exe
           OUT=target/s05/out
           mkdir -p $OUT
-          for c in empty base vello gpu cpu skia; do echo "size	$c	$(stat -c %s spikes/S-05/target/size/s05-$c.exe)" >> $OUT/sizes.tsv; done
+          for c in empty base vello gpu cpu skia pair; do echo "size	$c	$(stat -c %s spikes/S-05/target/size/s05-$c.exe)" >> $OUT/sizes.tsv; done
           for task in smoke blend calibrate glyphs frame; do
             for c in vello gpu; do $B $task $c warp $OUT || true; done
             for c in cpu skia; do $B $task $c none $OUT || true; done
