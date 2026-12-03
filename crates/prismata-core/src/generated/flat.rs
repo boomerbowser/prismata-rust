@@ -115,6 +115,11 @@ pub struct Palette {
     pub glow: Color,
     /// Both modes.
     pub modes: Modes,
+    /// The light roles as core writes them, in core's order (for output that
+    /// passes a role through as written).
+    pub light_text: &'static [(&'static str, &'static str)],
+    /// The dark roles as core writes them, in core's order.
+    pub dark_text: &'static [(&'static str, &'static str)],
 }
 
 /// The authored palettes, in core's order.
@@ -204,6 +209,80 @@ pub static PALETTES: &[Palette] = &[
                 content_own_surface: None,
             },
         },
+        light_text: &[
+            ("canvas", "#f9f6fc"),
+            ("chartAxis", "#69478f"),
+            ("chartGrid", "rgba(25, 16, 43, 0.12)"),
+            ("chartHeat1", "#F3EDFB"),
+            ("chartHeat2", "#E0D0F4"),
+            ("chartHeat3", "#CDB3ED"),
+            ("chartHeat4", "#BA95E4"),
+            ("chartHeat5", "#A878DB"),
+            ("chartOnHeat1", "#19102b"),
+            ("chartOnHeat2", "#19102b"),
+            ("chartOnHeat3", "#19102b"),
+            ("chartOnHeat4", "#19102b"),
+            ("chartOnHeat5", "#19102b"),
+            ("chartSeries1", "#AD3D9A"),
+            ("chartSeries2", "#C43B15"),
+            ("chartSeries3", "#867000"),
+            ("chartSeries4", "#00884D"),
+            ("chartSeries5", "#007F95"),
+            ("chartSeries6", "#5761D8"),
+            ("companion", "#CE49B2"),
+            ("decorative", "#8430C6"),
+            ("glow", "#9198FF"),
+            ("muted", "#462b68"),
+            ("onPrimary", "#ffffff"),
+            ("onPrimarySoft", "#30174d"),
+            ("onSecondary", "#FFFFFF"),
+            ("onSecondarySoft", "#610951"),
+            ("outline", "#69478f"),
+            ("primary", "#8430C6"),
+            ("primarySoft", "#e9daf5"),
+            ("secondary", "#C13CA6"),
+            ("secondarySoft", "#FFD6F3"),
+            ("surface", "#ffffff"),
+            ("surfaceAlt", "#f4ecfa"),
+            ("text", "#19102b"),
+        ],
+        dark_text: &[
+            ("canvas", "#130d22"),
+            ("chartAxis", "#c6a0e5"),
+            ("chartGrid", "rgba(248, 243, 252, 0.16)"),
+            ("chartHeat1", "#1F1827"),
+            ("chartHeat2", "#302140"),
+            ("chartHeat3", "#422A5A"),
+            ("chartHeat4", "#543375"),
+            ("chartHeat5", "#683B92"),
+            ("chartOnHeat1", "#f8f3fc"),
+            ("chartOnHeat2", "#f8f3fc"),
+            ("chartOnHeat3", "#f8f3fc"),
+            ("chartOnHeat4", "#f8f3fc"),
+            ("chartOnHeat5", "#f8f3fc"),
+            ("chartSeries1", "#E773D0"),
+            ("chartSeries2", "#FF7452"),
+            ("chartSeries3", "#C2A200"),
+            ("chartSeries4", "#00C471"),
+            ("chartSeries5", "#00B8D6"),
+            ("chartSeries6", "#8B9BFF"),
+            ("companion", "#CE49B2"),
+            ("decorative", "#8e41cb"),
+            ("glow", "#9198FF"),
+            ("muted", "#dfc9f0"),
+            ("onPrimary", "#180f29"),
+            ("onPrimarySoft", "#eee2f7"),
+            ("onSecondary", "#190915"),
+            ("onSecondarySoft", "#ECCDE2"),
+            ("outline", "#c6a0e5"),
+            ("primary", "#cfaee9"),
+            ("primarySoft", "#391b56"),
+            ("secondary", "#C98FB9"),
+            ("secondarySoft", "#402B3A"),
+            ("surface", "#1e162c"),
+            ("surfaceAlt", "#36254e"),
+            ("text", "#f8f3fc"),
+        ],
     },
     Palette {
         key: "cobalt",
@@ -290,6 +369,80 @@ pub static PALETTES: &[Palette] = &[
                 content_own_surface: None,
             },
         },
+        light_text: &[
+            ("canvas", "#f5f7fe"),
+            ("chartAxis", "#44579c"),
+            ("chartGrid", "rgba(13, 21, 48, 0.12)"),
+            ("chartHeat1", "#EAF0FE"),
+            ("chartHeat2", "#C7D8FC"),
+            ("chartHeat3", "#A5C0F8"),
+            ("chartHeat4", "#84A7F3"),
+            ("chartHeat5", "#648EED"),
+            ("chartOnHeat1", "#0d1530"),
+            ("chartOnHeat2", "#0d1530"),
+            ("chartOnHeat3", "#0d1530"),
+            ("chartOnHeat4", "#0d1530"),
+            ("chartOnHeat5", "#0d1530"),
+            ("chartSeries1", "#7C54CD"),
+            ("chartSeries2", "#BC3577"),
+            ("chartSeries3", "#AD5700"),
+            ("chartSeries4", "#707900"),
+            ("chartSeries5", "#00856E"),
+            ("chartSeries6", "#007BAC"),
+            ("companion", "#6D47F2"),
+            ("decorative", "#2758E8"),
+            ("glow", "#48C6F0"),
+            ("muted", "#263974"),
+            ("onPrimary", "#ffffff"),
+            ("onPrimarySoft", "#132458"),
+            ("onSecondary", "#FFFFFF"),
+            ("onSecondarySoft", "#36247B"),
+            ("outline", "#44579c"),
+            ("primary", "#2758E8"),
+            ("primarySoft", "#d8e1fb"),
+            ("secondary", "#6C4DEA"),
+            ("secondarySoft", "#E1E1FF"),
+            ("surface", "#ffffff"),
+            ("surfaceAlt", "#ecf0fd"),
+            ("text", "#0d1530"),
+        ],
+        dark_text: &[
+            ("canvas", "#0b1025"),
+            ("chartAxis", "#9cb2f4"),
+            ("chartGrid", "rgba(242, 245, 254, 0.16)"),
+            ("chartHeat1", "#151C2A"),
+            ("chartHeat2", "#1B2846"),
+            ("chartHeat3", "#213563"),
+            ("chartHeat4", "#274282"),
+            ("chartHeat5", "#2E4FA2"),
+            ("chartOnHeat1", "#f2f5fe"),
+            ("chartOnHeat2", "#f2f5fe"),
+            ("chartOnHeat3", "#f2f5fe"),
+            ("chartOnHeat4", "#f2f5fe"),
+            ("chartOnHeat5", "#f2f5fe"),
+            ("chartSeries1", "#AD8DFF"),
+            ("chartSeries2", "#F86DAA"),
+            ("chartSeries3", "#F78000"),
+            ("chartSeries4", "#A3AF00"),
+            ("chartSeries5", "#00C09F"),
+            ("chartSeries6", "#00B2F6"),
+            ("companion", "#6D47F2"),
+            ("decorative", "#3865ea"),
+            ("glow", "#48C6F0"),
+            ("muted", "#c7d4f9"),
+            ("onPrimary", "#0d142d"),
+            ("onPrimarySoft", "#e1e8fc"),
+            ("onSecondary", "#0E0D1D"),
+            ("onSecondarySoft", "#D4D4F2"),
+            ("outline", "#9cb2f4"),
+            ("primary", "#abbef6"),
+            ("primarySoft", "#182962"),
+            ("secondary", "#9F9ED6"),
+            ("secondarySoft", "#313045"),
+            ("surface", "#151a30"),
+            ("surfaceAlt", "#252d55"),
+            ("text", "#f2f5fe"),
+        ],
     },
     Palette {
         key: "fuchsia",
@@ -376,6 +529,80 @@ pub static PALETTES: &[Palette] = &[
                 content_own_surface: None,
             },
         },
+        light_text: &[
+            ("canvas", "#fcf5fa"),
+            ("chartAxis", "#813e7a"),
+            ("chartGrid", "rgba(33, 13, 37, 0.12)"),
+            ("chartHeat1", "#FAEBF4"),
+            ("chartHeat2", "#F2CBE1"),
+            ("chartHeat3", "#E8ABCF"),
+            ("chartHeat4", "#DC8ABD"),
+            ("chartHeat5", "#CF69AB"),
+            ("chartOnHeat1", "#210d25"),
+            ("chartOnHeat2", "#210d25"),
+            ("chartOnHeat3", "#210d25"),
+            ("chartOnHeat4", "#210d25"),
+            ("chartOnHeat5", "#210d25"),
+            ("chartSeries1", "#C33353"),
+            ("chartSeries2", "#9B6400"),
+            ("chartSeries3", "#4B8300"),
+            ("chartSeries4", "#008380"),
+            ("chartSeries5", "#0071D0"),
+            ("chartSeries6", "#9549BB"),
+            ("companion", "#7C4DFF"),
+            ("decorative", "#C01993"),
+            ("glow", "#FF96DA"),
+            ("muted", "#5b2356"),
+            ("onPrimary", "#ffffff"),
+            ("onPrimarySoft", "#440f3d"),
+            ("onSecondary", "#FFFFFF"),
+            ("onSecondarySoft", "#39227A"),
+            ("outline", "#813e7a"),
+            ("primary", "#C01993"),
+            ("primarySoft", "#f4d6ec"),
+            ("secondary", "#7B55F2"),
+            ("secondarySoft", "#E3E1FF"),
+            ("surface", "#ffffff"),
+            ("surfaceAlt", "#f9eaf5"),
+            ("text", "#210d25"),
+        ],
+        dark_text: &[
+            ("canvas", "#190a1e"),
+            ("chartAxis", "#e295cd"),
+            ("chartGrid", "rgba(251, 241, 249, 0.16)"),
+            ("chartHeat1", "#26161F"),
+            ("chartHeat2", "#3C1D31"),
+            ("chartHeat3", "#542343"),
+            ("chartHeat4", "#6D2856"),
+            ("chartHeat5", "#862D6A"),
+            ("chartOnHeat1", "#fbf1f9"),
+            ("chartOnHeat2", "#fbf1f9"),
+            ("chartOnHeat3", "#fbf1f9"),
+            ("chartOnHeat4", "#fbf1f9"),
+            ("chartOnHeat5", "#fbf1f9"),
+            ("chartSeries1", "#FF6D85"),
+            ("chartSeries2", "#DE9200"),
+            ("chartSeries3", "#76BB32"),
+            ("chartSeries4", "#00BCB9"),
+            ("chartSeries5", "#5AA8FF"),
+            ("chartSeries6", "#CB7EF4"),
+            ("companion", "#7C4DFF"),
+            ("decorative", "#c52b9c"),
+            ("glow", "#FF96DA"),
+            ("muted", "#efc3e3"),
+            ("onPrimary", "#1f0d23"),
+            ("onPrimarySoft", "#f6dff0"),
+            ("onSecondary", "#0F0C1F"),
+            ("onSecondarySoft", "#D5D3F7"),
+            ("outline", "#e295cd"),
+            ("primary", "#e6a5d5"),
+            ("primarySoft", "#4e1344"),
+            ("secondary", "#A29BDF"),
+            ("secondarySoft", "#322F48"),
+            ("surface", "#241427"),
+            ("surfaceAlt", "#422144"),
+            ("text", "#fbf1f9"),
+        ],
     },
     Palette {
         key: "harbor",
@@ -462,6 +689,81 @@ pub static PALETTES: &[Palette] = &[
                 content_own_surface: Some(Color::rgb(0x28, 0x3C, 0x60)),
             },
         },
+        light_text: &[
+            ("canvas", "#faf8fe"),
+            ("chartAxis", "#787a84"),
+            ("chartGrid", "rgba(48, 50, 58, 0.12)"),
+            ("chartHeat1", "#E9F0FE"),
+            ("chartHeat2", "#B3C5E7"),
+            ("chartHeat3", "#7F9AD0"),
+            ("chartHeat4", "#4E70B7"),
+            ("chartHeat5", "#1F459D"),
+            ("chartOnHeat1", "#30323a"),
+            ("chartOnHeat2", "#30323a"),
+            ("chartOnHeat3", "#30323a"),
+            ("chartOnHeat4", "#f9f8ff"),
+            ("chartOnHeat5", "#f9f8ff"),
+            ("chartSeries1", "#7955CF"),
+            ("chartSeries2", "#BB367A"),
+            ("chartSeries3", "#AE5600"),
+            ("chartSeries4", "#727800"),
+            ("chartSeries5", "#00856C"),
+            ("chartSeries6", "#007BAA"),
+            ("companion", "#8970B5"),
+            ("decorative", "#4669B2"),
+            ("glow", "#72C4DF"),
+            ("muted", "#5c5f68"),
+            ("onPrimary", "#f9f8ff"),
+            ("onPrimarySoft", "#2f436e"),
+            ("onSecondary", "#FFFFFF"),
+            ("onSecondarySoft", "#3C3150"),
+            ("outline", "#787a84"),
+            ("primary", "#4b5e8b"),
+            ("primarySoft", "#b8cbff"),
+            ("secondary", "#7D6C9D"),
+            ("secondarySoft", "#E7E1F4"),
+            ("surface", "#ffffff"),
+            ("surfaceAlt", "#e7e7f1"),
+            ("text", "#30323a"),
+        ],
+        dark_text: &[
+            ("canvas", "#0d0e12"),
+            ("chartAxis", "#73757f"),
+            ("chartGrid", "rgba(228, 229, 240, 0.16)"),
+            ("chartHeat1", "#141C2A"),
+            ("chartHeat2", "#1A2845"),
+            ("chartHeat3", "#203563"),
+            ("chartHeat4", "#254282"),
+            ("chartHeat5", "#2A50A2"),
+            ("chartOnHeat1", "#e4e5f0"),
+            ("chartOnHeat2", "#e4e5f0"),
+            ("chartOnHeat3", "#e4e5f0"),
+            ("chartOnHeat4", "#e4e5f0"),
+            ("chartOnHeat5", "#e4e5f0"),
+            ("chartSeries1", "#AA8EFF"),
+            ("chartSeries2", "#F76EAD"),
+            ("chartSeries3", "#F87E08"),
+            ("chartSeries4", "#A5AE00"),
+            ("chartSeries5", "#00C09D"),
+            ("chartSeries6", "#00B2F3"),
+            ("companion", "#8970B5"),
+            ("contentOwnSurface", "#283c60"),
+            ("decorative", "#4669B2"),
+            ("glow", "#72C4DF"),
+            ("muted", "#a9aab5"),
+            ("onPrimary", "#314060"),
+            ("onPrimarySoft", "#dae3ff"),
+            ("onSecondary", "#110D18"),
+            ("onSecondarySoft", "#DAD4E8"),
+            ("outline", "#73757f"),
+            ("primary", "#b8c6ee"),
+            ("primarySoft", "#445274"),
+            ("secondary", "#AA9DC4"),
+            ("secondarySoft", "#35303E"),
+            ("surface", "#111318"),
+            ("surfaceAlt", "#1d1f26"),
+            ("text", "#e4e5f0"),
+        ],
     },
     Palette {
         key: "ion",
@@ -548,6 +850,80 @@ pub static PALETTES: &[Palette] = &[
                 content_own_surface: None,
             },
         },
+        light_text: &[
+            ("canvas", "#f4f9fa"),
+            ("chartAxis", "#34667c"),
+            ("chartGrid", "rgba(8, 26, 37, 0.12)"),
+            ("chartHeat1", "#E2F4F9"),
+            ("chartHeat2", "#B2E1EF"),
+            ("chartHeat3", "#7ECEE5"),
+            ("chartHeat4", "#38BADA"),
+            ("chartHeat5", "#00A3C3"),
+            ("chartOnHeat1", "#081a25"),
+            ("chartOnHeat2", "#081a25"),
+            ("chartOnHeat3", "#081a25"),
+            ("chartOnHeat4", "#081a25"),
+            ("chartOnHeat5", "#081a25"),
+            ("chartSeries1", "#0075C4"),
+            ("chartSeries2", "#8F4CC0"),
+            ("chartSeries3", "#C2335D"),
+            ("chartSeries4", "#9F6200"),
+            ("chartSeries5", "#588000"),
+            ("chartSeries6", "#00837C"),
+            ("companion", "#3D45E5"),
+            ("decorative", "#007E97"),
+            ("glow", "#36DCD1"),
+            ("muted", "#184757"),
+            ("onPrimary", "#ffffff"),
+            ("onPrimarySoft", "#06303e"),
+            ("onSecondary", "#FFFFFF"),
+            ("onSecondarySoft", "#2B355B"),
+            ("outline", "#34667c"),
+            ("primary", "#007E97"),
+            ("primarySoft", "#d1e8ec"),
+            ("secondary", "#4F5E9B"),
+            ("secondarySoft", "#DCE4FC"),
+            ("surface", "#ffffff"),
+            ("surfaceAlt", "#e8f3f6"),
+            ("text", "#081a25"),
+        ],
+        dark_text: &[
+            ("canvas", "#07141e"),
+            ("chartAxis", "#8ac4cf"),
+            ("chartGrid", "rgba(240, 247, 249, 0.16)"),
+            ("chartHeat1", "#091F25"),
+            ("chartHeat2", "#002F3B"),
+            ("chartHeat3", "#003F4D"),
+            ("chartHeat4", "#004F60"),
+            ("chartHeat5", "#006073"),
+            ("chartOnHeat1", "#f0f7f9"),
+            ("chartOnHeat2", "#f0f7f9"),
+            ("chartOnHeat3", "#f0f7f9"),
+            ("chartOnHeat4", "#f0f7f9"),
+            ("chartOnHeat5", "#f0f7f9"),
+            ("chartSeries1", "#4AAAFF"),
+            ("chartSeries2", "#C481FA"),
+            ("chartSeries3", "#FE6C8F"),
+            ("chartSeries4", "#E48E00"),
+            ("chartSeries5", "#83B81E"),
+            ("chartSeries6", "#00BDB3"),
+            ("companion", "#3D45E5"),
+            ("decorative", "#14889f"),
+            ("glow", "#36DCD1"),
+            ("muted", "#bddde4"),
+            ("onPrimary", "#081924"),
+            ("onPrimarySoft", "#dbedf0"),
+            ("onSecondary", "#0C0F19"),
+            ("onSecondarySoft", "#D1D7E9"),
+            ("outline", "#8ac4cf"),
+            ("primary", "#9ccdd6"),
+            ("primarySoft", "#0a3646"),
+            ("secondary", "#99A3C6"),
+            ("secondarySoft", "#2E323F"),
+            ("surface", "#111e27"),
+            ("surfaceAlt", "#1d3445"),
+            ("text", "#f0f7f9"),
+        ],
     },
     Palette {
         key: "prism",
@@ -634,6 +1010,80 @@ pub static PALETTES: &[Palette] = &[
                 content_own_surface: None,
             },
         },
+        light_text: &[
+            ("canvas", "#f9f6fe"),
+            ("chartAxis", "#624a9f"),
+            ("chartGrid", "rgba(23, 17, 48, 0.12)"),
+            ("chartHeat1", "#EFEEFD"),
+            ("chartHeat2", "#D6D3F9"),
+            ("chartHeat3", "#BEB7F4"),
+            ("chartHeat4", "#A79CEE"),
+            ("chartHeat5", "#9280E7"),
+            ("chartOnHeat1", "#171130"),
+            ("chartOnHeat2", "#171130"),
+            ("chartOnHeat3", "#171130"),
+            ("chartOnHeat4", "#171130"),
+            ("chartOnHeat5", "#171130"),
+            ("chartSeries1", "#9D45B2"),
+            ("chartSeries2", "#C43444"),
+            ("chartSeries3", "#956800"),
+            ("chartSeries4", "#298800"),
+            ("chartSeries5", "#008287"),
+            ("chartSeries6", "#286CD8"),
+            ("companion", "#EF48C6"),
+            ("decorative", "#7338EF"),
+            ("glow", "#52BDF3"),
+            ("muted", "#402e76"),
+            ("onPrimary", "#ffffff"),
+            ("onPrimarySoft", "#2b195a"),
+            ("onSecondary", "#FFFFFF"),
+            ("onSecondarySoft", "#62084F"),
+            ("outline", "#624a9f"),
+            ("primary", "#7338EF"),
+            ("primarySoft", "#e6dbfc"),
+            ("secondary", "#D125AB"),
+            ("secondarySoft", "#FFD7F1"),
+            ("surface", "#ffffff"),
+            ("surfaceAlt", "#f2edfe"),
+            ("text", "#171130"),
+        ],
+        dark_text: &[
+            ("canvas", "#120d26"),
+            ("chartAxis", "#bfa3f8"),
+            ("chartGrid", "rgba(247, 243, 254, 0.16)"),
+            ("chartHeat1", "#1B1929"),
+            ("chartHeat2", "#292443"),
+            ("chartHeat3", "#372E60"),
+            ("chartHeat4", "#46387D"),
+            ("chartHeat5", "#56429C"),
+            ("chartOnHeat1", "#f7f3fe"),
+            ("chartOnHeat2", "#f7f3fe"),
+            ("chartOnHeat3", "#f7f3fe"),
+            ("chartOnHeat4", "#f7f3fe"),
+            ("chartOnHeat5", "#f7f3fe"),
+            ("chartSeries1", "#D57BEA"),
+            ("chartSeries2", "#FF7077"),
+            ("chartSeries3", "#D59800"),
+            ("chartSeries4", "#60BE48"),
+            ("chartSeries5", "#00BBC2"),
+            ("chartSeries6", "#6CA4FF"),
+            ("companion", "#EF48C6"),
+            ("decorative", "#7e48f0"),
+            ("glow", "#52BDF3"),
+            ("muted", "#dbcbfb"),
+            ("onPrimary", "#16102e"),
+            ("onPrimarySoft", "#ebe3fd"),
+            ("onSecondary", "#1B0815"),
+            ("onSecondarySoft", "#F0CBE3"),
+            ("outline", "#bfa3f8"),
+            ("primary", "#c8b1f9"),
+            ("primarySoft", "#331e65"),
+            ("secondary", "#D08BB9"),
+            ("secondarySoft", "#43293A"),
+            ("surface", "#1d1730"),
+            ("surfaceAlt", "#332756"),
+            ("text", "#f7f3fe"),
+        ],
     },
 ];
 
@@ -659,6 +1109,15 @@ pub mod component {
         pub const PADDING_INLINE: f64 = 24.0;
         /// `component.action.radius`
         pub const RADIUS: f64 = 999.0;
+        /// `component.action`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 6] = [
+            ("disabledOpacity", 0.55),
+            ("gap", 9.0),
+            ("minTarget", 48.0),
+            ("paddingBlock", 15.0),
+            ("paddingInline", 24.0),
+            ("radius", 999.0),
+        ];
     }
     /// `component.anchor`
     pub mod anchor {
@@ -666,6 +1125,8 @@ pub mod component {
         use super::*;
         /// `component.anchor.underlineOffset`
         pub const UNDERLINE_OFFSET: f64 = 4.0;
+        /// `component.anchor`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 1] = [("underlineOffset", 4.0)];
     }
     /// `component.card`
     pub mod card {
@@ -673,6 +1134,8 @@ pub mod component {
         use super::*;
         /// `component.card.radius`
         pub const RADIUS: f64 = 28.0;
+        /// `component.card`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 1] = [("radius", 28.0)];
     }
     /// `component.chart`
     pub mod chart {
@@ -714,6 +1177,8 @@ pub mod component {
             pub const DARK: f64 = 0.72;
             /// `component.chart.seriesLightness.light`
             pub const LIGHT: f64 = 0.55;
+            /// `component.chart.seriesLightness`, entry by entry, in core's order.
+            pub const ENTRIES: [(&str, f64); 2] = [("dark", 0.72), ("light", 0.55)];
         }
         /// `component.chart.stroke`
         pub const STROKE: f64 = 2.0;
@@ -724,6 +1189,8 @@ pub mod component {
         use super::*;
         /// `component.chip.height`
         pub const HEIGHT: f64 = 32.0;
+        /// `component.chip`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 1] = [("height", 32.0)];
     }
     /// `component.choice`
     pub mod choice {
@@ -733,6 +1200,8 @@ pub mod component {
         pub const BOX_RADIUS: f64 = 9.0;
         /// `component.choice.boxSize`
         pub const BOX_SIZE: f64 = 26.0;
+        /// `component.choice`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 2] = [("boxRadius", 9.0), ("boxSize", 26.0)];
     }
     /// `component.field`
     pub mod field {
@@ -740,6 +1209,8 @@ pub mod component {
         use super::*;
         /// `component.field.wellInset`
         pub const WELL_INSET: f64 = 7.0;
+        /// `component.field`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 1] = [("wellInset", 7.0)];
     }
     /// `component.focus`
     pub mod focus {
@@ -749,6 +1220,8 @@ pub mod component {
         pub const CORE_OFFSET: f64 = 3.0;
         /// `component.focus.coreWidth`
         pub const CORE_WIDTH: f64 = 2.0;
+        /// `component.focus`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 2] = [("coreOffset", 3.0), ("coreWidth", 2.0)];
     }
     /// `component.haze`
     pub mod haze {
@@ -756,6 +1229,8 @@ pub mod component {
         use super::*;
         /// `component.haze.inset`
         pub const INSET: f64 = 8.0;
+        /// `component.haze`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 1] = [("inset", 8.0)];
     }
     /// `component.icon`
     pub mod icon {
@@ -765,6 +1240,8 @@ pub mod component {
         pub const ACTION: f64 = 24.0;
         /// `component.icon.size`
         pub const SIZE: f64 = 20.0;
+        /// `component.icon`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 2] = [("action", 24.0), ("size", 20.0)];
     }
     /// `component.indicator`
     pub mod indicator {
@@ -776,6 +1253,9 @@ pub mod component {
         pub const LINE_WIDTH: f64 = 3.0;
         /// `component.indicator.size`
         pub const SIZE: f64 = 20.0;
+        /// `component.indicator`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 3] =
+            [("fieldSize", 24.0), ("lineWidth", 3.0), ("size", 20.0)];
     }
     /// `component.layout`
     pub mod layout {
@@ -795,6 +1275,16 @@ pub mod component {
         pub const READING_MAX: f64 = 920.0;
         /// `component.layout.sidebarWidth`
         pub const SIDEBAR_WIDTH: f64 = 280.0;
+        /// `component.layout`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 7] = [
+            ("containerMax", 1536.0),
+            ("gutterBase", 26.0),
+            ("gutterCompact", 18.0),
+            ("gutterWide", 44.0),
+            ("minCellWidth", 240.0),
+            ("readingMax", 920.0),
+            ("sidebarWidth", 280.0),
+        ];
     }
     /// `component.overlay`
     pub mod overlay {
@@ -806,6 +1296,12 @@ pub mod component {
         pub const TOOLTIP_MAX_WIDTH: f64 = 352.0;
         /// `component.overlay.tooltipRadius`
         pub const TOOLTIP_RADIUS: f64 = 18.0;
+        /// `component.overlay`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 3] = [
+            ("maxWidth", 480.0),
+            ("tooltipMaxWidth", 352.0),
+            ("tooltipRadius", 18.0),
+        ];
     }
     /// `component.overlayArrow`
     pub mod overlay_arrow {
@@ -815,6 +1311,8 @@ pub mod component {
         pub const RADIUS: f64 = 3.0;
         /// `component.overlayArrow.size`
         pub const SIZE: f64 = 14.0;
+        /// `component.overlayArrow`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 2] = [("radius", 3.0), ("size", 14.0)];
     }
     /// `component.progress`
     pub mod progress {
@@ -822,6 +1320,8 @@ pub mod component {
         use super::*;
         /// `component.progress.ringStroke`
         pub const RING_STROKE: f64 = 8.0;
+        /// `component.progress`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 1] = [("ringStroke", 8.0)];
     }
     /// `component.scrollArea`
     pub mod scroll_area {
@@ -829,6 +1329,8 @@ pub mod component {
         use super::*;
         /// `component.scrollArea.fadeDepth`
         pub const FADE_DEPTH: f64 = 24.0;
+        /// `component.scrollArea`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 1] = [("fadeDepth", 24.0)];
     }
     /// `component.scrollbar`
     pub mod scrollbar {
@@ -840,6 +1342,9 @@ pub mod component {
         pub const THUMB_MIN_LENGTH: f64 = 32.0;
         /// `component.scrollbar.width`
         pub const WIDTH: f64 = 10.0;
+        /// `component.scrollbar`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 3] =
+            [("inset", 2.0), ("thumbMinLength", 32.0), ("width", 10.0)];
     }
     /// `component.slider`
     pub mod slider {
@@ -849,6 +1354,8 @@ pub mod component {
         pub const THUMB_SIZE: f64 = 26.0;
         /// `component.slider.trackHeight`
         pub const TRACK_HEIGHT: f64 = 8.0;
+        /// `component.slider`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 2] = [("thumbSize", 26.0), ("trackHeight", 8.0)];
     }
     /// `component.switch`
     pub mod switch {
@@ -858,6 +1365,8 @@ pub mod component {
         pub const TRACK_HEIGHT: f64 = 28.0;
         /// `component.switch.trackWidth`
         pub const TRACK_WIDTH: f64 = 44.0;
+        /// `component.switch`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 2] = [("trackHeight", 28.0), ("trackWidth", 44.0)];
     }
     /// `component.tree`
     pub mod tree {
@@ -865,6 +1374,8 @@ pub mod component {
         use super::*;
         /// `component.tree.indentStep`
         pub const INDENT_STEP: f64 = 20.0;
+        /// `component.tree`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 1] = [("indentStep", 20.0)];
     }
 }
 /// `default`
@@ -1024,6 +1535,75 @@ pub mod materials {
         /// `materials.stone.role`
         pub const ROLE: &str = "Protected label backing";
     }
+    /// One record of `materials`.
+    #[derive(Debug, Clone, Copy, PartialEq)]
+    pub struct Entry {
+        /// `inspiration`
+        pub inspiration: &'static str,
+        /// `name`
+        pub name: &'static str,
+        /// `primitive`
+        pub primitive: &'static str,
+        /// `role`
+        pub role: &'static str,
+    }
+    /// `materials`, record by record, in core's order.
+    pub const ENTRIES: [(&str, Entry); 6] = [
+        (
+            "frost",
+            Entry {
+                inspiration: "Microsoft Acrylic",
+                name: "Frost",
+                primitive: ".pr-frost",
+                role: "Diffused intermediate surface",
+            },
+        ),
+        (
+            "haze",
+            Entry {
+                inspiration: "Prismata solid content recipe",
+                name: "Haze",
+                primitive: ".pr-haze",
+                role: "Soft content fill",
+            },
+        ),
+        (
+            "mirage",
+            Entry {
+                inspiration: "Modal smoke/scrim pattern",
+                name: "Mirage",
+                primitive: ".pr-mirage and dialog::backdrop",
+                role: "Chromatic diffusion and dark modal separation",
+            },
+        ),
+        (
+            "plastic",
+            Entry {
+                inspiration: "Microsoft Mica",
+                name: "Plastic",
+                primitive: ".pr-plastic",
+                role: "Opaque contextual foundation",
+            },
+        ),
+        (
+            "resin",
+            Entry {
+                inspiration: "Apple Liquid Glass",
+                name: "Resin",
+                primitive: ".pr-resin",
+                role: "Floating optical control surface",
+            },
+        ),
+        (
+            "stone",
+            Entry {
+                inspiration: "Prismata protected-label veil",
+                name: "Stone",
+                primitive: ".pr-stone",
+                role: "Protected label backing",
+            },
+        ),
+    ];
 }
 /// `motion`
 pub mod motion {
@@ -1047,6 +1627,15 @@ pub mod motion {
         pub const FLOATING: f64 = 30.0;
         /// `motion.distance.panel`
         pub const PANEL: f64 = 24.0;
+        /// `motion.distance`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 6] = [
+            ("content", 0.0),
+            ("depth", 50.0),
+            ("exit", 20.0),
+            ("feather", 6.0),
+            ("floating", 30.0),
+            ("panel", 24.0),
+        ];
     }
     /// `motion.easing`
     pub mod easing {
@@ -1114,6 +1703,16 @@ pub mod spacing {
     pub const XL: f64 = 32.0;
     /// `spacing.xs`
     pub const XS: f64 = 8.0;
+    /// `spacing`, entry by entry, in core's order.
+    pub const ENTRIES: [(&str, f64); 7] = [
+        ("2xl", 48.0),
+        ("2xs", 4.0),
+        ("lg", 24.0),
+        ("md", 16.0),
+        ("sm", 12.0),
+        ("xl", 32.0),
+        ("xs", 8.0),
+    ];
 }
 /// `status`
 pub mod status {
@@ -1175,6 +1774,57 @@ pub mod status {
             /// `status.dark.success.symbol`
             pub const SYMBOL: &str = "✓";
         }
+        /// One record of `status.dark`.
+        #[derive(Debug, Clone, Copy, PartialEq)]
+        pub struct Entry {
+            /// `ink`
+            pub ink: &'static str,
+            /// `label`
+            pub label: &'static str,
+            /// `surface`
+            pub surface: &'static str,
+            /// `symbol`
+            pub symbol: &'static str,
+        }
+        /// `status.dark`, record by record, in core's order.
+        pub const ENTRIES: [(&str, Entry); 4] = [
+            (
+                "attention",
+                Entry {
+                    ink: "#FFDA8A",
+                    label: "Review needed",
+                    surface: "#3D2D0E",
+                    symbol: "△",
+                },
+            ),
+            (
+                "danger",
+                Entry {
+                    ink: "#FFB2C0",
+                    label: "Action blocked",
+                    surface: "#481C29",
+                    symbol: "!",
+                },
+            ),
+            (
+                "info",
+                Entry {
+                    ink: "#D2DCEC",
+                    label: "Information",
+                    surface: "#263244",
+                    symbol: "i",
+                },
+            ),
+            (
+                "success",
+                Entry {
+                    ink: "#9BE2B3",
+                    label: "Ready",
+                    surface: "#173525",
+                    symbol: "✓",
+                },
+            ),
+        ];
     }
     /// `status.light`
     pub mod light {
@@ -1232,6 +1882,57 @@ pub mod status {
             /// `status.light.success.symbol`
             pub const SYMBOL: &str = "✓";
         }
+        /// One record of `status.light`.
+        #[derive(Debug, Clone, Copy, PartialEq)]
+        pub struct Entry {
+            /// `ink`
+            pub ink: &'static str,
+            /// `label`
+            pub label: &'static str,
+            /// `surface`
+            pub surface: &'static str,
+            /// `symbol`
+            pub symbol: &'static str,
+        }
+        /// `status.light`, record by record, in core's order.
+        pub const ENTRIES: [(&str, Entry); 4] = [
+            (
+                "attention",
+                Entry {
+                    ink: "#714B00",
+                    label: "Review needed",
+                    surface: "#FFF0CD",
+                    symbol: "△",
+                },
+            ),
+            (
+                "danger",
+                Entry {
+                    ink: "#941D36",
+                    label: "Action blocked",
+                    surface: "#FFE8EC",
+                    symbol: "!",
+                },
+            ),
+            (
+                "info",
+                Entry {
+                    ink: "#334155",
+                    label: "Information",
+                    surface: "#E8EDF4",
+                    symbol: "i",
+                },
+            ),
+            (
+                "success",
+                Entry {
+                    ink: "#175D38",
+                    label: "Ready",
+                    surface: "#E5F4EA",
+                    symbol: "✓",
+                },
+            ),
+        ];
     }
 }
 /// `typography`
@@ -1314,6 +2015,67 @@ pub mod typography {
             /// `typography.scale.title.tracking`
             pub const TRACKING: &str = "-0.04em";
         }
+        /// One record of `typography.scale`.
+        #[derive(Debug, Clone, Copy, PartialEq)]
+        pub struct Entry {
+            /// `leading`
+            pub leading: f64,
+            /// `ratio`
+            pub ratio: f64,
+            /// `tracking`
+            pub tracking: &'static str,
+        }
+        /// `typography.scale`, record by record, in core's order.
+        pub const ENTRIES: [(&str, Entry); 6] = [
+            (
+                "body",
+                Entry {
+                    leading: 1.6,
+                    ratio: 1.0,
+                    tracking: "0",
+                },
+            ),
+            (
+                "caption",
+                Entry {
+                    leading: 1.45,
+                    ratio: 0.8125,
+                    tracking: "0",
+                },
+            ),
+            (
+                "display",
+                Entry {
+                    leading: 1.1,
+                    ratio: 2.0,
+                    tracking: "-0.055em",
+                },
+            ),
+            (
+                "heading",
+                Entry {
+                    leading: 1.3,
+                    ratio: 1.25,
+                    tracking: "-0.03em",
+                },
+            ),
+            (
+                "subheading",
+                Entry {
+                    leading: 1.45,
+                    ratio: 1.0625,
+                    tracking: "-0.01em",
+                },
+            ),
+            (
+                "title",
+                Entry {
+                    leading: 1.2,
+                    ratio: 1.5,
+                    tracking: "-0.04em",
+                },
+            ),
+        ];
     }
 }
 /// `version`
