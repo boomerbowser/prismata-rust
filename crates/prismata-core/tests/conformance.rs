@@ -213,18 +213,12 @@ fn preferences_resolve_duration() {
 }
 
 #[test]
-fn resolver_composites() {
-    check("resolver.composites", |case| {
+fn resolver_resolve() {
+    check("resolver.resolve", |case| {
         let JsValue::Array(args) = decode(&case["input"]) else {
             panic!("arguments")
         };
-        let tokens = prismata_core::resolver::composites(&args[0], &args[1])?;
-        Ok(JsValue::Object(
-            tokens
-                .into_iter()
-                .map(|(k, v)| (k.to_owned(), JsValue::String(v)))
-                .collect(),
-        ))
+        prismata_core::resolver::resolve_js(&args[0], &args[1])
     });
 }
 

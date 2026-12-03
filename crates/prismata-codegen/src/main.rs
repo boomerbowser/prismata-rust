@@ -592,7 +592,7 @@ fn emit_flat(flat: &Value, out: &mut String) -> Result<Vec<String>> {
         }
     }
     out.push_str("}\n\n/// A palette's two modes.\n#[derive(Debug, Clone, Copy, PartialEq)]\npub struct Modes {\n    /// Light mode.\n    pub light: Roles,\n    /// Dark mode.\n    pub dark: Roles,\n}\n\n");
-    out.push_str("/// An authored palette.\n#[derive(Debug, Clone, Copy, PartialEq)]\npub struct Palette {\n    /// The key a preference names it by.\n    pub key: &'static str,\n    /// Its display name.\n    pub name: &'static str,\n    /// Its description.\n    pub description: &'static str,\n    /// The brand colour.\n    pub seed: Color,\n    /// The companion colour.\n    pub companion: Color,\n    /// The light Plastic emits.\n    pub glow: Color,\n    /// Both modes.\n    pub modes: Modes,\n}\n\n");
+    out.push_str("/// An authored palette.\n#[derive(Debug, Clone, Copy, PartialEq)]\npub struct Palette {\n    /// The key a preference names it by.\n    pub key: &'static str,\n    /// Its display name.\n    pub name: &'static str,\n    /// Its description.\n    pub description: &'static str,\n    /// The brand colour.\n    pub seed: Color,\n    /// The companion colour.\n    pub companion: Color,\n    /// The light Plastic emits.\n    pub glow: Color,\n    /// Both modes.\n    pub modes: Modes,\n    /// The light roles as core writes them, in core's order (for output that\n    /// passes a role through as written).\n    pub light_text: &'static [(&'static str, &'static str)],\n    /// The dark roles as core writes them, in core's order.\n    pub dark_text: &'static [(&'static str, &'static str)],\n}\n\n");
     out.push_str(
         "/// The authored palettes, in core's order.\npub static PALETTES: &[Palette] = &[\n",
     );
@@ -645,7 +645,22 @@ fn emit_flat(flat: &Value, out: &mut String) -> Result<Vec<String>> {
             }
             out.push_str("            },\n");
         }
-        out.push_str("        },\n    },\n");
+        out.push_str("        },\n");
+        for mode in ["light", "dark"] {
+            let table = palette
+                .pointer(&format!("/modes/{mode}"))
+                .and_then(Value::as_object)
+                .ok_or_else(|| format!("palette {key} has no {mode} mode"))?;
+            let mut pairs = Vec::new();
+            for (role, value) in table {
+                let text = value
+                    .as_str()
+                    .ok_or_else(|| format!("palette {key} {mode}: {role} is not text"))?;
+                pairs.push(format!("({role:?}, {text:?})"));
+            }
+            let _ = writeln!(out, "        {mode}_text: &[{}],", pairs.join(", "));
+        }
+        out.push_str("    },\n");
     }
     out.push_str("];\n\n");
 
@@ -688,6 +703,7 @@ fn emit_flat_value(
                     skipped,
                 )?;
             }
+            emit_entries(out, map, &at, depth.saturating_add(1))?;
             let _ = writeln!(out, "{pad}}}");
         }
         Value::Number(n) => {
@@ -1119,4 +1135,96 @@ pub struct Recipe {
         );
     }
     Ok(names.len())
+}
+
+/// For an object whose values are all numbers, or all records with the same
+/// fields of the same kinds, an `ENTRIES` table in core's key order, so code
+/// that walks the object (the resolver's spacing, type scale, layout and
+/// status loops) can walk it too. Record strings are kept as core writes them.
+fn emit_entries(out: &mut String, map: &Map<String, Value>, at: &str, depth: usize) -> Result<()> {
+    let pad = indent(depth);
+    if map.is_empty() {
+        return Ok(());
+    }
+    if let Some(numbers) = map
+        .values()
+        .map(Value::as_f64)
+        .collect::<Option<Vec<f64>>>()
+    {
+        let rows: Vec<String> = map
+            .keys()
+            .zip(numbers)
+            .map(|(k, v)| Ok(format!("({k:?}, {})", float(v)?)))
+            .collect::<Result<_>>()?;
+        let _ = writeln!(
+            out,
+            "{pad}/// `{at}`, entry by entry, in core's order.\n{pad}pub const ENTRIES: [(&str, f64); {}] = [{}];",
+            rows.len(),
+            rows.join(", ")
+        );
+        return Ok(());
+    }
+    let records: Option<Vec<&Map<String, Value>>> = map.values().map(Value::as_object).collect();
+    let Some(records) = records else {
+        return Ok(());
+    };
+    let kind = |v: &Value| match v {
+        Value::Number(_) => Some("f64"),
+        Value::String(_) => Some("&'static str"),
+        Value::Bool(_) => Some("bool"),
+        _ => None,
+    };
+    let Some(first) = records.first() else {
+        return Ok(());
+    };
+    let shape: Option<Vec<(String, &'static str)>> = first
+        .iter()
+        .map(|(k, v)| kind(v).map(|t| (k.clone(), t)))
+        .collect();
+    let Some(shape) = shape else { return Ok(()) };
+    let same = records.iter().all(|r| {
+        r.len() == shape.len()
+            && shape
+                .iter()
+                .all(|(k, t)| r.get(k).and_then(kind) == Some(*t))
+    });
+    if !same {
+        return Ok(());
+    }
+    let _ = writeln!(
+        out,
+        "{pad}/// One record of `{at}`.\n{pad}#[derive(Debug, Clone, Copy, PartialEq)]\n{pad}pub struct Entry {{"
+    );
+    for (k, t) in &shape {
+        let _ = writeln!(
+            out,
+            "{pad}    /// `{k}`\n{pad}    pub {}: {t},",
+            field_ident(k)
+        );
+    }
+    let _ = writeln!(out, "{pad}}}");
+    let mut rows = Vec::new();
+    for (key, record) in map.keys().zip(&records) {
+        let mut fields = Vec::new();
+        for (k, t) in &shape {
+            let v = record.get(k).ok_or_else(|| format!("{at}.{key}: no {k}"))?;
+            let expr = match *t {
+                "f64" => float(
+                    v.as_f64()
+                        .ok_or_else(|| format!("{at}.{key}.{k}: not a number"))?,
+                )?,
+                "bool" => v.as_bool().map_or_else(String::new, |b| b.to_string()),
+                _ => format!("{:?}", v.as_str().unwrap_or_default()),
+            };
+            fields.push(format!("{}: {expr}", field_ident(k)));
+        }
+        rows.push(format!("({key:?}, Entry {{ {} }})", fields.join(", ")));
+    }
+    let _ = writeln!(
+        out,
+        "{pad}/// `{at}`, record by record, in core's order.\n{pad}pub const ENTRIES: [(&str, Entry); {}] = [{}];",
+        rows.len(),
+        rows.join(", ")
+    );
+    Ok(())
 }
