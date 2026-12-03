@@ -131,7 +131,9 @@ verdict per question, using the labels **stated**, **reported** and
   WARP); findings in
   [`spikes/S-05-content-renderer.md`](spikes/S-05-content-renderer.md).
   Leading choice: `vello_gpu` plus `vello_cpu`. `vello` fails the OpenGL ES 3.0
-  class, and Skia fails tvOS. **Open:** Q-S05-1 (no candidate passes the glyph
+  class and crashes on WARP; Skia fails tvOS. `vello_gpu` on WARP takes 2.3 s a
+  frame, so a Windows machine without a usable GPU needs the software path
+  (F-06). **Open:** Q-S05-1 (no candidate passes the glyph
   rule's tests (a) and (b), because of a fixed 0.25 px flattening tolerance);
   the Pixel's Vulkan and OpenGL ES runs; the low-end phone's frame time (S-04).
 - **Evidence (plan §12, ruled 2 December 2026):** Measured at E4 (Metal, the Pixel's Vulkan and OpenGL ES) and E2 (WARP, lavapipe, the software path).
