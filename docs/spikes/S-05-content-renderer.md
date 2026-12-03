@@ -23,9 +23,9 @@ rasterisation differs.
 
 | Criterion | `vello` 0.12.0 (compute) | `vello_gpu` 0.4.0 | `vello_cpu` 0.4.0 (software path) | `skia-safe` 0.158.0 (raster) |
 |---|---|---|---|---|
-| 1. Every backend, including OpenGL ES 3 television class | **Fails.** It needs compute shaders: on a real OpenGL ES 3.0 context it refuses to start (**stated**) | **Runs** on Metal, Vulkan (lavapipe), desktop OpenGL and **OpenGL ES 3.0** (llvmpipe), on arm64 and x86_64 (**stated**). WARP in §2.1 | Runs anywhere Rust does; needs no GPU (**stated**) | Fails to build for tvOS: there is no prebuilt binary and the source build needs `ninja` (**stated**). Its GPU backends would need `unsafe` wgpu interop, so it was measured raster only |
+| 1. Every backend, including OpenGL ES 3 television class | **Fails.** It needs compute shaders: on a real OpenGL ES 3.0 context it refuses to start. It also crashes (segmentation fault) on WARP in every task (**stated**) | **Runs** on Metal, Vulkan (lavapipe), desktop OpenGL and **OpenGL ES 3.0** (llvmpipe) on arm64 and x86_64, and on WARP (**stated**). WARP is very slow (§2.1) | Runs anywhere Rust does; needs no GPU (**stated**) | Fails to build for tvOS: there is no prebuilt binary and the source build needs `ninja` (**stated**). Its GPU backends would need `unsafe` wgpu interop, so it was measured raster only |
 | 2. Glyphs at five scales in three scripts, under the ledger's rule | **Fails (a) and (b)**, passes (c) and (d): no blur, no thinning (**stated**) | Same as `vello_cpu`, to two decimals, on every backend (**stated**) | **Fails (a) and (b)**, passes (c) and (d). Against a reference flattened at 0.25 px it passes all four (**stated**); the cause is in §3 | **Fails (a), (b) and (c)** with default text settings: 11–23% less ink. With text contrast 0 and gamma 1 it passes (c) and still fails (a) and (b) (**stated**) |
-| 3. Frame time, reference scene, 1920×1200 | M2: 3.49 ms median (**stated**) | M2: 5.06 ms (**stated**) | M2: 6.37 ms, including upload (**stated**) | M2: 9.51 ms, including upload (**stated**) |
+| 3. Frame time, reference scene, 1920×1200 | M2: 3.49 ms median (**stated**) | M2: 5.06 ms; WARP: 2,345 ms (**stated**) | M2: 6.37 ms, including upload (**stated**) | M2: 9.51 ms, including upload (**stated**) |
 | | Low-end phone: **unknown** | Low-end phone: **unknown** | Low-end phone: **unknown** | Low-end phone: **unknown** |
 | 4. Size added to a stripped release build (macOS) | +2.06 MB over wgpu (**stated**) | +1.85 MB over wgpu (**stated**) | +1.27 MB, no wgpu (**stated**) | +1.68 MB raster only, no wgpu (**stated**) |
 | | | | **The pair:** +2.29 MB over wgpu (**stated**) | |
@@ -116,8 +116,14 @@ S05_SKIA_TEXT=neutral $B glyphs skia none ../../target/s05/skia-neutral
 # Reference flattened at 0.25 px
 S05_REF_TOL=0.25 $B glyphs cpu none ../../target/s05/tol
 
+# Largest differences between two images, and how many pixels differ
+$B worst a.png b.png
+
 # E1: cargo check on the 11 targets
 ./targets.sh
+
+# Licences, bans and sources (cargo-deny reads deny.toml from the workspace)
+cp ../../deny.toml . && cargo deny check licenses bans sources; rm deny.toml
 
 # From the repository root: the Linux container
 docker run --rm -v "$PWD:/work" -v s05-cargo:/cargo -w /work \
@@ -164,10 +170,19 @@ reports "OpenGL ES 3.0". wgpu reports compute shaders only for ES 3.1,
 GL 4.3 or `GL_ARB_compute_shader` (`gles/adapter.rs`), so the adapter
 correctly has none. `container/nocompute.sh` is the run that counts.
 
-This is llvmpipe in ES 3.0 mode, not television hardware. Shader dialect and
-format limits match ES 3.0. Driver bugs on real television GPUs remain
-**unknown** until a device runs it (the Pixel can be forced to ES; the
-television class goes to beta testers).
+On OpenGL ES 3.0, `vello_gpu` drew the whole smoke scene: clip layers, the
+0.9-opacity group, gradients, paths, text, and images bound as wgpu textures.
+Compared with Metal (`s05-run worst`), every pixel agrees within 2 levels
+except inside the nearest-filtered test image. There, 657 pixels differ by
+more than 8 levels, because the backends pick different sample phases. The
+lavapipe image gives exactly the same counts. The runner also turns any wgpu
+validation error into a FAILED row (**stated**).
+
+This is llvmpipe with its version capped at ES 3.0, not television hardware.
+The context and the shader dialect are ES 3.0. llvmpipe's other limits and
+extensions are its own, and driver bugs on real television GPUs remain
+**unknown** until a device runs it. The Pixel can be forced to ES; the
+television class goes to beta testers.
 
 ### 2.1 x86_64 (CI)
 
@@ -205,8 +220,31 @@ a software GPU. That is the case for 02 §9's software path: on a machine with
 no usable GPU, the software path is `vello_cpu` writing pixels directly, not a
 GPU renderer on an emulated GPU.
 
-**Windows runner, WARP.** _Pending: the job was still running when this was
-written; see the PR._
+**Windows runner, WARP ("Microsoft Basic Render Driver", 10.0.26100) (stated).**
+- **`vello` crashes.** It ends with a segmentation fault in every task, before
+  writing a row. The library is safe Rust, so the fault is in native code:
+  WARP, or the D3D12 shader compiler. This was not investigated, since
+  `vello` is already out.
+- **`vello_gpu` runs.** Its glyphs, calibration and blend equal its Metal
+  rows. In the smoke scene only the nearest-filtered image differs from Metal,
+  by up to 35 levels. But a frame takes **2,345 ms median** (p90 2,417), with
+  2,339 ms of that rendering. llvmpipe on a similar runner takes 25 ms. The
+  cause was not investigated.
+- **CPU paths on the same runner:**
+
+| Candidate | Median (p90) |
+|---|---|
+| `vello_cpu` | 10.88 ms (11.19) |
+| `vello_cpu`, 3 threads | 14.78 ms (15.21) |
+| Skia raster | 20.97 ms (22.47) |
+
+So on Windows without a usable GPU (WARP: virtual machines, remote desktop,
+broken drivers), the content must take the software path. That is F-06's rule
+to write, and S-01's to check on real Windows hardware.
+
+**Skia on Windows draws text differently again.** In CJK, ink is 0.93–0.96 and
+partly covered pixels are 0.79–0.88 of the reference's: fewer soft pixels,
+unlike on macOS and Linux. This was not investigated.
 
 ## 3. Glyphs (criterion 2)
 
@@ -272,11 +310,20 @@ reference. This happens both on macOS (Core Text) and in the container
 The rest of Skia's difference was not investigated, because Skia is out on
 other grounds.
 
-Figures (reference, `vello`, Skia with default text; 6× zoom):
+**Figures.** At 6× zoom, each figure shows the reference, then `vello_cpu`
+(the same as `vello_gpu`), then Skia with neutral text settings:
 
-- Latin at 125%: ![Latin at 125%](figures/S-05-latin-125.png)
-- Arabic at 125%: ![Arabic at 125%](figures/S-05-arabic-125.png)
-- CJK at 100%: ![CJK at 100%](figures/S-05-cjk-100.png)
+- Latin at 125%: ![Latin at 125%, 6×](figures/S-05-latin-125.png)
+- Arabic at 125%: ![Arabic at 125%, 6×](figures/S-05-arabic-125.png)
+- CJK at 100%: ![CJK at 100%, 6×](figures/S-05-cjk-100.png)
+
+At 1×, which is the size Q-S05-1 asks about, each figure shows the reference
+on the left and `vello_cpu` on the right. View them at 100% on a 1× display;
+a browser's own scaling resamples them:
+
+- Latin at 125%: ![Latin at 125%, 1×](figures/S-05-latin-125-1x.png)
+- Arabic at 125%: ![Arabic at 125%, 1×](figures/S-05-arabic-125-1x.png)
+- CJK at 100%: ![CJK at 100%, 1×](figures/S-05-cjk-100-1x.png)
 
 ## 4. Frame time (criterion 3)
 
@@ -304,8 +351,9 @@ The container rows are software GPUs running on the CPU. They rank the
 candidates under emulation and say nothing about a real GPU.
 
 **What this shows (stated).**
-- On integrated graphics (M2 Pro), every candidate is well inside a 60 Hz
-  interval.
+- On the M2 Pro's integrated graphics, every candidate is well inside a
+  60 Hz interval. A weaker x86 integrated GPU was not measured (**unknown**,
+  S-01).
 - `vello` is fastest on the GPU, because its encode is almost free.
 - `vello_gpu` and `vello_cpu` spend about 3.2 ms encoding on the CPU: building
   sparse strips is CPU work. Their GPU or raster work is small.
@@ -319,9 +367,9 @@ candidates under emulation and say nothing about a real GPU.
 - S-04's device run should measure `vello_gpu` and `vello_cpu` on the Pixel.
 
 **Cold start (stated).**
-- On first use, `vello` compiles its compute pipelines. That took 1381 ms the
-  first time ever on the Mac, about 40 ms with the driver's cache, and 3.3 s on
-  llvmpipe.
+- On first use, `vello` compiles its compute pipelines. On the Mac that took
+  1381 ms the first time ever (seen once; the row was not kept) and about
+  40 ms with the driver's cache. On llvmpipe it took 3.3 s.
 - `vello_gpu`'s first frame on llvmpipe took 0.53–0.75 s.
 
 ## 5. Binary size (criterion 4)
@@ -331,22 +379,22 @@ draws a circle and one glyph run. `base` is wgpu clearing a texture. The GPU
 candidates are measured over `base`, and the CPU candidates over an empty
 program.
 
-| Probe | macOS arm64 | iOS arm64 | Linux arm64 (container) | Linux x86_64 (CI) |
-|---|---|---|---|---|
-| empty | 340,288 | 320,608 | 332,608 | 324,336 |
-| base (wgpu) | 3,979,296 | 3,931,768 | 4,854,824 | 5,289,192 |
-| `vello` | 6,039,088 (+2,059,792) | 5,959,088 (+2,027,320) | 7,017,528 (+2,162,704) | 7,605,536 (+2,316,344) |
-| `vello_gpu` | 5,827,664 (+1,848,368) | 5,865,968 (+1,934,200) | 6,886,440 (+2,031,616) | 7,675,008 (+2,385,816) |
-| `vello_cpu` | 1,611,744 (+1,271,456) | 1,582,280 (+1,261,672) | 1,643,344 (+1,310,736) | 2,213,520 (+1,889,184) |
-| **`vello_gpu` + `vello_cpu`** | **6,264,368 (+2,285,072)** | **6,182,752 (+2,250,984)** | **7,214,120 (+2,359,296)** | **8,310,992 (+3,021,800)** |
-| Skia raster | 2,018,832 (+1,678,544) | 2,019,336 (+1,698,728) | 2,959,792 (+2,627,184) | 2,671,024 (+2,346,688) |
+| Probe | macOS arm64 | iOS arm64 | Linux arm64 (container) | Linux x86_64 (CI) | Windows x86_64 (CI) |
+|---|---|---|---|---|---|
+| empty | 340,288 | 320,608 | 332,608 | 324,336 | 141,824 |
+| base (wgpu) | 3,979,296 | 3,931,768 | 4,854,824 | 5,289,192 | 6,491,648 |
+| `vello` | 6,039,088 (+2,059,792) | 5,959,088 (+2,027,320) | 7,017,528 (+2,162,704) | 7,605,536 (+2,316,344) | 8,711,168 (+2,219,520) |
+| `vello_gpu` | 5,827,664 (+1,848,368) | 5,865,968 (+1,934,200) | 6,886,440 (+2,031,616) | 7,675,008 (+2,385,816) | 8,800,768 (+2,309,120) |
+| `vello_cpu` | 1,611,744 (+1,271,456) | 1,582,280 (+1,261,672) | 1,643,344 (+1,310,736) | 2,213,520 (+1,889,184) | 1,916,416 (+1,774,592) |
+| **`vello_gpu` + `vello_cpu`** | **6,264,368 (+2,285,072)** | **6,182,752 (+2,250,984)** | **7,214,120 (+2,359,296)** | **8,310,992 (+3,021,800)** | **9,409,024 (+2,917,376)** |
+| Skia raster | 2,018,832 (+1,678,544) | 2,019,336 (+1,698,728) | 2,959,792 (+2,627,184) | 2,671,024 (+2,346,688) | 3,260,416 (+3,118,592) |
 
 Sizes are in bytes.
 
 On Apple and Linux arm64, the pair costs 0.3–0.45 MB more than `vello_gpu`
-alone, because `vello_common` is shared. On x86_64 it costs 0.64 MB more. That
+alone, because `vello_common` is shared. On x86_64 it costs 0.6 MB more. That
 is probably `vello_cpu`'s SIMD paths for more than one instruction set, but it
-was not examined (**unknown**). Windows sizes are with WARP in §2.1. wgpu costs more than any renderer, about 3.6 MB on
+was not examined (**unknown**). wgpu costs more than any renderer, about 3.6 MB on
 Apple and 4.5 MB on Linux, but the compositor needs it anyway. Skia's figure
 covers its raster backend only. Uploading its output would add wgpu.
 
@@ -402,8 +450,8 @@ covers its raster backend only. Uploading its output would add wgpu.
   - Television hardware goes to beta testers.
 - **No GPU backend for Skia.** Its GPU backends need `unsafe` handle interop
   with wgpu, which the library forbids.
-- **Only one fifth candidate considered.** tiny-skia and femtovg were not
-  measured. Neither is named by 01 §7.
+- **No fifth candidate measured.** tiny-skia and femtovg were not measured.
+  Neither is named by 01 §7.
 - **Hinting was not tested.** Every candidate and the reference were unhinted.
   Design 08 says glyphs are "hinted or not as the system does for its own
   text". macOS does not hint; Windows usually does (**reported**). A hinted comparison would need a
@@ -423,8 +471,10 @@ was looked at, no candidate passes tests (a) and (b). The Vello family passes
 0.25 px flattening tolerance, and against a 0.25 px reference it passes all
 four. The options:
 
-1. **Accept the published release.** The rule stays as written, and the
-   finding records the tolerance as the known difference.
+1. **Accept the published release.** Rule that tests (c) and (d) meet
+   criterion 2 for this choice, with (a) and (b) recorded as a known
+   deviation (the 0.25 px tolerance). The ledger's rule stays as written; the
+   ruling closes the glyph half of the done-when.
 2. **Ask upstream for a tolerance setting** in `vello_common`, then re-measure.
    Q-5 allows a fork only while the change is under upstream review.
 3. **Both:** go ahead with 1 now and pursue 2 alongside.
