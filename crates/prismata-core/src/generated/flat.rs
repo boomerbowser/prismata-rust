@@ -17,30 +17,38 @@ use crate::types::{Color, ColorA};
 pub struct Roles {
     /// `canvas`
     pub canvas: Color,
-    /// `chartAxis`
-    pub chart_axis: Color,
-    /// `chartGrid`
-    pub chart_grid: ColorA,
-    /// `chartHeat1`
-    pub chart_heat1: Color,
-    /// `chartHeat2`
-    pub chart_heat2: Color,
-    /// `chartHeat3`
-    pub chart_heat3: Color,
-    /// `chartHeat4`
-    pub chart_heat4: Color,
-    /// `chartHeat5`
-    pub chart_heat5: Color,
-    /// `chartOnHeat1`
-    pub chart_on_heat1: Color,
-    /// `chartOnHeat2`
-    pub chart_on_heat2: Color,
-    /// `chartOnHeat3`
-    pub chart_on_heat3: Color,
-    /// `chartOnHeat4`
-    pub chart_on_heat4: Color,
-    /// `chartOnHeat5`
-    pub chart_on_heat5: Color,
+    /// `surface`
+    pub surface: Color,
+    /// `surfaceAlt`
+    pub surface_alt: Color,
+    /// `text`
+    pub text: Color,
+    /// `muted`
+    pub muted: Color,
+    /// `primary`
+    pub primary: Color,
+    /// `onPrimary`
+    pub on_primary: Color,
+    /// `primarySoft`
+    pub primary_soft: Color,
+    /// `onPrimarySoft`
+    pub on_primary_soft: Color,
+    /// `secondary`
+    pub secondary: Color,
+    /// `onSecondary`
+    pub on_secondary: Color,
+    /// `secondarySoft`
+    pub secondary_soft: Color,
+    /// `onSecondarySoft`
+    pub on_secondary_soft: Color,
+    /// `outline`
+    pub outline: Color,
+    /// `decorative`
+    pub decorative: Color,
+    /// `companion`
+    pub companion: Color,
+    /// `glow`
+    pub glow: Color,
     /// `chartSeries1`
     pub chart_series1: Color,
     /// `chartSeries2`
@@ -53,38 +61,30 @@ pub struct Roles {
     pub chart_series5: Color,
     /// `chartSeries6`
     pub chart_series6: Color,
-    /// `companion`
-    pub companion: Color,
-    /// `decorative`
-    pub decorative: Color,
-    /// `glow`
-    pub glow: Color,
-    /// `muted`
-    pub muted: Color,
-    /// `onPrimary`
-    pub on_primary: Color,
-    /// `onPrimarySoft`
-    pub on_primary_soft: Color,
-    /// `onSecondary`
-    pub on_secondary: Color,
-    /// `onSecondarySoft`
-    pub on_secondary_soft: Color,
-    /// `outline`
-    pub outline: Color,
-    /// `primary`
-    pub primary: Color,
-    /// `primarySoft`
-    pub primary_soft: Color,
-    /// `secondary`
-    pub secondary: Color,
-    /// `secondarySoft`
-    pub secondary_soft: Color,
-    /// `surface`
-    pub surface: Color,
-    /// `surfaceAlt`
-    pub surface_alt: Color,
-    /// `text`
-    pub text: Color,
+    /// `chartHeat1`
+    pub chart_heat1: Color,
+    /// `chartOnHeat1`
+    pub chart_on_heat1: Color,
+    /// `chartHeat2`
+    pub chart_heat2: Color,
+    /// `chartOnHeat2`
+    pub chart_on_heat2: Color,
+    /// `chartHeat3`
+    pub chart_heat3: Color,
+    /// `chartOnHeat3`
+    pub chart_on_heat3: Color,
+    /// `chartHeat4`
+    pub chart_heat4: Color,
+    /// `chartOnHeat4`
+    pub chart_on_heat4: Color,
+    /// `chartHeat5`
+    pub chart_heat5: Color,
+    /// `chartOnHeat5`
+    pub chart_on_heat5: Color,
+    /// `chartAxis`
+    pub chart_axis: Color,
+    /// `chartGrid`
+    pub chart_grid: ColorA,
     /// `contentOwnSurface`, which only some palettes carry
     pub content_own_surface: Option<Color>,
 }
@@ -125,323 +125,163 @@ pub struct Palette {
 /// The authored palettes, in core's order.
 pub static PALETTES: &[Palette] = &[
     Palette {
-        key: "amethyst",
-        name: "Amethyst",
-        description: "Rich purple with a warm luminous edge.",
-        seed: Color::rgb(0x84, 0x30, 0xC6),
-        companion: Color::rgb(0xCE, 0x49, 0xB2),
-        glow: Color::rgb(0x91, 0x98, 0xFF),
+        key: "prism",
+        name: "Prism",
+        description: "Electric violet, orchid light. The shared signature.",
+        seed: Color::rgb(0x73, 0x38, 0xEF),
+        companion: Color::rgb(0xEF, 0x48, 0xC6),
+        glow: Color::rgb(0x52, 0xBD, 0xF3),
         modes: Modes {
             light: Roles {
-                canvas: Color::rgb(0xF9, 0xF6, 0xFC),
-                chart_axis: Color::rgb(0x69, 0x47, 0x8F),
-                chart_grid: ColorA::rgba(0x19, 0x10, 0x2B, 0.12),
-                chart_heat1: Color::rgb(0xF3, 0xED, 0xFB),
-                chart_heat2: Color::rgb(0xE0, 0xD0, 0xF4),
-                chart_heat3: Color::rgb(0xCD, 0xB3, 0xED),
-                chart_heat4: Color::rgb(0xBA, 0x95, 0xE4),
-                chart_heat5: Color::rgb(0xA8, 0x78, 0xDB),
-                chart_on_heat1: Color::rgb(0x19, 0x10, 0x2B),
-                chart_on_heat2: Color::rgb(0x19, 0x10, 0x2B),
-                chart_on_heat3: Color::rgb(0x19, 0x10, 0x2B),
-                chart_on_heat4: Color::rgb(0x19, 0x10, 0x2B),
-                chart_on_heat5: Color::rgb(0x19, 0x10, 0x2B),
-                chart_series1: Color::rgb(0xAD, 0x3D, 0x9A),
-                chart_series2: Color::rgb(0xC4, 0x3B, 0x15),
-                chart_series3: Color::rgb(0x86, 0x70, 0x00),
-                chart_series4: Color::rgb(0x00, 0x88, 0x4D),
-                chart_series5: Color::rgb(0x00, 0x7F, 0x95),
-                chart_series6: Color::rgb(0x57, 0x61, 0xD8),
-                companion: Color::rgb(0xCE, 0x49, 0xB2),
-                decorative: Color::rgb(0x84, 0x30, 0xC6),
-                glow: Color::rgb(0x91, 0x98, 0xFF),
-                muted: Color::rgb(0x46, 0x2B, 0x68),
-                on_primary: Color::rgb(0xFF, 0xFF, 0xFF),
-                on_primary_soft: Color::rgb(0x30, 0x17, 0x4D),
-                on_secondary: Color::rgb(0xFF, 0xFF, 0xFF),
-                on_secondary_soft: Color::rgb(0x61, 0x09, 0x51),
-                outline: Color::rgb(0x69, 0x47, 0x8F),
-                primary: Color::rgb(0x84, 0x30, 0xC6),
-                primary_soft: Color::rgb(0xE9, 0xDA, 0xF5),
-                secondary: Color::rgb(0xC1, 0x3C, 0xA6),
-                secondary_soft: Color::rgb(0xFF, 0xD6, 0xF3),
+                canvas: Color::rgb(0xF9, 0xF6, 0xFE),
                 surface: Color::rgb(0xFF, 0xFF, 0xFF),
-                surface_alt: Color::rgb(0xF4, 0xEC, 0xFA),
-                text: Color::rgb(0x19, 0x10, 0x2B),
+                surface_alt: Color::rgb(0xF2, 0xED, 0xFE),
+                text: Color::rgb(0x17, 0x11, 0x30),
+                muted: Color::rgb(0x40, 0x2E, 0x76),
+                primary: Color::rgb(0x73, 0x38, 0xEF),
+                on_primary: Color::rgb(0xFF, 0xFF, 0xFF),
+                primary_soft: Color::rgb(0xE6, 0xDB, 0xFC),
+                on_primary_soft: Color::rgb(0x2B, 0x19, 0x5A),
+                secondary: Color::rgb(0xD1, 0x25, 0xAB),
+                on_secondary: Color::rgb(0xFF, 0xFF, 0xFF),
+                secondary_soft: Color::rgb(0xFF, 0xD7, 0xF1),
+                on_secondary_soft: Color::rgb(0x62, 0x08, 0x4F),
+                outline: Color::rgb(0x62, 0x4A, 0x9F),
+                decorative: Color::rgb(0x73, 0x38, 0xEF),
+                companion: Color::rgb(0xEF, 0x48, 0xC6),
+                glow: Color::rgb(0x52, 0xBD, 0xF3),
+                chart_series1: Color::rgb(0x9D, 0x45, 0xB2),
+                chart_series2: Color::rgb(0xC4, 0x34, 0x44),
+                chart_series3: Color::rgb(0x95, 0x68, 0x00),
+                chart_series4: Color::rgb(0x29, 0x88, 0x00),
+                chart_series5: Color::rgb(0x00, 0x82, 0x87),
+                chart_series6: Color::rgb(0x28, 0x6C, 0xD8),
+                chart_heat1: Color::rgb(0xEF, 0xEE, 0xFD),
+                chart_on_heat1: Color::rgb(0x17, 0x11, 0x30),
+                chart_heat2: Color::rgb(0xD6, 0xD3, 0xF9),
+                chart_on_heat2: Color::rgb(0x17, 0x11, 0x30),
+                chart_heat3: Color::rgb(0xBE, 0xB7, 0xF4),
+                chart_on_heat3: Color::rgb(0x17, 0x11, 0x30),
+                chart_heat4: Color::rgb(0xA7, 0x9C, 0xEE),
+                chart_on_heat4: Color::rgb(0x17, 0x11, 0x30),
+                chart_heat5: Color::rgb(0x92, 0x80, 0xE7),
+                chart_on_heat5: Color::rgb(0x17, 0x11, 0x30),
+                chart_axis: Color::rgb(0x62, 0x4A, 0x9F),
+                chart_grid: ColorA::rgba(0x17, 0x11, 0x30, 0.12),
                 content_own_surface: None,
             },
             dark: Roles {
-                canvas: Color::rgb(0x13, 0x0D, 0x22),
-                chart_axis: Color::rgb(0xC6, 0xA0, 0xE5),
-                chart_grid: ColorA::rgba(0xF8, 0xF3, 0xFC, 0.16),
-                chart_heat1: Color::rgb(0x1F, 0x18, 0x27),
-                chart_heat2: Color::rgb(0x30, 0x21, 0x40),
-                chart_heat3: Color::rgb(0x42, 0x2A, 0x5A),
-                chart_heat4: Color::rgb(0x54, 0x33, 0x75),
-                chart_heat5: Color::rgb(0x68, 0x3B, 0x92),
-                chart_on_heat1: Color::rgb(0xF8, 0xF3, 0xFC),
-                chart_on_heat2: Color::rgb(0xF8, 0xF3, 0xFC),
-                chart_on_heat3: Color::rgb(0xF8, 0xF3, 0xFC),
-                chart_on_heat4: Color::rgb(0xF8, 0xF3, 0xFC),
-                chart_on_heat5: Color::rgb(0xF8, 0xF3, 0xFC),
-                chart_series1: Color::rgb(0xE7, 0x73, 0xD0),
-                chart_series2: Color::rgb(0xFF, 0x74, 0x52),
-                chart_series3: Color::rgb(0xC2, 0xA2, 0x00),
-                chart_series4: Color::rgb(0x00, 0xC4, 0x71),
-                chart_series5: Color::rgb(0x00, 0xB8, 0xD6),
-                chart_series6: Color::rgb(0x8B, 0x9B, 0xFF),
-                companion: Color::rgb(0xCE, 0x49, 0xB2),
-                decorative: Color::rgb(0x8E, 0x41, 0xCB),
-                glow: Color::rgb(0x91, 0x98, 0xFF),
-                muted: Color::rgb(0xDF, 0xC9, 0xF0),
-                on_primary: Color::rgb(0x18, 0x0F, 0x29),
-                on_primary_soft: Color::rgb(0xEE, 0xE2, 0xF7),
-                on_secondary: Color::rgb(0x19, 0x09, 0x15),
-                on_secondary_soft: Color::rgb(0xEC, 0xCD, 0xE2),
-                outline: Color::rgb(0xC6, 0xA0, 0xE5),
-                primary: Color::rgb(0xCF, 0xAE, 0xE9),
-                primary_soft: Color::rgb(0x39, 0x1B, 0x56),
-                secondary: Color::rgb(0xC9, 0x8F, 0xB9),
-                secondary_soft: Color::rgb(0x40, 0x2B, 0x3A),
-                surface: Color::rgb(0x1E, 0x16, 0x2C),
-                surface_alt: Color::rgb(0x36, 0x25, 0x4E),
-                text: Color::rgb(0xF8, 0xF3, 0xFC),
+                canvas: Color::rgb(0x12, 0x0D, 0x26),
+                surface: Color::rgb(0x1D, 0x17, 0x30),
+                surface_alt: Color::rgb(0x33, 0x27, 0x56),
+                text: Color::rgb(0xF7, 0xF3, 0xFE),
+                muted: Color::rgb(0xDB, 0xCB, 0xFB),
+                primary: Color::rgb(0xC8, 0xB1, 0xF9),
+                on_primary: Color::rgb(0x16, 0x10, 0x2E),
+                primary_soft: Color::rgb(0x33, 0x1E, 0x65),
+                on_primary_soft: Color::rgb(0xEB, 0xE3, 0xFD),
+                secondary: Color::rgb(0xD0, 0x8B, 0xB9),
+                on_secondary: Color::rgb(0x1B, 0x08, 0x15),
+                secondary_soft: Color::rgb(0x43, 0x29, 0x3A),
+                on_secondary_soft: Color::rgb(0xF0, 0xCB, 0xE3),
+                outline: Color::rgb(0xBF, 0xA3, 0xF8),
+                decorative: Color::rgb(0x7E, 0x48, 0xF0),
+                companion: Color::rgb(0xEF, 0x48, 0xC6),
+                glow: Color::rgb(0x52, 0xBD, 0xF3),
+                chart_series1: Color::rgb(0xD5, 0x7B, 0xEA),
+                chart_series2: Color::rgb(0xFF, 0x70, 0x77),
+                chart_series3: Color::rgb(0xD5, 0x98, 0x00),
+                chart_series4: Color::rgb(0x60, 0xBE, 0x48),
+                chart_series5: Color::rgb(0x00, 0xBB, 0xC2),
+                chart_series6: Color::rgb(0x6C, 0xA4, 0xFF),
+                chart_heat1: Color::rgb(0x1B, 0x19, 0x29),
+                chart_on_heat1: Color::rgb(0xF7, 0xF3, 0xFE),
+                chart_heat2: Color::rgb(0x29, 0x24, 0x43),
+                chart_on_heat2: Color::rgb(0xF7, 0xF3, 0xFE),
+                chart_heat3: Color::rgb(0x37, 0x2E, 0x60),
+                chart_on_heat3: Color::rgb(0xF7, 0xF3, 0xFE),
+                chart_heat4: Color::rgb(0x46, 0x38, 0x7D),
+                chart_on_heat4: Color::rgb(0xF7, 0xF3, 0xFE),
+                chart_heat5: Color::rgb(0x56, 0x42, 0x9C),
+                chart_on_heat5: Color::rgb(0xF7, 0xF3, 0xFE),
+                chart_axis: Color::rgb(0xBF, 0xA3, 0xF8),
+                chart_grid: ColorA::rgba(0xF7, 0xF3, 0xFE, 0.16),
                 content_own_surface: None,
             },
         },
         light_text: &[
-            ("canvas", "#f9f6fc"),
-            ("chartAxis", "#69478f"),
-            ("chartGrid", "rgba(25, 16, 43, 0.12)"),
-            ("chartHeat1", "#F3EDFB"),
-            ("chartHeat2", "#E0D0F4"),
-            ("chartHeat3", "#CDB3ED"),
-            ("chartHeat4", "#BA95E4"),
-            ("chartHeat5", "#A878DB"),
-            ("chartOnHeat1", "#19102b"),
-            ("chartOnHeat2", "#19102b"),
-            ("chartOnHeat3", "#19102b"),
-            ("chartOnHeat4", "#19102b"),
-            ("chartOnHeat5", "#19102b"),
-            ("chartSeries1", "#AD3D9A"),
-            ("chartSeries2", "#C43B15"),
-            ("chartSeries3", "#867000"),
-            ("chartSeries4", "#00884D"),
-            ("chartSeries5", "#007F95"),
-            ("chartSeries6", "#5761D8"),
-            ("companion", "#CE49B2"),
-            ("decorative", "#8430C6"),
-            ("glow", "#9198FF"),
-            ("muted", "#462b68"),
-            ("onPrimary", "#ffffff"),
-            ("onPrimarySoft", "#30174d"),
-            ("onSecondary", "#FFFFFF"),
-            ("onSecondarySoft", "#610951"),
-            ("outline", "#69478f"),
-            ("primary", "#8430C6"),
-            ("primarySoft", "#e9daf5"),
-            ("secondary", "#C13CA6"),
-            ("secondarySoft", "#FFD6F3"),
+            ("canvas", "#f9f6fe"),
             ("surface", "#ffffff"),
-            ("surfaceAlt", "#f4ecfa"),
-            ("text", "#19102b"),
+            ("surfaceAlt", "#f2edfe"),
+            ("text", "#171130"),
+            ("muted", "#402e76"),
+            ("primary", "#7338EF"),
+            ("onPrimary", "#ffffff"),
+            ("primarySoft", "#e6dbfc"),
+            ("onPrimarySoft", "#2b195a"),
+            ("secondary", "#D125AB"),
+            ("onSecondary", "#FFFFFF"),
+            ("secondarySoft", "#FFD7F1"),
+            ("onSecondarySoft", "#62084F"),
+            ("outline", "#624a9f"),
+            ("decorative", "#7338EF"),
+            ("companion", "#EF48C6"),
+            ("glow", "#52BDF3"),
+            ("chartSeries1", "#9D45B2"),
+            ("chartSeries2", "#C43444"),
+            ("chartSeries3", "#956800"),
+            ("chartSeries4", "#298800"),
+            ("chartSeries5", "#008287"),
+            ("chartSeries6", "#286CD8"),
+            ("chartHeat1", "#EFEEFD"),
+            ("chartOnHeat1", "#171130"),
+            ("chartHeat2", "#D6D3F9"),
+            ("chartOnHeat2", "#171130"),
+            ("chartHeat3", "#BEB7F4"),
+            ("chartOnHeat3", "#171130"),
+            ("chartHeat4", "#A79CEE"),
+            ("chartOnHeat4", "#171130"),
+            ("chartHeat5", "#9280E7"),
+            ("chartOnHeat5", "#171130"),
+            ("chartAxis", "#624a9f"),
+            ("chartGrid", "rgba(23, 17, 48, 0.12)"),
         ],
         dark_text: &[
-            ("canvas", "#130d22"),
-            ("chartAxis", "#c6a0e5"),
-            ("chartGrid", "rgba(248, 243, 252, 0.16)"),
-            ("chartHeat1", "#1F1827"),
-            ("chartHeat2", "#302140"),
-            ("chartHeat3", "#422A5A"),
-            ("chartHeat4", "#543375"),
-            ("chartHeat5", "#683B92"),
-            ("chartOnHeat1", "#f8f3fc"),
-            ("chartOnHeat2", "#f8f3fc"),
-            ("chartOnHeat3", "#f8f3fc"),
-            ("chartOnHeat4", "#f8f3fc"),
-            ("chartOnHeat5", "#f8f3fc"),
-            ("chartSeries1", "#E773D0"),
-            ("chartSeries2", "#FF7452"),
-            ("chartSeries3", "#C2A200"),
-            ("chartSeries4", "#00C471"),
-            ("chartSeries5", "#00B8D6"),
-            ("chartSeries6", "#8B9BFF"),
-            ("companion", "#CE49B2"),
-            ("decorative", "#8e41cb"),
-            ("glow", "#9198FF"),
-            ("muted", "#dfc9f0"),
-            ("onPrimary", "#180f29"),
-            ("onPrimarySoft", "#eee2f7"),
-            ("onSecondary", "#190915"),
-            ("onSecondarySoft", "#ECCDE2"),
-            ("outline", "#c6a0e5"),
-            ("primary", "#cfaee9"),
-            ("primarySoft", "#391b56"),
-            ("secondary", "#C98FB9"),
-            ("secondarySoft", "#402B3A"),
-            ("surface", "#1e162c"),
-            ("surfaceAlt", "#36254e"),
-            ("text", "#f8f3fc"),
-        ],
-    },
-    Palette {
-        key: "cobalt",
-        name: "Cobalt",
-        description: "Clear blue with a violet undertone.",
-        seed: Color::rgb(0x27, 0x58, 0xE8),
-        companion: Color::rgb(0x6D, 0x47, 0xF2),
-        glow: Color::rgb(0x48, 0xC6, 0xF0),
-        modes: Modes {
-            light: Roles {
-                canvas: Color::rgb(0xF5, 0xF7, 0xFE),
-                chart_axis: Color::rgb(0x44, 0x57, 0x9C),
-                chart_grid: ColorA::rgba(0x0D, 0x15, 0x30, 0.12),
-                chart_heat1: Color::rgb(0xEA, 0xF0, 0xFE),
-                chart_heat2: Color::rgb(0xC7, 0xD8, 0xFC),
-                chart_heat3: Color::rgb(0xA5, 0xC0, 0xF8),
-                chart_heat4: Color::rgb(0x84, 0xA7, 0xF3),
-                chart_heat5: Color::rgb(0x64, 0x8E, 0xED),
-                chart_on_heat1: Color::rgb(0x0D, 0x15, 0x30),
-                chart_on_heat2: Color::rgb(0x0D, 0x15, 0x30),
-                chart_on_heat3: Color::rgb(0x0D, 0x15, 0x30),
-                chart_on_heat4: Color::rgb(0x0D, 0x15, 0x30),
-                chart_on_heat5: Color::rgb(0x0D, 0x15, 0x30),
-                chart_series1: Color::rgb(0x7C, 0x54, 0xCD),
-                chart_series2: Color::rgb(0xBC, 0x35, 0x77),
-                chart_series3: Color::rgb(0xAD, 0x57, 0x00),
-                chart_series4: Color::rgb(0x70, 0x79, 0x00),
-                chart_series5: Color::rgb(0x00, 0x85, 0x6E),
-                chart_series6: Color::rgb(0x00, 0x7B, 0xAC),
-                companion: Color::rgb(0x6D, 0x47, 0xF2),
-                decorative: Color::rgb(0x27, 0x58, 0xE8),
-                glow: Color::rgb(0x48, 0xC6, 0xF0),
-                muted: Color::rgb(0x26, 0x39, 0x74),
-                on_primary: Color::rgb(0xFF, 0xFF, 0xFF),
-                on_primary_soft: Color::rgb(0x13, 0x24, 0x58),
-                on_secondary: Color::rgb(0xFF, 0xFF, 0xFF),
-                on_secondary_soft: Color::rgb(0x36, 0x24, 0x7B),
-                outline: Color::rgb(0x44, 0x57, 0x9C),
-                primary: Color::rgb(0x27, 0x58, 0xE8),
-                primary_soft: Color::rgb(0xD8, 0xE1, 0xFB),
-                secondary: Color::rgb(0x6C, 0x4D, 0xEA),
-                secondary_soft: Color::rgb(0xE1, 0xE1, 0xFF),
-                surface: Color::rgb(0xFF, 0xFF, 0xFF),
-                surface_alt: Color::rgb(0xEC, 0xF0, 0xFD),
-                text: Color::rgb(0x0D, 0x15, 0x30),
-                content_own_surface: None,
-            },
-            dark: Roles {
-                canvas: Color::rgb(0x0B, 0x10, 0x25),
-                chart_axis: Color::rgb(0x9C, 0xB2, 0xF4),
-                chart_grid: ColorA::rgba(0xF2, 0xF5, 0xFE, 0.16),
-                chart_heat1: Color::rgb(0x15, 0x1C, 0x2A),
-                chart_heat2: Color::rgb(0x1B, 0x28, 0x46),
-                chart_heat3: Color::rgb(0x21, 0x35, 0x63),
-                chart_heat4: Color::rgb(0x27, 0x42, 0x82),
-                chart_heat5: Color::rgb(0x2E, 0x4F, 0xA2),
-                chart_on_heat1: Color::rgb(0xF2, 0xF5, 0xFE),
-                chart_on_heat2: Color::rgb(0xF2, 0xF5, 0xFE),
-                chart_on_heat3: Color::rgb(0xF2, 0xF5, 0xFE),
-                chart_on_heat4: Color::rgb(0xF2, 0xF5, 0xFE),
-                chart_on_heat5: Color::rgb(0xF2, 0xF5, 0xFE),
-                chart_series1: Color::rgb(0xAD, 0x8D, 0xFF),
-                chart_series2: Color::rgb(0xF8, 0x6D, 0xAA),
-                chart_series3: Color::rgb(0xF7, 0x80, 0x00),
-                chart_series4: Color::rgb(0xA3, 0xAF, 0x00),
-                chart_series5: Color::rgb(0x00, 0xC0, 0x9F),
-                chart_series6: Color::rgb(0x00, 0xB2, 0xF6),
-                companion: Color::rgb(0x6D, 0x47, 0xF2),
-                decorative: Color::rgb(0x38, 0x65, 0xEA),
-                glow: Color::rgb(0x48, 0xC6, 0xF0),
-                muted: Color::rgb(0xC7, 0xD4, 0xF9),
-                on_primary: Color::rgb(0x0D, 0x14, 0x2D),
-                on_primary_soft: Color::rgb(0xE1, 0xE8, 0xFC),
-                on_secondary: Color::rgb(0x0E, 0x0D, 0x1D),
-                on_secondary_soft: Color::rgb(0xD4, 0xD4, 0xF2),
-                outline: Color::rgb(0x9C, 0xB2, 0xF4),
-                primary: Color::rgb(0xAB, 0xBE, 0xF6),
-                primary_soft: Color::rgb(0x18, 0x29, 0x62),
-                secondary: Color::rgb(0x9F, 0x9E, 0xD6),
-                secondary_soft: Color::rgb(0x31, 0x30, 0x45),
-                surface: Color::rgb(0x15, 0x1A, 0x30),
-                surface_alt: Color::rgb(0x25, 0x2D, 0x55),
-                text: Color::rgb(0xF2, 0xF5, 0xFE),
-                content_own_surface: None,
-            },
-        },
-        light_text: &[
-            ("canvas", "#f5f7fe"),
-            ("chartAxis", "#44579c"),
-            ("chartGrid", "rgba(13, 21, 48, 0.12)"),
-            ("chartHeat1", "#EAF0FE"),
-            ("chartHeat2", "#C7D8FC"),
-            ("chartHeat3", "#A5C0F8"),
-            ("chartHeat4", "#84A7F3"),
-            ("chartHeat5", "#648EED"),
-            ("chartOnHeat1", "#0d1530"),
-            ("chartOnHeat2", "#0d1530"),
-            ("chartOnHeat3", "#0d1530"),
-            ("chartOnHeat4", "#0d1530"),
-            ("chartOnHeat5", "#0d1530"),
-            ("chartSeries1", "#7C54CD"),
-            ("chartSeries2", "#BC3577"),
-            ("chartSeries3", "#AD5700"),
-            ("chartSeries4", "#707900"),
-            ("chartSeries5", "#00856E"),
-            ("chartSeries6", "#007BAC"),
-            ("companion", "#6D47F2"),
-            ("decorative", "#2758E8"),
-            ("glow", "#48C6F0"),
-            ("muted", "#263974"),
-            ("onPrimary", "#ffffff"),
-            ("onPrimarySoft", "#132458"),
-            ("onSecondary", "#FFFFFF"),
-            ("onSecondarySoft", "#36247B"),
-            ("outline", "#44579c"),
-            ("primary", "#2758E8"),
-            ("primarySoft", "#d8e1fb"),
-            ("secondary", "#6C4DEA"),
-            ("secondarySoft", "#E1E1FF"),
-            ("surface", "#ffffff"),
-            ("surfaceAlt", "#ecf0fd"),
-            ("text", "#0d1530"),
-        ],
-        dark_text: &[
-            ("canvas", "#0b1025"),
-            ("chartAxis", "#9cb2f4"),
-            ("chartGrid", "rgba(242, 245, 254, 0.16)"),
-            ("chartHeat1", "#151C2A"),
-            ("chartHeat2", "#1B2846"),
-            ("chartHeat3", "#213563"),
-            ("chartHeat4", "#274282"),
-            ("chartHeat5", "#2E4FA2"),
-            ("chartOnHeat1", "#f2f5fe"),
-            ("chartOnHeat2", "#f2f5fe"),
-            ("chartOnHeat3", "#f2f5fe"),
-            ("chartOnHeat4", "#f2f5fe"),
-            ("chartOnHeat5", "#f2f5fe"),
-            ("chartSeries1", "#AD8DFF"),
-            ("chartSeries2", "#F86DAA"),
-            ("chartSeries3", "#F78000"),
-            ("chartSeries4", "#A3AF00"),
-            ("chartSeries5", "#00C09F"),
-            ("chartSeries6", "#00B2F6"),
-            ("companion", "#6D47F2"),
-            ("decorative", "#3865ea"),
-            ("glow", "#48C6F0"),
-            ("muted", "#c7d4f9"),
-            ("onPrimary", "#0d142d"),
-            ("onPrimarySoft", "#e1e8fc"),
-            ("onSecondary", "#0E0D1D"),
-            ("onSecondarySoft", "#D4D4F2"),
-            ("outline", "#9cb2f4"),
-            ("primary", "#abbef6"),
-            ("primarySoft", "#182962"),
-            ("secondary", "#9F9ED6"),
-            ("secondarySoft", "#313045"),
-            ("surface", "#151a30"),
-            ("surfaceAlt", "#252d55"),
-            ("text", "#f2f5fe"),
+            ("canvas", "#120d26"),
+            ("surface", "#1d1730"),
+            ("surfaceAlt", "#332756"),
+            ("text", "#f7f3fe"),
+            ("muted", "#dbcbfb"),
+            ("primary", "#c8b1f9"),
+            ("onPrimary", "#16102e"),
+            ("primarySoft", "#331e65"),
+            ("onPrimarySoft", "#ebe3fd"),
+            ("secondary", "#D08BB9"),
+            ("onSecondary", "#1B0815"),
+            ("secondarySoft", "#43293A"),
+            ("onSecondarySoft", "#F0CBE3"),
+            ("outline", "#bfa3f8"),
+            ("decorative", "#7e48f0"),
+            ("companion", "#EF48C6"),
+            ("glow", "#52BDF3"),
+            ("chartSeries1", "#D57BEA"),
+            ("chartSeries2", "#FF7077"),
+            ("chartSeries3", "#D59800"),
+            ("chartSeries4", "#60BE48"),
+            ("chartSeries5", "#00BBC2"),
+            ("chartSeries6", "#6CA4FF"),
+            ("chartHeat1", "#1B1929"),
+            ("chartOnHeat1", "#f7f3fe"),
+            ("chartHeat2", "#292443"),
+            ("chartOnHeat2", "#f7f3fe"),
+            ("chartHeat3", "#372E60"),
+            ("chartOnHeat3", "#f7f3fe"),
+            ("chartHeat4", "#46387D"),
+            ("chartOnHeat4", "#f7f3fe"),
+            ("chartHeat5", "#56429C"),
+            ("chartOnHeat5", "#f7f3fe"),
+            ("chartAxis", "#bfa3f8"),
+            ("chartGrid", "rgba(247, 243, 254, 0.16)"),
         ],
     },
     Palette {
@@ -454,315 +294,314 @@ pub static PALETTES: &[Palette] = &[
         modes: Modes {
             light: Roles {
                 canvas: Color::rgb(0xFC, 0xF5, 0xFA),
-                chart_axis: Color::rgb(0x81, 0x3E, 0x7A),
-                chart_grid: ColorA::rgba(0x21, 0x0D, 0x25, 0.12),
-                chart_heat1: Color::rgb(0xFA, 0xEB, 0xF4),
-                chart_heat2: Color::rgb(0xF2, 0xCB, 0xE1),
-                chart_heat3: Color::rgb(0xE8, 0xAB, 0xCF),
-                chart_heat4: Color::rgb(0xDC, 0x8A, 0xBD),
-                chart_heat5: Color::rgb(0xCF, 0x69, 0xAB),
-                chart_on_heat1: Color::rgb(0x21, 0x0D, 0x25),
-                chart_on_heat2: Color::rgb(0x21, 0x0D, 0x25),
-                chart_on_heat3: Color::rgb(0x21, 0x0D, 0x25),
-                chart_on_heat4: Color::rgb(0x21, 0x0D, 0x25),
-                chart_on_heat5: Color::rgb(0x21, 0x0D, 0x25),
+                surface: Color::rgb(0xFF, 0xFF, 0xFF),
+                surface_alt: Color::rgb(0xF9, 0xEA, 0xF5),
+                text: Color::rgb(0x21, 0x0D, 0x25),
+                muted: Color::rgb(0x5B, 0x23, 0x56),
+                primary: Color::rgb(0xC0, 0x19, 0x93),
+                on_primary: Color::rgb(0xFF, 0xFF, 0xFF),
+                primary_soft: Color::rgb(0xF4, 0xD6, 0xEC),
+                on_primary_soft: Color::rgb(0x44, 0x0F, 0x3D),
+                secondary: Color::rgb(0x7B, 0x55, 0xF2),
+                on_secondary: Color::rgb(0xFF, 0xFF, 0xFF),
+                secondary_soft: Color::rgb(0xE3, 0xE1, 0xFF),
+                on_secondary_soft: Color::rgb(0x39, 0x22, 0x7A),
+                outline: Color::rgb(0x81, 0x3E, 0x7A),
+                decorative: Color::rgb(0xC0, 0x19, 0x93),
+                companion: Color::rgb(0x7C, 0x4D, 0xFF),
+                glow: Color::rgb(0xFF, 0x96, 0xDA),
                 chart_series1: Color::rgb(0xC3, 0x33, 0x53),
                 chart_series2: Color::rgb(0x9B, 0x64, 0x00),
                 chart_series3: Color::rgb(0x4B, 0x83, 0x00),
                 chart_series4: Color::rgb(0x00, 0x83, 0x80),
                 chart_series5: Color::rgb(0x00, 0x71, 0xD0),
                 chart_series6: Color::rgb(0x95, 0x49, 0xBB),
-                companion: Color::rgb(0x7C, 0x4D, 0xFF),
-                decorative: Color::rgb(0xC0, 0x19, 0x93),
-                glow: Color::rgb(0xFF, 0x96, 0xDA),
-                muted: Color::rgb(0x5B, 0x23, 0x56),
-                on_primary: Color::rgb(0xFF, 0xFF, 0xFF),
-                on_primary_soft: Color::rgb(0x44, 0x0F, 0x3D),
-                on_secondary: Color::rgb(0xFF, 0xFF, 0xFF),
-                on_secondary_soft: Color::rgb(0x39, 0x22, 0x7A),
-                outline: Color::rgb(0x81, 0x3E, 0x7A),
-                primary: Color::rgb(0xC0, 0x19, 0x93),
-                primary_soft: Color::rgb(0xF4, 0xD6, 0xEC),
-                secondary: Color::rgb(0x7B, 0x55, 0xF2),
-                secondary_soft: Color::rgb(0xE3, 0xE1, 0xFF),
-                surface: Color::rgb(0xFF, 0xFF, 0xFF),
-                surface_alt: Color::rgb(0xF9, 0xEA, 0xF5),
-                text: Color::rgb(0x21, 0x0D, 0x25),
+                chart_heat1: Color::rgb(0xFA, 0xEB, 0xF4),
+                chart_on_heat1: Color::rgb(0x21, 0x0D, 0x25),
+                chart_heat2: Color::rgb(0xF2, 0xCB, 0xE1),
+                chart_on_heat2: Color::rgb(0x21, 0x0D, 0x25),
+                chart_heat3: Color::rgb(0xE8, 0xAB, 0xCF),
+                chart_on_heat3: Color::rgb(0x21, 0x0D, 0x25),
+                chart_heat4: Color::rgb(0xDC, 0x8A, 0xBD),
+                chart_on_heat4: Color::rgb(0x21, 0x0D, 0x25),
+                chart_heat5: Color::rgb(0xCF, 0x69, 0xAB),
+                chart_on_heat5: Color::rgb(0x21, 0x0D, 0x25),
+                chart_axis: Color::rgb(0x81, 0x3E, 0x7A),
+                chart_grid: ColorA::rgba(0x21, 0x0D, 0x25, 0.12),
                 content_own_surface: None,
             },
             dark: Roles {
                 canvas: Color::rgb(0x19, 0x0A, 0x1E),
-                chart_axis: Color::rgb(0xE2, 0x95, 0xCD),
-                chart_grid: ColorA::rgba(0xFB, 0xF1, 0xF9, 0.16),
-                chart_heat1: Color::rgb(0x26, 0x16, 0x1F),
-                chart_heat2: Color::rgb(0x3C, 0x1D, 0x31),
-                chart_heat3: Color::rgb(0x54, 0x23, 0x43),
-                chart_heat4: Color::rgb(0x6D, 0x28, 0x56),
-                chart_heat5: Color::rgb(0x86, 0x2D, 0x6A),
-                chart_on_heat1: Color::rgb(0xFB, 0xF1, 0xF9),
-                chart_on_heat2: Color::rgb(0xFB, 0xF1, 0xF9),
-                chart_on_heat3: Color::rgb(0xFB, 0xF1, 0xF9),
-                chart_on_heat4: Color::rgb(0xFB, 0xF1, 0xF9),
-                chart_on_heat5: Color::rgb(0xFB, 0xF1, 0xF9),
+                surface: Color::rgb(0x24, 0x14, 0x27),
+                surface_alt: Color::rgb(0x42, 0x21, 0x44),
+                text: Color::rgb(0xFB, 0xF1, 0xF9),
+                muted: Color::rgb(0xEF, 0xC3, 0xE3),
+                primary: Color::rgb(0xE6, 0xA5, 0xD5),
+                on_primary: Color::rgb(0x1F, 0x0D, 0x23),
+                primary_soft: Color::rgb(0x4E, 0x13, 0x44),
+                on_primary_soft: Color::rgb(0xF6, 0xDF, 0xF0),
+                secondary: Color::rgb(0xA2, 0x9B, 0xDF),
+                on_secondary: Color::rgb(0x0F, 0x0C, 0x1F),
+                secondary_soft: Color::rgb(0x32, 0x2F, 0x48),
+                on_secondary_soft: Color::rgb(0xD5, 0xD3, 0xF7),
+                outline: Color::rgb(0xE2, 0x95, 0xCD),
+                decorative: Color::rgb(0xC5, 0x2B, 0x9C),
+                companion: Color::rgb(0x7C, 0x4D, 0xFF),
+                glow: Color::rgb(0xFF, 0x96, 0xDA),
                 chart_series1: Color::rgb(0xFF, 0x6D, 0x85),
                 chart_series2: Color::rgb(0xDE, 0x92, 0x00),
                 chart_series3: Color::rgb(0x76, 0xBB, 0x32),
                 chart_series4: Color::rgb(0x00, 0xBC, 0xB9),
                 chart_series5: Color::rgb(0x5A, 0xA8, 0xFF),
                 chart_series6: Color::rgb(0xCB, 0x7E, 0xF4),
-                companion: Color::rgb(0x7C, 0x4D, 0xFF),
-                decorative: Color::rgb(0xC5, 0x2B, 0x9C),
-                glow: Color::rgb(0xFF, 0x96, 0xDA),
-                muted: Color::rgb(0xEF, 0xC3, 0xE3),
-                on_primary: Color::rgb(0x1F, 0x0D, 0x23),
-                on_primary_soft: Color::rgb(0xF6, 0xDF, 0xF0),
-                on_secondary: Color::rgb(0x0F, 0x0C, 0x1F),
-                on_secondary_soft: Color::rgb(0xD5, 0xD3, 0xF7),
-                outline: Color::rgb(0xE2, 0x95, 0xCD),
-                primary: Color::rgb(0xE6, 0xA5, 0xD5),
-                primary_soft: Color::rgb(0x4E, 0x13, 0x44),
-                secondary: Color::rgb(0xA2, 0x9B, 0xDF),
-                secondary_soft: Color::rgb(0x32, 0x2F, 0x48),
-                surface: Color::rgb(0x24, 0x14, 0x27),
-                surface_alt: Color::rgb(0x42, 0x21, 0x44),
-                text: Color::rgb(0xFB, 0xF1, 0xF9),
+                chart_heat1: Color::rgb(0x26, 0x16, 0x1F),
+                chart_on_heat1: Color::rgb(0xFB, 0xF1, 0xF9),
+                chart_heat2: Color::rgb(0x3C, 0x1D, 0x31),
+                chart_on_heat2: Color::rgb(0xFB, 0xF1, 0xF9),
+                chart_heat3: Color::rgb(0x54, 0x23, 0x43),
+                chart_on_heat3: Color::rgb(0xFB, 0xF1, 0xF9),
+                chart_heat4: Color::rgb(0x6D, 0x28, 0x56),
+                chart_on_heat4: Color::rgb(0xFB, 0xF1, 0xF9),
+                chart_heat5: Color::rgb(0x86, 0x2D, 0x6A),
+                chart_on_heat5: Color::rgb(0xFB, 0xF1, 0xF9),
+                chart_axis: Color::rgb(0xE2, 0x95, 0xCD),
+                chart_grid: ColorA::rgba(0xFB, 0xF1, 0xF9, 0.16),
                 content_own_surface: None,
             },
         },
         light_text: &[
             ("canvas", "#fcf5fa"),
-            ("chartAxis", "#813e7a"),
-            ("chartGrid", "rgba(33, 13, 37, 0.12)"),
-            ("chartHeat1", "#FAEBF4"),
-            ("chartHeat2", "#F2CBE1"),
-            ("chartHeat3", "#E8ABCF"),
-            ("chartHeat4", "#DC8ABD"),
-            ("chartHeat5", "#CF69AB"),
-            ("chartOnHeat1", "#210d25"),
-            ("chartOnHeat2", "#210d25"),
-            ("chartOnHeat3", "#210d25"),
-            ("chartOnHeat4", "#210d25"),
-            ("chartOnHeat5", "#210d25"),
+            ("surface", "#ffffff"),
+            ("surfaceAlt", "#f9eaf5"),
+            ("text", "#210d25"),
+            ("muted", "#5b2356"),
+            ("primary", "#C01993"),
+            ("onPrimary", "#ffffff"),
+            ("primarySoft", "#f4d6ec"),
+            ("onPrimarySoft", "#440f3d"),
+            ("secondary", "#7B55F2"),
+            ("onSecondary", "#FFFFFF"),
+            ("secondarySoft", "#E3E1FF"),
+            ("onSecondarySoft", "#39227A"),
+            ("outline", "#813e7a"),
+            ("decorative", "#C01993"),
+            ("companion", "#7C4DFF"),
+            ("glow", "#FF96DA"),
             ("chartSeries1", "#C33353"),
             ("chartSeries2", "#9B6400"),
             ("chartSeries3", "#4B8300"),
             ("chartSeries4", "#008380"),
             ("chartSeries5", "#0071D0"),
             ("chartSeries6", "#9549BB"),
-            ("companion", "#7C4DFF"),
-            ("decorative", "#C01993"),
-            ("glow", "#FF96DA"),
-            ("muted", "#5b2356"),
-            ("onPrimary", "#ffffff"),
-            ("onPrimarySoft", "#440f3d"),
-            ("onSecondary", "#FFFFFF"),
-            ("onSecondarySoft", "#39227A"),
-            ("outline", "#813e7a"),
-            ("primary", "#C01993"),
-            ("primarySoft", "#f4d6ec"),
-            ("secondary", "#7B55F2"),
-            ("secondarySoft", "#E3E1FF"),
-            ("surface", "#ffffff"),
-            ("surfaceAlt", "#f9eaf5"),
-            ("text", "#210d25"),
+            ("chartHeat1", "#FAEBF4"),
+            ("chartOnHeat1", "#210d25"),
+            ("chartHeat2", "#F2CBE1"),
+            ("chartOnHeat2", "#210d25"),
+            ("chartHeat3", "#E8ABCF"),
+            ("chartOnHeat3", "#210d25"),
+            ("chartHeat4", "#DC8ABD"),
+            ("chartOnHeat4", "#210d25"),
+            ("chartHeat5", "#CF69AB"),
+            ("chartOnHeat5", "#210d25"),
+            ("chartAxis", "#813e7a"),
+            ("chartGrid", "rgba(33, 13, 37, 0.12)"),
         ],
         dark_text: &[
             ("canvas", "#190a1e"),
-            ("chartAxis", "#e295cd"),
-            ("chartGrid", "rgba(251, 241, 249, 0.16)"),
-            ("chartHeat1", "#26161F"),
-            ("chartHeat2", "#3C1D31"),
-            ("chartHeat3", "#542343"),
-            ("chartHeat4", "#6D2856"),
-            ("chartHeat5", "#862D6A"),
-            ("chartOnHeat1", "#fbf1f9"),
-            ("chartOnHeat2", "#fbf1f9"),
-            ("chartOnHeat3", "#fbf1f9"),
-            ("chartOnHeat4", "#fbf1f9"),
-            ("chartOnHeat5", "#fbf1f9"),
+            ("surface", "#241427"),
+            ("surfaceAlt", "#422144"),
+            ("text", "#fbf1f9"),
+            ("muted", "#efc3e3"),
+            ("primary", "#e6a5d5"),
+            ("onPrimary", "#1f0d23"),
+            ("primarySoft", "#4e1344"),
+            ("onPrimarySoft", "#f6dff0"),
+            ("secondary", "#A29BDF"),
+            ("onSecondary", "#0F0C1F"),
+            ("secondarySoft", "#322F48"),
+            ("onSecondarySoft", "#D5D3F7"),
+            ("outline", "#e295cd"),
+            ("decorative", "#c52b9c"),
+            ("companion", "#7C4DFF"),
+            ("glow", "#FF96DA"),
             ("chartSeries1", "#FF6D85"),
             ("chartSeries2", "#DE9200"),
             ("chartSeries3", "#76BB32"),
             ("chartSeries4", "#00BCB9"),
             ("chartSeries5", "#5AA8FF"),
             ("chartSeries6", "#CB7EF4"),
-            ("companion", "#7C4DFF"),
-            ("decorative", "#c52b9c"),
-            ("glow", "#FF96DA"),
-            ("muted", "#efc3e3"),
-            ("onPrimary", "#1f0d23"),
-            ("onPrimarySoft", "#f6dff0"),
-            ("onSecondary", "#0F0C1F"),
-            ("onSecondarySoft", "#D5D3F7"),
-            ("outline", "#e295cd"),
-            ("primary", "#e6a5d5"),
-            ("primarySoft", "#4e1344"),
-            ("secondary", "#A29BDF"),
-            ("secondarySoft", "#322F48"),
-            ("surface", "#241427"),
-            ("surfaceAlt", "#422144"),
-            ("text", "#fbf1f9"),
+            ("chartHeat1", "#26161F"),
+            ("chartOnHeat1", "#fbf1f9"),
+            ("chartHeat2", "#3C1D31"),
+            ("chartOnHeat2", "#fbf1f9"),
+            ("chartHeat3", "#542343"),
+            ("chartOnHeat3", "#fbf1f9"),
+            ("chartHeat4", "#6D2856"),
+            ("chartOnHeat4", "#fbf1f9"),
+            ("chartHeat5", "#862D6A"),
+            ("chartOnHeat5", "#fbf1f9"),
+            ("chartAxis", "#e295cd"),
+            ("chartGrid", "rgba(251, 241, 249, 0.16)"),
         ],
     },
     Palette {
-        key: "harbor",
-        name: "Harbor",
-        description: "The original palette, mapped to shared roles.",
-        seed: Color::rgb(0x46, 0x69, 0xB2),
-        companion: Color::rgb(0x89, 0x70, 0xB5),
-        glow: Color::rgb(0x72, 0xC4, 0xDF),
+        key: "cobalt",
+        name: "Cobalt",
+        description: "Clear blue with a violet undertone.",
+        seed: Color::rgb(0x27, 0x58, 0xE8),
+        companion: Color::rgb(0x6D, 0x47, 0xF2),
+        glow: Color::rgb(0x48, 0xC6, 0xF0),
         modes: Modes {
             light: Roles {
-                canvas: Color::rgb(0xFA, 0xF8, 0xFE),
-                chart_axis: Color::rgb(0x78, 0x7A, 0x84),
-                chart_grid: ColorA::rgba(0x30, 0x32, 0x3A, 0.12),
-                chart_heat1: Color::rgb(0xE9, 0xF0, 0xFE),
-                chart_heat2: Color::rgb(0xB3, 0xC5, 0xE7),
-                chart_heat3: Color::rgb(0x7F, 0x9A, 0xD0),
-                chart_heat4: Color::rgb(0x4E, 0x70, 0xB7),
-                chart_heat5: Color::rgb(0x1F, 0x45, 0x9D),
-                chart_on_heat1: Color::rgb(0x30, 0x32, 0x3A),
-                chart_on_heat2: Color::rgb(0x30, 0x32, 0x3A),
-                chart_on_heat3: Color::rgb(0x30, 0x32, 0x3A),
-                chart_on_heat4: Color::rgb(0xF9, 0xF8, 0xFF),
-                chart_on_heat5: Color::rgb(0xF9, 0xF8, 0xFF),
-                chart_series1: Color::rgb(0x79, 0x55, 0xCF),
-                chart_series2: Color::rgb(0xBB, 0x36, 0x7A),
-                chart_series3: Color::rgb(0xAE, 0x56, 0x00),
-                chart_series4: Color::rgb(0x72, 0x78, 0x00),
-                chart_series5: Color::rgb(0x00, 0x85, 0x6C),
-                chart_series6: Color::rgb(0x00, 0x7B, 0xAA),
-                companion: Color::rgb(0x89, 0x70, 0xB5),
-                decorative: Color::rgb(0x46, 0x69, 0xB2),
-                glow: Color::rgb(0x72, 0xC4, 0xDF),
-                muted: Color::rgb(0x5C, 0x5F, 0x68),
-                on_primary: Color::rgb(0xF9, 0xF8, 0xFF),
-                on_primary_soft: Color::rgb(0x2F, 0x43, 0x6E),
-                on_secondary: Color::rgb(0xFF, 0xFF, 0xFF),
-                on_secondary_soft: Color::rgb(0x3C, 0x31, 0x50),
-                outline: Color::rgb(0x78, 0x7A, 0x84),
-                primary: Color::rgb(0x4B, 0x5E, 0x8B),
-                primary_soft: Color::rgb(0xB8, 0xCB, 0xFF),
-                secondary: Color::rgb(0x7D, 0x6C, 0x9D),
-                secondary_soft: Color::rgb(0xE7, 0xE1, 0xF4),
+                canvas: Color::rgb(0xF5, 0xF7, 0xFE),
                 surface: Color::rgb(0xFF, 0xFF, 0xFF),
-                surface_alt: Color::rgb(0xE7, 0xE7, 0xF1),
-                text: Color::rgb(0x30, 0x32, 0x3A),
+                surface_alt: Color::rgb(0xEC, 0xF0, 0xFD),
+                text: Color::rgb(0x0D, 0x15, 0x30),
+                muted: Color::rgb(0x26, 0x39, 0x74),
+                primary: Color::rgb(0x27, 0x58, 0xE8),
+                on_primary: Color::rgb(0xFF, 0xFF, 0xFF),
+                primary_soft: Color::rgb(0xD8, 0xE1, 0xFB),
+                on_primary_soft: Color::rgb(0x13, 0x24, 0x58),
+                secondary: Color::rgb(0x6C, 0x4D, 0xEA),
+                on_secondary: Color::rgb(0xFF, 0xFF, 0xFF),
+                secondary_soft: Color::rgb(0xE1, 0xE1, 0xFF),
+                on_secondary_soft: Color::rgb(0x36, 0x24, 0x7B),
+                outline: Color::rgb(0x44, 0x57, 0x9C),
+                decorative: Color::rgb(0x27, 0x58, 0xE8),
+                companion: Color::rgb(0x6D, 0x47, 0xF2),
+                glow: Color::rgb(0x48, 0xC6, 0xF0),
+                chart_series1: Color::rgb(0x7C, 0x54, 0xCD),
+                chart_series2: Color::rgb(0xBC, 0x35, 0x77),
+                chart_series3: Color::rgb(0xAD, 0x57, 0x00),
+                chart_series4: Color::rgb(0x70, 0x79, 0x00),
+                chart_series5: Color::rgb(0x00, 0x85, 0x6E),
+                chart_series6: Color::rgb(0x00, 0x7B, 0xAC),
+                chart_heat1: Color::rgb(0xEA, 0xF0, 0xFE),
+                chart_on_heat1: Color::rgb(0x0D, 0x15, 0x30),
+                chart_heat2: Color::rgb(0xC7, 0xD8, 0xFC),
+                chart_on_heat2: Color::rgb(0x0D, 0x15, 0x30),
+                chart_heat3: Color::rgb(0xA5, 0xC0, 0xF8),
+                chart_on_heat3: Color::rgb(0x0D, 0x15, 0x30),
+                chart_heat4: Color::rgb(0x84, 0xA7, 0xF3),
+                chart_on_heat4: Color::rgb(0x0D, 0x15, 0x30),
+                chart_heat5: Color::rgb(0x64, 0x8E, 0xED),
+                chart_on_heat5: Color::rgb(0x0D, 0x15, 0x30),
+                chart_axis: Color::rgb(0x44, 0x57, 0x9C),
+                chart_grid: ColorA::rgba(0x0D, 0x15, 0x30, 0.12),
                 content_own_surface: None,
             },
             dark: Roles {
-                canvas: Color::rgb(0x0D, 0x0E, 0x12),
-                chart_axis: Color::rgb(0x73, 0x75, 0x7F),
-                chart_grid: ColorA::rgba(0xE4, 0xE5, 0xF0, 0.16),
-                chart_heat1: Color::rgb(0x14, 0x1C, 0x2A),
-                chart_heat2: Color::rgb(0x1A, 0x28, 0x45),
-                chart_heat3: Color::rgb(0x20, 0x35, 0x63),
-                chart_heat4: Color::rgb(0x25, 0x42, 0x82),
-                chart_heat5: Color::rgb(0x2A, 0x50, 0xA2),
-                chart_on_heat1: Color::rgb(0xE4, 0xE5, 0xF0),
-                chart_on_heat2: Color::rgb(0xE4, 0xE5, 0xF0),
-                chart_on_heat3: Color::rgb(0xE4, 0xE5, 0xF0),
-                chart_on_heat4: Color::rgb(0xE4, 0xE5, 0xF0),
-                chart_on_heat5: Color::rgb(0xE4, 0xE5, 0xF0),
-                chart_series1: Color::rgb(0xAA, 0x8E, 0xFF),
-                chart_series2: Color::rgb(0xF7, 0x6E, 0xAD),
-                chart_series3: Color::rgb(0xF8, 0x7E, 0x08),
-                chart_series4: Color::rgb(0xA5, 0xAE, 0x00),
-                chart_series5: Color::rgb(0x00, 0xC0, 0x9D),
-                chart_series6: Color::rgb(0x00, 0xB2, 0xF3),
-                companion: Color::rgb(0x89, 0x70, 0xB5),
-                decorative: Color::rgb(0x46, 0x69, 0xB2),
-                glow: Color::rgb(0x72, 0xC4, 0xDF),
-                muted: Color::rgb(0xA9, 0xAA, 0xB5),
-                on_primary: Color::rgb(0x31, 0x40, 0x60),
-                on_primary_soft: Color::rgb(0xDA, 0xE3, 0xFF),
-                on_secondary: Color::rgb(0x11, 0x0D, 0x18),
-                on_secondary_soft: Color::rgb(0xDA, 0xD4, 0xE8),
-                outline: Color::rgb(0x73, 0x75, 0x7F),
-                primary: Color::rgb(0xB8, 0xC6, 0xEE),
-                primary_soft: Color::rgb(0x44, 0x52, 0x74),
-                secondary: Color::rgb(0xAA, 0x9D, 0xC4),
-                secondary_soft: Color::rgb(0x35, 0x30, 0x3E),
-                surface: Color::rgb(0x11, 0x13, 0x18),
-                surface_alt: Color::rgb(0x1D, 0x1F, 0x26),
-                text: Color::rgb(0xE4, 0xE5, 0xF0),
-                content_own_surface: Some(Color::rgb(0x28, 0x3C, 0x60)),
+                canvas: Color::rgb(0x0B, 0x10, 0x25),
+                surface: Color::rgb(0x15, 0x1A, 0x30),
+                surface_alt: Color::rgb(0x25, 0x2D, 0x55),
+                text: Color::rgb(0xF2, 0xF5, 0xFE),
+                muted: Color::rgb(0xC7, 0xD4, 0xF9),
+                primary: Color::rgb(0xAB, 0xBE, 0xF6),
+                on_primary: Color::rgb(0x0D, 0x14, 0x2D),
+                primary_soft: Color::rgb(0x18, 0x29, 0x62),
+                on_primary_soft: Color::rgb(0xE1, 0xE8, 0xFC),
+                secondary: Color::rgb(0x9F, 0x9E, 0xD6),
+                on_secondary: Color::rgb(0x0E, 0x0D, 0x1D),
+                secondary_soft: Color::rgb(0x31, 0x30, 0x45),
+                on_secondary_soft: Color::rgb(0xD4, 0xD4, 0xF2),
+                outline: Color::rgb(0x9C, 0xB2, 0xF4),
+                decorative: Color::rgb(0x38, 0x65, 0xEA),
+                companion: Color::rgb(0x6D, 0x47, 0xF2),
+                glow: Color::rgb(0x48, 0xC6, 0xF0),
+                chart_series1: Color::rgb(0xAD, 0x8D, 0xFF),
+                chart_series2: Color::rgb(0xF8, 0x6D, 0xAA),
+                chart_series3: Color::rgb(0xF7, 0x80, 0x00),
+                chart_series4: Color::rgb(0xA3, 0xAF, 0x00),
+                chart_series5: Color::rgb(0x00, 0xC0, 0x9F),
+                chart_series6: Color::rgb(0x00, 0xB2, 0xF6),
+                chart_heat1: Color::rgb(0x15, 0x1C, 0x2A),
+                chart_on_heat1: Color::rgb(0xF2, 0xF5, 0xFE),
+                chart_heat2: Color::rgb(0x1B, 0x28, 0x46),
+                chart_on_heat2: Color::rgb(0xF2, 0xF5, 0xFE),
+                chart_heat3: Color::rgb(0x21, 0x35, 0x63),
+                chart_on_heat3: Color::rgb(0xF2, 0xF5, 0xFE),
+                chart_heat4: Color::rgb(0x27, 0x42, 0x82),
+                chart_on_heat4: Color::rgb(0xF2, 0xF5, 0xFE),
+                chart_heat5: Color::rgb(0x2E, 0x4F, 0xA2),
+                chart_on_heat5: Color::rgb(0xF2, 0xF5, 0xFE),
+                chart_axis: Color::rgb(0x9C, 0xB2, 0xF4),
+                chart_grid: ColorA::rgba(0xF2, 0xF5, 0xFE, 0.16),
+                content_own_surface: None,
             },
         },
         light_text: &[
-            ("canvas", "#faf8fe"),
-            ("chartAxis", "#787a84"),
-            ("chartGrid", "rgba(48, 50, 58, 0.12)"),
-            ("chartHeat1", "#E9F0FE"),
-            ("chartHeat2", "#B3C5E7"),
-            ("chartHeat3", "#7F9AD0"),
-            ("chartHeat4", "#4E70B7"),
-            ("chartHeat5", "#1F459D"),
-            ("chartOnHeat1", "#30323a"),
-            ("chartOnHeat2", "#30323a"),
-            ("chartOnHeat3", "#30323a"),
-            ("chartOnHeat4", "#f9f8ff"),
-            ("chartOnHeat5", "#f9f8ff"),
-            ("chartSeries1", "#7955CF"),
-            ("chartSeries2", "#BB367A"),
-            ("chartSeries3", "#AE5600"),
-            ("chartSeries4", "#727800"),
-            ("chartSeries5", "#00856C"),
-            ("chartSeries6", "#007BAA"),
-            ("companion", "#8970B5"),
-            ("decorative", "#4669B2"),
-            ("glow", "#72C4DF"),
-            ("muted", "#5c5f68"),
-            ("onPrimary", "#f9f8ff"),
-            ("onPrimarySoft", "#2f436e"),
-            ("onSecondary", "#FFFFFF"),
-            ("onSecondarySoft", "#3C3150"),
-            ("outline", "#787a84"),
-            ("primary", "#4b5e8b"),
-            ("primarySoft", "#b8cbff"),
-            ("secondary", "#7D6C9D"),
-            ("secondarySoft", "#E7E1F4"),
+            ("canvas", "#f5f7fe"),
             ("surface", "#ffffff"),
-            ("surfaceAlt", "#e7e7f1"),
-            ("text", "#30323a"),
+            ("surfaceAlt", "#ecf0fd"),
+            ("text", "#0d1530"),
+            ("muted", "#263974"),
+            ("primary", "#2758E8"),
+            ("onPrimary", "#ffffff"),
+            ("primarySoft", "#d8e1fb"),
+            ("onPrimarySoft", "#132458"),
+            ("secondary", "#6C4DEA"),
+            ("onSecondary", "#FFFFFF"),
+            ("secondarySoft", "#E1E1FF"),
+            ("onSecondarySoft", "#36247B"),
+            ("outline", "#44579c"),
+            ("decorative", "#2758E8"),
+            ("companion", "#6D47F2"),
+            ("glow", "#48C6F0"),
+            ("chartSeries1", "#7C54CD"),
+            ("chartSeries2", "#BC3577"),
+            ("chartSeries3", "#AD5700"),
+            ("chartSeries4", "#707900"),
+            ("chartSeries5", "#00856E"),
+            ("chartSeries6", "#007BAC"),
+            ("chartHeat1", "#EAF0FE"),
+            ("chartOnHeat1", "#0d1530"),
+            ("chartHeat2", "#C7D8FC"),
+            ("chartOnHeat2", "#0d1530"),
+            ("chartHeat3", "#A5C0F8"),
+            ("chartOnHeat3", "#0d1530"),
+            ("chartHeat4", "#84A7F3"),
+            ("chartOnHeat4", "#0d1530"),
+            ("chartHeat5", "#648EED"),
+            ("chartOnHeat5", "#0d1530"),
+            ("chartAxis", "#44579c"),
+            ("chartGrid", "rgba(13, 21, 48, 0.12)"),
         ],
         dark_text: &[
-            ("canvas", "#0d0e12"),
-            ("chartAxis", "#73757f"),
-            ("chartGrid", "rgba(228, 229, 240, 0.16)"),
-            ("chartHeat1", "#141C2A"),
-            ("chartHeat2", "#1A2845"),
-            ("chartHeat3", "#203563"),
-            ("chartHeat4", "#254282"),
-            ("chartHeat5", "#2A50A2"),
-            ("chartOnHeat1", "#e4e5f0"),
-            ("chartOnHeat2", "#e4e5f0"),
-            ("chartOnHeat3", "#e4e5f0"),
-            ("chartOnHeat4", "#e4e5f0"),
-            ("chartOnHeat5", "#e4e5f0"),
-            ("chartSeries1", "#AA8EFF"),
-            ("chartSeries2", "#F76EAD"),
-            ("chartSeries3", "#F87E08"),
-            ("chartSeries4", "#A5AE00"),
-            ("chartSeries5", "#00C09D"),
-            ("chartSeries6", "#00B2F3"),
-            ("companion", "#8970B5"),
-            ("contentOwnSurface", "#283c60"),
-            ("decorative", "#4669B2"),
-            ("glow", "#72C4DF"),
-            ("muted", "#a9aab5"),
-            ("onPrimary", "#314060"),
-            ("onPrimarySoft", "#dae3ff"),
-            ("onSecondary", "#110D18"),
-            ("onSecondarySoft", "#DAD4E8"),
-            ("outline", "#73757f"),
-            ("primary", "#b8c6ee"),
-            ("primarySoft", "#445274"),
-            ("secondary", "#AA9DC4"),
-            ("secondarySoft", "#35303E"),
-            ("surface", "#111318"),
-            ("surfaceAlt", "#1d1f26"),
-            ("text", "#e4e5f0"),
+            ("canvas", "#0b1025"),
+            ("surface", "#151a30"),
+            ("surfaceAlt", "#252d55"),
+            ("text", "#f2f5fe"),
+            ("muted", "#c7d4f9"),
+            ("primary", "#abbef6"),
+            ("onPrimary", "#0d142d"),
+            ("primarySoft", "#182962"),
+            ("onPrimarySoft", "#e1e8fc"),
+            ("secondary", "#9F9ED6"),
+            ("onSecondary", "#0E0D1D"),
+            ("secondarySoft", "#313045"),
+            ("onSecondarySoft", "#D4D4F2"),
+            ("outline", "#9cb2f4"),
+            ("decorative", "#3865ea"),
+            ("companion", "#6D47F2"),
+            ("glow", "#48C6F0"),
+            ("chartSeries1", "#AD8DFF"),
+            ("chartSeries2", "#F86DAA"),
+            ("chartSeries3", "#F78000"),
+            ("chartSeries4", "#A3AF00"),
+            ("chartSeries5", "#00C09F"),
+            ("chartSeries6", "#00B2F6"),
+            ("chartHeat1", "#151C2A"),
+            ("chartOnHeat1", "#f2f5fe"),
+            ("chartHeat2", "#1B2846"),
+            ("chartOnHeat2", "#f2f5fe"),
+            ("chartHeat3", "#213563"),
+            ("chartOnHeat3", "#f2f5fe"),
+            ("chartHeat4", "#274282"),
+            ("chartOnHeat4", "#f2f5fe"),
+            ("chartHeat5", "#2E4FA2"),
+            ("chartOnHeat5", "#f2f5fe"),
+            ("chartAxis", "#9cb2f4"),
+            ("chartGrid", "rgba(242, 245, 254, 0.16)"),
         ],
     },
     Palette {
@@ -775,320 +614,1000 @@ pub static PALETTES: &[Palette] = &[
         modes: Modes {
             light: Roles {
                 canvas: Color::rgb(0xF4, 0xF9, 0xFA),
-                chart_axis: Color::rgb(0x34, 0x66, 0x7C),
-                chart_grid: ColorA::rgba(0x08, 0x1A, 0x25, 0.12),
-                chart_heat1: Color::rgb(0xE2, 0xF4, 0xF9),
-                chart_heat2: Color::rgb(0xB2, 0xE1, 0xEF),
-                chart_heat3: Color::rgb(0x7E, 0xCE, 0xE5),
-                chart_heat4: Color::rgb(0x38, 0xBA, 0xDA),
-                chart_heat5: Color::rgb(0x00, 0xA3, 0xC3),
-                chart_on_heat1: Color::rgb(0x08, 0x1A, 0x25),
-                chart_on_heat2: Color::rgb(0x08, 0x1A, 0x25),
-                chart_on_heat3: Color::rgb(0x08, 0x1A, 0x25),
-                chart_on_heat4: Color::rgb(0x08, 0x1A, 0x25),
-                chart_on_heat5: Color::rgb(0x08, 0x1A, 0x25),
+                surface: Color::rgb(0xFF, 0xFF, 0xFF),
+                surface_alt: Color::rgb(0xE8, 0xF3, 0xF6),
+                text: Color::rgb(0x08, 0x1A, 0x25),
+                muted: Color::rgb(0x18, 0x47, 0x57),
+                primary: Color::rgb(0x00, 0x7E, 0x97),
+                on_primary: Color::rgb(0xFF, 0xFF, 0xFF),
+                primary_soft: Color::rgb(0xD1, 0xE8, 0xEC),
+                on_primary_soft: Color::rgb(0x06, 0x30, 0x3E),
+                secondary: Color::rgb(0x4F, 0x5E, 0x9B),
+                on_secondary: Color::rgb(0xFF, 0xFF, 0xFF),
+                secondary_soft: Color::rgb(0xDC, 0xE4, 0xFC),
+                on_secondary_soft: Color::rgb(0x2B, 0x35, 0x5B),
+                outline: Color::rgb(0x34, 0x66, 0x7C),
+                decorative: Color::rgb(0x00, 0x7E, 0x97),
+                companion: Color::rgb(0x3D, 0x45, 0xE5),
+                glow: Color::rgb(0x36, 0xDC, 0xD1),
                 chart_series1: Color::rgb(0x00, 0x75, 0xC4),
                 chart_series2: Color::rgb(0x8F, 0x4C, 0xC0),
                 chart_series3: Color::rgb(0xC2, 0x33, 0x5D),
                 chart_series4: Color::rgb(0x9F, 0x62, 0x00),
                 chart_series5: Color::rgb(0x58, 0x80, 0x00),
                 chart_series6: Color::rgb(0x00, 0x83, 0x7C),
-                companion: Color::rgb(0x3D, 0x45, 0xE5),
-                decorative: Color::rgb(0x00, 0x7E, 0x97),
-                glow: Color::rgb(0x36, 0xDC, 0xD1),
-                muted: Color::rgb(0x18, 0x47, 0x57),
-                on_primary: Color::rgb(0xFF, 0xFF, 0xFF),
-                on_primary_soft: Color::rgb(0x06, 0x30, 0x3E),
-                on_secondary: Color::rgb(0xFF, 0xFF, 0xFF),
-                on_secondary_soft: Color::rgb(0x2B, 0x35, 0x5B),
-                outline: Color::rgb(0x34, 0x66, 0x7C),
-                primary: Color::rgb(0x00, 0x7E, 0x97),
-                primary_soft: Color::rgb(0xD1, 0xE8, 0xEC),
-                secondary: Color::rgb(0x4F, 0x5E, 0x9B),
-                secondary_soft: Color::rgb(0xDC, 0xE4, 0xFC),
-                surface: Color::rgb(0xFF, 0xFF, 0xFF),
-                surface_alt: Color::rgb(0xE8, 0xF3, 0xF6),
-                text: Color::rgb(0x08, 0x1A, 0x25),
+                chart_heat1: Color::rgb(0xE2, 0xF4, 0xF9),
+                chart_on_heat1: Color::rgb(0x08, 0x1A, 0x25),
+                chart_heat2: Color::rgb(0xB2, 0xE1, 0xEF),
+                chart_on_heat2: Color::rgb(0x08, 0x1A, 0x25),
+                chart_heat3: Color::rgb(0x7E, 0xCE, 0xE5),
+                chart_on_heat3: Color::rgb(0x08, 0x1A, 0x25),
+                chart_heat4: Color::rgb(0x38, 0xBA, 0xDA),
+                chart_on_heat4: Color::rgb(0x08, 0x1A, 0x25),
+                chart_heat5: Color::rgb(0x00, 0xA3, 0xC3),
+                chart_on_heat5: Color::rgb(0x08, 0x1A, 0x25),
+                chart_axis: Color::rgb(0x34, 0x66, 0x7C),
+                chart_grid: ColorA::rgba(0x08, 0x1A, 0x25, 0.12),
                 content_own_surface: None,
             },
             dark: Roles {
                 canvas: Color::rgb(0x07, 0x14, 0x1E),
-                chart_axis: Color::rgb(0x8A, 0xC4, 0xCF),
-                chart_grid: ColorA::rgba(0xF0, 0xF7, 0xF9, 0.16),
-                chart_heat1: Color::rgb(0x09, 0x1F, 0x25),
-                chart_heat2: Color::rgb(0x00, 0x2F, 0x3B),
-                chart_heat3: Color::rgb(0x00, 0x3F, 0x4D),
-                chart_heat4: Color::rgb(0x00, 0x4F, 0x60),
-                chart_heat5: Color::rgb(0x00, 0x60, 0x73),
-                chart_on_heat1: Color::rgb(0xF0, 0xF7, 0xF9),
-                chart_on_heat2: Color::rgb(0xF0, 0xF7, 0xF9),
-                chart_on_heat3: Color::rgb(0xF0, 0xF7, 0xF9),
-                chart_on_heat4: Color::rgb(0xF0, 0xF7, 0xF9),
-                chart_on_heat5: Color::rgb(0xF0, 0xF7, 0xF9),
+                surface: Color::rgb(0x11, 0x1E, 0x27),
+                surface_alt: Color::rgb(0x1D, 0x34, 0x45),
+                text: Color::rgb(0xF0, 0xF7, 0xF9),
+                muted: Color::rgb(0xBD, 0xDD, 0xE4),
+                primary: Color::rgb(0x9C, 0xCD, 0xD6),
+                on_primary: Color::rgb(0x08, 0x19, 0x24),
+                primary_soft: Color::rgb(0x0A, 0x36, 0x46),
+                on_primary_soft: Color::rgb(0xDB, 0xED, 0xF0),
+                secondary: Color::rgb(0x99, 0xA3, 0xC6),
+                on_secondary: Color::rgb(0x0C, 0x0F, 0x19),
+                secondary_soft: Color::rgb(0x2E, 0x32, 0x3F),
+                on_secondary_soft: Color::rgb(0xD1, 0xD7, 0xE9),
+                outline: Color::rgb(0x8A, 0xC4, 0xCF),
+                decorative: Color::rgb(0x14, 0x88, 0x9F),
+                companion: Color::rgb(0x3D, 0x45, 0xE5),
+                glow: Color::rgb(0x36, 0xDC, 0xD1),
                 chart_series1: Color::rgb(0x4A, 0xAA, 0xFF),
                 chart_series2: Color::rgb(0xC4, 0x81, 0xFA),
                 chart_series3: Color::rgb(0xFE, 0x6C, 0x8F),
                 chart_series4: Color::rgb(0xE4, 0x8E, 0x00),
                 chart_series5: Color::rgb(0x83, 0xB8, 0x1E),
                 chart_series6: Color::rgb(0x00, 0xBD, 0xB3),
-                companion: Color::rgb(0x3D, 0x45, 0xE5),
-                decorative: Color::rgb(0x14, 0x88, 0x9F),
-                glow: Color::rgb(0x36, 0xDC, 0xD1),
-                muted: Color::rgb(0xBD, 0xDD, 0xE4),
-                on_primary: Color::rgb(0x08, 0x19, 0x24),
-                on_primary_soft: Color::rgb(0xDB, 0xED, 0xF0),
-                on_secondary: Color::rgb(0x0C, 0x0F, 0x19),
-                on_secondary_soft: Color::rgb(0xD1, 0xD7, 0xE9),
-                outline: Color::rgb(0x8A, 0xC4, 0xCF),
-                primary: Color::rgb(0x9C, 0xCD, 0xD6),
-                primary_soft: Color::rgb(0x0A, 0x36, 0x46),
-                secondary: Color::rgb(0x99, 0xA3, 0xC6),
-                secondary_soft: Color::rgb(0x2E, 0x32, 0x3F),
-                surface: Color::rgb(0x11, 0x1E, 0x27),
-                surface_alt: Color::rgb(0x1D, 0x34, 0x45),
-                text: Color::rgb(0xF0, 0xF7, 0xF9),
+                chart_heat1: Color::rgb(0x09, 0x1F, 0x25),
+                chart_on_heat1: Color::rgb(0xF0, 0xF7, 0xF9),
+                chart_heat2: Color::rgb(0x00, 0x2F, 0x3B),
+                chart_on_heat2: Color::rgb(0xF0, 0xF7, 0xF9),
+                chart_heat3: Color::rgb(0x00, 0x3F, 0x4D),
+                chart_on_heat3: Color::rgb(0xF0, 0xF7, 0xF9),
+                chart_heat4: Color::rgb(0x00, 0x4F, 0x60),
+                chart_on_heat4: Color::rgb(0xF0, 0xF7, 0xF9),
+                chart_heat5: Color::rgb(0x00, 0x60, 0x73),
+                chart_on_heat5: Color::rgb(0xF0, 0xF7, 0xF9),
+                chart_axis: Color::rgb(0x8A, 0xC4, 0xCF),
+                chart_grid: ColorA::rgba(0xF0, 0xF7, 0xF9, 0.16),
                 content_own_surface: None,
             },
         },
         light_text: &[
             ("canvas", "#f4f9fa"),
-            ("chartAxis", "#34667c"),
-            ("chartGrid", "rgba(8, 26, 37, 0.12)"),
-            ("chartHeat1", "#E2F4F9"),
-            ("chartHeat2", "#B2E1EF"),
-            ("chartHeat3", "#7ECEE5"),
-            ("chartHeat4", "#38BADA"),
-            ("chartHeat5", "#00A3C3"),
-            ("chartOnHeat1", "#081a25"),
-            ("chartOnHeat2", "#081a25"),
-            ("chartOnHeat3", "#081a25"),
-            ("chartOnHeat4", "#081a25"),
-            ("chartOnHeat5", "#081a25"),
+            ("surface", "#ffffff"),
+            ("surfaceAlt", "#e8f3f6"),
+            ("text", "#081a25"),
+            ("muted", "#184757"),
+            ("primary", "#007E97"),
+            ("onPrimary", "#ffffff"),
+            ("primarySoft", "#d1e8ec"),
+            ("onPrimarySoft", "#06303e"),
+            ("secondary", "#4F5E9B"),
+            ("onSecondary", "#FFFFFF"),
+            ("secondarySoft", "#DCE4FC"),
+            ("onSecondarySoft", "#2B355B"),
+            ("outline", "#34667c"),
+            ("decorative", "#007E97"),
+            ("companion", "#3D45E5"),
+            ("glow", "#36DCD1"),
             ("chartSeries1", "#0075C4"),
             ("chartSeries2", "#8F4CC0"),
             ("chartSeries3", "#C2335D"),
             ("chartSeries4", "#9F6200"),
             ("chartSeries5", "#588000"),
             ("chartSeries6", "#00837C"),
-            ("companion", "#3D45E5"),
-            ("decorative", "#007E97"),
-            ("glow", "#36DCD1"),
-            ("muted", "#184757"),
-            ("onPrimary", "#ffffff"),
-            ("onPrimarySoft", "#06303e"),
-            ("onSecondary", "#FFFFFF"),
-            ("onSecondarySoft", "#2B355B"),
-            ("outline", "#34667c"),
-            ("primary", "#007E97"),
-            ("primarySoft", "#d1e8ec"),
-            ("secondary", "#4F5E9B"),
-            ("secondarySoft", "#DCE4FC"),
-            ("surface", "#ffffff"),
-            ("surfaceAlt", "#e8f3f6"),
-            ("text", "#081a25"),
+            ("chartHeat1", "#E2F4F9"),
+            ("chartOnHeat1", "#081a25"),
+            ("chartHeat2", "#B2E1EF"),
+            ("chartOnHeat2", "#081a25"),
+            ("chartHeat3", "#7ECEE5"),
+            ("chartOnHeat3", "#081a25"),
+            ("chartHeat4", "#38BADA"),
+            ("chartOnHeat4", "#081a25"),
+            ("chartHeat5", "#00A3C3"),
+            ("chartOnHeat5", "#081a25"),
+            ("chartAxis", "#34667c"),
+            ("chartGrid", "rgba(8, 26, 37, 0.12)"),
         ],
         dark_text: &[
             ("canvas", "#07141e"),
-            ("chartAxis", "#8ac4cf"),
-            ("chartGrid", "rgba(240, 247, 249, 0.16)"),
-            ("chartHeat1", "#091F25"),
-            ("chartHeat2", "#002F3B"),
-            ("chartHeat3", "#003F4D"),
-            ("chartHeat4", "#004F60"),
-            ("chartHeat5", "#006073"),
-            ("chartOnHeat1", "#f0f7f9"),
-            ("chartOnHeat2", "#f0f7f9"),
-            ("chartOnHeat3", "#f0f7f9"),
-            ("chartOnHeat4", "#f0f7f9"),
-            ("chartOnHeat5", "#f0f7f9"),
+            ("surface", "#111e27"),
+            ("surfaceAlt", "#1d3445"),
+            ("text", "#f0f7f9"),
+            ("muted", "#bddde4"),
+            ("primary", "#9ccdd6"),
+            ("onPrimary", "#081924"),
+            ("primarySoft", "#0a3646"),
+            ("onPrimarySoft", "#dbedf0"),
+            ("secondary", "#99A3C6"),
+            ("onSecondary", "#0C0F19"),
+            ("secondarySoft", "#2E323F"),
+            ("onSecondarySoft", "#D1D7E9"),
+            ("outline", "#8ac4cf"),
+            ("decorative", "#14889f"),
+            ("companion", "#3D45E5"),
+            ("glow", "#36DCD1"),
             ("chartSeries1", "#4AAAFF"),
             ("chartSeries2", "#C481FA"),
             ("chartSeries3", "#FE6C8F"),
             ("chartSeries4", "#E48E00"),
             ("chartSeries5", "#83B81E"),
             ("chartSeries6", "#00BDB3"),
-            ("companion", "#3D45E5"),
-            ("decorative", "#14889f"),
-            ("glow", "#36DCD1"),
-            ("muted", "#bddde4"),
-            ("onPrimary", "#081924"),
-            ("onPrimarySoft", "#dbedf0"),
-            ("onSecondary", "#0C0F19"),
-            ("onSecondarySoft", "#D1D7E9"),
-            ("outline", "#8ac4cf"),
-            ("primary", "#9ccdd6"),
-            ("primarySoft", "#0a3646"),
-            ("secondary", "#99A3C6"),
-            ("secondarySoft", "#2E323F"),
-            ("surface", "#111e27"),
-            ("surfaceAlt", "#1d3445"),
-            ("text", "#f0f7f9"),
+            ("chartHeat1", "#091F25"),
+            ("chartOnHeat1", "#f0f7f9"),
+            ("chartHeat2", "#002F3B"),
+            ("chartOnHeat2", "#f0f7f9"),
+            ("chartHeat3", "#003F4D"),
+            ("chartOnHeat3", "#f0f7f9"),
+            ("chartHeat4", "#004F60"),
+            ("chartOnHeat4", "#f0f7f9"),
+            ("chartHeat5", "#006073"),
+            ("chartOnHeat5", "#f0f7f9"),
+            ("chartAxis", "#8ac4cf"),
+            ("chartGrid", "rgba(240, 247, 249, 0.16)"),
         ],
     },
     Palette {
-        key: "prism",
-        name: "Prism",
-        description: "Electric violet, orchid light. The shared signature.",
-        seed: Color::rgb(0x73, 0x38, 0xEF),
-        companion: Color::rgb(0xEF, 0x48, 0xC6),
-        glow: Color::rgb(0x52, 0xBD, 0xF3),
+        key: "amethyst",
+        name: "Amethyst",
+        description: "Rich purple with a warm luminous edge.",
+        seed: Color::rgb(0x84, 0x30, 0xC6),
+        companion: Color::rgb(0xCE, 0x49, 0xB2),
+        glow: Color::rgb(0x91, 0x98, 0xFF),
         modes: Modes {
             light: Roles {
-                canvas: Color::rgb(0xF9, 0xF6, 0xFE),
-                chart_axis: Color::rgb(0x62, 0x4A, 0x9F),
-                chart_grid: ColorA::rgba(0x17, 0x11, 0x30, 0.12),
-                chart_heat1: Color::rgb(0xEF, 0xEE, 0xFD),
-                chart_heat2: Color::rgb(0xD6, 0xD3, 0xF9),
-                chart_heat3: Color::rgb(0xBE, 0xB7, 0xF4),
-                chart_heat4: Color::rgb(0xA7, 0x9C, 0xEE),
-                chart_heat5: Color::rgb(0x92, 0x80, 0xE7),
-                chart_on_heat1: Color::rgb(0x17, 0x11, 0x30),
-                chart_on_heat2: Color::rgb(0x17, 0x11, 0x30),
-                chart_on_heat3: Color::rgb(0x17, 0x11, 0x30),
-                chart_on_heat4: Color::rgb(0x17, 0x11, 0x30),
-                chart_on_heat5: Color::rgb(0x17, 0x11, 0x30),
-                chart_series1: Color::rgb(0x9D, 0x45, 0xB2),
-                chart_series2: Color::rgb(0xC4, 0x34, 0x44),
-                chart_series3: Color::rgb(0x95, 0x68, 0x00),
-                chart_series4: Color::rgb(0x29, 0x88, 0x00),
-                chart_series5: Color::rgb(0x00, 0x82, 0x87),
-                chart_series6: Color::rgb(0x28, 0x6C, 0xD8),
-                companion: Color::rgb(0xEF, 0x48, 0xC6),
-                decorative: Color::rgb(0x73, 0x38, 0xEF),
-                glow: Color::rgb(0x52, 0xBD, 0xF3),
-                muted: Color::rgb(0x40, 0x2E, 0x76),
-                on_primary: Color::rgb(0xFF, 0xFF, 0xFF),
-                on_primary_soft: Color::rgb(0x2B, 0x19, 0x5A),
-                on_secondary: Color::rgb(0xFF, 0xFF, 0xFF),
-                on_secondary_soft: Color::rgb(0x62, 0x08, 0x4F),
-                outline: Color::rgb(0x62, 0x4A, 0x9F),
-                primary: Color::rgb(0x73, 0x38, 0xEF),
-                primary_soft: Color::rgb(0xE6, 0xDB, 0xFC),
-                secondary: Color::rgb(0xD1, 0x25, 0xAB),
-                secondary_soft: Color::rgb(0xFF, 0xD7, 0xF1),
+                canvas: Color::rgb(0xF9, 0xF6, 0xFC),
                 surface: Color::rgb(0xFF, 0xFF, 0xFF),
-                surface_alt: Color::rgb(0xF2, 0xED, 0xFE),
-                text: Color::rgb(0x17, 0x11, 0x30),
+                surface_alt: Color::rgb(0xF4, 0xEC, 0xFA),
+                text: Color::rgb(0x19, 0x10, 0x2B),
+                muted: Color::rgb(0x46, 0x2B, 0x68),
+                primary: Color::rgb(0x84, 0x30, 0xC6),
+                on_primary: Color::rgb(0xFF, 0xFF, 0xFF),
+                primary_soft: Color::rgb(0xE9, 0xDA, 0xF5),
+                on_primary_soft: Color::rgb(0x30, 0x17, 0x4D),
+                secondary: Color::rgb(0xC1, 0x3C, 0xA6),
+                on_secondary: Color::rgb(0xFF, 0xFF, 0xFF),
+                secondary_soft: Color::rgb(0xFF, 0xD6, 0xF3),
+                on_secondary_soft: Color::rgb(0x61, 0x09, 0x51),
+                outline: Color::rgb(0x69, 0x47, 0x8F),
+                decorative: Color::rgb(0x84, 0x30, 0xC6),
+                companion: Color::rgb(0xCE, 0x49, 0xB2),
+                glow: Color::rgb(0x91, 0x98, 0xFF),
+                chart_series1: Color::rgb(0xAD, 0x3D, 0x9A),
+                chart_series2: Color::rgb(0xC4, 0x3B, 0x15),
+                chart_series3: Color::rgb(0x86, 0x70, 0x00),
+                chart_series4: Color::rgb(0x00, 0x88, 0x4D),
+                chart_series5: Color::rgb(0x00, 0x7F, 0x95),
+                chart_series6: Color::rgb(0x57, 0x61, 0xD8),
+                chart_heat1: Color::rgb(0xF3, 0xED, 0xFB),
+                chart_on_heat1: Color::rgb(0x19, 0x10, 0x2B),
+                chart_heat2: Color::rgb(0xE0, 0xD0, 0xF4),
+                chart_on_heat2: Color::rgb(0x19, 0x10, 0x2B),
+                chart_heat3: Color::rgb(0xCD, 0xB3, 0xED),
+                chart_on_heat3: Color::rgb(0x19, 0x10, 0x2B),
+                chart_heat4: Color::rgb(0xBA, 0x95, 0xE4),
+                chart_on_heat4: Color::rgb(0x19, 0x10, 0x2B),
+                chart_heat5: Color::rgb(0xA8, 0x78, 0xDB),
+                chart_on_heat5: Color::rgb(0x19, 0x10, 0x2B),
+                chart_axis: Color::rgb(0x69, 0x47, 0x8F),
+                chart_grid: ColorA::rgba(0x19, 0x10, 0x2B, 0.12),
                 content_own_surface: None,
             },
             dark: Roles {
-                canvas: Color::rgb(0x12, 0x0D, 0x26),
-                chart_axis: Color::rgb(0xBF, 0xA3, 0xF8),
-                chart_grid: ColorA::rgba(0xF7, 0xF3, 0xFE, 0.16),
-                chart_heat1: Color::rgb(0x1B, 0x19, 0x29),
-                chart_heat2: Color::rgb(0x29, 0x24, 0x43),
-                chart_heat3: Color::rgb(0x37, 0x2E, 0x60),
-                chart_heat4: Color::rgb(0x46, 0x38, 0x7D),
-                chart_heat5: Color::rgb(0x56, 0x42, 0x9C),
-                chart_on_heat1: Color::rgb(0xF7, 0xF3, 0xFE),
-                chart_on_heat2: Color::rgb(0xF7, 0xF3, 0xFE),
-                chart_on_heat3: Color::rgb(0xF7, 0xF3, 0xFE),
-                chart_on_heat4: Color::rgb(0xF7, 0xF3, 0xFE),
-                chart_on_heat5: Color::rgb(0xF7, 0xF3, 0xFE),
-                chart_series1: Color::rgb(0xD5, 0x7B, 0xEA),
-                chart_series2: Color::rgb(0xFF, 0x70, 0x77),
-                chart_series3: Color::rgb(0xD5, 0x98, 0x00),
-                chart_series4: Color::rgb(0x60, 0xBE, 0x48),
-                chart_series5: Color::rgb(0x00, 0xBB, 0xC2),
-                chart_series6: Color::rgb(0x6C, 0xA4, 0xFF),
-                companion: Color::rgb(0xEF, 0x48, 0xC6),
-                decorative: Color::rgb(0x7E, 0x48, 0xF0),
-                glow: Color::rgb(0x52, 0xBD, 0xF3),
-                muted: Color::rgb(0xDB, 0xCB, 0xFB),
-                on_primary: Color::rgb(0x16, 0x10, 0x2E),
-                on_primary_soft: Color::rgb(0xEB, 0xE3, 0xFD),
-                on_secondary: Color::rgb(0x1B, 0x08, 0x15),
-                on_secondary_soft: Color::rgb(0xF0, 0xCB, 0xE3),
-                outline: Color::rgb(0xBF, 0xA3, 0xF8),
-                primary: Color::rgb(0xC8, 0xB1, 0xF9),
-                primary_soft: Color::rgb(0x33, 0x1E, 0x65),
-                secondary: Color::rgb(0xD0, 0x8B, 0xB9),
-                secondary_soft: Color::rgb(0x43, 0x29, 0x3A),
-                surface: Color::rgb(0x1D, 0x17, 0x30),
-                surface_alt: Color::rgb(0x33, 0x27, 0x56),
-                text: Color::rgb(0xF7, 0xF3, 0xFE),
+                canvas: Color::rgb(0x13, 0x0D, 0x22),
+                surface: Color::rgb(0x1E, 0x16, 0x2C),
+                surface_alt: Color::rgb(0x36, 0x25, 0x4E),
+                text: Color::rgb(0xF8, 0xF3, 0xFC),
+                muted: Color::rgb(0xDF, 0xC9, 0xF0),
+                primary: Color::rgb(0xCF, 0xAE, 0xE9),
+                on_primary: Color::rgb(0x18, 0x0F, 0x29),
+                primary_soft: Color::rgb(0x39, 0x1B, 0x56),
+                on_primary_soft: Color::rgb(0xEE, 0xE2, 0xF7),
+                secondary: Color::rgb(0xC9, 0x8F, 0xB9),
+                on_secondary: Color::rgb(0x19, 0x09, 0x15),
+                secondary_soft: Color::rgb(0x40, 0x2B, 0x3A),
+                on_secondary_soft: Color::rgb(0xEC, 0xCD, 0xE2),
+                outline: Color::rgb(0xC6, 0xA0, 0xE5),
+                decorative: Color::rgb(0x8E, 0x41, 0xCB),
+                companion: Color::rgb(0xCE, 0x49, 0xB2),
+                glow: Color::rgb(0x91, 0x98, 0xFF),
+                chart_series1: Color::rgb(0xE7, 0x73, 0xD0),
+                chart_series2: Color::rgb(0xFF, 0x74, 0x52),
+                chart_series3: Color::rgb(0xC2, 0xA2, 0x00),
+                chart_series4: Color::rgb(0x00, 0xC4, 0x71),
+                chart_series5: Color::rgb(0x00, 0xB8, 0xD6),
+                chart_series6: Color::rgb(0x8B, 0x9B, 0xFF),
+                chart_heat1: Color::rgb(0x1F, 0x18, 0x27),
+                chart_on_heat1: Color::rgb(0xF8, 0xF3, 0xFC),
+                chart_heat2: Color::rgb(0x30, 0x21, 0x40),
+                chart_on_heat2: Color::rgb(0xF8, 0xF3, 0xFC),
+                chart_heat3: Color::rgb(0x42, 0x2A, 0x5A),
+                chart_on_heat3: Color::rgb(0xF8, 0xF3, 0xFC),
+                chart_heat4: Color::rgb(0x54, 0x33, 0x75),
+                chart_on_heat4: Color::rgb(0xF8, 0xF3, 0xFC),
+                chart_heat5: Color::rgb(0x68, 0x3B, 0x92),
+                chart_on_heat5: Color::rgb(0xF8, 0xF3, 0xFC),
+                chart_axis: Color::rgb(0xC6, 0xA0, 0xE5),
+                chart_grid: ColorA::rgba(0xF8, 0xF3, 0xFC, 0.16),
                 content_own_surface: None,
             },
         },
         light_text: &[
-            ("canvas", "#f9f6fe"),
-            ("chartAxis", "#624a9f"),
-            ("chartGrid", "rgba(23, 17, 48, 0.12)"),
-            ("chartHeat1", "#EFEEFD"),
-            ("chartHeat2", "#D6D3F9"),
-            ("chartHeat3", "#BEB7F4"),
-            ("chartHeat4", "#A79CEE"),
-            ("chartHeat5", "#9280E7"),
-            ("chartOnHeat1", "#171130"),
-            ("chartOnHeat2", "#171130"),
-            ("chartOnHeat3", "#171130"),
-            ("chartOnHeat4", "#171130"),
-            ("chartOnHeat5", "#171130"),
-            ("chartSeries1", "#9D45B2"),
-            ("chartSeries2", "#C43444"),
-            ("chartSeries3", "#956800"),
-            ("chartSeries4", "#298800"),
-            ("chartSeries5", "#008287"),
-            ("chartSeries6", "#286CD8"),
-            ("companion", "#EF48C6"),
-            ("decorative", "#7338EF"),
-            ("glow", "#52BDF3"),
-            ("muted", "#402e76"),
-            ("onPrimary", "#ffffff"),
-            ("onPrimarySoft", "#2b195a"),
-            ("onSecondary", "#FFFFFF"),
-            ("onSecondarySoft", "#62084F"),
-            ("outline", "#624a9f"),
-            ("primary", "#7338EF"),
-            ("primarySoft", "#e6dbfc"),
-            ("secondary", "#D125AB"),
-            ("secondarySoft", "#FFD7F1"),
+            ("canvas", "#f9f6fc"),
             ("surface", "#ffffff"),
-            ("surfaceAlt", "#f2edfe"),
-            ("text", "#171130"),
+            ("surfaceAlt", "#f4ecfa"),
+            ("text", "#19102b"),
+            ("muted", "#462b68"),
+            ("primary", "#8430C6"),
+            ("onPrimary", "#ffffff"),
+            ("primarySoft", "#e9daf5"),
+            ("onPrimarySoft", "#30174d"),
+            ("secondary", "#C13CA6"),
+            ("onSecondary", "#FFFFFF"),
+            ("secondarySoft", "#FFD6F3"),
+            ("onSecondarySoft", "#610951"),
+            ("outline", "#69478f"),
+            ("decorative", "#8430C6"),
+            ("companion", "#CE49B2"),
+            ("glow", "#9198FF"),
+            ("chartSeries1", "#AD3D9A"),
+            ("chartSeries2", "#C43B15"),
+            ("chartSeries3", "#867000"),
+            ("chartSeries4", "#00884D"),
+            ("chartSeries5", "#007F95"),
+            ("chartSeries6", "#5761D8"),
+            ("chartHeat1", "#F3EDFB"),
+            ("chartOnHeat1", "#19102b"),
+            ("chartHeat2", "#E0D0F4"),
+            ("chartOnHeat2", "#19102b"),
+            ("chartHeat3", "#CDB3ED"),
+            ("chartOnHeat3", "#19102b"),
+            ("chartHeat4", "#BA95E4"),
+            ("chartOnHeat4", "#19102b"),
+            ("chartHeat5", "#A878DB"),
+            ("chartOnHeat5", "#19102b"),
+            ("chartAxis", "#69478f"),
+            ("chartGrid", "rgba(25, 16, 43, 0.12)"),
         ],
         dark_text: &[
-            ("canvas", "#120d26"),
-            ("chartAxis", "#bfa3f8"),
-            ("chartGrid", "rgba(247, 243, 254, 0.16)"),
-            ("chartHeat1", "#1B1929"),
-            ("chartHeat2", "#292443"),
-            ("chartHeat3", "#372E60"),
-            ("chartHeat4", "#46387D"),
-            ("chartHeat5", "#56429C"),
-            ("chartOnHeat1", "#f7f3fe"),
-            ("chartOnHeat2", "#f7f3fe"),
-            ("chartOnHeat3", "#f7f3fe"),
-            ("chartOnHeat4", "#f7f3fe"),
-            ("chartOnHeat5", "#f7f3fe"),
-            ("chartSeries1", "#D57BEA"),
-            ("chartSeries2", "#FF7077"),
-            ("chartSeries3", "#D59800"),
-            ("chartSeries4", "#60BE48"),
-            ("chartSeries5", "#00BBC2"),
-            ("chartSeries6", "#6CA4FF"),
-            ("companion", "#EF48C6"),
-            ("decorative", "#7e48f0"),
-            ("glow", "#52BDF3"),
-            ("muted", "#dbcbfb"),
-            ("onPrimary", "#16102e"),
-            ("onPrimarySoft", "#ebe3fd"),
-            ("onSecondary", "#1B0815"),
-            ("onSecondarySoft", "#F0CBE3"),
-            ("outline", "#bfa3f8"),
-            ("primary", "#c8b1f9"),
-            ("primarySoft", "#331e65"),
-            ("secondary", "#D08BB9"),
-            ("secondarySoft", "#43293A"),
-            ("surface", "#1d1730"),
-            ("surfaceAlt", "#332756"),
-            ("text", "#f7f3fe"),
+            ("canvas", "#130d22"),
+            ("surface", "#1e162c"),
+            ("surfaceAlt", "#36254e"),
+            ("text", "#f8f3fc"),
+            ("muted", "#dfc9f0"),
+            ("primary", "#cfaee9"),
+            ("onPrimary", "#180f29"),
+            ("primarySoft", "#391b56"),
+            ("onPrimarySoft", "#eee2f7"),
+            ("secondary", "#C98FB9"),
+            ("onSecondary", "#190915"),
+            ("secondarySoft", "#402B3A"),
+            ("onSecondarySoft", "#ECCDE2"),
+            ("outline", "#c6a0e5"),
+            ("decorative", "#8e41cb"),
+            ("companion", "#CE49B2"),
+            ("glow", "#9198FF"),
+            ("chartSeries1", "#E773D0"),
+            ("chartSeries2", "#FF7452"),
+            ("chartSeries3", "#C2A200"),
+            ("chartSeries4", "#00C471"),
+            ("chartSeries5", "#00B8D6"),
+            ("chartSeries6", "#8B9BFF"),
+            ("chartHeat1", "#1F1827"),
+            ("chartOnHeat1", "#f8f3fc"),
+            ("chartHeat2", "#302140"),
+            ("chartOnHeat2", "#f8f3fc"),
+            ("chartHeat3", "#422A5A"),
+            ("chartOnHeat3", "#f8f3fc"),
+            ("chartHeat4", "#543375"),
+            ("chartOnHeat4", "#f8f3fc"),
+            ("chartHeat5", "#683B92"),
+            ("chartOnHeat5", "#f8f3fc"),
+            ("chartAxis", "#c6a0e5"),
+            ("chartGrid", "rgba(248, 243, 252, 0.16)"),
+        ],
+    },
+    Palette {
+        key: "harbor",
+        name: "Harbor",
+        description: "The original palette, mapped to shared roles.",
+        seed: Color::rgb(0x46, 0x69, 0xB2),
+        companion: Color::rgb(0x89, 0x70, 0xB5),
+        glow: Color::rgb(0x72, 0xC4, 0xDF),
+        modes: Modes {
+            light: Roles {
+                canvas: Color::rgb(0xFA, 0xF8, 0xFE),
+                surface: Color::rgb(0xFF, 0xFF, 0xFF),
+                surface_alt: Color::rgb(0xE7, 0xE7, 0xF1),
+                text: Color::rgb(0x30, 0x32, 0x3A),
+                muted: Color::rgb(0x5C, 0x5F, 0x68),
+                primary: Color::rgb(0x4B, 0x5E, 0x8B),
+                on_primary: Color::rgb(0xF9, 0xF8, 0xFF),
+                primary_soft: Color::rgb(0xB8, 0xCB, 0xFF),
+                on_primary_soft: Color::rgb(0x2F, 0x43, 0x6E),
+                secondary: Color::rgb(0x7D, 0x6C, 0x9D),
+                on_secondary: Color::rgb(0xFF, 0xFF, 0xFF),
+                secondary_soft: Color::rgb(0xE7, 0xE1, 0xF4),
+                on_secondary_soft: Color::rgb(0x3C, 0x31, 0x50),
+                outline: Color::rgb(0x78, 0x7A, 0x84),
+                decorative: Color::rgb(0x46, 0x69, 0xB2),
+                companion: Color::rgb(0x89, 0x70, 0xB5),
+                glow: Color::rgb(0x72, 0xC4, 0xDF),
+                chart_series1: Color::rgb(0x79, 0x55, 0xCF),
+                chart_series2: Color::rgb(0xBB, 0x36, 0x7A),
+                chart_series3: Color::rgb(0xAE, 0x56, 0x00),
+                chart_series4: Color::rgb(0x72, 0x78, 0x00),
+                chart_series5: Color::rgb(0x00, 0x85, 0x6C),
+                chart_series6: Color::rgb(0x00, 0x7B, 0xAA),
+                chart_heat1: Color::rgb(0xE9, 0xF0, 0xFE),
+                chart_on_heat1: Color::rgb(0x30, 0x32, 0x3A),
+                chart_heat2: Color::rgb(0xB3, 0xC5, 0xE7),
+                chart_on_heat2: Color::rgb(0x30, 0x32, 0x3A),
+                chart_heat3: Color::rgb(0x7F, 0x9A, 0xD0),
+                chart_on_heat3: Color::rgb(0x30, 0x32, 0x3A),
+                chart_heat4: Color::rgb(0x4E, 0x70, 0xB7),
+                chart_on_heat4: Color::rgb(0xF9, 0xF8, 0xFF),
+                chart_heat5: Color::rgb(0x1F, 0x45, 0x9D),
+                chart_on_heat5: Color::rgb(0xF9, 0xF8, 0xFF),
+                chart_axis: Color::rgb(0x78, 0x7A, 0x84),
+                chart_grid: ColorA::rgba(0x30, 0x32, 0x3A, 0.12),
+                content_own_surface: None,
+            },
+            dark: Roles {
+                canvas: Color::rgb(0x0D, 0x0E, 0x12),
+                surface: Color::rgb(0x11, 0x13, 0x18),
+                surface_alt: Color::rgb(0x1D, 0x1F, 0x26),
+                text: Color::rgb(0xE4, 0xE5, 0xF0),
+                muted: Color::rgb(0xA9, 0xAA, 0xB5),
+                primary: Color::rgb(0xB8, 0xC6, 0xEE),
+                on_primary: Color::rgb(0x31, 0x40, 0x60),
+                primary_soft: Color::rgb(0x44, 0x52, 0x74),
+                on_primary_soft: Color::rgb(0xDA, 0xE3, 0xFF),
+                secondary: Color::rgb(0xAA, 0x9D, 0xC4),
+                on_secondary: Color::rgb(0x11, 0x0D, 0x18),
+                secondary_soft: Color::rgb(0x35, 0x30, 0x3E),
+                on_secondary_soft: Color::rgb(0xDA, 0xD4, 0xE8),
+                outline: Color::rgb(0x73, 0x75, 0x7F),
+                decorative: Color::rgb(0x46, 0x69, 0xB2),
+                companion: Color::rgb(0x89, 0x70, 0xB5),
+                glow: Color::rgb(0x72, 0xC4, 0xDF),
+                chart_series1: Color::rgb(0xAA, 0x8E, 0xFF),
+                chart_series2: Color::rgb(0xF7, 0x6E, 0xAD),
+                chart_series3: Color::rgb(0xF8, 0x7E, 0x08),
+                chart_series4: Color::rgb(0xA5, 0xAE, 0x00),
+                chart_series5: Color::rgb(0x00, 0xC0, 0x9D),
+                chart_series6: Color::rgb(0x00, 0xB2, 0xF3),
+                chart_heat1: Color::rgb(0x14, 0x1C, 0x2A),
+                chart_on_heat1: Color::rgb(0xE4, 0xE5, 0xF0),
+                chart_heat2: Color::rgb(0x1A, 0x28, 0x45),
+                chart_on_heat2: Color::rgb(0xE4, 0xE5, 0xF0),
+                chart_heat3: Color::rgb(0x20, 0x35, 0x63),
+                chart_on_heat3: Color::rgb(0xE4, 0xE5, 0xF0),
+                chart_heat4: Color::rgb(0x25, 0x42, 0x82),
+                chart_on_heat4: Color::rgb(0xE4, 0xE5, 0xF0),
+                chart_heat5: Color::rgb(0x2A, 0x50, 0xA2),
+                chart_on_heat5: Color::rgb(0xE4, 0xE5, 0xF0),
+                chart_axis: Color::rgb(0x73, 0x75, 0x7F),
+                chart_grid: ColorA::rgba(0xE4, 0xE5, 0xF0, 0.16),
+                content_own_surface: Some(Color::rgb(0x28, 0x3C, 0x60)),
+            },
+        },
+        light_text: &[
+            ("canvas", "#faf8fe"),
+            ("surface", "#ffffff"),
+            ("surfaceAlt", "#e7e7f1"),
+            ("text", "#30323a"),
+            ("muted", "#5c5f68"),
+            ("primary", "#4b5e8b"),
+            ("onPrimary", "#f9f8ff"),
+            ("primarySoft", "#b8cbff"),
+            ("onPrimarySoft", "#2f436e"),
+            ("secondary", "#7D6C9D"),
+            ("onSecondary", "#FFFFFF"),
+            ("secondarySoft", "#E7E1F4"),
+            ("onSecondarySoft", "#3C3150"),
+            ("outline", "#787a84"),
+            ("decorative", "#4669B2"),
+            ("companion", "#8970B5"),
+            ("glow", "#72C4DF"),
+            ("chartSeries1", "#7955CF"),
+            ("chartSeries2", "#BB367A"),
+            ("chartSeries3", "#AE5600"),
+            ("chartSeries4", "#727800"),
+            ("chartSeries5", "#00856C"),
+            ("chartSeries6", "#007BAA"),
+            ("chartHeat1", "#E9F0FE"),
+            ("chartOnHeat1", "#30323a"),
+            ("chartHeat2", "#B3C5E7"),
+            ("chartOnHeat2", "#30323a"),
+            ("chartHeat3", "#7F9AD0"),
+            ("chartOnHeat3", "#30323a"),
+            ("chartHeat4", "#4E70B7"),
+            ("chartOnHeat4", "#f9f8ff"),
+            ("chartHeat5", "#1F459D"),
+            ("chartOnHeat5", "#f9f8ff"),
+            ("chartAxis", "#787a84"),
+            ("chartGrid", "rgba(48, 50, 58, 0.12)"),
+        ],
+        dark_text: &[
+            ("canvas", "#0d0e12"),
+            ("surface", "#111318"),
+            ("surfaceAlt", "#1d1f26"),
+            ("text", "#e4e5f0"),
+            ("muted", "#a9aab5"),
+            ("primary", "#b8c6ee"),
+            ("onPrimary", "#314060"),
+            ("primarySoft", "#445274"),
+            ("onPrimarySoft", "#dae3ff"),
+            ("secondary", "#AA9DC4"),
+            ("onSecondary", "#110D18"),
+            ("secondarySoft", "#35303E"),
+            ("onSecondarySoft", "#DAD4E8"),
+            ("outline", "#73757f"),
+            ("decorative", "#4669B2"),
+            ("companion", "#8970B5"),
+            ("glow", "#72C4DF"),
+            ("contentOwnSurface", "#283c60"),
+            ("chartSeries1", "#AA8EFF"),
+            ("chartSeries2", "#F76EAD"),
+            ("chartSeries3", "#F87E08"),
+            ("chartSeries4", "#A5AE00"),
+            ("chartSeries5", "#00C09D"),
+            ("chartSeries6", "#00B2F3"),
+            ("chartHeat1", "#141C2A"),
+            ("chartOnHeat1", "#e4e5f0"),
+            ("chartHeat2", "#1A2845"),
+            ("chartOnHeat2", "#e4e5f0"),
+            ("chartHeat3", "#203563"),
+            ("chartOnHeat3", "#e4e5f0"),
+            ("chartHeat4", "#254282"),
+            ("chartOnHeat4", "#e4e5f0"),
+            ("chartHeat5", "#2A50A2"),
+            ("chartOnHeat5", "#e4e5f0"),
+            ("chartAxis", "#73757f"),
+            ("chartGrid", "rgba(228, 229, 240, 0.16)"),
         ],
     },
 ];
 
+/// `version`
+pub const VERSION: &str = "3.2.1";
+/// `name`
+pub const NAME: &str = "Prismata";
 /// `basis`
 pub const BASIS: &str = "prismata-03-balanced; Meridian Digital design system";
+/// `default`
+pub mod default {
+    #[allow(unused_imports, reason = "a module may use none of the value types")]
+    use super::*;
+    /// `default.palette`
+    pub const PALETTE: &str = "prism";
+    /// `default.mode`
+    pub const MODE: &str = "light";
+    /// `default.atmosphere`
+    pub const ATMOSPHERE: f64 = 90.0;
+    /// `default.translucency`
+    pub const TRANSLUCENCY: f64 = 35.0;
+    /// `default.elevation`
+    pub const ELEVATION: f64 = 125.0;
+    /// `default.radius`
+    pub const RADIUS: f64 = 28.0;
+    /// `default.density`
+    pub const DENSITY: &str = "comfortable";
+    /// `default.reduced`
+    pub const REDUCED: bool = false;
+    /// `default.font`
+    pub const FONT: &str = "manrope";
+    /// `default.reduceMotion`
+    pub const REDUCE_MOTION: bool = false;
+    /// `default.motionSpeed`
+    pub const MOTION_SPEED: f64 = 1.0;
+}
+/// `status`
+pub mod status {
+    #[allow(unused_imports, reason = "a module may use none of the value types")]
+    use super::*;
+    /// `status.light`
+    pub mod light {
+        #[allow(unused_imports, reason = "a module may use none of the value types")]
+        use super::*;
+        /// `status.light.success`
+        pub mod success {
+            #[allow(unused_imports, reason = "a module may use none of the value types")]
+            use super::*;
+            /// `status.light.success.ink`
+            pub const INK: Color = Color::rgb(0x17, 0x5D, 0x38);
+            /// `status.light.success.surface`
+            pub const SURFACE: Color = Color::rgb(0xE5, 0xF4, 0xEA);
+            /// `status.light.success.symbol`
+            pub const SYMBOL: &str = "✓";
+            /// `status.light.success.label`
+            pub const LABEL: &str = "Ready";
+        }
+        /// `status.light.attention`
+        pub mod attention {
+            #[allow(unused_imports, reason = "a module may use none of the value types")]
+            use super::*;
+            /// `status.light.attention.ink`
+            pub const INK: Color = Color::rgb(0x71, 0x4B, 0x00);
+            /// `status.light.attention.surface`
+            pub const SURFACE: Color = Color::rgb(0xFF, 0xF0, 0xCD);
+            /// `status.light.attention.symbol`
+            pub const SYMBOL: &str = "△";
+            /// `status.light.attention.label`
+            pub const LABEL: &str = "Review needed";
+        }
+        /// `status.light.danger`
+        pub mod danger {
+            #[allow(unused_imports, reason = "a module may use none of the value types")]
+            use super::*;
+            /// `status.light.danger.ink`
+            pub const INK: Color = Color::rgb(0x94, 0x1D, 0x36);
+            /// `status.light.danger.surface`
+            pub const SURFACE: Color = Color::rgb(0xFF, 0xE8, 0xEC);
+            /// `status.light.danger.symbol`
+            pub const SYMBOL: &str = "!";
+            /// `status.light.danger.label`
+            pub const LABEL: &str = "Action blocked";
+        }
+        /// `status.light.info`
+        pub mod info {
+            #[allow(unused_imports, reason = "a module may use none of the value types")]
+            use super::*;
+            /// `status.light.info.ink`
+            pub const INK: Color = Color::rgb(0x33, 0x41, 0x55);
+            /// `status.light.info.surface`
+            pub const SURFACE: Color = Color::rgb(0xE8, 0xED, 0xF4);
+            /// `status.light.info.symbol`
+            pub const SYMBOL: &str = "i";
+            /// `status.light.info.label`
+            pub const LABEL: &str = "Information";
+        }
+        /// One record of `status.light`.
+        #[derive(Debug, Clone, Copy, PartialEq)]
+        pub struct Entry {
+            /// `ink`
+            pub ink: &'static str,
+            /// `surface`
+            pub surface: &'static str,
+            /// `symbol`
+            pub symbol: &'static str,
+            /// `label`
+            pub label: &'static str,
+        }
+        /// `status.light`, record by record, in core's order.
+        pub const ENTRIES: [(&str, Entry); 4] = [
+            (
+                "success",
+                Entry {
+                    ink: "#175D38",
+                    surface: "#E5F4EA",
+                    symbol: "✓",
+                    label: "Ready",
+                },
+            ),
+            (
+                "attention",
+                Entry {
+                    ink: "#714B00",
+                    surface: "#FFF0CD",
+                    symbol: "△",
+                    label: "Review needed",
+                },
+            ),
+            (
+                "danger",
+                Entry {
+                    ink: "#941D36",
+                    surface: "#FFE8EC",
+                    symbol: "!",
+                    label: "Action blocked",
+                },
+            ),
+            (
+                "info",
+                Entry {
+                    ink: "#334155",
+                    surface: "#E8EDF4",
+                    symbol: "i",
+                    label: "Information",
+                },
+            ),
+        ];
+    }
+    /// `status.dark`
+    pub mod dark {
+        #[allow(unused_imports, reason = "a module may use none of the value types")]
+        use super::*;
+        /// `status.dark.success`
+        pub mod success {
+            #[allow(unused_imports, reason = "a module may use none of the value types")]
+            use super::*;
+            /// `status.dark.success.ink`
+            pub const INK: Color = Color::rgb(0x9B, 0xE2, 0xB3);
+            /// `status.dark.success.surface`
+            pub const SURFACE: Color = Color::rgb(0x17, 0x35, 0x25);
+            /// `status.dark.success.symbol`
+            pub const SYMBOL: &str = "✓";
+            /// `status.dark.success.label`
+            pub const LABEL: &str = "Ready";
+        }
+        /// `status.dark.attention`
+        pub mod attention {
+            #[allow(unused_imports, reason = "a module may use none of the value types")]
+            use super::*;
+            /// `status.dark.attention.ink`
+            pub const INK: Color = Color::rgb(0xFF, 0xDA, 0x8A);
+            /// `status.dark.attention.surface`
+            pub const SURFACE: Color = Color::rgb(0x3D, 0x2D, 0x0E);
+            /// `status.dark.attention.symbol`
+            pub const SYMBOL: &str = "△";
+            /// `status.dark.attention.label`
+            pub const LABEL: &str = "Review needed";
+        }
+        /// `status.dark.danger`
+        pub mod danger {
+            #[allow(unused_imports, reason = "a module may use none of the value types")]
+            use super::*;
+            /// `status.dark.danger.ink`
+            pub const INK: Color = Color::rgb(0xFF, 0xB2, 0xC0);
+            /// `status.dark.danger.surface`
+            pub const SURFACE: Color = Color::rgb(0x48, 0x1C, 0x29);
+            /// `status.dark.danger.symbol`
+            pub const SYMBOL: &str = "!";
+            /// `status.dark.danger.label`
+            pub const LABEL: &str = "Action blocked";
+        }
+        /// `status.dark.info`
+        pub mod info {
+            #[allow(unused_imports, reason = "a module may use none of the value types")]
+            use super::*;
+            /// `status.dark.info.ink`
+            pub const INK: Color = Color::rgb(0xD2, 0xDC, 0xEC);
+            /// `status.dark.info.surface`
+            pub const SURFACE: Color = Color::rgb(0x26, 0x32, 0x44);
+            /// `status.dark.info.symbol`
+            pub const SYMBOL: &str = "i";
+            /// `status.dark.info.label`
+            pub const LABEL: &str = "Information";
+        }
+        /// One record of `status.dark`.
+        #[derive(Debug, Clone, Copy, PartialEq)]
+        pub struct Entry {
+            /// `ink`
+            pub ink: &'static str,
+            /// `surface`
+            pub surface: &'static str,
+            /// `symbol`
+            pub symbol: &'static str,
+            /// `label`
+            pub label: &'static str,
+        }
+        /// `status.dark`, record by record, in core's order.
+        pub const ENTRIES: [(&str, Entry); 4] = [
+            (
+                "success",
+                Entry {
+                    ink: "#9BE2B3",
+                    surface: "#173525",
+                    symbol: "✓",
+                    label: "Ready",
+                },
+            ),
+            (
+                "attention",
+                Entry {
+                    ink: "#FFDA8A",
+                    surface: "#3D2D0E",
+                    symbol: "△",
+                    label: "Review needed",
+                },
+            ),
+            (
+                "danger",
+                Entry {
+                    ink: "#FFB2C0",
+                    surface: "#481C29",
+                    symbol: "!",
+                    label: "Action blocked",
+                },
+            ),
+            (
+                "info",
+                Entry {
+                    ink: "#D2DCEC",
+                    surface: "#263244",
+                    symbol: "i",
+                    label: "Information",
+                },
+            ),
+        ];
+    }
+}
+/// `material`
+pub mod material {
+    #[allow(unused_imports, reason = "a module may use none of the value types")]
+    use super::*;
+    /// `material.acrylicBlur`
+    pub const ACRYLIC_BLUR: f64 = 40.0;
+    /// `material.acrylicSaturation`
+    pub const ACRYLIC_SATURATION: f64 = 125.0;
+    /// `material.glassBlur`
+    pub const GLASS_BLUR: f64 = 20.0;
+    /// `material.glassSaturation`
+    pub const GLASS_SATURATION: f64 = 165.0;
+    /// `material.glassOpacity`
+    pub const GLASS_OPACITY: f64 = 0.2;
+    /// `material.grainOpacity`
+    pub const GRAIN_OPACITY: f64 = 0.045;
+    /// `material.labelVeil`
+    pub const LABEL_VEIL: f64 = 0.55;
+    /// `material.labelVeilDark`
+    pub const LABEL_VEIL_DARK: f64 = 0.6;
+    /// `material.contentOpacity`
+    pub const CONTENT_OPACITY: f64 = 0.8;
+    /// `material.contentFeather`
+    pub const CONTENT_FEATHER: f64 = 1.95;
+    /// `material.stoneFeather`
+    pub const STONE_FEATHER: f64 = 1.95;
+    /// `material.mirageColor`
+    pub const MIRAGE_COLOR: Color = Color::rgb(0x11, 0x15, 0x25);
+    /// `material.mirageOpacity`
+    pub const MIRAGE_OPACITY: f64 = 0.38;
+    /// `material.mirageBlur`
+    pub const MIRAGE_BLUR: f64 = 28.0;
+    /// `material.mirageSaturation`
+    pub const MIRAGE_SATURATION: f64 = 165.0;
+    /// `material.mirageBrightness`
+    pub const MIRAGE_BRIGHTNESS: f64 = 88.0;
+    /// `material.mirageFallbackOpacity`
+    pub const MIRAGE_FALLBACK_OPACITY: f64 = 0.64;
+    /// `material.micaInactive`
+    pub mod mica_inactive {
+        #[allow(unused_imports, reason = "a module may use none of the value types")]
+        use super::*;
+        /// `material.micaInactive.light`
+        pub const LIGHT: Color = Color::rgb(0xF1, 0xF1, 0xF3);
+        /// `material.micaInactive.dark`
+        pub const DARK: Color = Color::rgb(0x20, 0x21, 0x26);
+    }
+}
+/// `motion`
+pub mod motion {
+    #[allow(unused_imports, reason = "a module may use none of the value types")]
+    use super::*;
+    /// `motion.press`
+    pub const PRESS: f64 = 120.0;
+    /// `motion.state`
+    pub const STATE: f64 = 213.33;
+    /// `motion.spatial`
+    pub const SPATIAL: f64 = 293.33;
+    /// `motion.exit`
+    pub const EXIT: f64 = 160.0;
+    /// `motion.easing`
+    pub mod easing {
+        #[allow(unused_imports, reason = "a module may use none of the value types")]
+        use super::*;
+        /// `motion.easing.enter`
+        pub const ENTER: &str = "cubic-bezier(0.22, 0.65, 0.22, 1)";
+        /// `motion.easing.settle`
+        pub const SETTLE: &str = "cubic-bezier(0.2, 0, 0.2, 1)";
+        /// `motion.easing.exit`
+        pub const EXIT: &str = "cubic-bezier(0.4, 0, 0.6, 1)";
+    }
+    /// `motion.distance`
+    pub mod distance {
+        #[allow(unused_imports, reason = "a module may use none of the value types")]
+        use super::*;
+        /// `motion.distance.panel`
+        pub const PANEL: f64 = 24.0;
+        /// `motion.distance.floating`
+        pub const FLOATING: f64 = 30.0;
+        /// `motion.distance.content`
+        pub const CONTENT: f64 = 0.0;
+        /// `motion.distance.exit`
+        pub const EXIT: f64 = 20.0;
+        /// `motion.distance.depth`
+        pub const DEPTH: f64 = 50.0;
+        /// `motion.distance.feather`
+        pub const FEATHER: f64 = 6.0;
+        /// `motion.distance`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 6] = [
+            ("panel", 24.0),
+            ("floating", 30.0),
+            ("content", 0.0),
+            ("exit", 20.0),
+            ("depth", 50.0),
+            ("feather", 6.0),
+        ];
+    }
+    /// `motion.material`
+    pub const MATERIAL: f64 = 1000.0;
+    /// `motion.liquid`
+    pub const LIQUID: f64 = 1400.0;
+    /// `motion.flow`
+    pub const FLOW: f64 = 1200.0;
+    /// `motion.departure`
+    pub const DEPARTURE: f64 = 650.0;
+    /// `motion.maxDuration`
+    pub const MAX_DURATION: f64 = 5000.0;
+    /// `motion.maxTravel`
+    pub const MAX_TRAVEL: f64 = 50.0;
+    /// `motion.travelPolicy`
+    pub mod travel_policy {
+        #[allow(unused_imports, reason = "a module may use none of the value types")]
+        use super::*;
+        /// `motion.travelPolicy.ordinaryRange`
+        pub const ORDINARY_RANGE: [f64; 2] = [5.0, 30.0];
+        /// `motion.travelPolicy.compactGuideline`
+        pub const COMPACT_GUIDELINE: f64 = 50.0;
+        /// `motion.travelPolicy.extended`
+        pub const EXTENDED: &str =
+            "Documented large compositions and measured layout may exceed 50px.";
+        /// `motion.travelPolicy.stationaryMaterials`
+        pub const STATIONARY_MATERIALS: [&str; 2] = ["haze", "stone"];
+    }
+}
+/// `typography`
+pub mod typography {
+    #[allow(unused_imports, reason = "a module may use none of the value types")]
+    use super::*;
+    /// `typography.readingSize`
+    pub const READING_SIZE: f64 = 16.0;
+    /// `typography.readingLeading`
+    pub const READING_LEADING: f64 = 25.6;
+    /// `typography.family`
+    pub const FAMILY: &str = "Manrope";
+    /// `typography.scale`
+    pub mod scale {
+        #[allow(unused_imports, reason = "a module may use none of the value types")]
+        use super::*;
+        /// `typography.scale.display`
+        pub mod display {
+            #[allow(unused_imports, reason = "a module may use none of the value types")]
+            use super::*;
+            /// `typography.scale.display.ratio`
+            pub const RATIO: f64 = 2.0;
+            /// `typography.scale.display.leading`
+            pub const LEADING: f64 = 1.1;
+            /// `typography.scale.display.tracking`
+            pub const TRACKING: &str = "-0.055em";
+        }
+        /// `typography.scale.title`
+        pub mod title {
+            #[allow(unused_imports, reason = "a module may use none of the value types")]
+            use super::*;
+            /// `typography.scale.title.ratio`
+            pub const RATIO: f64 = 1.5;
+            /// `typography.scale.title.leading`
+            pub const LEADING: f64 = 1.2;
+            /// `typography.scale.title.tracking`
+            pub const TRACKING: &str = "-0.04em";
+        }
+        /// `typography.scale.heading`
+        pub mod heading {
+            #[allow(unused_imports, reason = "a module may use none of the value types")]
+            use super::*;
+            /// `typography.scale.heading.ratio`
+            pub const RATIO: f64 = 1.25;
+            /// `typography.scale.heading.leading`
+            pub const LEADING: f64 = 1.3;
+            /// `typography.scale.heading.tracking`
+            pub const TRACKING: &str = "-0.03em";
+        }
+        /// `typography.scale.subheading`
+        pub mod subheading {
+            #[allow(unused_imports, reason = "a module may use none of the value types")]
+            use super::*;
+            /// `typography.scale.subheading.ratio`
+            pub const RATIO: f64 = 1.0625;
+            /// `typography.scale.subheading.leading`
+            pub const LEADING: f64 = 1.45;
+            /// `typography.scale.subheading.tracking`
+            pub const TRACKING: &str = "-0.01em";
+        }
+        /// `typography.scale.body`
+        pub mod body {
+            #[allow(unused_imports, reason = "a module may use none of the value types")]
+            use super::*;
+            /// `typography.scale.body.ratio`
+            pub const RATIO: f64 = 1.0;
+            /// `typography.scale.body.leading`
+            pub const LEADING: f64 = 1.6;
+            /// `typography.scale.body.tracking`
+            pub const TRACKING: &str = "0";
+        }
+        /// `typography.scale.caption`
+        pub mod caption {
+            #[allow(unused_imports, reason = "a module may use none of the value types")]
+            use super::*;
+            /// `typography.scale.caption.ratio`
+            pub const RATIO: f64 = 0.8125;
+            /// `typography.scale.caption.leading`
+            pub const LEADING: f64 = 1.45;
+            /// `typography.scale.caption.tracking`
+            pub const TRACKING: &str = "0";
+        }
+        /// One record of `typography.scale`.
+        #[derive(Debug, Clone, Copy, PartialEq)]
+        pub struct Entry {
+            /// `ratio`
+            pub ratio: f64,
+            /// `leading`
+            pub leading: f64,
+            /// `tracking`
+            pub tracking: &'static str,
+        }
+        /// `typography.scale`, record by record, in core's order.
+        pub const ENTRIES: [(&str, Entry); 6] = [
+            (
+                "display",
+                Entry {
+                    ratio: 2.0,
+                    leading: 1.1,
+                    tracking: "-0.055em",
+                },
+            ),
+            (
+                "title",
+                Entry {
+                    ratio: 1.5,
+                    leading: 1.2,
+                    tracking: "-0.04em",
+                },
+            ),
+            (
+                "heading",
+                Entry {
+                    ratio: 1.25,
+                    leading: 1.3,
+                    tracking: "-0.03em",
+                },
+            ),
+            (
+                "subheading",
+                Entry {
+                    ratio: 1.0625,
+                    leading: 1.45,
+                    tracking: "-0.01em",
+                },
+            ),
+            (
+                "body",
+                Entry {
+                    ratio: 1.0,
+                    leading: 1.6,
+                    tracking: "0",
+                },
+            ),
+            (
+                "caption",
+                Entry {
+                    ratio: 0.8125,
+                    leading: 1.45,
+                    tracking: "0",
+                },
+            ),
+        ];
+    }
+}
 /// `component`
 pub mod component {
     #[allow(unused_imports, reason = "a module may use none of the value types")]
@@ -1097,91 +1616,123 @@ pub mod component {
     pub mod action {
         #[allow(unused_imports, reason = "a module may use none of the value types")]
         use super::*;
-        /// `component.action.disabledOpacity`
-        pub const DISABLED_OPACITY: f64 = 0.55;
-        /// `component.action.gap`
-        pub const GAP: f64 = 9.0;
+        /// `component.action.radius`
+        pub const RADIUS: f64 = 999.0;
         /// `component.action.minTarget`
         pub const MIN_TARGET: f64 = 48.0;
         /// `component.action.paddingBlock`
         pub const PADDING_BLOCK: f64 = 15.0;
         /// `component.action.paddingInline`
         pub const PADDING_INLINE: f64 = 24.0;
-        /// `component.action.radius`
-        pub const RADIUS: f64 = 999.0;
+        /// `component.action.gap`
+        pub const GAP: f64 = 9.0;
+        /// `component.action.disabledOpacity`
+        pub const DISABLED_OPACITY: f64 = 0.55;
         /// `component.action`, entry by entry, in core's order.
         pub const ENTRIES: [(&str, f64); 6] = [
-            ("disabledOpacity", 0.55),
-            ("gap", 9.0),
+            ("radius", 999.0),
             ("minTarget", 48.0),
             ("paddingBlock", 15.0),
             ("paddingInline", 24.0),
-            ("radius", 999.0),
+            ("gap", 9.0),
+            ("disabledOpacity", 0.55),
         ];
     }
-    /// `component.anchor`
-    pub mod anchor {
+    /// `component.scrollbar`
+    pub mod scrollbar {
         #[allow(unused_imports, reason = "a module may use none of the value types")]
         use super::*;
-        /// `component.anchor.underlineOffset`
-        pub const UNDERLINE_OFFSET: f64 = 4.0;
-        /// `component.anchor`, entry by entry, in core's order.
-        pub const ENTRIES: [(&str, f64); 1] = [("underlineOffset", 4.0)];
+        /// `component.scrollbar.width`
+        pub const WIDTH: f64 = 10.0;
+        /// `component.scrollbar.thumbMinLength`
+        pub const THUMB_MIN_LENGTH: f64 = 32.0;
+        /// `component.scrollbar.inset`
+        pub const INSET: f64 = 2.0;
+        /// `component.scrollbar`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 3] =
+            [("width", 10.0), ("thumbMinLength", 32.0), ("inset", 2.0)];
     }
-    /// `component.card`
-    pub mod card {
+    /// `component.scrollArea`
+    pub mod scroll_area {
         #[allow(unused_imports, reason = "a module may use none of the value types")]
         use super::*;
-        /// `component.card.radius`
-        pub const RADIUS: f64 = 28.0;
-        /// `component.card`, entry by entry, in core's order.
-        pub const ENTRIES: [(&str, f64); 1] = [("radius", 28.0)];
+        /// `component.scrollArea.fadeDepth`
+        pub const FADE_DEPTH: f64 = 24.0;
+        /// `component.scrollArea`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 1] = [("fadeDepth", 24.0)];
     }
-    /// `component.chart`
-    pub mod chart {
+    /// `component.layout`
+    pub mod layout {
         #[allow(unused_imports, reason = "a module may use none of the value types")]
         use super::*;
-        /// `component.chart.barRadius`
-        pub const BAR_RADIUS: f64 = 4.0;
-        /// `component.chart.cellGap`
-        pub const CELL_GAP: f64 = 2.0;
-        /// `component.chart.fillOpacity`
-        pub const FILL_OPACITY: f64 = 0.25;
-        /// `component.chart.gaugeSweep`
-        pub const GAUGE_SWEEP: f64 = 270.0;
-        /// `component.chart.hairline`
-        pub const HAIRLINE: f64 = 1.0;
-        /// `component.chart.intensitySteps`
-        pub const INTENSITY_STEPS: f64 = 5.0;
-        /// `component.chart.linkOpacity`
-        pub const LINK_OPACITY: f64 = 0.45;
-        /// `component.chart.pointMax`
-        pub const POINT_MAX: f64 = 18.0;
-        /// `component.chart.pointMin`
-        pub const POINT_MIN: f64 = 6.0;
-        /// `component.chart.ringThickness`
-        pub const RING_THICKNESS: f64 = 0.32;
-        /// `component.chart.seriesChroma`
-        pub const SERIES_CHROMA: f64 = 0.18;
-        /// `component.chart.seriesContrast`
-        pub const SERIES_CONTRAST: f64 = 3.0;
-        /// `component.chart.seriesCount`
-        pub const SERIES_COUNT: f64 = 6.0;
-        /// `component.chart.seriesHueOffset`
-        pub const SERIES_HUE_OFFSET: f64 = 30.0;
-        /// `component.chart.seriesLightness`
-        pub mod series_lightness {
-            #[allow(unused_imports, reason = "a module may use none of the value types")]
-            use super::*;
-            /// `component.chart.seriesLightness.dark`
-            pub const DARK: f64 = 0.72;
-            /// `component.chart.seriesLightness.light`
-            pub const LIGHT: f64 = 0.55;
-            /// `component.chart.seriesLightness`, entry by entry, in core's order.
-            pub const ENTRIES: [(&str, f64); 2] = [("dark", 0.72), ("light", 0.55)];
-        }
-        /// `component.chart.stroke`
-        pub const STROKE: f64 = 2.0;
+        /// `component.layout.containerMax`
+        pub const CONTAINER_MAX: f64 = 1536.0;
+        /// `component.layout.readingMax`
+        pub const READING_MAX: f64 = 920.0;
+        /// `component.layout.gutterCompact`
+        pub const GUTTER_COMPACT: f64 = 18.0;
+        /// `component.layout.gutterBase`
+        pub const GUTTER_BASE: f64 = 26.0;
+        /// `component.layout.gutterWide`
+        pub const GUTTER_WIDE: f64 = 44.0;
+        /// `component.layout.minCellWidth`
+        pub const MIN_CELL_WIDTH: f64 = 240.0;
+        /// `component.layout.sidebarWidth`
+        pub const SIDEBAR_WIDTH: f64 = 280.0;
+        /// `component.layout`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 7] = [
+            ("containerMax", 1536.0),
+            ("readingMax", 920.0),
+            ("gutterCompact", 18.0),
+            ("gutterBase", 26.0),
+            ("gutterWide", 44.0),
+            ("minCellWidth", 240.0),
+            ("sidebarWidth", 280.0),
+        ];
+    }
+    /// `component.icon`
+    pub mod icon {
+        #[allow(unused_imports, reason = "a module may use none of the value types")]
+        use super::*;
+        /// `component.icon.size`
+        pub const SIZE: f64 = 20.0;
+        /// `component.icon.action`
+        pub const ACTION: f64 = 24.0;
+        /// `component.icon`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 2] = [("size", 20.0), ("action", 24.0)];
+    }
+    /// `component.choice`
+    pub mod choice {
+        #[allow(unused_imports, reason = "a module may use none of the value types")]
+        use super::*;
+        /// `component.choice.boxSize`
+        pub const BOX_SIZE: f64 = 26.0;
+        /// `component.choice.boxRadius`
+        pub const BOX_RADIUS: f64 = 9.0;
+        /// `component.choice`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 2] = [("boxSize", 26.0), ("boxRadius", 9.0)];
+    }
+    /// `component.switch`
+    pub mod switch {
+        #[allow(unused_imports, reason = "a module may use none of the value types")]
+        use super::*;
+        /// `component.switch.trackWidth`
+        pub const TRACK_WIDTH: f64 = 44.0;
+        /// `component.switch.trackHeight`
+        pub const TRACK_HEIGHT: f64 = 28.0;
+        /// `component.switch`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 2] = [("trackWidth", 44.0), ("trackHeight", 28.0)];
+    }
+    /// `component.slider`
+    pub mod slider {
+        #[allow(unused_imports, reason = "a module may use none of the value types")]
+        use super::*;
+        /// `component.slider.trackHeight`
+        pub const TRACK_HEIGHT: f64 = 8.0;
+        /// `component.slider.thumbSize`
+        pub const THUMB_SIZE: f64 = 26.0;
+        /// `component.slider`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 2] = [("trackHeight", 8.0), ("thumbSize", 26.0)];
     }
     /// `component.chip`
     pub mod chip {
@@ -1192,99 +1743,16 @@ pub mod component {
         /// `component.chip`, entry by entry, in core's order.
         pub const ENTRIES: [(&str, f64); 1] = [("height", 32.0)];
     }
-    /// `component.choice`
-    pub mod choice {
+    /// `component.overlayArrow`
+    pub mod overlay_arrow {
         #[allow(unused_imports, reason = "a module may use none of the value types")]
         use super::*;
-        /// `component.choice.boxRadius`
-        pub const BOX_RADIUS: f64 = 9.0;
-        /// `component.choice.boxSize`
-        pub const BOX_SIZE: f64 = 26.0;
-        /// `component.choice`, entry by entry, in core's order.
-        pub const ENTRIES: [(&str, f64); 2] = [("boxRadius", 9.0), ("boxSize", 26.0)];
-    }
-    /// `component.field`
-    pub mod field {
-        #[allow(unused_imports, reason = "a module may use none of the value types")]
-        use super::*;
-        /// `component.field.wellInset`
-        pub const WELL_INSET: f64 = 7.0;
-        /// `component.field`, entry by entry, in core's order.
-        pub const ENTRIES: [(&str, f64); 1] = [("wellInset", 7.0)];
-    }
-    /// `component.focus`
-    pub mod focus {
-        #[allow(unused_imports, reason = "a module may use none of the value types")]
-        use super::*;
-        /// `component.focus.coreOffset`
-        pub const CORE_OFFSET: f64 = 3.0;
-        /// `component.focus.coreWidth`
-        pub const CORE_WIDTH: f64 = 2.0;
-        /// `component.focus`, entry by entry, in core's order.
-        pub const ENTRIES: [(&str, f64); 2] = [("coreOffset", 3.0), ("coreWidth", 2.0)];
-    }
-    /// `component.haze`
-    pub mod haze {
-        #[allow(unused_imports, reason = "a module may use none of the value types")]
-        use super::*;
-        /// `component.haze.inset`
-        pub const INSET: f64 = 8.0;
-        /// `component.haze`, entry by entry, in core's order.
-        pub const ENTRIES: [(&str, f64); 1] = [("inset", 8.0)];
-    }
-    /// `component.icon`
-    pub mod icon {
-        #[allow(unused_imports, reason = "a module may use none of the value types")]
-        use super::*;
-        /// `component.icon.action`
-        pub const ACTION: f64 = 24.0;
-        /// `component.icon.size`
-        pub const SIZE: f64 = 20.0;
-        /// `component.icon`, entry by entry, in core's order.
-        pub const ENTRIES: [(&str, f64); 2] = [("action", 24.0), ("size", 20.0)];
-    }
-    /// `component.indicator`
-    pub mod indicator {
-        #[allow(unused_imports, reason = "a module may use none of the value types")]
-        use super::*;
-        /// `component.indicator.fieldSize`
-        pub const FIELD_SIZE: f64 = 24.0;
-        /// `component.indicator.lineWidth`
-        pub const LINE_WIDTH: f64 = 3.0;
-        /// `component.indicator.size`
-        pub const SIZE: f64 = 20.0;
-        /// `component.indicator`, entry by entry, in core's order.
-        pub const ENTRIES: [(&str, f64); 3] =
-            [("fieldSize", 24.0), ("lineWidth", 3.0), ("size", 20.0)];
-    }
-    /// `component.layout`
-    pub mod layout {
-        #[allow(unused_imports, reason = "a module may use none of the value types")]
-        use super::*;
-        /// `component.layout.containerMax`
-        pub const CONTAINER_MAX: f64 = 1536.0;
-        /// `component.layout.gutterBase`
-        pub const GUTTER_BASE: f64 = 26.0;
-        /// `component.layout.gutterCompact`
-        pub const GUTTER_COMPACT: f64 = 18.0;
-        /// `component.layout.gutterWide`
-        pub const GUTTER_WIDE: f64 = 44.0;
-        /// `component.layout.minCellWidth`
-        pub const MIN_CELL_WIDTH: f64 = 240.0;
-        /// `component.layout.readingMax`
-        pub const READING_MAX: f64 = 920.0;
-        /// `component.layout.sidebarWidth`
-        pub const SIDEBAR_WIDTH: f64 = 280.0;
-        /// `component.layout`, entry by entry, in core's order.
-        pub const ENTRIES: [(&str, f64); 7] = [
-            ("containerMax", 1536.0),
-            ("gutterBase", 26.0),
-            ("gutterCompact", 18.0),
-            ("gutterWide", 44.0),
-            ("minCellWidth", 240.0),
-            ("readingMax", 920.0),
-            ("sidebarWidth", 280.0),
-        ];
+        /// `component.overlayArrow.size`
+        pub const SIZE: f64 = 14.0;
+        /// `component.overlayArrow.radius`
+        pub const RADIUS: f64 = 3.0;
+        /// `component.overlayArrow`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 2] = [("size", 14.0), ("radius", 3.0)];
     }
     /// `component.overlay`
     pub mod overlay {
@@ -1303,70 +1771,57 @@ pub mod component {
             ("tooltipRadius", 18.0),
         ];
     }
-    /// `component.overlayArrow`
-    pub mod overlay_arrow {
+    /// `component.field`
+    pub mod field {
         #[allow(unused_imports, reason = "a module may use none of the value types")]
         use super::*;
-        /// `component.overlayArrow.radius`
-        pub const RADIUS: f64 = 3.0;
-        /// `component.overlayArrow.size`
-        pub const SIZE: f64 = 14.0;
-        /// `component.overlayArrow`, entry by entry, in core's order.
-        pub const ENTRIES: [(&str, f64); 2] = [("radius", 3.0), ("size", 14.0)];
+        /// `component.field.wellInset`
+        pub const WELL_INSET: f64 = 7.0;
+        /// `component.field`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 1] = [("wellInset", 7.0)];
     }
-    /// `component.progress`
-    pub mod progress {
+    /// `component.card`
+    pub mod card {
         #[allow(unused_imports, reason = "a module may use none of the value types")]
         use super::*;
-        /// `component.progress.ringStroke`
-        pub const RING_STROKE: f64 = 8.0;
-        /// `component.progress`, entry by entry, in core's order.
-        pub const ENTRIES: [(&str, f64); 1] = [("ringStroke", 8.0)];
+        /// `component.card.radius`
+        pub const RADIUS: f64 = 28.0;
+        /// `component.card`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 1] = [("radius", 28.0)];
     }
-    /// `component.scrollArea`
-    pub mod scroll_area {
+    /// `component.focus`
+    pub mod focus {
         #[allow(unused_imports, reason = "a module may use none of the value types")]
         use super::*;
-        /// `component.scrollArea.fadeDepth`
-        pub const FADE_DEPTH: f64 = 24.0;
-        /// `component.scrollArea`, entry by entry, in core's order.
-        pub const ENTRIES: [(&str, f64); 1] = [("fadeDepth", 24.0)];
+        /// `component.focus.coreWidth`
+        pub const CORE_WIDTH: f64 = 2.0;
+        /// `component.focus.coreOffset`
+        pub const CORE_OFFSET: f64 = 3.0;
+        /// `component.focus`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 2] = [("coreWidth", 2.0), ("coreOffset", 3.0)];
     }
-    /// `component.scrollbar`
-    pub mod scrollbar {
+    /// `component.indicator`
+    pub mod indicator {
         #[allow(unused_imports, reason = "a module may use none of the value types")]
         use super::*;
-        /// `component.scrollbar.inset`
-        pub const INSET: f64 = 2.0;
-        /// `component.scrollbar.thumbMinLength`
-        pub const THUMB_MIN_LENGTH: f64 = 32.0;
-        /// `component.scrollbar.width`
-        pub const WIDTH: f64 = 10.0;
-        /// `component.scrollbar`, entry by entry, in core's order.
+        /// `component.indicator.size`
+        pub const SIZE: f64 = 20.0;
+        /// `component.indicator.fieldSize`
+        pub const FIELD_SIZE: f64 = 24.0;
+        /// `component.indicator.lineWidth`
+        pub const LINE_WIDTH: f64 = 3.0;
+        /// `component.indicator`, entry by entry, in core's order.
         pub const ENTRIES: [(&str, f64); 3] =
-            [("inset", 2.0), ("thumbMinLength", 32.0), ("width", 10.0)];
+            [("size", 20.0), ("fieldSize", 24.0), ("lineWidth", 3.0)];
     }
-    /// `component.slider`
-    pub mod slider {
+    /// `component.anchor`
+    pub mod anchor {
         #[allow(unused_imports, reason = "a module may use none of the value types")]
         use super::*;
-        /// `component.slider.thumbSize`
-        pub const THUMB_SIZE: f64 = 26.0;
-        /// `component.slider.trackHeight`
-        pub const TRACK_HEIGHT: f64 = 8.0;
-        /// `component.slider`, entry by entry, in core's order.
-        pub const ENTRIES: [(&str, f64); 2] = [("thumbSize", 26.0), ("trackHeight", 8.0)];
-    }
-    /// `component.switch`
-    pub mod switch {
-        #[allow(unused_imports, reason = "a module may use none of the value types")]
-        use super::*;
-        /// `component.switch.trackHeight`
-        pub const TRACK_HEIGHT: f64 = 28.0;
-        /// `component.switch.trackWidth`
-        pub const TRACK_WIDTH: f64 = 44.0;
-        /// `component.switch`, entry by entry, in core's order.
-        pub const ENTRIES: [(&str, f64); 2] = [("trackHeight", 28.0), ("trackWidth", 44.0)];
+        /// `component.anchor.underlineOffset`
+        pub const UNDERLINE_OFFSET: f64 = 4.0;
+        /// `component.anchor`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 1] = [("underlineOffset", 4.0)];
     }
     /// `component.tree`
     pub mod tree {
@@ -1377,706 +1832,251 @@ pub mod component {
         /// `component.tree`, entry by entry, in core's order.
         pub const ENTRIES: [(&str, f64); 1] = [("indentStep", 20.0)];
     }
-}
-/// `default`
-pub mod default {
-    #[allow(unused_imports, reason = "a module may use none of the value types")]
-    use super::*;
-    /// `default.atmosphere`
-    pub const ATMOSPHERE: f64 = 90.0;
-    /// `default.density`
-    pub const DENSITY: &str = "comfortable";
-    /// `default.elevation`
-    pub const ELEVATION: f64 = 125.0;
-    /// `default.font`
-    pub const FONT: &str = "manrope";
-    /// `default.mode`
-    pub const MODE: &str = "light";
-    /// `default.motionSpeed`
-    pub const MOTION_SPEED: f64 = 1.0;
-    /// `default.palette`
-    pub const PALETTE: &str = "prism";
-    /// `default.radius`
-    pub const RADIUS: f64 = 28.0;
-    /// `default.reduceMotion`
-    pub const REDUCE_MOTION: bool = false;
-    /// `default.reduced`
-    pub const REDUCED: bool = false;
-    /// `default.translucency`
-    pub const TRANSLUCENCY: f64 = 35.0;
-}
-/// `material`
-pub mod material {
-    #[allow(unused_imports, reason = "a module may use none of the value types")]
-    use super::*;
-    /// `material.acrylicBlur`
-    pub const ACRYLIC_BLUR: f64 = 40.0;
-    /// `material.acrylicSaturation`
-    pub const ACRYLIC_SATURATION: f64 = 125.0;
-    /// `material.contentFeather`
-    pub const CONTENT_FEATHER: f64 = 1.95;
-    /// `material.contentOpacity`
-    pub const CONTENT_OPACITY: f64 = 0.8;
-    /// `material.glassBlur`
-    pub const GLASS_BLUR: f64 = 20.0;
-    /// `material.glassOpacity`
-    pub const GLASS_OPACITY: f64 = 0.2;
-    /// `material.glassSaturation`
-    pub const GLASS_SATURATION: f64 = 165.0;
-    /// `material.grainOpacity`
-    pub const GRAIN_OPACITY: f64 = 0.045;
-    /// `material.labelVeil`
-    pub const LABEL_VEIL: f64 = 0.55;
-    /// `material.labelVeilDark`
-    pub const LABEL_VEIL_DARK: f64 = 0.6;
-    /// `material.micaInactive`
-    pub mod mica_inactive {
+    /// `component.haze`
+    pub mod haze {
         #[allow(unused_imports, reason = "a module may use none of the value types")]
         use super::*;
-        /// `material.micaInactive.dark`
-        pub const DARK: Color = Color::rgb(0x20, 0x21, 0x26);
-        /// `material.micaInactive.light`
-        pub const LIGHT: Color = Color::rgb(0xF1, 0xF1, 0xF3);
+        /// `component.haze.inset`
+        pub const INSET: f64 = 8.0;
+        /// `component.haze`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 1] = [("inset", 8.0)];
     }
-    /// `material.mirageBlur`
-    pub const MIRAGE_BLUR: f64 = 28.0;
-    /// `material.mirageBrightness`
-    pub const MIRAGE_BRIGHTNESS: f64 = 88.0;
-    /// `material.mirageColor`
-    pub const MIRAGE_COLOR: Color = Color::rgb(0x11, 0x15, 0x25);
-    /// `material.mirageFallbackOpacity`
-    pub const MIRAGE_FALLBACK_OPACITY: f64 = 0.64;
-    /// `material.mirageOpacity`
-    pub const MIRAGE_OPACITY: f64 = 0.38;
-    /// `material.mirageSaturation`
-    pub const MIRAGE_SATURATION: f64 = 165.0;
-    /// `material.stoneFeather`
-    pub const STONE_FEATHER: f64 = 1.95;
+    /// `component.chart`
+    pub mod chart {
+        #[allow(unused_imports, reason = "a module may use none of the value types")]
+        use super::*;
+        /// `component.chart.seriesCount`
+        pub const SERIES_COUNT: f64 = 6.0;
+        /// `component.chart.seriesLightness`
+        pub mod series_lightness {
+            #[allow(unused_imports, reason = "a module may use none of the value types")]
+            use super::*;
+            /// `component.chart.seriesLightness.light`
+            pub const LIGHT: f64 = 0.55;
+            /// `component.chart.seriesLightness.dark`
+            pub const DARK: f64 = 0.72;
+            /// `component.chart.seriesLightness`, entry by entry, in core's order.
+            pub const ENTRIES: [(&str, f64); 2] = [("light", 0.55), ("dark", 0.72)];
+        }
+        /// `component.chart.seriesChroma`
+        pub const SERIES_CHROMA: f64 = 0.18;
+        /// `component.chart.seriesHueOffset`
+        pub const SERIES_HUE_OFFSET: f64 = 30.0;
+        /// `component.chart.seriesContrast`
+        pub const SERIES_CONTRAST: f64 = 3.0;
+        /// `component.chart.stroke`
+        pub const STROKE: f64 = 2.0;
+        /// `component.chart.hairline`
+        pub const HAIRLINE: f64 = 1.0;
+        /// `component.chart.pointMin`
+        pub const POINT_MIN: f64 = 6.0;
+        /// `component.chart.pointMax`
+        pub const POINT_MAX: f64 = 18.0;
+        /// `component.chart.barRadius`
+        pub const BAR_RADIUS: f64 = 4.0;
+        /// `component.chart.cellGap`
+        pub const CELL_GAP: f64 = 2.0;
+        /// `component.chart.ringThickness`
+        pub const RING_THICKNESS: f64 = 0.32;
+        /// `component.chart.fillOpacity`
+        pub const FILL_OPACITY: f64 = 0.25;
+        /// `component.chart.linkOpacity`
+        pub const LINK_OPACITY: f64 = 0.45;
+        /// `component.chart.intensitySteps`
+        pub const INTENSITY_STEPS: f64 = 5.0;
+        /// `component.chart.gaugeSweep`
+        pub const GAUGE_SWEEP: f64 = 270.0;
+    }
+    /// `component.progress`
+    pub mod progress {
+        #[allow(unused_imports, reason = "a module may use none of the value types")]
+        use super::*;
+        /// `component.progress.ringStroke`
+        pub const RING_STROKE: f64 = 8.0;
+        /// `component.progress`, entry by entry, in core's order.
+        pub const ENTRIES: [(&str, f64); 1] = [("ringStroke", 8.0)];
+    }
 }
+/// `spacing`
+pub mod spacing {
+    #[allow(unused_imports, reason = "a module may use none of the value types")]
+    use super::*;
+    /// `spacing.2xs`
+    pub const _2XS: f64 = 4.0;
+    /// `spacing.xs`
+    pub const XS: f64 = 8.0;
+    /// `spacing.sm`
+    pub const SM: f64 = 12.0;
+    /// `spacing.md`
+    pub const MD: f64 = 16.0;
+    /// `spacing.lg`
+    pub const LG: f64 = 24.0;
+    /// `spacing.xl`
+    pub const XL: f64 = 32.0;
+    /// `spacing.2xl`
+    pub const _2XL: f64 = 48.0;
+    /// `spacing`, entry by entry, in core's order.
+    pub const ENTRIES: [(&str, f64); 7] = [
+        ("2xs", 4.0),
+        ("xs", 8.0),
+        ("sm", 12.0),
+        ("md", 16.0),
+        ("lg", 24.0),
+        ("xl", 32.0),
+        ("2xl", 48.0),
+    ];
+}
+/// `schemaNote`
+pub const SCHEMA_NOTE: &str = "Generated from core/tokens/prismata.tokens.json (W3C DTCG). Edit the DTCG source, not this file.";
 /// `materials`
 pub mod materials {
     #[allow(unused_imports, reason = "a module may use none of the value types")]
     use super::*;
-    /// `materials.frost`
-    pub mod frost {
-        #[allow(unused_imports, reason = "a module may use none of the value types")]
-        use super::*;
-        /// `materials.frost.inspiration`
-        pub const INSPIRATION: &str = "Microsoft Acrylic";
-        /// `materials.frost.name`
-        pub const NAME: &str = "Frost";
-        /// `materials.frost.primitive`
-        pub const PRIMITIVE: &str = ".pr-frost";
-        /// `materials.frost.role`
-        pub const ROLE: &str = "Diffused intermediate surface";
-    }
-    /// `materials.haze`
-    pub mod haze {
-        #[allow(unused_imports, reason = "a module may use none of the value types")]
-        use super::*;
-        /// `materials.haze.inspiration`
-        pub const INSPIRATION: &str = "Prismata solid content recipe";
-        /// `materials.haze.name`
-        pub const NAME: &str = "Haze";
-        /// `materials.haze.primitive`
-        pub const PRIMITIVE: &str = ".pr-haze";
-        /// `materials.haze.role`
-        pub const ROLE: &str = "Soft content fill";
-    }
-    /// `materials.mirage`
-    pub mod mirage {
-        #[allow(unused_imports, reason = "a module may use none of the value types")]
-        use super::*;
-        /// `materials.mirage.inspiration`
-        pub const INSPIRATION: &str = "Modal smoke/scrim pattern";
-        /// `materials.mirage.name`
-        pub const NAME: &str = "Mirage";
-        /// `materials.mirage.primitive`
-        pub const PRIMITIVE: &str = ".pr-mirage and dialog::backdrop";
-        /// `materials.mirage.role`
-        pub const ROLE: &str = "Chromatic diffusion and dark modal separation";
-    }
     /// `materials.plastic`
     pub mod plastic {
         #[allow(unused_imports, reason = "a module may use none of the value types")]
         use super::*;
-        /// `materials.plastic.inspiration`
-        pub const INSPIRATION: &str = "Microsoft Mica";
         /// `materials.plastic.name`
         pub const NAME: &str = "Plastic";
-        /// `materials.plastic.primitive`
-        pub const PRIMITIVE: &str = ".pr-plastic";
         /// `materials.plastic.role`
         pub const ROLE: &str = "Opaque contextual foundation";
+        /// `materials.plastic.inspiration`
+        pub const INSPIRATION: &str = "Microsoft Mica";
+        /// `materials.plastic.primitive`
+        pub const PRIMITIVE: &str = ".pr-plastic";
+    }
+    /// `materials.frost`
+    pub mod frost {
+        #[allow(unused_imports, reason = "a module may use none of the value types")]
+        use super::*;
+        /// `materials.frost.name`
+        pub const NAME: &str = "Frost";
+        /// `materials.frost.role`
+        pub const ROLE: &str = "Diffused intermediate surface";
+        /// `materials.frost.inspiration`
+        pub const INSPIRATION: &str = "Microsoft Acrylic";
+        /// `materials.frost.primitive`
+        pub const PRIMITIVE: &str = ".pr-frost";
     }
     /// `materials.resin`
     pub mod resin {
         #[allow(unused_imports, reason = "a module may use none of the value types")]
         use super::*;
-        /// `materials.resin.inspiration`
-        pub const INSPIRATION: &str = "Apple Liquid Glass";
         /// `materials.resin.name`
         pub const NAME: &str = "Resin";
-        /// `materials.resin.primitive`
-        pub const PRIMITIVE: &str = ".pr-resin";
         /// `materials.resin.role`
         pub const ROLE: &str = "Floating optical control surface";
+        /// `materials.resin.inspiration`
+        pub const INSPIRATION: &str = "Apple Liquid Glass";
+        /// `materials.resin.primitive`
+        pub const PRIMITIVE: &str = ".pr-resin";
+    }
+    /// `materials.haze`
+    pub mod haze {
+        #[allow(unused_imports, reason = "a module may use none of the value types")]
+        use super::*;
+        /// `materials.haze.name`
+        pub const NAME: &str = "Haze";
+        /// `materials.haze.role`
+        pub const ROLE: &str = "Soft content fill";
+        /// `materials.haze.inspiration`
+        pub const INSPIRATION: &str = "Prismata solid content recipe";
+        /// `materials.haze.primitive`
+        pub const PRIMITIVE: &str = ".pr-haze";
     }
     /// `materials.stone`
     pub mod stone {
         #[allow(unused_imports, reason = "a module may use none of the value types")]
         use super::*;
-        /// `materials.stone.inspiration`
-        pub const INSPIRATION: &str = "Prismata protected-label veil";
         /// `materials.stone.name`
         pub const NAME: &str = "Stone";
-        /// `materials.stone.primitive`
-        pub const PRIMITIVE: &str = ".pr-stone";
         /// `materials.stone.role`
         pub const ROLE: &str = "Protected label backing";
+        /// `materials.stone.inspiration`
+        pub const INSPIRATION: &str = "Prismata protected-label veil";
+        /// `materials.stone.primitive`
+        pub const PRIMITIVE: &str = ".pr-stone";
+    }
+    /// `materials.mirage`
+    pub mod mirage {
+        #[allow(unused_imports, reason = "a module may use none of the value types")]
+        use super::*;
+        /// `materials.mirage.name`
+        pub const NAME: &str = "Mirage";
+        /// `materials.mirage.role`
+        pub const ROLE: &str = "Chromatic diffusion and dark modal separation";
+        /// `materials.mirage.inspiration`
+        pub const INSPIRATION: &str = "Modal smoke/scrim pattern";
+        /// `materials.mirage.primitive`
+        pub const PRIMITIVE: &str = ".pr-mirage and dialog::backdrop";
     }
     /// One record of `materials`.
     #[derive(Debug, Clone, Copy, PartialEq)]
     pub struct Entry {
-        /// `inspiration`
-        pub inspiration: &'static str,
         /// `name`
         pub name: &'static str,
-        /// `primitive`
-        pub primitive: &'static str,
         /// `role`
         pub role: &'static str,
+        /// `inspiration`
+        pub inspiration: &'static str,
+        /// `primitive`
+        pub primitive: &'static str,
     }
     /// `materials`, record by record, in core's order.
     pub const ENTRIES: [(&str, Entry); 6] = [
         (
-            "frost",
-            Entry {
-                inspiration: "Microsoft Acrylic",
-                name: "Frost",
-                primitive: ".pr-frost",
-                role: "Diffused intermediate surface",
-            },
-        ),
-        (
-            "haze",
-            Entry {
-                inspiration: "Prismata solid content recipe",
-                name: "Haze",
-                primitive: ".pr-haze",
-                role: "Soft content fill",
-            },
-        ),
-        (
-            "mirage",
-            Entry {
-                inspiration: "Modal smoke/scrim pattern",
-                name: "Mirage",
-                primitive: ".pr-mirage and dialog::backdrop",
-                role: "Chromatic diffusion and dark modal separation",
-            },
-        ),
-        (
             "plastic",
             Entry {
-                inspiration: "Microsoft Mica",
                 name: "Plastic",
-                primitive: ".pr-plastic",
                 role: "Opaque contextual foundation",
+                inspiration: "Microsoft Mica",
+                primitive: ".pr-plastic",
+            },
+        ),
+        (
+            "frost",
+            Entry {
+                name: "Frost",
+                role: "Diffused intermediate surface",
+                inspiration: "Microsoft Acrylic",
+                primitive: ".pr-frost",
             },
         ),
         (
             "resin",
             Entry {
-                inspiration: "Apple Liquid Glass",
                 name: "Resin",
-                primitive: ".pr-resin",
                 role: "Floating optical control surface",
+                inspiration: "Apple Liquid Glass",
+                primitive: ".pr-resin",
+            },
+        ),
+        (
+            "haze",
+            Entry {
+                name: "Haze",
+                role: "Soft content fill",
+                inspiration: "Prismata solid content recipe",
+                primitive: ".pr-haze",
             },
         ),
         (
             "stone",
             Entry {
-                inspiration: "Prismata protected-label veil",
                 name: "Stone",
-                primitive: ".pr-stone",
                 role: "Protected label backing",
+                inspiration: "Prismata protected-label veil",
+                primitive: ".pr-stone",
+            },
+        ),
+        (
+            "mirage",
+            Entry {
+                name: "Mirage",
+                role: "Chromatic diffusion and dark modal separation",
+                inspiration: "Modal smoke/scrim pattern",
+                primitive: ".pr-mirage and dialog::backdrop",
             },
         ),
     ];
 }
-/// `motion`
-pub mod motion {
-    #[allow(unused_imports, reason = "a module may use none of the value types")]
-    use super::*;
-    /// `motion.departure`
-    pub const DEPARTURE: f64 = 650.0;
-    /// `motion.distance`
-    pub mod distance {
-        #[allow(unused_imports, reason = "a module may use none of the value types")]
-        use super::*;
-        /// `motion.distance.content`
-        pub const CONTENT: f64 = 0.0;
-        /// `motion.distance.depth`
-        pub const DEPTH: f64 = 50.0;
-        /// `motion.distance.exit`
-        pub const EXIT: f64 = 20.0;
-        /// `motion.distance.feather`
-        pub const FEATHER: f64 = 6.0;
-        /// `motion.distance.floating`
-        pub const FLOATING: f64 = 30.0;
-        /// `motion.distance.panel`
-        pub const PANEL: f64 = 24.0;
-        /// `motion.distance`, entry by entry, in core's order.
-        pub const ENTRIES: [(&str, f64); 6] = [
-            ("content", 0.0),
-            ("depth", 50.0),
-            ("exit", 20.0),
-            ("feather", 6.0),
-            ("floating", 30.0),
-            ("panel", 24.0),
-        ];
-    }
-    /// `motion.easing`
-    pub mod easing {
-        #[allow(unused_imports, reason = "a module may use none of the value types")]
-        use super::*;
-        /// `motion.easing.enter`
-        pub const ENTER: &str = "cubic-bezier(0.22, 0.65, 0.22, 1)";
-        /// `motion.easing.exit`
-        pub const EXIT: &str = "cubic-bezier(0.4, 0, 0.6, 1)";
-        /// `motion.easing.settle`
-        pub const SETTLE: &str = "cubic-bezier(0.2, 0, 0.2, 1)";
-    }
-    /// `motion.exit`
-    pub const EXIT: f64 = 160.0;
-    /// `motion.flow`
-    pub const FLOW: f64 = 1200.0;
-    /// `motion.liquid`
-    pub const LIQUID: f64 = 1400.0;
-    /// `motion.material`
-    pub const MATERIAL: f64 = 1000.0;
-    /// `motion.maxDuration`
-    pub const MAX_DURATION: f64 = 5000.0;
-    /// `motion.maxTravel`
-    pub const MAX_TRAVEL: f64 = 50.0;
-    /// `motion.press`
-    pub const PRESS: f64 = 120.0;
-    /// `motion.spatial`
-    pub const SPATIAL: f64 = 293.33;
-    /// `motion.state`
-    pub const STATE: f64 = 213.33;
-    /// `motion.travelPolicy`
-    pub mod travel_policy {
-        #[allow(unused_imports, reason = "a module may use none of the value types")]
-        use super::*;
-        /// `motion.travelPolicy.compactGuideline`
-        pub const COMPACT_GUIDELINE: f64 = 50.0;
-        /// `motion.travelPolicy.extended`
-        pub const EXTENDED: &str =
-            "Documented large compositions and measured layout may exceed 50px.";
-        /// `motion.travelPolicy.ordinaryRange`
-        pub const ORDINARY_RANGE: [f64; 2] = [5.0, 30.0];
-        /// `motion.travelPolicy.stationaryMaterials`
-        pub const STATIONARY_MATERIALS: [&str; 2] = ["haze", "stone"];
-    }
-}
-/// `name`
-pub const NAME: &str = "Prismata";
-/// `schemaNote`
-pub const SCHEMA_NOTE: &str = "Generated from core/tokens/prismata.tokens.json (W3C DTCG). Edit the DTCG source, not this file.";
-/// `spacing`
-pub mod spacing {
-    #[allow(unused_imports, reason = "a module may use none of the value types")]
-    use super::*;
-    /// `spacing.2xl`
-    pub const _2XL: f64 = 48.0;
-    /// `spacing.2xs`
-    pub const _2XS: f64 = 4.0;
-    /// `spacing.lg`
-    pub const LG: f64 = 24.0;
-    /// `spacing.md`
-    pub const MD: f64 = 16.0;
-    /// `spacing.sm`
-    pub const SM: f64 = 12.0;
-    /// `spacing.xl`
-    pub const XL: f64 = 32.0;
-    /// `spacing.xs`
-    pub const XS: f64 = 8.0;
-    /// `spacing`, entry by entry, in core's order.
-    pub const ENTRIES: [(&str, f64); 7] = [
-        ("2xl", 48.0),
-        ("2xs", 4.0),
-        ("lg", 24.0),
-        ("md", 16.0),
-        ("sm", 12.0),
-        ("xl", 32.0),
-        ("xs", 8.0),
-    ];
-}
-/// `status`
-pub mod status {
-    #[allow(unused_imports, reason = "a module may use none of the value types")]
-    use super::*;
-    /// `status.dark`
-    pub mod dark {
-        #[allow(unused_imports, reason = "a module may use none of the value types")]
-        use super::*;
-        /// `status.dark.attention`
-        pub mod attention {
-            #[allow(unused_imports, reason = "a module may use none of the value types")]
-            use super::*;
-            /// `status.dark.attention.ink`
-            pub const INK: Color = Color::rgb(0xFF, 0xDA, 0x8A);
-            /// `status.dark.attention.label`
-            pub const LABEL: &str = "Review needed";
-            /// `status.dark.attention.surface`
-            pub const SURFACE: Color = Color::rgb(0x3D, 0x2D, 0x0E);
-            /// `status.dark.attention.symbol`
-            pub const SYMBOL: &str = "△";
-        }
-        /// `status.dark.danger`
-        pub mod danger {
-            #[allow(unused_imports, reason = "a module may use none of the value types")]
-            use super::*;
-            /// `status.dark.danger.ink`
-            pub const INK: Color = Color::rgb(0xFF, 0xB2, 0xC0);
-            /// `status.dark.danger.label`
-            pub const LABEL: &str = "Action blocked";
-            /// `status.dark.danger.surface`
-            pub const SURFACE: Color = Color::rgb(0x48, 0x1C, 0x29);
-            /// `status.dark.danger.symbol`
-            pub const SYMBOL: &str = "!";
-        }
-        /// `status.dark.info`
-        pub mod info {
-            #[allow(unused_imports, reason = "a module may use none of the value types")]
-            use super::*;
-            /// `status.dark.info.ink`
-            pub const INK: Color = Color::rgb(0xD2, 0xDC, 0xEC);
-            /// `status.dark.info.label`
-            pub const LABEL: &str = "Information";
-            /// `status.dark.info.surface`
-            pub const SURFACE: Color = Color::rgb(0x26, 0x32, 0x44);
-            /// `status.dark.info.symbol`
-            pub const SYMBOL: &str = "i";
-        }
-        /// `status.dark.success`
-        pub mod success {
-            #[allow(unused_imports, reason = "a module may use none of the value types")]
-            use super::*;
-            /// `status.dark.success.ink`
-            pub const INK: Color = Color::rgb(0x9B, 0xE2, 0xB3);
-            /// `status.dark.success.label`
-            pub const LABEL: &str = "Ready";
-            /// `status.dark.success.surface`
-            pub const SURFACE: Color = Color::rgb(0x17, 0x35, 0x25);
-            /// `status.dark.success.symbol`
-            pub const SYMBOL: &str = "✓";
-        }
-        /// One record of `status.dark`.
-        #[derive(Debug, Clone, Copy, PartialEq)]
-        pub struct Entry {
-            /// `ink`
-            pub ink: &'static str,
-            /// `label`
-            pub label: &'static str,
-            /// `surface`
-            pub surface: &'static str,
-            /// `symbol`
-            pub symbol: &'static str,
-        }
-        /// `status.dark`, record by record, in core's order.
-        pub const ENTRIES: [(&str, Entry); 4] = [
-            (
-                "attention",
-                Entry {
-                    ink: "#FFDA8A",
-                    label: "Review needed",
-                    surface: "#3D2D0E",
-                    symbol: "△",
-                },
-            ),
-            (
-                "danger",
-                Entry {
-                    ink: "#FFB2C0",
-                    label: "Action blocked",
-                    surface: "#481C29",
-                    symbol: "!",
-                },
-            ),
-            (
-                "info",
-                Entry {
-                    ink: "#D2DCEC",
-                    label: "Information",
-                    surface: "#263244",
-                    symbol: "i",
-                },
-            ),
-            (
-                "success",
-                Entry {
-                    ink: "#9BE2B3",
-                    label: "Ready",
-                    surface: "#173525",
-                    symbol: "✓",
-                },
-            ),
-        ];
-    }
-    /// `status.light`
-    pub mod light {
-        #[allow(unused_imports, reason = "a module may use none of the value types")]
-        use super::*;
-        /// `status.light.attention`
-        pub mod attention {
-            #[allow(unused_imports, reason = "a module may use none of the value types")]
-            use super::*;
-            /// `status.light.attention.ink`
-            pub const INK: Color = Color::rgb(0x71, 0x4B, 0x00);
-            /// `status.light.attention.label`
-            pub const LABEL: &str = "Review needed";
-            /// `status.light.attention.surface`
-            pub const SURFACE: Color = Color::rgb(0xFF, 0xF0, 0xCD);
-            /// `status.light.attention.symbol`
-            pub const SYMBOL: &str = "△";
-        }
-        /// `status.light.danger`
-        pub mod danger {
-            #[allow(unused_imports, reason = "a module may use none of the value types")]
-            use super::*;
-            /// `status.light.danger.ink`
-            pub const INK: Color = Color::rgb(0x94, 0x1D, 0x36);
-            /// `status.light.danger.label`
-            pub const LABEL: &str = "Action blocked";
-            /// `status.light.danger.surface`
-            pub const SURFACE: Color = Color::rgb(0xFF, 0xE8, 0xEC);
-            /// `status.light.danger.symbol`
-            pub const SYMBOL: &str = "!";
-        }
-        /// `status.light.info`
-        pub mod info {
-            #[allow(unused_imports, reason = "a module may use none of the value types")]
-            use super::*;
-            /// `status.light.info.ink`
-            pub const INK: Color = Color::rgb(0x33, 0x41, 0x55);
-            /// `status.light.info.label`
-            pub const LABEL: &str = "Information";
-            /// `status.light.info.surface`
-            pub const SURFACE: Color = Color::rgb(0xE8, 0xED, 0xF4);
-            /// `status.light.info.symbol`
-            pub const SYMBOL: &str = "i";
-        }
-        /// `status.light.success`
-        pub mod success {
-            #[allow(unused_imports, reason = "a module may use none of the value types")]
-            use super::*;
-            /// `status.light.success.ink`
-            pub const INK: Color = Color::rgb(0x17, 0x5D, 0x38);
-            /// `status.light.success.label`
-            pub const LABEL: &str = "Ready";
-            /// `status.light.success.surface`
-            pub const SURFACE: Color = Color::rgb(0xE5, 0xF4, 0xEA);
-            /// `status.light.success.symbol`
-            pub const SYMBOL: &str = "✓";
-        }
-        /// One record of `status.light`.
-        #[derive(Debug, Clone, Copy, PartialEq)]
-        pub struct Entry {
-            /// `ink`
-            pub ink: &'static str,
-            /// `label`
-            pub label: &'static str,
-            /// `surface`
-            pub surface: &'static str,
-            /// `symbol`
-            pub symbol: &'static str,
-        }
-        /// `status.light`, record by record, in core's order.
-        pub const ENTRIES: [(&str, Entry); 4] = [
-            (
-                "attention",
-                Entry {
-                    ink: "#714B00",
-                    label: "Review needed",
-                    surface: "#FFF0CD",
-                    symbol: "△",
-                },
-            ),
-            (
-                "danger",
-                Entry {
-                    ink: "#941D36",
-                    label: "Action blocked",
-                    surface: "#FFE8EC",
-                    symbol: "!",
-                },
-            ),
-            (
-                "info",
-                Entry {
-                    ink: "#334155",
-                    label: "Information",
-                    surface: "#E8EDF4",
-                    symbol: "i",
-                },
-            ),
-            (
-                "success",
-                Entry {
-                    ink: "#175D38",
-                    label: "Ready",
-                    surface: "#E5F4EA",
-                    symbol: "✓",
-                },
-            ),
-        ];
-    }
-}
-/// `typography`
-pub mod typography {
-    #[allow(unused_imports, reason = "a module may use none of the value types")]
-    use super::*;
-    /// `typography.family`
-    pub const FAMILY: &str = "Manrope";
-    /// `typography.readingLeading`
-    pub const READING_LEADING: f64 = 25.6;
-    /// `typography.readingSize`
-    pub const READING_SIZE: f64 = 16.0;
-    /// `typography.scale`
-    pub mod scale {
-        #[allow(unused_imports, reason = "a module may use none of the value types")]
-        use super::*;
-        /// `typography.scale.body`
-        pub mod body {
-            #[allow(unused_imports, reason = "a module may use none of the value types")]
-            use super::*;
-            /// `typography.scale.body.leading`
-            pub const LEADING: f64 = 1.6;
-            /// `typography.scale.body.ratio`
-            pub const RATIO: f64 = 1.0;
-            /// `typography.scale.body.tracking`
-            pub const TRACKING: &str = "0";
-        }
-        /// `typography.scale.caption`
-        pub mod caption {
-            #[allow(unused_imports, reason = "a module may use none of the value types")]
-            use super::*;
-            /// `typography.scale.caption.leading`
-            pub const LEADING: f64 = 1.45;
-            /// `typography.scale.caption.ratio`
-            pub const RATIO: f64 = 0.8125;
-            /// `typography.scale.caption.tracking`
-            pub const TRACKING: &str = "0";
-        }
-        /// `typography.scale.display`
-        pub mod display {
-            #[allow(unused_imports, reason = "a module may use none of the value types")]
-            use super::*;
-            /// `typography.scale.display.leading`
-            pub const LEADING: f64 = 1.1;
-            /// `typography.scale.display.ratio`
-            pub const RATIO: f64 = 2.0;
-            /// `typography.scale.display.tracking`
-            pub const TRACKING: &str = "-0.055em";
-        }
-        /// `typography.scale.heading`
-        pub mod heading {
-            #[allow(unused_imports, reason = "a module may use none of the value types")]
-            use super::*;
-            /// `typography.scale.heading.leading`
-            pub const LEADING: f64 = 1.3;
-            /// `typography.scale.heading.ratio`
-            pub const RATIO: f64 = 1.25;
-            /// `typography.scale.heading.tracking`
-            pub const TRACKING: &str = "-0.03em";
-        }
-        /// `typography.scale.subheading`
-        pub mod subheading {
-            #[allow(unused_imports, reason = "a module may use none of the value types")]
-            use super::*;
-            /// `typography.scale.subheading.leading`
-            pub const LEADING: f64 = 1.45;
-            /// `typography.scale.subheading.ratio`
-            pub const RATIO: f64 = 1.0625;
-            /// `typography.scale.subheading.tracking`
-            pub const TRACKING: &str = "-0.01em";
-        }
-        /// `typography.scale.title`
-        pub mod title {
-            #[allow(unused_imports, reason = "a module may use none of the value types")]
-            use super::*;
-            /// `typography.scale.title.leading`
-            pub const LEADING: f64 = 1.2;
-            /// `typography.scale.title.ratio`
-            pub const RATIO: f64 = 1.5;
-            /// `typography.scale.title.tracking`
-            pub const TRACKING: &str = "-0.04em";
-        }
-        /// One record of `typography.scale`.
-        #[derive(Debug, Clone, Copy, PartialEq)]
-        pub struct Entry {
-            /// `leading`
-            pub leading: f64,
-            /// `ratio`
-            pub ratio: f64,
-            /// `tracking`
-            pub tracking: &'static str,
-        }
-        /// `typography.scale`, record by record, in core's order.
-        pub const ENTRIES: [(&str, Entry); 6] = [
-            (
-                "body",
-                Entry {
-                    leading: 1.6,
-                    ratio: 1.0,
-                    tracking: "0",
-                },
-            ),
-            (
-                "caption",
-                Entry {
-                    leading: 1.45,
-                    ratio: 0.8125,
-                    tracking: "0",
-                },
-            ),
-            (
-                "display",
-                Entry {
-                    leading: 1.1,
-                    ratio: 2.0,
-                    tracking: "-0.055em",
-                },
-            ),
-            (
-                "heading",
-                Entry {
-                    leading: 1.3,
-                    ratio: 1.25,
-                    tracking: "-0.03em",
-                },
-            ),
-            (
-                "subheading",
-                Entry {
-                    leading: 1.45,
-                    ratio: 1.0625,
-                    tracking: "-0.01em",
-                },
-            ),
-            (
-                "title",
-                Entry {
-                    leading: 1.2,
-                    ratio: 1.5,
-                    tracking: "-0.04em",
-                },
-            ),
-        ];
-    }
-}
-/// `version`
-pub const VERSION: &str = "3.2.1";
