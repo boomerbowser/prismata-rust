@@ -88,6 +88,25 @@ impl Branch {
     pub fn layers(&self) -> Layers {
         Layers::of(self.0.get("layers"))
     }
+
+    /// The branches nested in this one under a further condition, in core's
+    /// order (`variants.fidelity.full` carries two: forced colours and
+    /// reduced transparency).
+    pub fn conditions(&self) -> impl Iterator<Item = (&'static str, Branch)> {
+        self.0
+            .get("conditions")
+            .and_then(Json::as_object)
+            .unwrap_or_default()
+            .iter()
+            .map(|(k, v)| (*k, Branch(v)))
+    }
+
+    /// Whether the branch turns the backdrop sample off
+    /// (`backdrop-filter: none`).
+    #[must_use]
+    pub fn removes_backdrop(&self) -> bool {
+        self.declarations().get("backdrop-filter") == Some("none")
+    }
 }
 
 /// The four fallbacks every platform honours (CONTRACT §2).
@@ -450,5 +469,38 @@ mod tests {
         assert_eq!(resin, Some((true, true)));
         let choice = recipe("choice").map(|r| r.alternatives().count());
         assert_eq!(choice, Some(2));
+    }
+
+    #[test]
+    #[allow(
+        clippy::unwrap_used,
+        reason = "a test that unwraps fails, loudly, which is what it is for"
+    )]
+    fn full_fidelity_nests_its_two_conditions_and_lite_drops_the_sample() {
+        let resin = recipe("resin").unwrap();
+        let full = resin.variant(Axis::Fidelity, "full").unwrap();
+        let keys: alloc::vec::Vec<&str> = full.conditions().map(|(k, _)| k).collect();
+        assert_eq!(
+            keys,
+            [
+                "@media (forced-colors:active)",
+                "@media (prefers-reduced-transparency:reduce)"
+            ]
+        );
+        assert!(!full.removes_backdrop());
+        assert!(
+            resin
+                .variant(Axis::Fidelity, "lite")
+                .unwrap()
+                .removes_backdrop()
+        );
+        // `noBackdropFilter` changes the fill; it has nothing to turn off.
+        assert!(
+            !resin
+                .fallback(Fallback::NoBackdropFilter)
+                .unwrap()
+                .removes_backdrop()
+        );
+        assert!(resin.fallback(Fallback::Opaque).unwrap().removes_backdrop());
     }
 }
