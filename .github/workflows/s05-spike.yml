@@ -68,26 +68,29 @@ jobs:
         run: |
           B=spikes/S-05/target/release/s05-run
           OUT=target/s05/out
-          mkdir -p $OUT $OUT-es30
+          mkdir -p $OUT $OUT-nocompute
           for c in empty base vello gpu cpu skia; do echo "size	$c	$(stat -c %s spikes/S-05/target/size/s05-$c)" >> $OUT/sizes.tsv; done
           dpkg-query -W mesa-vulkan-drivers libegl-mesa0 > $OUT/mesa.txt
           for task in smoke blend calibrate glyphs frame; do
             for c in vello gpu; do
               $B $task $c vulkan $OUT || true
               $B $task $c gl $OUT || true
-              MESA_GLES_VERSION_OVERRIDE=3.0 $B $task $c gl $OUT-es30 || true
+              # The television class: OpenGL 3.3 without GL_ARB_compute_shader
+              # (container/nocompute.sh says why not a GLES override).
+              MESA_GL_VERSION_OVERRIDE=3.3 MESA_GLSL_VERSION_OVERRIDE=330 MESA_EXTENSION_OVERRIDE=-GL_ARB_compute_shader \
+                $B $task $c gl $OUT-nocompute || true
             done
             for c in cpu skia; do $B $task $c none $OUT || true; done
           done
           $B frame cpu-mt none $OUT || true
-          cat $OUT/results.tsv $OUT-es30/results.tsv
+          cat $OUT/results.tsv $OUT-nocompute/results.tsv
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: s05-linux
           path: |
             target/s05/out/
-            target/s05/out-es30/
+            target/s05/out-nocompute/
 
   windows:
     name: WARP (x86_64)
