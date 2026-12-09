@@ -23,7 +23,7 @@ use s07_motion::spring::{self, Spring};
 fn recipes() -> Vec<(String, Spring, f64)> {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../../../prismata-design-system/core/tokens/motion-recipes.json"
+        "/../../../../core/core/tokens/motion-recipes.json"
     );
     let doc: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
