@@ -1,6 +1,6 @@
 # Export needs: Prismata Rust
 
-In the shape of `../prismata-sister-libraries/EXPORT-NEEDS-TEMPLATE.md`. This is
+In the shape of `../archive/prismata-sister-libraries/EXPORT-NEEDS-TEMPLATE.md`. This is
 the **design-time draft**: it lists what the design of 2 December 2026 asks of
 core. Plan entry S-13 confirms or drops each row with evidence from the spikes
 and hands the file to P-1. Until core publishes a row, the library does not

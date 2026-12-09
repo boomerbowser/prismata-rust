@@ -7,14 +7,18 @@
 //
 // Planning tool only. It writes nothing outside prismata-rust/docs/.
 
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
-const core = resolve(process.argv[2] ?? join(root, '..', 'prismata-design-system'));
+// core's repository: the argument, else the workspace's core/ (since 9 December 2026),
+// else the older prismata-design-system/ folder.
+const core = resolve(process.argv[2] ?? (['core', 'prismata-design-system'].map((d) => join(root, '..', d))
+  .find((d) => existsSync(join(d, 'core', 'package.json'))) ?? join(root, '..', 'core')));
+console.error(`core: ${core}`);
 const catalogueDir = join(core, 'core', 'tokens', 'catalogue');
 
 const DISPOSITIONS = new Set(['build', 're-expressed', 'delegated', 'not-applicable']);
