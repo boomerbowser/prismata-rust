@@ -2,7 +2,7 @@
 
 The Prismata Design System as a Rust library for **phones, tablets, desktops and
 televisions**: Windows, Linux, macOS, iOS, iPadOS, tvOS, Android and Android TV.
-It is the sister library of [Prismata React](../prismata-react/README.md), and
+It is the sister library of [Prismata React](../web/README.md), and
 the platform `rust` in core's `parity.json` and library registry.
 
 **Status: designed, not built.** This folder holds the design proposal and the

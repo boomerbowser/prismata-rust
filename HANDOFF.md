@@ -9,12 +9,12 @@
 Each entry is one unit of work, with a goal, its inputs, what it produces, a
 checkable done-when, what it waits on, and what not to do. H-00 to H-06 are the
 **design phase**: no component is written. H-10 onwards is the **build**. Paths
-starting with `core/` or `libraries/` are in `prismata-design-system`.
+starting with `core/` or `libraries/` are in `core/`.
 "The guide" is `libraries/rust/PARITY.md` in core, on `main` since `441d6b3`.
 
 Before any entry, read `libraries/CONTRACT.md` and the guide in full, and look
 at the four approved baseline screenshots
-(`prismata-preview/website/reference/approved-crystal/`).
+(`sites/design-system/website/reference/approved-crystal/`).
 
 **The order differs from the other three libraries.** H-02, the toolkit, comes
 first in practice, because H-00's material spike has to be drawn in some
@@ -131,7 +131,7 @@ It produces `docs/evidence-plan.md`.
 
 ### H-06 · Export needs
 
-Fill `../prismata-sister-libraries/EXPORT-NEEDS-TEMPLATE.md` as
+Fill `../archive/prismata-sister-libraries/EXPORT-NEEDS-TEMPLATE.md` as
 `docs/export-needs.md`. Confirm or drop O-1 to O-6, and include the guide's open
 decision 3, the Rust token export. Hand it to P-1.
 
