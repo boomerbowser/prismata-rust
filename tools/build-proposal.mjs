@@ -14,7 +14,8 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
-const require = createRequire(join(root, '..', 'prismata-preview', 'package.json'));
+// markdown-it from the design system site's checkout (sites/design-system since 9 December 2026).
+const require = createRequire(join(root, '..', 'sites', 'design-system', 'package.json'));
 const MarkdownIt = require('markdown-it');
 
 const DOCS = [

@@ -6,7 +6,7 @@
 // writes are the proposed shape of export need X-2: core would run this (or its
 // successor) in its own build and publish `tokens/conformance/*.json`.
 //
-//   node spikes/S-06/vectors/gen-vectors.mjs [path-to-prismata-design-system]
+//   node spikes/S-06/vectors/gen-vectors.mjs [path to core's repository]
 //
 // Encoding. JSON cannot carry every JavaScript value, and the hostile inputs are
 // exactly the ones it cannot carry, so four values are tagged:
@@ -18,13 +18,16 @@
 // A call that throws is recorded as {"$throws": "<ErrorName>", "message": "..."}.
 
 import { createRequire } from 'node:module';
-import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const designSystem = resolve(process.argv[2] || join(here, '../../../../prismata-design-system'));
+// core's repository: the argument, else the workspace's core/ (since 9 December 2026),
+// else the older prismata-design-system/ folder. Still expects core/ inside it.
+const designSystem = resolve(process.argv[2] || ['../../../../core', '../../../../prismata-design-system']
+  .map((p) => join(here, p)).find((p) => existsSync(join(p, 'core/package.json'))) || join(here, '../../../../core'));
 const require = createRequire(join(designSystem, 'core/package.json'));
 
 const preferences = require('./assets/core/preferences.js');

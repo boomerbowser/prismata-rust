@@ -7,8 +7,8 @@
 # Prismata for Rust implementation plan
 
 The working plan for the `rust` platform, in the shape of
-`prismata-react/docs/implementation-plan.md`. The rules every sister library keeps
-are in `../prismata-sister-libraries/README.md` §3. How each contract lands on
+`web/docs/implementation-plan.md`. The rules every sister library keeps
+are in `../archive/prismata-sister-libraries/README.md` §3. How each contract lands on
 Windows and Linux is in core's `libraries/rust/PARITY.md`. Neither is repeated
 here.
 

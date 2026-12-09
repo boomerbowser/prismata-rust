@@ -1,16 +1,19 @@
 // Spike S-07: conformance vectors for core/assets/core/spring.js, in S-06's format
 // (docs/spikes/S-06-generation.md §7). Throwaway spike code; core read only.
 //
-//   node spikes/S-07/vectors/gen-spring-vectors.mjs [path-to-prismata-design-system]
+//   node spikes/S-07/vectors/gen-spring-vectors.mjs [path to core's repository]
 
 import { createRequire } from 'node:module';
-import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const designSystem = resolve(process.argv[2] || join(here, '../../../../prismata-design-system'));
+// core's repository: the argument, else the workspace's core/ (since 9 December 2026),
+// else the older prismata-design-system/ folder. Still expects core/ inside it.
+const designSystem = resolve(process.argv[2] || ['../../../../core', '../../../../prismata-design-system']
+  .map((p) => join(here, p)).find((p) => existsSync(join(p, 'core/package.json'))) || join(here, '../../../../core'));
 const require = createRequire(join(designSystem, 'core/package.json'));
 const spring = require('./assets/core/spring.js');
 const recipes = require('./tokens/motion-recipes.json');

@@ -23,7 +23,7 @@ Meridian Digital and was merged as core PR #9 (`441d6b3`).
 ## Carried over from Prismata React's brief, to confirm
 
 Meridian's 18 September 2026 brief for Prismata React
-(`prismata-react/docs/requirements.md`), translated to this platform. Each line
+(`web/docs/requirements.md`), translated to this platform. Each line
 is **proposed** until Meridian confirms it:
 
 | React's requirement | Proposed for Rust |
@@ -62,7 +62,7 @@ Ruled by the user on 29 November 2026, each as recommended:
   allowed only while its change is a pull request the toolkit's maintainers are
   reviewing, and the library returns to the release once it lands.
 
-The programme decisions PD-5 to PD-7 (`../prismata-sister-libraries/README.md`
+The programme decisions PD-5 to PD-7 (`../archive/prismata-sister-libraries/README.md`
 §7) apply here as written. The toolkit itself is still open (Q-1).
 
 ---
@@ -299,7 +299,7 @@ your stored token?":
 - D-3's limit of system facilities to three bounded uses. The three uses stay;
   native materials may now also render a Prismata surface (design 02 §11).
 - For Prismata Rust only, programme rule 3's "substituting one is a
-  departure" (`../prismata-sister-libraries/README.md`): Meridian has approved
+  departure" (`../archive/prismata-sister-libraries/README.md`): Meridian has approved
   the departure, within the limit above.
 
 **What this ruling does not cover.**

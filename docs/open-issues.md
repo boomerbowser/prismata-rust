@@ -8,7 +8,7 @@
 
 The questions this plan cannot answer, and, once the design phase runs, what it
 finds. The programme-wide decisions are in
-`../prismata-sister-libraries/README.md` §7. The guide's own open decisions
+`../archive/prismata-sister-libraries/README.md` §7. The guide's own open decisions
 (`libraries/rust/PARITY.md`, "Open decisions" 1 to 5) are not repeated here.
 Entries below refer to them by number.
 
