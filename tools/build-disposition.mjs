@@ -3,23 +3,22 @@
 // Fails if an entry of core's catalogue has no disposition, if a disposition
 // names an entry core does not have, or if a line is malformed.
 //
-//   node prismata-rust/tools/build-disposition.mjs [path to prismata-design-system]
+//   node prismata-rust/tools/build-disposition.mjs [path to core's repository]
 //
 // Planning tool only. It writes nothing outside prismata-rust/docs/.
 
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { corePackage, coreRepo } from './core-package.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
-// core's repository: the argument, else the workspace's core/ (since 9 December 2026),
-// else the older prismata-design-system/ folder.
-const core = resolve(process.argv[2] ?? (['core', 'prismata-design-system'].map((d) => join(root, '..', d))
-  .find((d) => existsSync(join(d, 'core', 'package.json'))) ?? join(root, '..', 'core')));
-console.error(`core: ${core}`);
-const catalogueDir = join(core, 'core', 'tokens', 'catalogue');
+const core = coreRepo(process.argv[2]);
+const packageDir = corePackage(core);
+console.error(`core: ${packageDir}`);
+const catalogueDir = join(packageDir, 'tokens', 'catalogue');
 
 const DISPOSITIONS = new Set(['build', 're-expressed', 'delegated', 'not-applicable']);
 const CRATES = { ui: 'prismata-ui', charts: 'prismata-charts', media: 'prismata-media', commerce: 'prismata-commerce', editor: 'prismata-editor', blocks: 'prismata-blocks' };
@@ -74,7 +73,7 @@ if (errors.length) {
 }
 
 // What was read.
-const version = JSON.parse(readFileSync(join(core, 'core', 'package.json'), 'utf8')).version;
+const version = JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8')).version;
 let commit = 'unknown';
 try { commit = execFileSync('git', ['-C', core, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim(); } catch { /* not a checkout */ }
 
