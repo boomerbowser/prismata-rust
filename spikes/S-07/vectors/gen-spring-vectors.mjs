@@ -4,20 +4,20 @@
 //   node spikes/S-07/vectors/gen-spring-vectors.mjs [path to core's repository]
 
 import { createRequire } from 'node:module';
-import { writeFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { corePackage, coreRepo } from '../../../tools/core-package.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-// core's repository: the argument, else the workspace's core/ (since 9 December 2026),
-// else the older prismata-design-system/ folder. Still expects core/ inside it.
-const designSystem = resolve(process.argv[2] || ['../../../../core', '../../../../prismata-design-system']
-  .map((p) => join(here, p)).find((p) => existsSync(join(p, 'core/package.json'))) || join(here, '../../../../core'));
-const require = createRequire(join(designSystem, 'core/package.json'));
+const designSystem = coreRepo(process.argv[2]);
+const packageDir = corePackage(designSystem);
+console.error(`core: ${packageDir}`);
+const require = createRequire(join(packageDir, 'package.json'));
 const spring = require('./assets/core/spring.js');
 const recipes = require('./tokens/motion-recipes.json');
-const corePackage = JSON.parse(readFileSync(join(designSystem, 'core/package.json'), 'utf8'));
+const manifest = JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8'));
 let commit = 'unknown';
 try { commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: designSystem }).toString().trim(); } catch { /* not a checkout */ }
 
@@ -106,7 +106,7 @@ mkdirSync(outDir, { recursive: true });
 for (const [name, cases] of Object.entries(files)) {
   writeFileSync(join(outDir, `${name}.json`), JSON.stringify({
     function: name,
-    core: { package: corePackage.name, version: corePackage.version, commit },
+    core: { package: manifest.name, version: manifest.version, commit },
     generator: 'prismata-rust/spikes/S-07/vectors/gen-spring-vectors.mjs',
     seed: '0x5eed0007',
     encoding: 'As S-06: JSON; undefined, NaN, Infinity and -0 tagged; throws as {"$throws":...}',

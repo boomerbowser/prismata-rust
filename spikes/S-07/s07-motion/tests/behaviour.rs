@@ -21,10 +21,13 @@ use s07_motion::spring::{self, Spring};
 
 /// Core's recipes that carry a spring, as (id, spring, settle seconds).
 fn recipes() -> Vec<(String, Spring, f64)> {
-    let path = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../../../core/core/tokens/motion-recipes.json"
-    );
+    // Core's npm package is packages/npm/ on its `next` branch and core/ on `main`.
+    let core = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../../core"));
+    let path = ["packages/npm", "core"]
+        .map(|package| core.join(package).join("tokens/motion-recipes.json"))
+        .into_iter()
+        .find(|path| path.exists())
+        .expect("core's motion recipes, in packages/npm/ or core/ of the core folder");
     let doc: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
     doc["recipes"]
