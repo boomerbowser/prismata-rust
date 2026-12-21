@@ -401,3 +401,29 @@ for that setting?" Meridian's reply, verbatim and in full:
   upstream review, and none is asked for here.
 - Tightening the tolerance in Prismata: that waits on a published release that
   carries the setting, and is then a re-measure under S-05's rule.
+
+## Revising the plan for core 4.0 (21 December 2026)
+
+Core 4.0.0 was released on 20 December 2026 and is `latest` on npm. This
+library's design, disposition and plan read core 3.2.1 (`51e876c`). Meridian's
+instruction, verbatim and in full:
+
+> Remake the Rust library's implementation plan(s) to support Core 4.0, we will have a separate agent work through the plan(s)
+
+### What it rules
+
+- The development plan (`docs/development-plan.md`) and its entries
+  (`docs/handoff-entries.md`) are remade against core 4.0. The plan of
+  2 December 2026 is superseded, not deleted.
+- The remade plan is written to be worked by a separate agent.
+
+### What it does not cover
+
+- Every earlier ruling recorded above still stands: the brief and rulings of
+  2 December, the device ruling, native materials, S-11 and S-12, Q-S05-1, and
+  the unposted vello#2036 comment (Meridian: "Not now").
+- The design files are not rewritten by this instruction. Where 4.0 makes a
+  design section out of date, the remade plan carries an entry that revises it
+  against 4.0 before anything is built on it.
+- Starting an entry of the remade plan is the separate agent's work, under this
+  instruction.

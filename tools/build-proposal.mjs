@@ -35,6 +35,7 @@ const DOCS = [
   ]],
   ['Development plan', [
     ['plan', 'The plan', 'docs/development-plan.md'],
+    ['core4', 'What core 4.0 changes', 'docs/core-4.0-gap.md'],
     ['entries', 'Work entries', 'docs/handoff-entries.md'],
   ]],
   ['Reference', [
@@ -103,6 +104,7 @@ for (const [group, docs] of DOCS) {
 
 const css = readFileSync(join(here, 'figures', 'page.css'), 'utf8');
 const page = `<title>Prismata Rust Proposal</title>
+<meta name="claude:search" content="The design proposal and development plan for Prismata Rust, a Rust component library for a design system. A long reading page with a section list: design chapters, a disposition of every catalogue entry, export needs, the plan, its work entries and what core 4.0 changes. A technical specification and implementation plan.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;650;750&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>

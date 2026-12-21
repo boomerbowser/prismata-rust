@@ -1,14 +1,25 @@
 # Prismata Rust: handoff entries
 
+21 December 2026, remade against `@prismata/core` 4.0.0. The entries of
+2 December are kept in
+[`superseded/handoff-entries-2026-12-02.md`](superseded/handoff-entries-2026-12-02.md),
+with every Status line as it was written; the table at the foot maps each to
+this file. Entries keep their ids. Work done under the old plan stands unless
+an entry here says what must be redone and why.
+
 Each entry is one unit of work, with a goal, what it reads, what it does, what
 it produces, a checkable done-when, what it waits on and what not to do.
-"Design" means the files in `docs/design/`. Paths starting with `core/` or
-`libraries/` are in `prismata-design-system`. The entries of 29 November
-(`../HANDOFF.md`) are superseded; the table at the foot maps each to its
-successor.
+"Design" means the files in `docs/design/`. "Core" means `@prismata/core`
+4.0.0: the npm tarball for what it publishes, and core's repository at tag
+`v4.0.0` (read through `git show v4.0.0:<path>`) for the baseline, the
+registers and CONTRACT. In paths, `pkg/` is `packages/npm/` in the repository
+and the package root in the tarball.
 
-Before any entry, read `libraries/CONTRACT.md`, design 00, and look at the four
-approved baseline images (`prismata-preview/website/reference/approved-crystal/`).
+Before any entry, read [`development-plan.md`](development-plan.md) (§13 and
+§14 above all), [`core-4.0-gap.md`](core-4.0-gap.md), `libraries/CONTRACT.md`,
+design 00, and `baseline/handoff/README.md`, and look at the baseline's pictures
+in `baseline/exports/v49/` for the components the entry touches. The web's
+screenshots in `prismata-preview` are no longer the standard.
 
 ---
 
@@ -16,24 +27,204 @@ approved baseline images (`prismata-preview/website/reference/approved-crystal/`
 
 ### M-0 · The rulings
 
-- **Status:** the rulings were given on 2 December 2026, all eleven as
-  recommended, and are recorded in `docs/requirements.md`. Meridian created
-  the repository the same day; this folder was pushed to it, `main` got its
-  branch rules, and the 24 placeholder crates of `reserve/` are being
-  published with Meridian's token (2 December 2026). crates.io allows about one
-  new name every ten minutes after the first five, so the last appear about
-  three hours after the first. **Done (2 December 2026):** all 24 names are
-  on crates.io (the last, `cargo-prismata`, at 20:42 UTC), each checked
-  against the registry's API. **M-0 is closed.**
-- **Goal:** Meridian's decisions on D-1 to D-11 (design 00 §6), so that nothing
-  is built on a reading Meridian did not give.
-- **Does:** presents the supersession register (design 00 §2) and the eleven
-  decisions; records each ruling in `docs/requirements.md`, dated, in the words
-  given; claims the repository and the crate names (`prismata`,
-  `prismata-core` and the rest of design 01 §2), now that D-4 is ruled.
-- **Done when:** every decision is ruled or explicitly left to proceed, and the
-  crate names are reserved on the registry by a person with Meridian's account.
-- **Do not:** create the repository before D-2 and D-4. Both are now ruled.
+- Status: **Done, 2 December 2026.** D-1 to D-11 ruled as recommended and
+  recorded in `requirements.md`; the repository created by Meridian; all 24
+  crate names on crates.io, each checked against the registry's API.
+
+---
+
+## U · Core 4.0 adoption
+
+Every U entry is about what already exists in this repository or its design;
+none writes a component. U-0 and U-1 come first; nothing above
+`prismata-core` is worked until both are merged.
+
+### U-0 · Pin core 4.0.0 and regenerate
+
+- Goal: `prismata-core` is generated from the published 4.0.0, and builds.
+- Reads: `core-4.0-gap.md` §2 and §3; F-02's Status (superseded file);
+  `pkg/tokens/prismata.tokens.json`, `prismata.json`, `motion-recipes.json`,
+  `surfaces.json`, `surface-recipes.json` in the 4.0.0 tarball.
+- Does:
+  - Pins `[workspace.metadata.prismata.core]` to version `4.0.0` and the
+    integrity recorded in `core-4.0-gap.md` §3, read again from the registry on
+    the day. `cargo xtask fetch` refuses any other bytes.
+  - Teaches `prismata-codegen` 4.0's shapes: the DTCG `shadow` type; the
+    motion fields `tracks`, `partWay`, `parts`, `timing`, `arrival` and
+    `added`; the new tokens (`floors`, `atmosphere`, `control`, `light`,
+    `elevation`, the overlays, `frostDepth`, `frostDistortion`, `resinDepth`,
+    `resinDistortion`, `glassBrightness`); `surfaces.json` `stacking`;
+    `surface-recipes.json`'s 25 records and `fidelity.baseline.bend`;
+    `motion.timingRules`; the eight palettes. A field the generator does not
+    know still fails the build.
+  - Removes every use of the values 4.0 dropped (`MIRAGE_BLUR`,
+    `MIRAGE_FALLBACK_OPACITY`, `mirageSaturation`, `mirageBrightness`) in
+    favour of 4.0's overlay values, as `pkg/assets/prismata.js` does.
+  - Regenerates `src/generated/`, and reviews the diff against
+    `baseline/handoff/01-changes.md`: each changed value should be one that
+    file lists.
+- Produces: a pull request with the regenerated code, the codegen changes
+  and the review of the diff.
+- Done when: `cargo xtask ci` is green; `verify-generated` is green on
+  4.0.0 and fails on a planted stale byte; the one-palette-colour check of F-02
+  still changes exactly that colour's lines; `lint-tokens` passes.
+- Do not: hand-edit generated code; keep a 3.2.1 value "for compatibility";
+  read core from a checkout's files instead of the pinned tarball.
+
+### U-1 · Re-port the changed modules and regenerate the vectors
+
+- Goal: every port agrees with 4.0.0's JavaScript.
+- Waits on: U-0.
+- Reads: `core-4.0-gap.md` §3; F-03's Status (superseded file);
+  `pkg/assets/core/{state,palette,preferences,fidelity,presets}.js` and
+  `pkg/assets/prismata.js` at 4.0.0; `crates/prismata-core/vectors/gen-core-vectors.mjs`.
+- Does:
+  - Points the vector generator at the pinned 4.0.0 tarball and regenerates
+    every vector file. `spring.js` and `modality.js` are byte-identical in 4.0:
+    their vectors are regenerated and must come out the same.
+  - Updates the ports of `state` (with `stateFamilyFor`, `STATE_FAMILIES` and
+    `overlayFor`), `palette` (eight palettes), `preferences` (atmosphere
+    clamped to 15–100; the `overlay` choice), `fidelity`, `presets` (with
+    `materialFrames` and `partWayFrame`) and `resolve()` (the overlays, glass
+    brightness, and the depth and distortion values).
+  - Adds vectors for the new functions, in the existing format.
+- Done when: `verify-conformance` passes every 4.0.0 vector on a hosted
+  target and builds for a `no_std` one; a planted bug in each changed port
+  fails it; the count of vectors per module is recorded in the Status line.
+- Do not: loosen a tolerance to make a vector pass. A disagreement is a
+  finding, recorded in the ledger.
+
+### U-2 · Revise the design against core 4.0
+
+- Goal: the design files describe 4.0 and the Sketch baseline, so later
+  entries can be built from them.
+- Waits on: U-0 (so the design cites names that exist).
+- Reads: each design file in full; `core-4.0-gap.md`; the baseline handoff
+  `01` to `07`; `baseline/REVIEW.md` for the rulings each section touches;
+  CONTRACT at 4.0.
+- Does: one pull request per design file, or per pair, each adding a banner
+  `Revised against core 4.0.0 (21 December 2026)` and changing only what 4.0
+  made wrong:
+  - 00: the supersession register gains the 4.0 rows; the standard is the
+    Sketch baseline; Q-1 and Q-9 answered, Q-2 and Q-3 moot for the baseline
+    tier, Q-6 settled by CONTRACT §8.
+  - 01: generated data from 4.0's files; the adapter (B-13) and its
+    retirement at X-1; the component model consumed as generated code.
+  - 02: materials drawn to the baseline's values; the five overlays,
+    Glimmer the default; glass brightness and refraction (`fidelity.baseline.bend`,
+    Vello per `02-mechanisms.md`); neumorphic depth; framing and stacking;
+    encoded-sRGB blending (B-6); the register's techniques in place of design
+    02 §11's own table; dark mode drawn for itself.
+  - 03: the recipes' tracks and parts; `partWay`; timing; T-1 to T-5 and how they are
+    checked; the doubled small timings.
+  - 04: each system's settings and services as register `technologies`.
+  - 05: components from the model (role, parts, patterns, layout, state
+    families, motion, availability); 44pt controls; the floors; icons from the
+    record's set; R-28 for anything new.
+  - 06: blocks and screens from the model.
+  - 07: sound and haptics wait on the baseline route (plan §13.3, question 1).
+  - 08: semantics from the register's roles, proposed until ruled.
+  - 09: conformance against the baseline's pictures; tolerances (B-7, plan
+    §13.3 question 3); the new gates `verify-timing`, `verify-floors`,
+    `verify-appearance`.
+- Done when: every design file carries the banner; a search of `docs/design`
+  for `approved-crystal`, `prismata-preview`, `Amethyst` and `3.2.1` finds only
+  history; `surface-recipes.json` appears only as the web's register or the
+  adapter's input; Rust's own `tools/build-proposal.mjs` rebuilds the page.
+- Do not: change a ruling. Where 4.0 seems to contradict one of D-1 to
+  D-11 or a later ruling, stop and ask Meridian (plan §14).
+
+### U-3 · The disposition against the component model
+
+- Goal: every model entry has its availability on each of Rust's systems
+  in the contract's terms (B-8), with S-12's rulings carried over.
+- Waits on: U-0.
+- Reads: `applicability.md` (S-12's rulings); `tools/disposition.txt`;
+  Rust's `tools/build-disposition.mjs`; `pkg/tokens/components/`; the six
+  registers.
+- Does: teaches Rust's own disposition builder the component model: it
+  reads each entry's role and its `availability` for `windows`, `linux`,
+  `macos`, `ios`, `android` and `tv`, and records beside each row the B-8 value
+  (`prismata`, `native-styled`, `native-substitute`, `platform-only`,
+  `not-applicable`) that S-12's ruled disposition amounts to. A row whose value
+  differs from the model's is listed as a register entry to propose (P-3),
+  citing its S-12 ruling. Regenerates `disposition.md` with its "Core read"
+  line on 4.0.0.
+- Done when: the builder passes against 4.0.0's 284 entries; every
+  departure from the model is listed with its ruling; the status tool reports
+  the design read 4.0.0.
+- Do not: change a ruled disposition. Mapping it into B-8 terms is
+  bookkeeping; changing it is Meridian's.
+
+### U-4 · Export needs against core 4.0
+
+- Goal: `export-needs.md` says what 4.0 answered and what is still owed.
+- Waits on: U-0. Takes S-13's goal for the rows 4.0 touched.
+- Reads: `core-4.0-gap.md` §4; `export-needs.md`.
+- Does: marks X-14, Q-1, Q-6 and Q-9 answered, with the 4.0 evidence;
+  restates X-9, X-10, X-13, X-15, X-16, Q-5 and Q-8 by what is still missing;
+  extends X-11 to the files 4.0 added (the component model, `states.json`,
+  `surfaces.json`, the shader manifest, the record and the reference pictures);
+  rewrites Q-4 for the five overlays; marks X-3 to X-8 and Q-7 as additions to
+  the baseline (R-28), waiting on plan §13.3 question 1. Updates the "Core
+  read" line.
+- Done when: every row cites a 4.0 file, or a spike file for what 4.0 left
+  open; no row asks for what 4.0 publishes.
+
+### U-5 · The scene and motion on 4.0
+
+- Goal: `prismata-scene` and `prismata-motion` run on 4.0's data.
+- Waits on: U-0, U-1.
+- Reads: F-04's and F-05's Status (superseded file); design 02 and 03 as
+  revised by U-2 where it has landed, else `core-4.0-gap.md` §2.
+- Does: the scene reads 4.0's 25 surface records and the overlays; Resin
+  never containing Resin is checked against `surfaces.json` `stacking` as well
+  as the scene's own structural check, and a disagreement fails a test (X-16).
+  Motion plays a recipe's `tracks`, `parts` and `partWay` beside its keyframes
+  and computes the shadow per keyframe as `presets.materialFrames` does.
+  Adds `cargo xtask verify-timing`: every recipe meets T-1 to T-5 as
+  `motion.timingRules` states them.
+- Done when: the existing tests and round trips pass on 4.0's data;
+  `verify-timing` passes, and fails on a planted violation of each rule; the
+  Review-focus test 5 has a first, scene-level form.
+
+### U-6 · States and the component model as code
+
+- Goal: the model and the states exist as typed, generated Rust that F-08
+  and the C slices build on.
+- Waits on: U-0, U-1.
+- Reads: `pkg/tokens/components/` (and `schema.json` in
+  `baseline/record/components/`), `pkg/tokens/states.json`, CONTRACT §4.
+- Does: generates the component model (entries; parts and patterns with their
+  variants, layout, the state family of each state, motion ids, availability)
+  and `states.json` (families, the 1,012-state map, the control recipes, the
+  resolved layers per palette and mode) into `prismata-core`, read through
+  typed views as the surface recipes are.
+- Done when: `verify-generated` covers the new modules; a test walks all
+  284 entries and resolves each state to a family; changing one entry in a
+  copy of core changes only its generated lines.
+
+### U-7 · Conformance against the baseline
+
+- Goal: a gate that compares the library's drawing with the baseline's
+  pictures, and an evidence plan that says so.
+- Waits on: U-0.
+- Reads: `evidence-plan.md` (S-11); `baseline/handoff/04-verification.md`;
+  `baseline/record/reference/` and `reference-hashes.json` at `v4.0.0`;
+  `proposals/2026-12-20-web-conformance-report.md` (the web's measured
+  tolerances).
+- Does: re-bases `evidence-plan.md` from the web's screenshots to the
+  baseline's pictures; defines `verify-appearance`: fetch the pictures at the
+  pinned tag, check their hashes, render the matching conformance scenes, and
+  compare per quality (values exactly; depth by `read-depth`'s signs; glass and
+  overlays by level), with the web's tolerances marked provisional (plan §13.3
+  question 3); builds the fetch and the comparison in `xtask` with a planted
+  difference. The scenes themselves are drawn when F-06 can draw them.
+- Done when: `evidence-plan.md` cites only the baseline as the appearance
+  standard; `verify-appearance` fails on a planted difference and on a picture
+  whose hash does not match; no baseline picture is committed to this
+  repository.
+- Do not: commit a picture, or tune a tolerance to pass.
 
 ---
 
@@ -42,436 +233,364 @@ approved baseline images (`prismata-preview/website/reference/approved-crystal/`
 No component is written in this phase. Spike code is thrown away. Each spike
 produces a file in `docs/spikes/` with captures, measurements and a one-line
 verdict per question, using the labels **stated**, **reported** and
-**unknown**. S-01 to S-10 and S-14 run in parallel.
+**unknown**. Every "Evidence" paragraph reads through plan §12. Where an entry
+says "beside the baseline", it means the baseline's pictures for the same board
+(U-7).
 
 ### S-01 · The desktop host and its three answers
 
-- **Evidence (plan §12, ruled 2 December 2026):** Windows and Linux have no host. macOS runs here in full (E4; VoiceOver only with the user's leave). Windows and Linux run at E2 on CI runners: the AccessKit tree and the platform adapters' own tests, composition through scripted input-method events. Narrator, NVDA and Orca walk-throughs, the WinUI and GTK embedding check and real per-monitor scaling become the first beta's checklist. **Done when** is met at those tiers; the walk-throughs are not waited for.
-
-- **Goal:** prove, on Windows 11, GNOME and KDE under Wayland, and macOS, that
-  a hosted library answers the three questions of design 00 §4.
-- **Reads:** `docs/spikes/H-02-toolkit.md` (its test screen and its findings are
-  reused), design 01 §4, 08 §3–§4.
-- **Does:** one window with a text field, a list, a button and a dialog, drawn
-  by a throwaway renderer over winit and wgpu, with an AccessKit tree. Records:
-  what Narrator, NVDA, Orca and VoiceOver announce for each control (role,
-  name, state, relations), read through Accessibility Insights, Accerciser and
-  the Accessibility Inspector; Japanese and Arabic composition, including where
-  the candidate window appears and whether mixed-direction text edits
-  correctly; the same screen embedded as a child surface in a WinUI host and a
-  GTK host, with what each host's accessibility tree then reports; per-monitor and fractional scaling at 100% to 200% with no blurred
-  text; which desktop settings the windowing crate exposes and which the
-  backend must read itself.
-- **Produces:** `docs/spikes/S-01-desktop-host.md`.
-- **Done when:** each of the three answers is **stated** per system, or its
+- Status: not started.
+- Evidence: Windows and Linux at E2 on CI runners (the AccessKit tree, the
+  adapters' tests, composition through scripted input-method events); macOS at
+  E4. Narrator, NVDA and Orca walk-throughs, the WinUI and GTK embedding check
+  and real per-monitor scaling are the first beta's checklist.
+- Goal: prove, on Windows 11, GNOME and KDE under Wayland, and macOS, that a
+  hosted library answers the three questions of design 00 §4.
+- Reads: `docs/spikes/H-02-toolkit.md`, design 01 §4, 08 §3–§4; the
+  `roles` of `platforms/windows.json`, `linux.json` and `macos.json`.
+- Does: one window with a text field, a list, a button and a dialog, drawn
+  by a throwaway renderer over winit and wgpu, with an AccessKit tree. Records
+  what each screen reader announces for each control, against the role mapping
+  the register proposes; Japanese and Arabic composition; the same screen
+  embedded in a WinUI and a GTK host; scaling at 100% to 200%; which settings
+  the windowing crate exposes.
+- Produces: `docs/spikes/S-01-desktop-host.md`, and the evidence P-3 needs
+  for the three desktop registers' roles.
+- Done when: each of the three answers is **stated** per system, or its
   shortfall is written up with a decided fallback.
-- **Do not:** choose on a demo. Choose on the screen readers' output (H-02's
-  rule).
+- Do not: choose on a demo. Choose on the screen readers' output.
 
 ### S-02 · The phone and tablet host
 
-- **Evidence (plan §12, ruled 2 December 2026):** No iPhone or iPad host. iOS and iPadOS run in the simulator (E3): the native-view embedding, keyboards, insets, suspend and resume, and the tree through the Accessibility Inspector. Android runs on the Pixel 6 Pro (E4) with TalkBack. VoiceOver speech on hardware, dictation and one-time codes become TestFlight checklist items. The decision between branches 1 and 2 of design 08 §3 is taken from E3 and E4 evidence.
-
-- **Goal:** the same three answers on iOS, iPadOS and Android.
-- **Does:** the S-01 screen inside a native view on a current and an older
-  device of each system, once through the windowing crate and once through a
-  hand-written native view. Records: VoiceOver and TalkBack output; the state
-  of the accessibility adapters for both systems, read from their repositories
-  on the day, including text editing; soft-keyboard entry, autocorrection,
-  dictation, one-time-code offers and the edit menu; safe-area and keyboard
-  insets; suspend and resume with the surface lost.
-- **Produces:** `docs/spikes/S-02-mobile-host.md`, and the decision between
-  branches 1 and 2 of design 08 §3.
-- **Done when:** a path to an accessible, text-capable view exists on both
-  systems with its cost in weeks.
+- Status: not started.
+- Evidence: iOS and iPadOS in the simulator (E3); Android on the Pixel 6 Pro
+  (E4) with TalkBack. VoiceOver speech on hardware, dictation and one-time codes
+  are TestFlight checklist items.
+- Goal: the same three answers on iOS, iPadOS and Android.
+- Does: as before (superseded file), recording output against the roles of
+  `platforms/ios.json` and `android.json`.
+- Produces: `docs/spikes/S-02-mobile-host.md`, the decision between
+  branches 1 and 2 of design 08 §3, and P-3's evidence for those registers.
+- Done when: a path to an accessible, text-capable view exists on both
+  systems with its cost.
 
 ### S-03 · The television host
 
-- **Evidence (plan §12, ruled 2 December 2026):** No television host. **Stated 2 December 2026:** Rust 1.100 ships a prebuilt standard library for `aarch64-apple-tvos` and its simulator, and the spike crates build for both. tvOS runs in its simulator and Android TV in the emulator's television image (E3), remote keys included. Stick-class GPU limits and overscan on real panels come from beta testers; the go or no-go is given at E3 and revisited on the first reports.
-
-- **Goal:** prove the library runs and can be operated by a remote on tvOS and
+- Status: partly stated (2 December 2026): the tvOS target and its
+  simulator build. The rest not started.
+- Evidence: tvOS in its simulator, Android TV in the emulator (E3), remote
+  keys included. Stick-class limits and overscan from beta testers.
+- Goal: prove the library runs and can be operated by a remote on tvOS and
   Android TV.
-- **Does:** confirms the Rust target's support level and toolchain needs for
-  tvOS; runs the S-01 screen on a current Apple TV and a stick-class Android TV;
-  records remote key delivery, the root Back rule, VoiceOver and TalkBack on
-  television, overscan, and the GPU backend and features each device reports.
-- **Produces:** `docs/spikes/S-03-television-host.md`.
-- **Done when:** a go or no-go for each television system, with the list of
-  what a stick-class device cannot do.
+- Does: as before, against `platforms/tv.json`.
+- Produces: `docs/spikes/S-03-television-host.md`.
+- Done when: a go or no-go for each television system, with what a
+  stick-class device cannot do.
 
-### S-04 · The materials on real machines
+### S-04 · The materials, against the baseline
 
-- **Evidence (plan §12, ruled 2 December 2026):** Captures at E4 on this Mac (Metal) and the Pixel 6 Pro (Vulkan, OpenGL ES), and at E2 through WARP and lavapipe. Each is beside the approved baseline. The fidelity rule per device class is proposed from E4 numbers and E2 instruction counts, and confirmed or corrected by beta frame-time logs. Real Direct3D 12 hardware and stick-class televisions are beta items.
-
-- **Goal:** prove the strata compositor draws the six materials and four
-  fallbacks to the approved baseline, and set the budgets of design 02 §8.
-- **Reads:** `surface-recipes.json`, CONTRACT §2, `core/docs/materials.md`,
-  design 02.
-- **Does:** draws the baseline's stack: all six materials under a dialog; the
-  R-37 case, both readings; Resin's Haze content fill; a Frost panel over a
-  scrolling list; a Frost menu over a Resin toolbar and a toast over the dock;
-  every fallback from the system's own settings; the `lite`
-  measurements; the `full` lens from `fidelity.full.lens`; the focus ring; 100%
-  to 200% scaling. Captures both blending modes of design 02 §5. Tries the
-  three system-backdrop uses of design 02 §7. Measures frame time and memory on
-  every device of the proposed matrix.
-- **Produces:** `docs/spikes/S-04-materials.md`: each capture beside the
-  approved baseline, the numbers, and answers to `export-needs.md` Q-1, Q-4 and
-  Q-5 for Meridian to rule.
-- **Done when:** every recipe field is drawn, or is an export need, or is a
-  recorded compromise awaiting Meridian; and each device has a fidelity rule
-  that holds its frame rate.
-- **Do not:** tune a recipe's numbers to match a capture. A mismatch is a
-  finding.
+- Status: not started. **Re-based on 4.0:** the standard is the baseline's
+  pictures, not the web's.
+- Evidence: E4 on this Mac (Metal) and the Pixel 6 Pro (Vulkan, OpenGL ES);
+  E2 through WARP and lavapipe.
+- Goal: prove the strata compositor draws the five materials, the five
+  overlays and the four fallbacks to the baseline, and set the budgets of
+  design 02 §8.
+- Reads: design 02 (revised by U-2 if landed); the record's material
+  values; `surface-recipes.json` through the adapter; CONTRACT §2;
+  `baseline/handoff/02-mechanisms.md`; the baseline's boards for materials and
+  overlays, and for nesting and hierarchy in `baseline/exports/v49/` and `exports/review/`.
+- Does: draws the baseline's stack: the materials, the five overlays under
+  a dialog, Glimmer by default; Haze and Stone framed on Frost; glass
+  brightness and refraction; raised and dipped depth; a Frost panel over a
+  scrolling list; a Frost menu over a Resin toolbar; every fallback from the
+  system's own settings; `lite`; 100% to 200% scaling, in both modes and at
+  least two palettes. Measures frame time and memory per device class.
+- Produces: `docs/spikes/S-04-materials.md`: each capture beside the
+  baseline's picture, the numbers, the measured differences (input to plan
+  §13.3 question 3), and Q-4 restated for the overlays.
+- Done when: every material and overlay is drawn or is an export need, each
+  difference from the baseline is measured, and each device class has a
+  fidelity rule that holds its frame rate.
+- Do not: tune a value to match a picture. A mismatch is a finding.
 
 ### S-05 · The content renderer
 
-- **Status (3 December 2026):** run on the Mac (Metal), in a Linux container
-  (lavapipe; llvmpipe on OpenGL 4.5 and OpenGL ES 3.0) and in CI (x86_64,
-  WARP); findings in
-  [`spikes/S-05-content-renderer.md`](spikes/S-05-content-renderer.md).
-  Leading choice: `vello_gpu` plus `vello_cpu`. `vello` fails the OpenGL ES 3.0
-  class and crashes on WARP; Skia fails tvOS. `vello_gpu` on WARP takes 2.3 s a
-  frame, so a Windows machine without a usable GPU needs the software path
-  (F-06). **Q-S05-1 ruled 3 December 2026 (option 3):** glyph tests (c) and (d)
-  meet criterion 2; (a) and (b) are a known deviation (the fixed 0.25 px
-  flattening tolerance), and a tolerance setting is pursued upstream
-  (linebender/vello#2036). **Open:** the Pixel's Vulkan and OpenGL ES runs; the
-  low-end phone's frame time (S-04).
-- **Evidence (plan §12, ruled 2 December 2026):** Measured at E4 (Metal, the Pixel's Vulkan and OpenGL ES) and E2 (WARP, lavapipe, the software path).
-
-- **Goal:** choose the `ContentRasterizer` backend by the five criteria of
-  design 02 §4.1.
-- **Does:** the reference scene's paths, glyphs and images through each
-  candidate, on each backend, at five scale factors in Latin, Arabic and CJK.
-- **Produces:** `docs/spikes/S-05-content-renderer.md`: a table of the five
-  measurements per candidate per backend, and the choice (possibly two).
-- **Done when:** one candidate, or one per target, meets all five criteria on
-  every backend in the matrix, with the numbers recorded.
+- Status (3 December 2026): `vello_gpu` with `vello_cpu`; Q-S05-1 ruled
+  (option 3; glyph tests (a) and (b) a known deviation, linebender/vello#2036
+  followed, its drafted comment unposted). Findings in
+  [`spikes/S-05-content-renderer.md`](spikes/S-05-content-renderer.md). Stands
+  under 4.0: nothing in 4.0 changes the criteria. **Open:** the Pixel's Vulkan
+  and OpenGL ES runs; the low-end phone's frame time (S-04).
+- Done when: the open runs are recorded at E4.
 
 ### S-06 · Tokens, generation and the ports
 
-- **Status (2 December 2026):** run on one Mac; findings in
-  [`spikes/S-06-generation.md`](spikes/S-06-generation.md). Generation typed
-  all 434 tokens; the ports agree on 610 of 610 hostile cases; the lint fails on
-  planted literals; the MSRV (1.98) builds locally. **Open:** the MSRV and the
-  gates in CI, which wait on M-0's repository.
-- **Goal:** prove core's values reach Rust generated and typed, and that the
-  ports match core.
-- **Does:** generates typed Rust from core's JSON; ports `normalisePreferences`,
-  the elevation-scaled shadow, `resolveDuration`, `generatePalette` and the
-  state transitions, and compares with core's JavaScript on fifty inputs each
-  (the shape X-2's vectors will take); writes the literal lint; sets the MSRV;
-  measures what a palette change rebuilds.
-- **Produces:** `docs/spikes/S-06-generation.md` and the proposed vector
-  format.
-- **Done when:** all fifty comparisons agree for each port, the lint fails on a
-  planted literal, and the MSRV builds in CI.
+- Status: **Done (2 December 2026) against 3.2.1**, and taken over by U-0 and
+  U-1 for 4.0. Its findings ([`spikes/S-06-generation.md`](spikes/S-06-generation.md))
+  stand as the method.
 
 ### S-07 · The motion engine
 
-- **Status (2 December 2026):** run on one Mac; findings in
-  [`spikes/S-07-motion.md`](spikes/S-07-motion.md). The port agrees with
-  `spring.js` on all 117 vector cases; retargeting at ten points of all 57
-  springs leaves no jump; the WGSL caustics leave the rest frame identical on
-  Metal. **Open:** the per-class budgets (devices), and Direct3D 12 and
-  Vulkan (Windows and Linux machines).
-- **Goal:** prove the closed-form engine matches `spring.js`, retargets without
-  a seam, and that the tiers cost what design 03 §4 says.
-- **Does:** evaluates an `inertia`, a `feather` and a critically damped recipe
-  against `spring.js` at the same times; retargets each at ten points and plots
-  position and velocity; drives `drawer-in` from a finger and releases at three
-  velocities; measures a screen of fifty moving surfaces at each tier on each
-  device class, to set the budgets; ports `resin-caustics.frag` to WGSL and
-  compares the rest frame with and without it on each backend; confirms that
-  under reduced motion every state still changes.
-- **Produces:** `docs/spikes/S-07-motion.md`, with the budget numbers.
-- **Done when:** samples match `spring.js` at every sampled time, retargeting
-  shows no jump in position or velocity, and each device class has a budget.
-- **Evidence (plan §12, ruled 2 December 2026):** Budgets per class are proposed from E4 measurements and set from beta frame-time logs; see `spikes/S-07-motion.md`.
-
+- Status (2 December 2026): the engine agrees with `spring.js` on all 117
+  cases; retargeting leaves no jump; the WGSL caustics leave the rest frame
+  identical on Metal. `spring.js` is unchanged in 4.0, so this stands. **Open:**
+  the per-class budgets, Direct3D 12 and Vulkan, and the 4.0 tracks, which U-5
+  takes.
 
 ### S-08 · The view model
 
-- **Goal:** settle the `View` trait's shape and its compile cost.
-- **Does:** writes the same 200-view screen three ways (closures over state,
-  messages, signals); measures clean and incremental build time, binary size,
-  and rebuild time for one changed row in a 10,000-row list.
-- **Produces:** `docs/spikes/S-08-view-model.md`, and design 01 §5 corrected to
-  what was found.
-- **Done when:** the three measurements exist for all three styles and the
-  trait's final shape is written into the design.
+- Status: not started. Unchanged by 4.0, except that the 200-view screen is
+  built from component-model entries (U-6) so the measurement covers the
+  model's shape.
+- Goal: settle the `View` trait's shape and its compile cost.
+- Does: the same screen three ways (closures over state, messages,
+  signals); clean and incremental build time, binary size, and one changed row
+  in a 10,000-row list.
+- Produces: `docs/spikes/S-08-view-model.md`, and design 01 §5 corrected.
+- Done when: the three measurements exist for all three styles and the
+  trait's final shape is in the design.
 
 ### S-09 · Platform services
 
-- **Evidence (plan §12, ruled 2 December 2026):** Each service is called at the strongest tier in hand: macOS and Android at E4, iOS, iPadOS, tvOS and Android TV at E3, Windows and Linux at E2 where a runner has the service. A service only real hardware has (haptics on an iPhone, biometrics, attitude) is **reported** from the vendor's documentation until a tester's report states it.
-
-- **Goal:** confirm every binding named in design 04, or replace it.
-- **Does:** from a running build on each system, calls each service of design
-  04 §4 once: settings and their change notices, insets, window chrome,
-  haptics, pickers, sharing, notifications, the macOS menu bar, biometrics,
-  media session, attitude. Compares each scroll-physics model with the system's
-  own scroll view.
-- **Produces:** `docs/spikes/S-09-platform-services.md`: one row per service
-  per system, **stated** or replaced, with the store-review implications of
-  each API.
-- **Done when:** no row of design 04 §4 is still unconfirmed.
+- Status: not started.
+- Evidence: macOS and Android at E4; iOS, iPadOS, tvOS and Android TV at
+  E3; Windows and Linux at E2 where a runner has the service.
+- Goal: confirm every binding in design 04, or replace it, as the
+  `technologies` each register will list.
+- Produces: `docs/spikes/S-09-platform-services.md`: one row per service per
+  system, **stated** or replaced, with store-review implications, in the shape
+  of a register `technologies` entry (P-3).
+- Done when: no row of design 04 §4 is unconfirmed.
 
 ### S-10 · Sound
 
-- **Evidence (plan §12, ruled 2 December 2026):** The listening sessions need no test-ready host: Meridian's designers listen on their own phones, laptops, headphones and a television, through an audition page. Latency is measured on this Mac and the Pixel 6 Pro (E4) and taken from beta report bundles elsewhere.
-
-- **Goal:** find out whether the sound set of design 07 is good, by ear.
-- **Does:** synthesises candidate recipes for the fifteen cues; plays them
-  through a phone speaker, a laptop, a television and headphones, in a quiet
-  room and with music playing; measures latency from input to sound on each
-  device class; holds two listening sessions with Meridian's designers.
-- **Produces:** `docs/spikes/S-10-sound.md`, candidate recipe values for X-7,
-  and a recommendation per voice: synthesised or recorded.
-- **Done when:** Meridian's designers have signed the listening record, and
-  each voice is marked synthesised or recorded.
-- **Do not:** treat the candidates as tokens. They become values only when
-  core publishes them.
+- Status: not started. **Waits on:** plan §13.3 question 1 for whether
+  sound is drawn in the baseline first.
+- Goal, Does, Done when: as before (superseded file). The candidates are
+  never tokens.
 
 ### S-11 · The evidence plan
 
-- **Status (2 December 2026):** floors and beta accounts ruled (S11-1 to S11-5, as recommended); the gates, stamps, covering set, walk-through record and beta bundle are defined in [`evidence-plan.md`](evidence-plan.md). **Done.**
-- **Evidence (plan §12, ruled 2 December 2026):** Also defines the beta programme of plan §12: the report bundle, the per-slice checklists and the tier labels. The floors and the beta accounts are put to Meridian as S11-1 to S11-5.
-
-- **Goal:** define every gate of design 09 §6: its command, its pass condition
-  and how it proves which build it tested (R-12).
-- **Does:** proposes the device matrix and the floors for Windows, Linux and
-  tvOS; defines the covering set for device captures; defines the
-  walk-through record's format.
-- **Produces:** `docs/evidence-plan.md`.
-- **Done when:** the gates are defined against the matrix Meridian confirmed
-  on 2 December 2026 (D-10), and Meridian has approved the proposed floors for
-  Windows, Linux and tvOS.
+- Status: **Done (2 December 2026)**: floors and beta accounts ruled (S11-1
+  to S11-5); [`evidence-plan.md`](evidence-plan.md). Its appearance standard is
+  re-based by U-7.
 
 ### S-12 · The applicability pass
 
-- **Status (2 December 2026):** every disposition and form ruled as written (S12-1 to S12-4); recorded in [`applicability.md`](applicability.md). **Done.**
-- **Goal:** Meridian's ruling on every row of `disposition.md`.
-- **Does:** presents the six `not-applicable` proposals with their reasons and
-  the "not offered" cells per form. The 46 native proposals of design 05 §5 and
-  06 §3 were accepted for core on 2 December 2026 (D-6) and are listed for
-  reference only.
-- **Produces:** `docs/applicability.md`, kept until P-2 creates the status
-  record.
-- **Done when:** every row has Meridian's ruling: the disposition, and each
-  form.
+- Status: **Done (2 December 2026)**: every disposition and form ruled
+  (S12-1 to S12-4); [`applicability.md`](applicability.md). Its rulings are
+  mapped into the model's availability terms by U-3.
 
 ### S-13 · Export needs
 
-- **Goal:** `export-needs.md` made final.
-- **Does:** confirms or drops X-1 to X-15 and Q-1 to Q-9 with evidence from
-  S-01 to S-12; hands the file to P-1.
-- **Done when:** every row cites a spike file, and P-1's pull request is open.
+- Status: re-based by U-4 for the rows 4.0 touched.
+- Goal: `export-needs.md` made final.
+- Does: confirms or drops the remaining rows with evidence from S-01 to
+  S-14; hands the file to P-1.
+- Done when: every row cites a 4.0 file or a spike file, and P-1 is ready
+  to put to Meridian.
 
-### S-14 · Native materials (added 2 December 2026)
+### S-14 · Native materials
 
-- **Goal:** Meridian's native-materials ruling (`requirements.md`, design 02
-  §11): find which platform materials can render which Prismata materials
-  within the specification, and what it costs.
-- **Reads:** design 02 §11, 04 §4.8, CONTRACT §2, `surface-recipes.json`, the
-  approved baseline.
-- **Does:** for each candidate of design 02 §11.2: draws a Frost sheet, a
-  Resin control and a menu on the `Native` path and on the Prismata path,
-  side by side, in both modes and two palettes; tries the adjustments of §11.4
-  in order; runs the automatic checks of §11.3; measures the cost of splitting
-  the frame around a native layer (§11.5) and whether a moving sheet and its
-  glass stay aligned through `drawer-in`.
-- **Evidence (plan §12):** Liquid Glass on macOS here (E4) and in the iOS,
-  iPadOS and tvOS simulators (E3); `NSVisualEffectView` on this Mac (E4);
-  Mica and Acrylic on Windows 11 are beta items (E5), so Windows takes the
-  Prismata path until a tester's captures are reviewed.
-- **Produces:** `docs/spikes/S-14-native-materials.md`: each mapping with its
-  captures, its adjustment, and a proposed verdict (fits, fits when adjusted,
-  too far) for Meridian's designers to review; the frame cost; the proposed
-  tolerances for `export-needs.md` X-15.
-- **Done when:** every candidate has a reviewed verdict for the system
-  versions in hand, or is recorded as waiting for a beta tester's captures.
-- **Do not:** use a native material anywhere a review has not passed, or let
-  it replace the Prismata path in `verify-materials`.
+- Status: not started. **Re-based on 4.0:** the result is a register
+  `technique` per material per system (B-9), judged against the baseline.
+- Reads: design 02 §11 (revised by U-2), 04 §4.8, CONTRACT §2, the
+  registers' `materials`, the baseline's material boards.
+- Does: for each candidate of design 02 §11.2, a Frost sheet, a Resin
+  control and a menu on the native path and on the Prismata path, side by side
+  with the baseline's picture, in both modes and two palettes; the adjustments
+  of §11.4; the frame split's cost; alignment through `drawer-in`.
+- Evidence: Liquid Glass on macOS (E4) and in the simulators (E3);
+  `NSVisualEffectView` (E4); Mica and Acrylic on Windows 11 are beta items.
+- Produces: `docs/spikes/S-14-native-materials.md`: each mapping with its
+  captures and a proposed technique (`native`, `native-adjusted`, or
+  `prismata`) for P-3; the frame cost; measured differences for plan §13.3
+  question 3.
+- Done when: every candidate has a reviewed proposal for the versions in
+  hand, or waits for a tester's captures.
+- Do not: use a native material anywhere its register entry is not ruled.
 
 ---
 
-## P · Shared entries with the programme
+## P · Shared entries
 
-### P-1 · The consolidated export request
+### P-1 · The core export request
 
-As `../prismata-sister-libraries/README.md` §5 defines it: one pull request to
-`prismata-design-system`, reviewed by core's maintainer before Meridian rules.
-Rust's file is now far larger than the other libraries' and should not be held
-for them: it goes as its own proposal if theirs are not ready. **Do not** merge
-it yourself, and do not add a value to the library while it is open.
+- Waits on: S-13; Meridian's yes to the pull request (plan §14).
+- Does: one proposal to core for what is not an addition to the baseline:
+  X-1 (the typed Rust export, which the baseline's own sequence names), X-2
+  (vectors for the JavaScript-only logic), X-5, X-9, X-10, X-11, X-12, X-13,
+  X-16, and the contract and `rust/PARITY.md` text for 4.0. Opened in core
+  through a new worktree from `origin/main`, never touching `baseline/`.
+- Done when: the proposal is open in core with Meridian's yes, and each
+  row of `export-needs.md` it carries cites it.
+- Do not: add a value to this library while it is open; merge it without
+  Meridian's word.
 
 ### P-2 · The status record
 
-`libraries/status/rust.json`, in the shape of `web.json`, and the registry
-record in `core/tokens/libraries.json`, under the name ruled in D-4. Generated from a
-build. **Done when** `tools/build-catalogue.cjs` merges the record and
-`adoption.md`'s generated table shows the library.
+`libraries/status/rust.json` in core, in the shape of `web.json`, generated
+from a build, with availability as the registers rule it. **Done when**
+`tools/build-catalogue.cjs` merges it and `parity.json` shows the library.
+Same rules for opening it as P-1.
+
+### P-3 · Register entries for Rust's systems
+
+- Waits on: S-01, S-02, S-03, S-09, S-14, U-3; plan §13.3 question 2.
+- Does: proposes, for `windows`, `linux`, `macos`, `ios`, `android` and
+  `tv`: each role's semantics from the hosts' screen-reader evidence; each
+  material's technique from S-14; each component whose availability differs
+  from `prismata` (from U-3), with its S-12 ruling; each technology from S-09.
+  Put to Meridian as one batch, then opened in core on their yes. Shared with
+  the other libraries that read the same registers: their proposals are read
+  first.
+- Done when: the entries are ruled and in core's registers.
 
 ---
 
 ## F · Foundation
 
-Every F entry ends with its gates running in CI.
+Every F entry ends with its gates running in CI. Where an entry's Status
+records work done against 3.2.1, U-0 and U-1 carry it to 4.0; the entry's own
+remaining work is what is listed.
 
 ### F-00 · Dependencies
 
-- **Status (2 December 2026):** every candidate of design 01 §7 and the gate tools read from crates.io and recorded in [`dependencies.md`](dependencies.md); `deny.toml` written; `verify-supply` green. **Open for Meridian:** GStreamer's own LGPL-2.1 licence against Q-3, before slice M.
-- **Does:** reads the current release, licence, maintenance state and MSRV of
-  every candidate in design 01 §7 from the registry on the day; pins them;
-  writes `deny.toml`.
-- **Produces:** `docs/dependencies.md`, dated.
-- **Done when:** `verify-supply` is green.
+- Status: **Done (2 December 2026)** ([`dependencies.md`](dependencies.md),
+  `deny.toml`, `verify-supply` green). Advisories since updated (#17).
+  **Open for Meridian:** GStreamer's LGPL-2.1 against Q-3, before slice M.
 
 ### F-01 · The workspace and CI
 
-- **Status (2 December 2026):** the workspace (`Cargo.toml`, `rust-toolchain.toml` at 1.100.1, MSRV 1.98), design 09 §2's lints as errors with reasons required on every allowance, an empty `prismata-core`, and `xtask` with `lint-tokens`, `lint-panics`, `verify-supply`, `verify-gates` and `ci`, each writing an evidence stamp. `verify-gates` proves the done-when: a crate under the workspace's lints fails for an `unwrap`, a literal colour and an undocumented public item, and passes once they are removed; removing `unwrap_used` from the lints makes `verify-gates` fail. CI: `.github/workflows/commit.yml` on Linux, Windows and macOS, the MSRV, the supply check and every system's target.
-- **Does:** the layout of plan §5; lints as errors; the commit and pull-request
-  pipelines; `xtask`.
-- **Done when:** an empty crate fails CI for an `unwrap`, a literal colour and
-  an undocumented public item.
+- Status: **Done (2 December 2026).** Lints as errors, `xtask` with
+  `lint-tokens`, `lint-panics`, `verify-supply`, `verify-gates` and `ci`, each
+  with an evidence stamp; CI on Linux, Windows and macOS, the MSRV and every
+  target.
 
 ### F-02 · `prismata-core`: generated data
 
-- **Status (2 December 2026):** `prismata-codegen` (from spike S-06) generates `prismata-core/src/generated/` from the **published** `@prismata/core` 3.2.1, pinned in the root manifest by version and npm integrity. `cargo xtask fetch` downloads it and refuses it unless its SHA-512 matches. `cargo xtask verify-generated` fails on any stale byte (checked by editing one byte) and, every run, regenerates from a copy of core with one palette colour changed and requires exactly that colour's two lines to change. The output equals S-06's from the design-system checkout, byte for byte apart from the allowance reasons. **Final form waits on** X-1, X-2 and X-11 (P-1). **Since:** the 60 motion recipes are generated too (`generated::motion`): `Signature` and `Material` from core's values, each recipe's spring with its SwiftUI and Compose parameters, keyframes as core's CSS text (typed tracks wait on X-10), continuous loops, stagger, and the policies. **Then:** the surface recipes (`generated::surfaces`, the whole file as a static `Json` tree, read through `surfaces::SurfaceRecipe` views: named fields, haze, layers, the four fallbacks, atmosphere and fidelity variants, conditions, alternatives, tokens), and a fix: objects had been generated in sorted key order, because `serde_json` sorts without `preserve_order`; every table is now in core's order, and the conformance comparison checks key order.
-- **Waits on:** S-06; X-1, X-2, X-11 for the final form.
-- **Does:** `prismata-codegen` and the generated modules of design 01 §9.
-- **Done when:** `verify-generated` is green, and a change in core's JSON
+- Status: done against 3.2.1 (2 December; the surface recipes and key
+  order, #12); re-pinned to 4.0.0 by U-0; the model and states added by U-6.
+- Remaining: retire the adapter when core publishes X-1 and X-11: generate
+  from the typed export and the record, and prove the output equals the
+  adapter's.
+- Done when: `verify-generated` is green, and a change in core's data
   changes the generated Rust and nothing else.
 
 ### F-03 · `prismata-core`: the ports
 
-- **Status (2 December 2026), first slice:** `prismata-core` carries the ports of spikes S-06 and S-07: `preferences` (`normalisePreferences`, `resolveDuration`), `resolver` (`normalize`, the shadows, `rgba` composites and scaled durations of `resolve()`), `palette` (`generatePalette`, `checkPalette`, `actionRoles`, `contrast`), `state` and `spring`, on `libm` (the same bits on every system). `cargo xtask verify-conformance` checks that the committed vectors are what the pinned core's own JavaScript produces (exactly, where the engine and platform match the ones that wrote them; reported as skipped elsewhere), then replays all 727 cases: every one agrees. A planted wrong output fails. **Second slice:** `modality` (`modalityForKey`, `isTextEntry`, over a typed key press and target) and `presets` (every material preset's keyframes; its geometry exists only in core's JavaScript, X-9), held to 244 more vectors (971 in all); planted bugs in each fail them. **Third slice:** `fidelity` (`resolveFidelity` with device rules, `"/source/flags"` patterns through `regex-automata` under `no_std`, and JavaScript's `<=`/`>=` semantics for the bounds), 160 more vectors (1,131 in all) reaching every branch and three throws; planted bugs fail them. `lensMap` draws to a canvas, so it moves to `prismata-render` with the `full` tier. **Fourth slice:** the whole of `resolve()`, every custom property in core's order, held to vectors of its complete output (80 inputs, 14,248 values, three throws); the generator now emits ordered tables (spacing, the type scale, layout, status) and each palette's roles as written. Planted bugs (the density factor, a legacy alias) fail them. **F-03 now ports every module of core's JavaScript that a library uses.** **Waits on core:** the tier and device-class models (X-5), and native fidelity signals (X-12). A typed theme for the renderer is built over `resolve()` when F-05 and F-06 need it. **Not yet run on a `no_std` target:** the crate builds for one (E1); running the vectors there needs an emulator.
-- **Does:** the resolver, preferences, palette generator, state machine,
-  spring, fidelity and tier resolvers, and the device-class model, `no_std`.
-- **Done when:** `verify-conformance` passes every vector, on a `no_std`
-  target as well as a hosted one.
+- Status: every module a library uses was ported against 3.2.1 (four
+  slices, 1,131 vectors plus `resolve()`'s); U-1 carries them to 4.0.
+- Remaining: the tier and device-class models (X-5) and native fidelity
+  signals (X-12) when core publishes them; running the vectors on a `no_std`
+  target under an emulator.
+- Done when: `verify-conformance` passes every vector on a `no_std` target
+  as well as a hosted one.
 
 ### F-04 · `prismata-motion`
 
-- **Status (2 December 2026), first slice:** `prismata-motion` carries S-07's closed-form `Motion`: any start position and velocity, retargeting without a seam, finger release, reduced motion, `Motion::for_recipe` over the generated recipes (the three continuous indicators cannot be started this way), the person's speed factor clamped to core's range and never past the five-second ceiling, and fenced floating point. Rest is read as a fraction of each motion's own travel, as `spring.js` defines it. 12 behaviour tests over core's 57 springs plus exactly critical and over-damped ones; planted bugs in retargeting, the critical branch and the ceiling each fail them. **Waits on core:** tiers, channels, budgets and device profiles (X-5), typed tracks (X-10).
-- **Waits on:** S-07; X-5 and X-10 for the final form.
-- **Does:** design 03 in full: closed-form springs, tracks and channels, the
-  four tiers, budgets, the tier resolver, gesture drive, presence, stagger,
-  layout and shared-element motion, the `Pending` guard, the shared indicator
-  phase.
-- **Done when:** the checks of design 03 §12 pass against a virtual clock, and
-  the Review-focus test for suspend and resume passes.
+- Status: first slice done against 3.2.1 (closed-form motion, retargeting,
+  finger release, reduced motion, the ceiling); tracks and timing rules added
+  by U-5.
+- Waits on: X-5, for the tiers and budgets (with channels) as data.
+- Does: design 03 in full: closed-form springs, tracks and channels, the
+  four tiers, budgets, gesture drive, presence, stagger, layout and
+  shared-element motion, the `Pending` guard, the shared indicator phase.
+- Done when: the checks of design 03 §12 and `verify-timing` pass against a
+  virtual clock, and Review-focus test 5 passes.
 
 ### F-05 · `prismata-scene`
 
-- **Status (3 December 2026):** `prismata-scene` (`no_std`, no unsafe code) is a scene as an immutable display list:
-  - **Nodes:** groups (transform, rounded clip, opacity), shapes (rounded rectangles and paths, filled and stroked), shaped text runs (with their source text and box), images, external textures and hit regions.
-  - **Surfaces:** a surface carries a recipe by reference (a record, an `also` part or an alternative), its form (*opening* a stratum, or *nested* in one), and the branch in force (fallback, fidelity tier and atmosphere style, chosen in design 02 §2's order; an accessibility fallback lowers the tier to baseline, as `fidelity.js` does). It never carries the recipe's values. Floating point is fenced at construction.
-  - **Resin never contains Resin** is refused when a surface is built: no Resin plane may open inside the stratum another Resin plane opened. The check looks through groups, Haze wells and nested surfaces, stops at an overlay that opens its own stratum, and gives the same verdict under every branch.
-  - **Strata** follow the paint order of the surfaces that sample. Panels that do not come within the renderer's `reach` of each other share a stratum. The three-pyramid budget is left to F-06.
-  - **Hit test:** returns the topmost region, honouring transforms, clips and rounded corners. The flattened items F-06 draws (each with its composed transform, clip chain and opacity) are tested for composition order.
-  - **Debug form:** `Display` writes the scene as text and `Scene::parse` reads it back through the same constructors, so text cannot build a Resin-in-Resin scene either. Numbers are the shortest digits that read back to the same bits. A scene nested deeper than 256 levels prints but does not read back.
-  - **Tests (29):**
-    - Round trips: the reference scene, every record and part by reference, and 1,000 generated scenes (extreme, subnormal and non-finite floats; text with quotes, newlines, bidirectional controls and NUL) all round-trip exactly.
-    - Hostile input: every prefix of a dump, every line removed and 5,000 seeded corruptions return a result without panicking; hostile counts and depths are refused.
-    - Planted bugs: eleven (float digits, the refusal, a nested surface hiding a plane, ground-stratum sampling, overlap, escapes, `noBackdropFilter`, clips, swapped transform composition, a dropped opacity product) each fail the tests.
-  - **Both "done when" lines are met.** The tests ran on a hosted target (E2 in CI). The `no_std` build is checked for an embedded target, but only built (E1). What F-06 adds to the scene (a typed theme over `resolve()`, the shadow and blur reach it passes to `strata`) belongs to F-06.
-  - **Recorded:** X-16 (which records are Resin planes, as data); the stylesheet treats three of the data's eight as planes differently.
-  - **Added to `prismata-core`:** `Branch::conditions` (core nests two branches in `variants.fidelity.full`), `Branch::removes_backdrop` and `Tier::from_name`.
-- **Does:** strata, surface nodes carrying a `SurfaceRecipe` and its resolved
-  branch, shapes, text runs, images, external textures, hit regions.
-- **Done when:** a scene round-trips through its debug form, and a Resin node
-  inside a Resin node is refused at construction.
+- Status: **Done against 3.2.1 (3 December 2026)**: an immutable display
+  list; surfaces by recipe reference and branch; Resin never containing Resin
+  refused at construction; strata; hit testing; a debug form that round-trips;
+  29 tests and eleven planted bugs. Carried to 4.0 by U-5.
 
 ### F-06 · `prismata-render`
 
-- **Native materials (ruled 2 December 2026):** builds the frame split of
-  design 02 §11.5 and the `MaterialSource` resolver, with the Prismata path
-  always built; waits on S-14 for which mappings ship.
-- **Evidence (plan §12, ruled 2 December 2026):** **Done when**, re-based: `verify-materials` green on Metal (E4) and on Direct3D 12 through WARP and Vulkan through lavapipe (E2); the Pixel's Vulkan and OpenGL ES at E4. Hardware Direct3D 12 captures come from the first beta.
-
-- **Waits on:** S-04, S-05.
-- **Does:** the content backend; the compositor of design 02 §3–§4; all four
-  fallbacks; the three fidelity tiers with the lens; the optical layer in WGSL;
-  the software path; device-loss recovery.
-- **Done when:** `verify-materials` is green on Direct3D 12, Vulkan and Metal;
-  M2's captures are taken; the Review-focus device-loss test passes.
+- Waits on: S-04, S-05, U-5, U-7.
+- Does: the vello backends; the compositor of design 02 §3–§4; the five
+  materials and five overlays to the baseline; glass brightness and refraction;
+  depth; all four fallbacks; the fidelity tiers; the optical layer in WGSL; the
+  software path; device-loss recovery; the frame split and `MaterialSource`
+  for native techniques, with the Prismata path always built.
+- Done when: `verify-materials` and `verify-appearance` are green on Metal
+  (E4), and on Direct3D 12 through WARP and Vulkan through lavapipe (E2); the
+  Pixel's Vulkan and OpenGL ES at E4; M2's captures are taken beside the
+  baseline's pictures; the Review-focus device-loss test passes.
 
 ### F-07 · `prismata-platform`
 
-- **Evidence (plan §12, ruled 2 December 2026):** **Done when**, re-based: each service's test passes at the strongest tier in hand per system (plan §12), and every component test passes with every capability off.
-
-- **Waits on:** S-09.
-- **Does:** the traits of design 04 §5; `NullPlatform`; the Windows, Linux,
-  macOS, iOS and Android backends for settings, window services, haptics,
-  pickers, sharing, notifications, menus, authentication and sensors; the
-  Kotlin shim.
-- **Done when:** each service's test passes on a device of each system, and
-  every component test passes with every capability turned off.
+- Waits on: S-09.
+- Does: the traits of design 04 §5; `NullPlatform`; the five backends for
+  settings, window services, haptics, pickers, sharing, notifications, menus,
+  authentication, sensors; the Kotlin shim. Each system setting maps to a
+  core preference (reduced motion, reduced transparency, contrast, mode, text
+  size, direction), and atmosphere and overlay are product settings.
+- Done when: each service's test passes at the strongest tier in hand per
+  system, and every component test passes with every capability off.
 
 ### F-08 · `prismata-ui`: the runtime
 
-- **Waits on:** S-08.
-- **Does:** `View`, the element tree and its diff, the frame of design 01 §6,
-  the theme scope, layout over Taffy, the overlay layer, virtualisation, the
-  callback guard of design 09 §2.
-- **Done when:** the property tests for the diff and for layout pass, and
-  `verify-idle` is green.
+- Waits on: S-08, U-6.
+- Does: `View`, the element tree and its diff, the frame of design 01 §6,
+  the theme scope with every axis (palette, mode, density, effects, atmosphere,
+  fidelity, overlay), layout over Taffy with the floors, the overlay layer,
+  virtualisation, the callback guard.
+- Done when: the property tests for the diff and layout pass, and
+  `verify-idle` and `verify-floors` are green.
 
 ### F-09 · `prismata-ui`: input, focus, gestures, scroll, forms
 
-- **Does:** input routing; the modality tracker; the focus engine with
-  direction and scopes; the gesture recognisers; scroll physics per system and
-  CONTRACT §9; `Form::Auto` and the three facts; the `PrismataForm` model
-  (validation trait, submission states, `async` mutation, server errors).
-- **Done when:** `verify-focus`, `verify-keyboard`, `verify-touch` and
-  `verify-remote` run on a test component, and the Review-focus resize test
-  passes.
+- Does: input routing; the modality tracker; the focus engine; gesture
+  recognisers; scroll physics per system and CONTRACT §9; `Form::Auto`; the
+  `PrismataForm` model; states drawn by family (`states.json`) on the material.
+- Done when: `verify-focus`, `verify-keyboard`, `verify-touch` and
+  `verify-remote` run on a test component, and Review-focus test 2 passes.
 
 ### F-10 · `prismata-text`
 
-- **Does:** shaping, bidirectional layout, editing and selection; Manrope and
+- Does: shaping, bidirectional layout, editing and selection; Manrope and
   system fonts with fallback; glyph placement at fractional scales.
-- **Done when:** the text golden set passes at five scale factors in three
+- Done when: the text golden set passes at five scale factors in three
   scripts.
 
 ### F-11 · Text input and accessibility
 
-- **Evidence (plan §12, ruled 2 December 2026):** **Done when**, re-based: `verify-a11y` green; the S-01 screen's walk-through recorded on macOS (VoiceOver) and Android (TalkBack) at E4, through the Accessibility Inspector on iOS and tvOS at E3, and as a tree snapshot on Windows and Linux at E2. Screen-reader walk-throughs elsewhere come from testers.
-
-- **Waits on:** S-01, S-02.
-- **Does:** the input-method bridges of design 08 §4; `prismata-a11y`; the
-  adapter wiring per host; the iOS and tvOS branch S-02 chose.
-- **Done when:** `verify-a11y` is green; the S-01 screen passes its
-  walk-through on every system; composed text survives device loss.
+- Waits on: S-01, S-02; P-3 for ruled role mappings (until then the
+  proposed ones, labelled provisional).
+- Does: the input-method bridges of design 08 §4; `prismata-a11y`, mapping
+  each model role through the register; the adapter wiring per host; the iOS
+  and tvOS branch S-02 chose.
+- Done when: `verify-a11y` is green; the S-01 screen's walk-through is
+  recorded at the tiers of plan §12; composed text survives device loss.
 
 ### F-12 · `prismata-shell`
 
-- **Evidence (plan §12, ruled 2 December 2026):** **Done when**, re-based: `verify-bundled` builds a release application for all eight systems (E1) and launches it on macOS, the Pixel, the simulators and the emulator, and on the Windows and Linux runners (E2 to E4).
-
-- **Does:** windows, the event loop, lifecycle, multiple windows, window
+- Does: windows, the event loop, lifecycle, multiple windows, window
   chrome, the local spawner.
-- **Done when:** `verify-bundled` builds and launches a release application on
-  all eight systems.
+- Done when: `verify-bundled` builds a release application for all eight
+  systems (E1) and launches it on macOS, the Pixel, the simulators, the emulator
+  and the Windows and Linux runners.
 
 ### F-13 · `prismata-testkit` and the gates
 
-- **Waits on:** S-11.
-- **Does:** the virtual clock, simulated host, fault-injecting host,
+- Waits on: U-7.
+- Does: the virtual clock, simulated host, fault-injecting host,
   golden-image and tree-snapshot helpers; every gate of design 09 §6 as an
-  `xtask`.
-- **Done when:** each gate fails on a planted defect and passes when it is
+  `xtask`, with `verify-appearance`, `verify-timing` and `verify-floors`.
+- Done when: each gate fails on a planted defect and passes when it is
   removed.
 
 ### F-14 · The catalogue application and the beta programme
 
-- **Evidence (plan §12, ruled 2 December 2026):** There is no device lab (plan §12). The catalogue application runs nightly on this Mac, the simulators, the emulator and the Pixel 6 Pro, and ships to beta testers each slice with its checklist and the report bundle. **Done when** M3's six components appear in every form at those tiers and the first beta build is out.
-
-- **Does:** the application of design 05 §6, with its iOS, tvOS and Android
-  wrappers; the lab that installs, drives and captures it nightly.
-- **Done when:** M3's six components appear in every form on every device of
-  the matrix, captured.
+- Does: the application of design 05 §6, with its iOS, tvOS and Android
+  wrappers, showing each entry beside the name of the baseline board it is
+  judged against; the nightly run on the devices in hand; the beta build with
+  its checklist and report bundle.
+- Done when: M3's components appear in every form at the tiers of plan §12,
+  captured, and the first beta build is out.
 
 **F's exit gate is M3.**
 
@@ -480,75 +599,72 @@ Every F entry ends with its gates running in CI.
 ## C · Component slices
 
 Slice letters are the programme's. Each entry owes the eight things of design
-05 §3.2 for every entry in the slice, in every form `disposition.md` gives it.
+05 §3.2 for every model entry in the slice, in every form `disposition.md`
+gives it, renders the entry from the component model (U-6), and is compared
+with the baseline's pictures for it.
 
 | Entry | Slice | Entries | Notes for this library |
 |---|---|---|---|
 | C-D | D: utility and layout | 39 | `safe-area` behaviour inside `Screen`; `portal` is the overlay layer; `resizable`, `drag-handle` and `toolbar` weigh more with a pointer |
-| C-E | E: typography and actions | 26 | Text scaling to the largest system size in every golden set |
-| C-F | F: inputs, part one | 26 | Input methods and content types in every text input; `native-select` delegates |
-| C-G | G: inputs, part two | 26 | Date and time on ICU4X, checked against `@internationalized/date`'s behaviour; the wheel is the compact form of these entries and is built here; the public `WheelPicker` waits on X-3 |
+| C-E | E: typography and actions | 26 | Text scaling to the largest system size in every golden set; the button's variants and loading slot from `patterns.json` and `states.json` |
+| C-F | F: inputs, part one | 26 | Input methods and content types in every text input; `native-select` as its availability rules |
+| C-G | G: inputs, part two | 26 | Date and time on ICU4X; the wheel is the compact form of these entries; the public `WheelPicker` waits on the baseline route (plan §13.3 question 1) |
 | C-H | H: forms | — | Design 01 §5 and F-09's model across the inputs; system autofill |
-| C-I | I: navigation and overlays | 28 | The `Navigation` model; `menubar` to the macOS menu bar; overlays that leave the window (design 02 §7.2), as D-3 confirmed, each behind its capture review; the R-37 case in every overlay; needs X-9 for the dialog's recipes |
-| C-J | J: data display | 36 | `list` and `data-table` with full keyboard models, virtualised, with the stacked-record form |
-| C-K | K: charts | 24 | Drawn through the scene from core's chart tokens; `mark-in` entry |
-| C-L | L: feedback | 15 | Announcements by design 08 §7; `notification` mirrors to the system only when the product opts in |
+| C-I | I: navigation and overlays | 28 | The `Navigation` model; `menubar` to the macOS menu bar; overlays that leave the window, each behind its capture review; the five overlays, Glimmer the default; `dialog-in` and `dialog-out` |
+| C-J | J: data display | 36 | `list` and `data-table` with full keyboard models, virtualised |
+| C-K | K: charts | 24 | Drawn through the scene from core's chart tokens; the chart role's semantics from the register |
+| C-L | L: feedback | 15 | Announcements by design 08 §7, balanced with comfort; `notification` mirrors to the system only when the product opts in |
 | C-M | M: media | 5 | The system's playback engines; video as an external texture |
 | C-N | N: commerce | 24 | `payment-method` hands off to the wallet and never collects card data |
 | C-O | O: screens | 15 | Safe areas, Back and system states (design 06 §4) |
 | C-P | P: blocks | 20 | Compositions of built entries only |
 
-`rich-text-surface` and `editor-block` are sized apart (risk R-12) and may trail
+`rich-text-surface` and `editor-block` are sized apart (R-12) and may trail
 their slices.
 
 ---
 
 ## N · Native slices
 
-**Wait on:** P-1's rulings on X-3 and X-4.
+**Wait on:** plan §13.3 question 1, then the baseline's drawing of each entry
+and core's release of it (R-28).
 
 ### N-A · Native components
 
-Twenty-seven of the 30 entries of design 05 §5, in three groups (the three
-television entries are in T): touch (`sheet`,
-`action-sheet`, `context-preview`, `swipe-actions`, `pull-to-refresh`,
-`keyboard-accessory`, `wheel-picker`, `page-control`); desktop (`window`,
-`window-chrome`, `sidebar`, `inspector`, `tray-item`, `shortcut`); system
-(`share`, `file-dialog`, `print-dialog`, `system-notification`, `app-badge`,
-`biometric-gate`, `credential-field`, `wallet-button`, `now-playing`,
-`picture-in-picture`, `route-picker`, `safe-area`, and the cues). Most are
-the crate-private presenters the C slices already built, made public.
-**Done when** each accepted entry meets the eight things of design 05 §3.2.
+The entries of design 05 §5 that the baseline and core have published, made
+public. Most are the crate-private presenters the C slices already built.
+**Done when** each published entry meets the eight things of design 05 §3.2
+and matches its baseline picture.
 
 ### N-B · Native blocks
 
-The 16 blocks of design 06 §3, each built only from built entries. **Done
-when** each accepted block has a catalogue screen on every class it names and
-passes the gates.
+The blocks of design 06 §3 that the baseline and core have published, each
+built only from built entries.
 
 ---
 
 ## T · The television pass
 
-- **Evidence (plan §12, ruled 2 December 2026):** Both television systems at E3 (simulator and emulator), with remote input scripted. Real-panel overscan and stick-class performance are beta items.
+**Waits on:** S-03; plan §13.3 question 1 for the room scale (X-6) and the
+television focus pictures (Q-7). D-9 is confirmed.
 
-**Waits on:** S-03, X-6. D-9 is confirmed.
-
-- **Does:** the room form of every entry that has one; `focus-shelf`,
-  `focus-grid` and `remote-hints`; the four television blocks; the television
-  profile for motion and feedback; `verify-remote` on every component.
-- **Done when:** the catalogue application is fully operable with a remote on
+- Evidence: both television systems at E3, with remote input scripted.
+- Does: the room form of every entry that has one; `focus-shelf`,
+  `focus-grid` and `remote-hints` once published; the television profile for
+  motion and feedback; `verify-remote` on every component.
+- Done when: the catalogue application is fully operable with a remote on
   both television systems, with the walk-through recorded.
 
 ---
 
 ## A · Sound
 
-**Waits on:** S-10, X-7. D-8 is confirmed. Optional: the library ships without it.
+**Waits on:** S-10, plan §13.3 question 1, X-7, X-8. D-8 is confirmed.
+Optional: the library ships without it.
 
-- **Does:** `prismata-sound` as design 07 §5; the cue bindings in components;
-  the per-class profiles; the settings row.
-- **Done when:** `verify-feedback` is green and the listening record is signed
+- Does: `prismata-sound` as design 07 §5; the cue bindings; the per-class
+  profiles; the settings row.
+- Done when: `verify-feedback` is green and the listening record is signed
   off.
 
 ---
@@ -557,35 +673,28 @@ passes the gates.
 
 ### H-1 · `prismata-embed` for Apple
 
-- **Evidence (plan §12, ruled 2 December 2026):** At E3 and on this Mac; walk-throughs on hardware from TestFlight testers.
-
-The C ABI; the Swift package with `PrismataView` for UIKit, AppKit and SwiftUI;
-a sample that puts a Prismata screen inside a SwiftUI application. **Done
-when** the sample passes the accessibility and text-input walk-throughs and the
-store's validator.
+At E3 and on this Mac; walk-throughs on hardware from TestFlight testers. The C
+ABI; the Swift package with `PrismataView` for UIKit, AppKit and SwiftUI; a
+sample inside a SwiftUI application. **Done when** the sample passes the
+accessibility and text-input walk-throughs and the store's validator.
 
 ### H-2 · `prismata-embed` for Android
 
-- **Evidence (plan §12, ruled 2 December 2026):** On the Pixel 6 Pro (E4).
-
-The AAR with `PrismataView` for views and Compose, and the same sample and
-criteria.
+On the Pixel 6 Pro (E4). The AAR with `PrismataView` for views and Compose, and
+the same sample and criteria.
 
 ### H-3 · `prismata-embed` for Windows and Linux hosts
 
-- **Evidence (plan §12, ruled 2 December 2026):** Windows and Linux hosts at E2 on CI runners; the screen-reader and composition walk-throughs inside each host come from beta testers. The rule that a host which does not pass is not shipped now reads: not shipped as tier 1 until a tester's report passes.
-
-A child window for Win32 and WinUI, and for GTK and Qt. **Done when** the
-embedded test screen passes the screen-reader and composition walk-throughs
-inside each host. A host that does not pass is not shipped.
+At E2 on CI runners; walk-throughs inside each host from beta testers. A child
+window for Win32 and WinUI, and for GTK and Qt. A host that does not pass is not
+shipped as tier 1 until a tester's report passes.
 
 ### H-4 · Islands
 
 `prismata-bevy`, `prismata-egui` and `prismata-iced`, each with its
-`IslandCapabilities` stated from what was measured, and the
-`unaccessible-island` feature where the host has no tree. **Done when** each
-adapter's sample runs, its capabilities are recorded from measurement, and the
-catalogue application lists it as tier 2.
+`IslandCapabilities` from measurement, and `unaccessible-island` where the host
+has no tree. **Done when** each sample runs and the catalogue application lists
+it as tier 2.
 
 ---
 
@@ -593,35 +702,42 @@ catalogue application lists it as tier 2.
 
 As PD-5: rustdoc on docs.rs with an example on every public item; the catalogue
 application as the live reference; guides under Platforms on Prismata React's
-documentation site (installation per system, theming, forms, motion tiers,
-feedback, embedding, accessibility); `llms.txt` and a generated
-`component-manifest.json` in React's shape; the templates. **Done when**
-every public item has an example that compiles as a doctest, and every
-catalogue entry has a screen and a manifest record.
+documentation site, as PD-5 ruled; `llms.txt` and a generated component
+manifest. **Done when** every public item has an example that
+compiles as a doctest, and every model entry has a screen and a manifest
+record.
 
 ---
 
 ## R · Release evidence
 
-The full matrix of design 09 §7 on release builds; the assistive-technology
-walk-throughs; the listening record; the unsafe review; the complete status
-record; the bill of materials. **1.0 is Meridian's call.**
+The full matrix of design 09 §7 on release builds, compared with the baseline;
+the assistive-technology walk-throughs; the listening record if A ships; the
+unsafe review; the complete status record; the bill of materials. **1.0 is
+Meridian's call.**
 
 ---
 
-## The old entries, and where each went
+## The 2 December entries, and where each went
 
-| 29 November entry | Now |
+| 2 December entry | Now |
 |---|---|
-| H-02, the toolkit | S-01, S-02, S-03 (the same test screen, hosted) |
-| H-00, the materials on real machines | S-04, extended to all device classes |
-| H-01, the applicability pass | S-12, from the generated `disposition.md` |
-| H-03, theme, tokens and the resolver | S-06 |
-| H-04, motion and WGSL | S-07 |
-| H-05, the evidence plan | S-11 |
-| H-06, export needs | S-13 |
-| H-10, slice C: foundation | F-00 to F-14 |
-| H-11 to H-23, slices D to P | C-D to C-P |
-| H-24, documentation | Q |
-| H-25, release evidence | R |
-| — | New: M-0, S-05, S-08, S-09, S-10, N-A, N-B, T, A, H-1 to H-4 |
+| M-0 | M-0, done |
+| S-01 to S-03, S-08 to S-10 | The same ids, against the registers |
+| S-04 | S-04, re-based to the baseline's pictures and the five overlays |
+| S-05, S-07 | The same, standing; S-07's tracks go to U-5 |
+| S-06 | Done; carried to 4.0 by U-0 and U-1 |
+| S-11 | Done; re-based by U-7 |
+| S-12 | Done; mapped into availability terms by U-3 |
+| S-13 | S-13, after U-4 |
+| S-14 | S-14, producing register techniques |
+| P-1 | P-1 (core export request) and P-3 (register entries); additions to the baseline go by plan §13.3 question 1 |
+| P-2 | P-2 |
+| F-00, F-01 | Done |
+| F-02, F-03 | Done against 3.2.1; U-0, U-1 and U-6 carry them; their remaining work stays |
+| F-04, F-05 | Carried by U-5; F-04's remaining work stays |
+| F-06 to F-14 | The same ids, judged against the baseline |
+| C-D to C-P | The same, rendered from the component model |
+| N-A, N-B, T, A | The same, waiting on the baseline route |
+| H-1 to H-4, Q, R | The same |
+| — | New: U-0 to U-7, P-3 |
