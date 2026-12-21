@@ -9046,7 +9046,7 @@ wherever it disagrees with them. What changed is in
 <a href="#entries"><code>handoff-entries.md</code></a>; each is written so that an agent
 can carry it out with the entry, the design and the sources it names in front
 of it and nothing else.</p>
-<p><strong>Core read:</strong> <code>@prismata/core</code> 4.0.0, <code>v4.0.0</code> at <code>34ae453</code> (20 December
+<p><strong>Core read:</strong> <code>@prismata/core</code> 4.0.0, <code>v4.0.0</code> at <code>b058a7f</code> (20 December
 2026).</p>
 <h2 id="plan--global-constraints">Global constraints</h2>
 <p>Every entry's requirements include these.</p>
@@ -9054,8 +9054,8 @@ of it and nothing else.</p>
 <li><strong>No value is typed in.</strong> Colours, lengths, durations, alphas, frequencies
 and levels come from generated code. <code>lint-tokens</code> fails a literal.</li>
 <li><strong>The Sketch baseline is the acceptance standard.</strong> Appearance is compared
-with <code>baseline/exports/v49/</code> and the conformance pictures in
-<code>baseline/record/reference/</code>, at the pinned core tag (§13.1). The library
+with the baseline's pictures (§13.1): the 34 conformance pictures in core's
+git, and the board exports, which exist on this Mac only. The library
 draws what the baseline draws, with as few compromises as each platform
 allows; whatever it cannot match is listed with the size of the difference
 (R-60). Following the baseline is never a question. A deliberate departure
@@ -9227,7 +9227,7 @@ tiers of §12. Mobile and television hosts finish behind them.</li>
 <p>The 2 December plan sized the work for a team of eighteen
 (<span class="path">superseded</span> §3). This plan is
 worked by an agent (§14), so those weeks do not apply. The size of the work is
-stated by entries: 8 U entries, 11 open spikes, 3 shared entries, 15 foundation
+stated by entries: 8 U entries, 11 spikes not yet closed, 3 shared entries, 15 foundation
 entries, 13 component slices covering 284 model entries, and the N, T, A, H, Q
 and R phases. <strong>This is the plan's estimate; Meridian has not ruled on sizing
 or on who works the plan after the agent</strong> (§13.3, question 4).</p>
@@ -9326,15 +9326,19 @@ and lets <code>verify-catalogue</code> map files to entries mechanically.</p>
 </tr>
 </tbody>
 </table></div>
-<p>The baseline's pictures are fetched at the pinned core tag from core's
+<p>The conformance pictures are fetched at the pinned core tag from core's
 repository, checked against <code>baseline/record/reference-hashes.json</code>, and held
 in the CI cache only. Until core's release bundle carries them (X-11), that
-fetch is the one place this repository reads core outside the npm package.</p>
+fetch is the one place this repository reads core outside the npm package. The
+board exports in <code>baseline/exports/v49/</code> are not in git (core ignores
+<code>exports/</code>): they exist on this Mac only, are read there for review at E4, and
+never enter CI or this repository.</p>
 <h2 id="plan--7-definition-of-done-for-an-entry">7. Definition of done, for an entry</h2>
 <p>A component entry is <code>implemented</code> when the eight things of design 05 §3.2
-exist and pass from a release build, and its appearance matches the baseline's
-picture for it within the tolerance in force (§13.2), or the difference is
-listed with its size and Meridian has seen it. A foundation entry is done when
+exist and pass from a release build, and its appearance matches the baseline: its
+conformance picture within the tolerance in force (§13.3, question 3) where one
+exists, otherwise its board in the v49 exports, reviewed on this Mac. A
+difference is listed with its size, and Meridian has seen it. A foundation entry is done when
 its &quot;done when&quot; is met and every gate it enables runs in CI. Nothing is done on
 a developer's machine alone.</p>
 <h2 id="plan--8-working-agreements">8. Working agreements</h2>
@@ -9733,9 +9737,14 @@ follows the script of design 08 §3.</p>
 <td>Version and SHA-512 integrity in the root manifest (<code>cargo xtask fetch</code>)</td>
 </tr>
 <tr>
-<td>The baseline's pictures and record, where the tarball lacks them</td>
+<td>The record and the 34 conformance pictures, where the tarball lacks them</td>
 <td>Core's repository at tag <code>v4.0.0</code>, through git objects</td>
 <td>The tag's commit, and <code>reference-hashes.json</code> for the pictures</td>
+</tr>
+<tr>
+<td>The board exports, for the entries no conformance picture covers</td>
+<td><code>core/baseline/exports/v49/</code> on this Mac only (not in git, not in any release)</td>
+<td>Read for review at E4; never copied, never in CI. X-17 asks core for conformance pictures covering every model entry</td>
 </tr>
 <tr>
 <td>The registers, CONTRACT and <code>rust/PARITY.md</code></td>
@@ -9878,9 +9887,10 @@ result; merge an entry whose done-when is not met; skip a gate to get green.</p>
 Status and <code>spikes/LEDGER.md</code>; defects in <code>open-issues.md</code>; gaps in
 <code>export-needs.md</code>.</p>
 </section>
-<section id="core4" class="doc" hidden><h1 id="core4--what-core-4-0-changes-for-prismata-rust">What core 4.0 changes for Prismata Rust</h1><nav class="on-page" aria-label="In this section"><span>In this section</span><button type="button" data-jump="core4--1-what-is-authoritative-now">1. What is authoritative now</button><button type="button" data-jump="core4--2-what-4-0-adds-that-the-2-december-plan-did-not-know-read-once">2. What 4.0 adds that the 2 December plan did not know (read once)</button><button type="button" data-jump="core4--3-what-breaks-in-this-repository-checked">3. What breaks in this repository (checked)</button><button type="button" data-jump="core4--4-the-export-needs-against-4-0">4. The export needs against 4.0</button><button type="button" data-jump="core4--5-core-s-own-record-of-this-library-read-once">5. Core's own record of this library (read once)</button></nav>
+<section id="core4" class="doc" hidden><h1 id="core4--what-core-4-0-changes-for-prismata-rust">What core 4.0 changes for Prismata Rust</h1><nav class="on-page" aria-label="In this section"><span>In this section</span><button type="button" data-jump="core4--1-what-is-authoritative-now">1. What is authoritative now</button><button type="button" data-jump="core4--2-what-4-0-adds-that-the-2-december-plan-did-not-know-read-once">2. What 4.0 adds that the 2 December plan did not know (read once)</button><button type="button" data-jump="core4--3-what-breaks-in-this-repository-checked-except-the-counts-in-the-last-bullet-but-one-read-once">3. What breaks in this repository (checked, except the counts in the last bullet but one, read once)</button><button type="button" data-jump="core4--4-the-export-needs-against-4-0">4. The export needs against 4.0</button><button type="button" data-jump="core4--5-core-s-own-record-of-this-library-read-once">5. Core's own record of this library (read once)</button></nav>
 <p>21 December 2026. A finding, read from core's repository at <code>v4.0.0</code>
-(<code>origin/main</code> <code>34ae453</code>) through git objects, and from the npm registry. This
+(<code>b058a7f</code>; <code>origin/main</code>'s <code>34ae453</code> adds only two CI workflow changes)
+through git objects, and from the npm registry. This
 library read core 3.2.1 (<code>51e876c</code>) until now. The remade plan
 (<a href="#plan"><code>development-plan.md</code></a>) cites this file; its U entries
 close each item below. In the paths, <code>pkg/</code> is <code>packages/npm/</code> in core's
@@ -9907,7 +9917,7 @@ repository; inside the npm tarball the same files sit at the package's root.</p>
 <tr>
 <td>Pictures of every board</td>
 <td><code>baseline/exports/v49/</code>; review pictures in <code>baseline/exports/review/</code></td>
-<td>What appearance is compared with</td>
+<td>On this Mac only: core's <code>baseline/.gitignore</code> excludes <code>exports/</code>, so they are in no commit or release. Read for review, never copied</td>
 </tr>
 <tr>
 <td>Conformance reference pictures</td>
@@ -9965,7 +9975,7 @@ the family's name only (R-61).</li>
 icons 1.5x (R-65, IC-1); Haze and Stone never on Plastic, on Frost only in a
 frame.</li>
 </ul>
-<h2 id="core4--3-what-breaks-in-this-repository-checked">3. What breaks in this repository (checked)</h2>
+<h2 id="core4--3-what-breaks-in-this-repository-checked-except-the-counts-in-the-last-bullet-but-one-read-once">3. What breaks in this repository (checked, except the counts in the last bullet but one, read once)</h2>
 <ul>
 <li><code>prismata-codegen</code> refuses 4.0's motion recipes: its field list
 (<code>crates/prismata-codegen/src/main.rs</code>, about l.958) has no <code>tracks</code>,
@@ -10068,6 +10078,11 @@ tokens, was 434).</li>
 <td><code>baseline/handoff/04-verification.md</code> §4; <code>proposals/2026-12-20-web-conformance-report.md</code></td>
 </tr>
 <tr>
+<td>X-17 (new) Conformance pictures for every model entry</td>
+<td>Not answered: 34 pictures in git cover a few boards; the board exports are not in git</td>
+<td><code>baseline/record/reference/</code>; <code>baseline/.gitignore</code></td>
+</tr>
+<tr>
 <td>X-16 Resin planes as data</td>
 <td>Partly: <code>surfaces.json</code> <code>stacking</code>; no per-record plane field</td>
 <td></td>
@@ -10137,8 +10152,10 @@ registers and CONTRACT. In paths, <code>pkg/</code> is <code>packages/npm/</code
 and the package root in the tarball.</p>
 <p>Before any entry, read <a href="#plan"><code>development-plan.md</code></a> (§13 and
 §14 above all), <a href="#core4"><code>core-4.0-gap.md</code></a>, <code>libraries/CONTRACT.md</code>,
-design 00, and <code>baseline/handoff/README.md</code>, and look at the baseline's pictures
-in <code>baseline/exports/v49/</code> for the components the entry touches. The web's
+design 00, and <code>baseline/handoff/README.md</code>, and look at the boards for the components the entry
+touches in <code>core/baseline/exports/v49/</code> on this Mac (not in git; never copied).
+&quot;The baseline's pictures&quot; means the 34 conformance pictures in core's git where
+one covers the entry, and these boards otherwise. The web's
 screenshots in <code>prismata-preview</code> are no longer the standard.</p>
 <hr>
 <h2 id="entries--m-mandate">M · Mandate</h2>
@@ -10288,7 +10305,8 @@ bookkeeping; changing it is Meridian's.</li>
 restates X-9, X-10, X-13, X-15, X-16, Q-5 and Q-8 by what is still missing;
 extends X-11 to the files 4.0 added (the component model, <code>states.json</code>,
 <code>surfaces.json</code>, the shader manifest, the record and the reference pictures);
-rewrites Q-4 for the five overlays; marks X-3 to X-8 and Q-7 as additions to
+rewrites Q-4 for the five overlays; adds X-17, conformance pictures
+covering every model entry (the board exports are not in git); marks X-3 to X-8 and Q-7 as additions to
 the baseline (R-28), waiting on plan §13.3 question 1. Updates the &quot;Core
 read&quot; line.</li>
 <li>Done when: every row cites a 4.0 file, or a spike file for what 4.0 left
@@ -10342,7 +10360,10 @@ pinned tag, check their hashes, render the matching conformance scenes, and
 compare per quality (values exactly; depth by <code>read-depth</code>'s signs; glass and
 overlays by level), with the web's tolerances marked provisional (plan §13.3
 question 3); builds the fetch and the comparison in <code>xtask</code> with a planted
-difference. The scenes themselves are drawn when F-06 can draw them.</li>
+difference. For an entry no conformance picture covers, defines the review
+step on this Mac against its v49 board: a side-by-side, the measured
+differences with their sizes, recorded in <code>evidence/</code>, the board itself not
+copied. The scenes themselves are drawn when F-06 can draw them.</li>
 <li>Done when: <code>evidence-plan.md</code> cites only the baseline as the appearance
 standard; <code>verify-appearance</code> fails on a planted difference and on a picture
 whose hash does not match; no baseline picture is committed to this
@@ -10387,8 +10408,14 @@ shortfall is written up with a decided fallback.</li>
 (E4) with TalkBack. VoiceOver speech on hardware, dictation and one-time codes
 are TestFlight checklist items.</li>
 <li>Goal: the same three answers on iOS, iPadOS and Android.</li>
-<li>Does: as before (superseded file), recording output against the roles of
-<code>platforms/ios.json</code> and <code>android.json</code>.</li>
+<li>Does: the S-01 screen inside a native view on a current and an older
+device of each system, once through the windowing crate and once through a
+hand-written native view. Records VoiceOver and TalkBack output against the
+roles <code>platforms/ios.json</code> and <code>android.json</code> propose; the state of the
+accessibility adapters for both systems, read from their repositories on the
+day, including text editing; soft-keyboard entry, autocorrection, dictation,
+one-time-code offers and the edit menu; safe-area and keyboard insets;
+suspend and resume with the surface lost.</li>
 <li>Produces: <code>docs/spikes/S-02-mobile-host.md</code>, the decision between
 branches 1 and 2 of design 08 §3, and P-3's evidence for those registers.</li>
 <li>Done when: a path to an accessible, text-capable view exists on both
@@ -10402,7 +10429,11 @@ simulator build. The rest not started.</li>
 keys included. Stick-class limits and overscan from beta testers.</li>
 <li>Goal: prove the library runs and can be operated by a remote on tvOS and
 Android TV.</li>
-<li>Does: as before, against <code>platforms/tv.json</code>.</li>
+<li>Does: confirms the Rust target's support level and toolchain needs for
+tvOS; runs the S-01 screen on a current Apple TV and a stick-class Android TV
+(simulator and emulator first); records remote key delivery, the root Back
+rule, VoiceOver and TalkBack on television against <code>platforms/tv.json</code>'s
+roles, overscan, and the GPU backend and features each device reports.</li>
 <li>Produces: <code>docs/spikes/S-03-television-host.md</code>.</li>
 <li>Done when: a go or no-go for each television system, with what a
 stick-class device cannot do.</li>
@@ -10478,6 +10509,11 @@ trait's final shape is in the design.</li>
 E3; Windows and Linux at E2 where a runner has the service.</li>
 <li>Goal: confirm every binding in design 04, or replace it, as the
 <code>technologies</code> each register will list.</li>
+<li>Does: from a running build on each system, calls each service of design
+04 §4 once: settings and their change notices, insets, window chrome,
+haptics, pickers, sharing, notifications, the macOS menu bar, biometrics,
+media session, attitude. Compares each scroll-physics model with the
+system's own scroll view.</li>
 <li>Produces: <code>docs/spikes/S-09-platform-services.md</code>: one row per service per
 system, <strong>stated</strong> or replaced, with store-review implications, in the shape
 of a register <code>technologies</code> entry (P-3).</li>
@@ -10487,8 +10523,17 @@ of a register <code>technologies</code> entry (P-3).</li>
 <ul>
 <li>Status: not started. <strong>Waits on:</strong> plan §13.3 question 1 for whether
 sound is drawn in the baseline first.</li>
-<li>Goal, Does, Done when: as before (superseded file). The candidates are
-never tokens.</li>
+<li>Goal: find out whether the sound set of design 07 is good, by ear.</li>
+<li>Does: synthesises candidate recipes for the fifteen cues; plays them
+through a phone speaker, a laptop, a television and headphones, in a quiet
+room and with music playing; measures latency from input to sound on each
+device class; holds two listening sessions with Meridian's designers.</li>
+<li>Produces: <code>docs/spikes/S-10-sound.md</code>, candidate recipe values for X-7,
+and a recommendation per voice: synthesised or recorded.</li>
+<li>Done when: Meridian's designers have signed the listening record, and each
+voice is marked synthesised or recorded.</li>
+<li>Do not: treat the candidates as tokens. They become values only when core
+publishes them.</li>
 </ul>
 <h3 id="entries--s-11-the-evidence-plan">S-11 · The evidence plan</h3>
 <ul>
@@ -11482,8 +11527,9 @@ the unposted vello#2036 comment (Meridian: &quot;Not now&quot;).</li>
 <li>The design files are not rewritten by this instruction. Where 4.0 makes a
 design section out of date, the remade plan carries an entry that revises it
 against 4.0 before anything is built on it.</li>
-<li>Starting an entry of the remade plan is the separate agent's work, under this
-instruction.</li>
+<li>Who starts the entries, and when, follows Meridian's word: &quot;we will have a
+separate agent work through the plan(s)&quot;. The session that remade the plan
+started none.</li>
 </ul>
 </section>
   </main>
