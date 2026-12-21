@@ -32,8 +32,8 @@ regex-automata = { version = "0.4.19", default-features = false, features = ["al
 # it is a pull request of its own: bump both, run `cargo xtask generate`, and
 # review the generated diff with the core release's notes.
 [workspace.metadata.prismata.core]
-version = "3.2.1"
-integrity = "sha512-b6mOX6yhRI1GiZEjyCe67TKgH31lKvxC21I55TKIxmBl6AkMclcr285SIBgMEAeQ2GpZ/nN/KiiuhYF+7xxXpg=="
+version = "4.0.0"
+integrity = "sha512-bpj6TXhbvU+j8oWK9OfgiTdTmVWs3t0yPEly12hHpADU5l+GuAFzMPlwwqX2ZvnDWURr7HsGot5Mz5vD96MWCg=="
 
 # Design 09 §2: these are errors in every crate. `unsafe_code` is denied, not
 # forbidden, so that the four crates design 01 §11 lets use it can allow it

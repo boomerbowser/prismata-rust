@@ -112,6 +112,7 @@ fn generate(core: &Path, integrity: &str) -> Result<Vec<(String, String)>> {
     let flat = read_json(&core.join("tokens/prismata.json"))?;
     let recipes = read_json(&core.join("tokens/motion-recipes.json"))?;
     let surfaces = read_json(&core.join("tokens/surface-recipes.json"))?;
+    let surface_rules = read_json(&core.join("tokens/surfaces.json"))?;
     let package = read_json(&core.join("package.json"))?;
     let version = package
         .get("version")
@@ -124,7 +125,7 @@ fn generate(core: &Path, integrity: &str) -> Result<Vec<(String, String)>> {
     let mut tokens = banner.clone();
     tokens.push_str("//! Every token of `core/tokens/prismata.tokens.json`, typed. Aliases are\n//! paths to the token they name, so the relationship survives.\n\n");
     tokens.push_str("#![allow(clippy::unreadable_literal, clippy::doc_markdown, clippy::excessive_precision, clippy::wildcard_imports, reason = \"generated: literals are written exactly as core publishes them, and each module imports the value types\")]\n\n");
-    tokens.push_str("use crate::types::{Color, CubicBezier, Length, Ms, Range};\n\n");
+    tokens.push_str("use crate::types::{Color, ColorA, CubicBezier, Ink, Length, Ms, Range, Shadow, ShadowLayer, Toward};\n\n");
     let root = dtcg
         .as_object()
         .ok_or("prismata.tokens.json is not an object")?;
@@ -132,6 +133,7 @@ fn generate(core: &Path, integrity: &str) -> Result<Vec<(String, String)>> {
         root,
         out: String::new(),
         count: 0,
+        skipped: Vec::new(),
     };
     dtcg_emitter.group(root, &[], 0)?;
     tokens.push_str(&dtcg_emitter.out);
@@ -157,10 +159,25 @@ fn generate(core: &Path, integrity: &str) -> Result<Vec<(String, String)>> {
     surfaces_out.push_str(&json_expr(&surfaces)?);
     surfaces_out.push_str(";\n");
 
+    let dtcg_skipped = &dtcg_emitter.skipped;
+    let mut data_out = banner.clone();
+    data_out.push_str("//! `tokens/prismata.json`, whole, as a static [`Json`] tree: the file\n//! `prismata.js` reads as `data`. The resolver reads the records whose shape\n//! `flat` does not type (the control recipes, the floors' rules) from here.\n\n");
+    data_out.push_str("#![allow(clippy::unreadable_literal, clippy::excessive_precision, reason = \"generated: numbers are written exactly as core publishes them\")]\n\n");
+    data_out.push_str("use crate::json::Json;\n\n/// The flat token file.\npub static DATA: Json = ");
+    data_out.push_str(&json_expr(&flat)?);
+    data_out.push_str(";\n");
+
+    let mut stacking_out = banner.clone();
+    stacking_out.push_str("//! `tokens/surfaces.json`, whole, as a static [`Json`] tree: the surfaces\n//! and the stacking rules (`allowed`, `conditional`, `never`, `framing`).\n\n");
+    stacking_out.push_str("#![allow(clippy::unreadable_literal, clippy::excessive_precision, reason = \"generated: numbers are written exactly as core publishes them\")]\n\n");
+    stacking_out.push_str("use crate::json::Json;\n\n/// The surfaces file.\npub static SURFACES: Json = ");
+    stacking_out.push_str(&json_expr(&surface_rules)?);
+    stacking_out.push_str(";\n");
+
     let mut module = banner;
     let _ = write!(
         module,
-        "//! Generated from `@prismata/core`. Never edited by hand.\n\npub mod flat;\npub mod motion;\npub mod surfaces;\npub mod tokens;\n\n/// The `@prismata/core` version these files were generated from.\npub const CORE_VERSION: &str = {version:?};\n/// The npm integrity of the `@prismata/core` package these files were generated from.\npub const CORE_INTEGRITY: &str = {integrity:?};\n/// Tokens generated from the DTCG file.\npub const TOKEN_COUNT: usize = {};\n/// Values of the flat file the generator could not type and left out.\npub const FLAT_SKIPPED: &[&str] = &{skipped:?};\n/// Motion recipes generated.\npub const RECIPE_COUNT: usize = {recipe_count};\n",
+        "//! Generated from `@prismata/core`. Never edited by hand.\n\npub mod data;\npub mod flat;\npub mod motion;\npub mod stacking;\npub mod surfaces;\npub mod tokens;\n\n/// The `@prismata/core` version these files were generated from.\npub const CORE_VERSION: &str = {version:?};\n/// The npm integrity of the `@prismata/core` package these files were generated from.\npub const CORE_INTEGRITY: &str = {integrity:?};\n/// Tokens generated from the DTCG file.\npub const TOKEN_COUNT: usize = {};\n/// Values of the flat file the generator could not type and left out.\npub const FLAT_SKIPPED: &[&str] = &{skipped:?};\n/// Data in the DTCG file that is not DTCG tokens, left to the flat file.\npub const DTCG_SKIPPED: &[&str] = &{dtcg_skipped:?};\n/// Motion recipes generated.\npub const RECIPE_COUNT: usize = {recipe_count};\n",
         dtcg_emitter.count
     );
     // Formatted here, so that `cargo fmt` over the workspace leaves generated
@@ -169,8 +186,10 @@ fn generate(core: &Path, integrity: &str) -> Result<Vec<(String, String)>> {
         ("mod.rs".to_owned(), rustfmt(&module)?),
         ("tokens.rs".to_owned(), rustfmt(&tokens)?),
         ("flat.rs".to_owned(), rustfmt(&flat_out)?),
+        ("data.rs".to_owned(), rustfmt(&data_out)?),
         ("motion.rs".to_owned(), rustfmt(&motion_out)?),
         ("surfaces.rs".to_owned(), rustfmt(&surfaces_out)?),
+        ("stacking.rs".to_owned(), rustfmt(&stacking_out)?),
     ])
 }
 
@@ -314,6 +333,24 @@ struct DtcgEmitter<'a> {
     root: &'a Map<String, Value>,
     out: String,
     count: usize,
+    /// Paths of data in the DTCG file that is not DTCG and is not typed here.
+    skipped: Vec<String>,
+}
+
+/// Whether a group holds only text, numbers and flags (a timing rule's
+/// title and wording), which the emitter keeps as constants.
+fn is_prose_group(node: &Map<String, Value>) -> bool {
+    node.iter().all(|(k, v)| {
+        k.starts_with('$') || matches!(v, Value::String(_) | Value::Number(_) | Value::Bool(_))
+    })
+}
+
+/// Whether a group holds a DTCG token anywhere beneath it.
+fn has_token(node: &Map<String, Value>) -> bool {
+    node.contains_key("$value")
+        || node
+            .iter()
+            .any(|(k, v)| !k.starts_with('$') && v.as_object().is_some_and(has_token))
 }
 
 impl DtcgEmitter<'_> {
@@ -323,11 +360,50 @@ impl DtcgEmitter<'_> {
             if key.starts_with('$') {
                 continue;
             }
-            let Some(child) = child.as_object() else {
-                return Err(format!(
-                    "{}.{key}: a group member that is not an object",
-                    path.join(".")
-                ));
+            // 4.0 writes prose beside tokens inside a group (the timing
+            // rules' `title`, `rule` and `round`). It is kept, as text.
+            if let Some(text) = child.as_str() {
+                let name = const_ident(key);
+                if !names.insert(name.clone()) {
+                    return Err(format!("{}.{key}: two keys map to {name}", path.join(".")));
+                }
+                doc(&mut self.out, depth, &format!("`{}.{key}`, as core writes it.", path.join(".")));
+                let _ = writeln!(self.out, "{}pub const {name}: &str = {text:?};", indent(depth));
+                continue;
+            }
+            let at = if path.is_empty() {
+                key.clone()
+            } else {
+                format!("{}.{key}", path.join("."))
+            };
+            let plain = match child {
+                Value::Number(n) => n.as_f64().map(|v| float(v).map(|f| ("f64", f))).transpose()?,
+                Value::Bool(b) => Some(("bool", b.to_string())),
+                Value::Array(items) => items
+                    .iter()
+                    .map(Value::as_str)
+                    .collect::<Option<Vec<_>>>()
+                    .map(|items| ("&[&str]", format!("&{items:?}"))),
+                _ => None,
+            };
+            if let Some((rust_type, expr)) = plain {
+                let name = const_ident(key);
+                if !names.insert(name.clone()) {
+                    return Err(format!("{at}: two keys map to {name}"));
+                }
+                doc(&mut self.out, depth, &format!("`{at}`, as core writes it."));
+                let _ = writeln!(self.out, "{}pub const {name}: {rust_type} = {expr};", indent(depth));
+                continue;
+            }
+            // Data with no token beneath it (4.0's `control` and `light`, the
+            // overlay records' arrays) is the seed's shape, not DTCG. It is
+            // listed, never dropped silently; `prismata.json` carries it.
+            let Some(child) = child
+                .as_object()
+                .filter(|c| has_token(c) || is_prose_group(c))
+            else {
+                self.skipped.push(at);
+                continue;
             };
             let mut child_path = path.to_vec();
             child_path.push(key.clone());
@@ -373,6 +449,33 @@ impl DtcgEmitter<'_> {
         node.contains_key("$value").then_some(node)
     }
 
+    /// `Color` for a `#RRGGBB` colour, `ColorA` for an `rgba(...)` one; an
+    /// alias, the type of the colour it names.
+    fn color_type(&self, value: &Value, at: &str) -> Result<&'static str> {
+        let mut value = value;
+        // Aliases chain; a chain longer than the file is a cycle.
+        for _ in 0..=self.root.len().saturating_mul(64) {
+            let text = value
+                .as_str()
+                .ok_or_else(|| format!("{at}: colour is not a string: {value}"))?;
+            if let Some(reference) = text.strip_prefix('{').and_then(|s| s.strip_suffix('}')) {
+                value = self
+                    .lookup(reference)
+                    .and_then(|t| t.get("$value"))
+                    .ok_or_else(|| format!("{at}: alias to missing token {{{reference}}}"))?;
+                continue;
+            }
+            if parse_hex(text).is_some() {
+                return Ok("Color");
+            }
+            if parse_rgba(text).is_some() {
+                return Ok("ColorA");
+            }
+            return Err(format!("{at}: colour in an unknown form: {value}"));
+        }
+        Err(format!("{at}: a cycle of colour aliases"))
+    }
+
     fn token(
         &mut self,
         token: &Map<String, Value>,
@@ -389,7 +492,11 @@ impl DtcgEmitter<'_> {
             .get("$value")
             .ok_or_else(|| format!("{at}: no $value"))?;
         let rust_type = match kind {
-            "color" => "Color",
+            // Core writes most colours as `#RRGGBB` and a few (chart lines,
+            // gridlines) as `rgba(...)`; each keeps the type its form needs,
+            // and an alias takes its target's.
+            "color" => self.color_type(value, &at)?,
+            "shadow" => "Shadow",
             "dimension" => "Length",
             "number" => "f64",
             "duration" => "Ms",
@@ -410,7 +517,12 @@ impl DtcgEmitter<'_> {
                 .get("$type")
                 .and_then(Value::as_str)
                 .unwrap_or_default();
-            if target_kind != kind {
+            if target_kind != kind
+                || (kind == "color"
+                    && target.get("$value").is_none_or(|v| {
+                        self.color_type(v, &at).ok() != Some(rust_type)
+                    }))
+            {
                 return Err(format!(
                     "{at}: {kind} aliases {{{reference}}}, which is {target_kind}"
                 ));
@@ -466,9 +578,12 @@ impl DtcgEmitter<'_> {
     fn literal(kind: &str, value: &Value) -> Result<String> {
         let text = value.as_str();
         match kind {
-            "color" => text
-                .and_then(color_expr)
-                .ok_or_else(|| format!("colour in an unknown form: {value}")),
+            "color" => match text.and_then(color_expr) {
+                Some(expr) => Ok(expr),
+                None => color_a_expr(text.unwrap_or_default())?
+                    .ok_or_else(|| format!("colour in an unknown form: {value}")),
+            },
+            "shadow" => shadow_expr(value),
             "dimension" => {
                 let text = text.ok_or_else(|| format!("dimension is not a string: {value}"))?;
                 if let Some(px) = number_prefix(text, "px") {
@@ -530,6 +645,84 @@ impl DtcgEmitter<'_> {
             other => Err(format!("unknown $type {other}")),
         }
     }
+}
+
+/// A DTCG `shadow` value as core 4.0 writes it: a list of layers, each
+/// `inner`, `x`, `y`, `blur` and an `ink`. A key the generator does not know
+/// fails, so a change in core's shape is seen, not dropped.
+fn shadow_expr(value: &Value) -> Result<String> {
+    let layers = value
+        .as_array()
+        .ok_or_else(|| format!("shadow is not a list: {value}"))?;
+    let mut out = String::from("&[");
+    for layer in layers {
+        let layer = layer
+            .as_object()
+            .ok_or_else(|| format!("shadow layer is not an object: {layer}"))?;
+        for key in layer.keys() {
+            if !["inner", "x", "y", "blur", "ink"].contains(&key.as_str()) {
+                return Err(format!("shadow layer has an unknown key {key}"));
+            }
+        }
+        let number = |key: &str| -> Result<String> {
+            match layer.get(key) {
+                // `prismata.js` reads a missing offset as none (`l.x||0`).
+                None if key == "x" => Ok("0.0".to_owned()),
+                Some(v) => float(
+                    v.as_f64()
+                        .ok_or_else(|| format!("shadow {key} is not a number: {v}"))?,
+                ),
+                None => Err(format!("shadow layer has no {key}")),
+            }
+        };
+        let inner = layer
+            .get("inner")
+            .and_then(Value::as_bool)
+            .ok_or("shadow layer has no boolean inner")?;
+        let ink = layer
+            .get("ink")
+            .and_then(Value::as_object)
+            .ok_or("shadow layer has no ink")?;
+        for key in ink.keys() {
+            if !["role", "toward", "amount", "alpha", "strength"].contains(&key.as_str()) {
+                return Err(format!("shadow ink has an unknown key {key}"));
+            }
+        }
+        let role = ink
+            .get("role")
+            .and_then(Value::as_str)
+            .ok_or("shadow ink has no role")?;
+        let toward = match ink.get("toward").map(|v| v.as_str()) {
+            None => "None".to_owned(),
+            Some(Some("black")) => "Some(Toward::Black)".to_owned(),
+            Some(Some("white")) => "Some(Toward::White)".to_owned(),
+            Some(other) => return Err(format!("shadow ink toward {other:?}")),
+        };
+        let optional = |key: &str| -> Result<String> {
+            match ink.get(key) {
+                None => Ok("None".to_owned()),
+                Some(v) => Ok(format!(
+                    "Some({})",
+                    float(
+                        v.as_f64()
+                            .ok_or_else(|| format!("shadow ink {key} is not a number: {v}"))?
+                    )?
+                )),
+            }
+        };
+        let _ = write!(
+            out,
+            "ShadowLayer {{ inner: {inner}, x: {}, y: {}, blur: {}, ink: Ink {{ role: {role:?}, toward: {toward}, amount: {}, alpha: {}, strength: {} }} }},",
+            number("x")?,
+            number("y")?,
+            number("blur")?,
+            optional("amount")?,
+            optional("alpha")?,
+            optional("strength")?,
+        );
+    }
+    out.push(']');
+    Ok(out)
 }
 
 // ---------------------------------------------------------------- the flat file
@@ -837,8 +1030,13 @@ fn emit_motion(doc: &Value, out: &mut String) -> Result<usize> {
         .ok_or("motion-recipes.json has no recipes")?;
     let mut signatures: Vec<String> = Vec::new();
     let mut materials: Vec<String> = Vec::new();
+    let mut timings: Vec<String> = Vec::new();
     for recipe in recipes {
-        for (field, list) in [("signature", &mut signatures), ("material", &mut materials)] {
+        for (field, list) in [
+            ("signature", &mut signatures),
+            ("material", &mut materials),
+            ("timing", &mut timings),
+        ] {
             let value = recipe
                 .get(field)
                 .and_then(Value::as_str)
@@ -855,6 +1053,12 @@ fn emit_motion(doc: &Value, out: &mut String) -> Result<usize> {
         &signatures,
     );
     emit_enum(out, "Material", "The material a recipe moves.", &materials);
+    emit_enum(
+        out,
+        "Timing",
+        "The intention a recipe's length follows (T-5): a touch, an arrival, a departure, a held state or a passive swell.",
+        &timings,
+    );
     out.push_str(
         r"/// A recipe's spring, with the parameters core pre-computes for each platform.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -914,6 +1118,69 @@ pub struct Stagger {
     pub max_marks: f64,
 }
 
+/// One stop of a material bend track (NM-2): the state the material is bent
+/// to, and how far.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BendStop {
+    /// The bend state, such as `rest`, `dipped` or `convex`.
+    pub state: &'static str,
+    /// How far, 0 to 1.
+    pub amount: f64,
+}
+
+/// A recipe's material tracks, one value per keyframe where they are lists.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Tracks {
+    /// The bend, per keyframe.
+    pub bend: Option<&'static [BendStop]>,
+    /// The selected tint, per keyframe, 0 to 1.
+    pub tint: Option<&'static [f64]>,
+    /// The elevation level, per keyframe, such as `float` or `flat`.
+    pub depth: Option<&'static [&'static str]>,
+    /// A groove held for the whole recipe.
+    pub groove: Option<&'static str>,
+}
+
+/// The material at a part-way frame.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PartWayMaterial {
+    /// The bend state.
+    pub bend: &'static str,
+    /// How far, 0 to 1.
+    pub amount: f64,
+    /// The elevation level, where the recipe has a depth track.
+    pub depth: Option<&'static str>,
+    /// The tint, where the recipe has a tint track.
+    pub tint: Option<f64>,
+}
+
+/// A frame part of the way between two keyframes, which the timing rules
+/// read (`presets.partWayFrame`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PartWay {
+    /// The two keyframes, by index.
+    pub between: [usize; 2],
+    /// How far between them, 0 to 1.
+    pub t: f64,
+    /// The keyframe's declarations at that point.
+    pub keyframe: &'static [(&'static str, KeyframeValue)],
+    /// The material at that point.
+    pub material: PartWayMaterial,
+}
+
+/// One part of a recipe that moves its parts on their own clocks.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Part {
+    /// The part, such as `width` or `ring`.
+    pub part: &'static str,
+    /// Milliseconds before it starts.
+    pub delay: f64,
+    /// Its own duration, milliseconds.
+    pub duration: f64,
+    /// Its easing, by name.
+    pub easing: &'static str,
+}
+
 /// A motion recipe.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Recipe {
@@ -951,6 +1218,18 @@ pub struct Recipe {
     pub continuous: Option<Continuous>,
     /// Its stagger.
     pub stagger: Option<Stagger>,
+    /// The intention its length follows (T-5).
+    pub timing: Timing,
+    /// Its material tracks.
+    pub tracks: Option<Tracks>,
+    /// Its part-way frame.
+    pub part_way: Option<PartWay>,
+    /// Its parts, each on its own clock.
+    pub parts: Option<&'static [Part]>,
+    /// For a departure, the arrival it answers (T-4).
+    pub arrival: Option<&'static str>,
+    /// The ruling that added it, for a recipe added since 3.2.
+    pub added: Option<&'static str>,
 }
 
 ",
@@ -975,6 +1254,12 @@ pub struct Recipe {
         "direction",
         "easing",
         "stagger",
+        "tracks",
+        "partWay",
+        "parts",
+        "timing",
+        "arrival",
+        "added",
     ]
     .into_iter()
     .collect();
@@ -1043,28 +1328,10 @@ pub struct Recipe {
                     )?
                 ),
             };
-            let mut declarations = Vec::new();
-            for (property, value) in frame.iter().filter(|(k, _)| k.as_str() != "offset") {
-                let value = match value {
-                    Value::String(text) => format!("KeyframeValue::Text({text:?})"),
-                    Value::Number(n) => format!(
-                        "KeyframeValue::Number({})",
-                        float(
-                            n.as_f64()
-                                .ok_or_else(|| format!("recipe {id}: {property} out of range"))?
-                        )?
-                    ),
-                    other => {
-                        return Err(format!(
-                            "recipe {id}: {property} is {other}, neither text nor a number"
-                        ));
-                    }
-                };
-                declarations.push(format!("({property:?}, {value})"));
-            }
+            let declarations = declarations_expr(frame, &["offset"])
+                .map_err(|e| format!("recipe {id}: {e}"))?;
             frames.push(format!(
-                "Keyframe {{ offset: {offset}, declarations: &[{}] }}",
-                declarations.join(", ")
+                "Keyframe {{ offset: {offset}, declarations: {declarations} }}"
             ));
         }
         let continuous = match (r.get("loop"), r.get("direction"), r.get("easing")) {
@@ -1090,10 +1357,27 @@ pub struct Recipe {
                 number(st.get("maxMarks"), "stagger.maxMarks")?
             ),
         };
+        let tracks = match r.get("tracks") {
+            None => "None".to_owned(),
+            Some(t) => tracks_expr(t).map_err(|e| format!("recipe {id}: {e}"))?,
+        };
+        let part_way = match r.get("partWay") {
+            None => "None".to_owned(),
+            Some(p) => part_way_expr(p).map_err(|e| format!("recipe {id}: {e}"))?,
+        };
+        let parts = match r.get("parts") {
+            None => "None".to_owned(),
+            Some(p) => parts_expr(p).map_err(|e| format!("recipe {id}: {e}"))?,
+        };
+        let timing = type_ident(
+            r.get("timing")
+                .and_then(Value::as_str)
+                .unwrap_or_default(),
+        );
         let name = const_ident(id);
         let _ = writeln!(
             out,
-            "/// `{id}`\npub static {name}: Recipe = Recipe {{ id: {id:?}, category: {}, label: {}, duration: Ms({}), engine: {}, material: Material::{}, signature: Signature::{}, spring: {spring}, keyframes: &[{}], usage: {}, reduced: {}, measured: {}, overshoot: {}, travel_exception: {}, layer: {}, continuous: {continuous}, stagger: {stagger} }};\n",
+            "/// `{id}`\npub static {name}: Recipe = Recipe {{ id: {id:?}, category: {}, label: {}, duration: Ms({}), engine: {}, material: Material::{}, signature: Signature::{}, spring: {spring}, keyframes: &[{}], usage: {}, reduced: {}, measured: {}, overshoot: {}, travel_exception: {}, layer: {}, continuous: {continuous}, stagger: {stagger}, timing: Timing::{timing}, tracks: {tracks}, part_way: {part_way}, parts: {parts}, arrival: {}, added: {} }};\n",
             text("category")?,
             text("label")?,
             number(r.get("duration"), "duration")?,
@@ -1115,6 +1399,8 @@ pub struct Recipe {
             opt_str(r.get("overshoot"), id)?,
             opt_str(r.get("travelException"), id)?,
             opt_str(r.get("layer"), id)?,
+            opt_str(r.get("arrival"), id)?,
+            opt_str(r.get("added"), id)?,
         );
         names.push(name);
     }
@@ -1144,6 +1430,157 @@ pub struct Recipe {
         );
     }
     Ok(names.len())
+}
+
+/// A keyframe's declarations, leaving out the keys named.
+fn declarations_expr(frame: &Map<String, Value>, leave_out: &[&str]) -> Result<String> {
+    let mut declarations = Vec::new();
+    for (property, value) in frame.iter().filter(|(k, _)| !leave_out.contains(&k.as_str())) {
+        let value = match value {
+            Value::String(text) => format!("KeyframeValue::Text({text:?})"),
+            Value::Number(n) => format!(
+                "KeyframeValue::Number({})",
+                float(n.as_f64().ok_or_else(|| format!("{property} out of range"))?)?
+            ),
+            other => return Err(format!("{property} is {other}, neither text nor a number")),
+        };
+        declarations.push(format!("({property:?}, {value})"));
+    }
+    Ok(format!("&[{}]", declarations.join(", ")))
+}
+
+/// Fails on any key of `map` not in `known`.
+fn only_keys(map: &Map<String, Value>, known: &[&str], what: &str) -> Result<()> {
+    match map.keys().find(|k| !known.contains(&k.as_str())) {
+        Some(unknown) => Err(format!("{what}: unknown field {unknown}")),
+        None => Ok(()),
+    }
+}
+
+fn num(value: Option<&Value>, what: &str) -> Result<String> {
+    float(
+        value
+            .and_then(Value::as_f64)
+            .ok_or_else(|| format!("{what} is not a number"))?,
+    )
+}
+
+fn text_of<'a>(value: Option<&'a Value>, what: &str) -> Result<&'a str> {
+    value
+        .and_then(Value::as_str)
+        .ok_or_else(|| format!("{what} is not text"))
+}
+
+/// A recipe's `tracks` (NM-2).
+fn tracks_expr(tracks: &Value) -> Result<String> {
+    let t = tracks.as_object().ok_or("tracks is not an object")?;
+    only_keys(t, &["bend", "tint", "depth", "groove"], "tracks")?;
+    let bend = match t.get("bend") {
+        None => "None".to_owned(),
+        Some(list) => {
+            let mut stops = Vec::new();
+            for stop in list.as_array().ok_or("tracks.bend is not a list")? {
+                let stop = stop.as_object().ok_or("a bend stop is not an object")?;
+                only_keys(stop, &["state", "amount"], "a bend stop")?;
+                stops.push(format!(
+                    "BendStop {{ state: {:?}, amount: {} }}",
+                    text_of(stop.get("state"), "bend state")?,
+                    num(stop.get("amount"), "bend amount")?
+                ));
+            }
+            format!("Some(&[{}])", stops.join(", "))
+        }
+    };
+    let tint = match t.get("tint") {
+        None => "None".to_owned(),
+        Some(list) => format!(
+            "Some(&[{}])",
+            list.as_array()
+                .ok_or("tracks.tint is not a list")?
+                .iter()
+                .map(|v| num(Some(v), "a tint"))
+                .collect::<Result<Vec<_>>>()?
+                .join(", ")
+        ),
+    };
+    let depth = match t.get("depth") {
+        None => "None".to_owned(),
+        Some(list) => format!(
+            "Some(&{:?})",
+            list.as_array()
+                .ok_or("tracks.depth is not a list")?
+                .iter()
+                .map(|v| text_of(Some(v), "a depth"))
+                .collect::<Result<Vec<_>>>()?
+        ),
+    };
+    let groove = match t.get("groove") {
+        None => "None".to_owned(),
+        Some(v) => format!("Some({:?})", text_of(Some(v), "tracks.groove")?),
+    };
+    Ok(format!(
+        "Some(Tracks {{ bend: {bend}, tint: {tint}, depth: {depth}, groove: {groove} }})"
+    ))
+}
+
+/// A recipe's `partWay`.
+fn part_way_expr(part_way: &Value) -> Result<String> {
+    let p = part_way.as_object().ok_or("partWay is not an object")?;
+    only_keys(p, &["between", "t", "keyframe", "material"], "partWay")?;
+    let between = p
+        .get("between")
+        .and_then(Value::as_array)
+        .and_then(|b| {
+            b.iter()
+                .map(|v| v.as_u64().and_then(|i| usize::try_from(i).ok()))
+                .collect::<Option<Vec<_>>>()
+        })
+        .ok_or("partWay.between is not two indices")?;
+    let [a, b] = between.as_slice() else {
+        return Err("partWay.between is not two indices".to_owned());
+    };
+    let keyframe = declarations_expr(
+        p.get("keyframe")
+            .and_then(Value::as_object)
+            .ok_or("partWay.keyframe is not an object")?,
+        &[],
+    )?;
+    let m = p
+        .get("material")
+        .and_then(Value::as_object)
+        .ok_or("partWay.material is not an object")?;
+    only_keys(m, &["bend", "amount", "depth", "tint"], "partWay.material")?;
+    let depth = match m.get("depth") {
+        None => "None".to_owned(),
+        Some(v) => format!("Some({:?})", text_of(Some(v), "partWay.material.depth")?),
+    };
+    let tint = match m.get("tint") {
+        None => "None".to_owned(),
+        Some(v) => format!("Some({})", num(Some(v), "partWay.material.tint")?),
+    };
+    Ok(format!(
+        "Some(PartWay {{ between: [{a}, {b}], t: {}, keyframe: {keyframe}, material: PartWayMaterial {{ bend: {:?}, amount: {}, depth: {depth}, tint: {tint} }} }})",
+        num(p.get("t"), "partWay.t")?,
+        text_of(m.get("bend"), "partWay.material.bend")?,
+        num(m.get("amount"), "partWay.material.amount")?,
+    ))
+}
+
+/// A recipe's `parts`.
+fn parts_expr(parts: &Value) -> Result<String> {
+    let mut out = Vec::new();
+    for part in parts.as_array().ok_or("parts is not a list")? {
+        let part = part.as_object().ok_or("a part is not an object")?;
+        only_keys(part, &["part", "delay", "duration", "easing"], "a part")?;
+        out.push(format!(
+            "Part {{ part: {:?}, delay: {}, duration: {}, easing: {:?} }}",
+            text_of(part.get("part"), "part")?,
+            num(part.get("delay"), "part delay")?,
+            num(part.get("duration"), "part duration")?,
+            text_of(part.get("easing"), "part easing")?,
+        ));
+    }
+    Ok(format!("Some(&[{}])", out.join(", ")))
 }
 
 /// For an object whose values are all numbers, or all records with the same
