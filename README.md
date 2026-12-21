@@ -5,9 +5,13 @@ televisions**: Windows, Linux, macOS, iOS, iPadOS, tvOS, Android and Android TV.
 It is the sister library of [Prismata React](../web/README.md), and
 the platform `rust` in core's `parity.json` and library registry.
 
-**Status: designed, not built.** This folder holds the design proposal and the
-development plan Meridian Digital asked for on 2 December 2026, and throwaway
-spike code. No library crate exists yet. Meridian confirmed all eleven decisions of the
+**Status: in development, being moved to core 4.0.** On 21 December 2026
+Meridian asked for the development plan to be remade against `@prismata/core`
+4.0.0, for a separate agent to work through. The remade plan starts with phase
+U, which takes this repository and its design from core 3.2.1 to 4.0; read
+[`docs/core-4.0-gap.md`](docs/core-4.0-gap.md) for what changed. The history
+below is from 2 December 2026. Since then `prismata-core`, `prismata-codegen`,
+`prismata-motion` and `prismata-scene` have been built against 3.2.1. Meridian confirmed all eleven decisions of the
 proposal on 2 December 2026 ([`docs/design/00-overview.md`](docs/design/00-overview.md)
 §6; the ruling is in [`docs/requirements.md`](docs/requirements.md)). On
 the same day Meridian gave the go-ahead to begin the plan, and the spike phase
@@ -24,7 +28,7 @@ binaries covering systems that have no host ([`docs/development-plan.md`](docs/d
 - A **hosted** library: it owns its components, layout, paint and accessibility
   tree, and runs in its own window, inside a native view of an existing Swift,
   Kotlin or C# application, or as a texture in another Rust renderer.
-- **`prismata-core`** carries core's tokens, recipes and arithmetic with no
+- **`prismata-core`** carries core's tokens and recipes, with its arithmetic, with no
   renderer, as `@prismata/core` does for the web.
 - The six **materials** are drawn by the library's own compositor, which reads
   the real pixels beneath each surface. Where a platform's own material
@@ -44,9 +48,13 @@ binaries covering systems that have no host ([`docs/development-plan.md`](docs/d
    284 catalogue entries with its Rust type and device forms.
 4. [`docs/export-needs.md`](docs/export-needs.md): what the design asks of
    `@prismata/core`.
-5. [`docs/development-plan.md`](docs/development-plan.md): phases, milestones,
-   team, repository, CI, risks.
-6. [`docs/handoff-entries.md`](docs/handoff-entries.md): every work entry.
+5. [`docs/core-4.0-gap.md`](docs/core-4.0-gap.md): what core 4.0 changes for
+   this library. The design files and the two above read 3.2.1 until phase U
+   revises them; where they disagree with 4.0 or the Sketch baseline, those win.
+6. [`docs/development-plan.md`](docs/development-plan.md): phases, milestones,
+   CI, risks, and (§14) how an agent works the plan.
+7. [`docs/handoff-entries.md`](docs/handoff-entries.md): every work entry. The
+   plan of 2 December is kept in [`docs/superseded/`](docs/superseded/).
 
 The proposal is also published as one private page for reading and sharing; its
 address is in the hand-over message.

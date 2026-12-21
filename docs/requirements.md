@@ -425,5 +425,6 @@ instruction, verbatim and in full:
 - The design files are not rewritten by this instruction. Where 4.0 makes a
   design section out of date, the remade plan carries an entry that revises it
   against 4.0 before anything is built on it.
-- Starting an entry of the remade plan is the separate agent's work, under this
-  instruction.
+- Who starts the entries, and when, follows Meridian's word: "we will have a
+  separate agent work through the plan(s)". The session that remade the plan
+  started none.

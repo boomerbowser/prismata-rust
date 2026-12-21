@@ -17,8 +17,10 @@ and the package root in the tarball.
 
 Before any entry, read [`development-plan.md`](development-plan.md) (§13 and
 §14 above all), [`core-4.0-gap.md`](core-4.0-gap.md), `libraries/CONTRACT.md`,
-design 00, and `baseline/handoff/README.md`, and look at the baseline's pictures
-in `baseline/exports/v49/` for the components the entry touches. The web's
+design 00, and `baseline/handoff/README.md`, and look at the boards for the components the entry
+touches in `core/baseline/exports/v49/` on this Mac (not in git; never copied).
+"The baseline's pictures" means the 34 conformance pictures in core's git where
+one covers the entry, and these boards otherwise. The web's
 screenshots in `prismata-preview` are no longer the standard.
 
 ---
@@ -165,7 +167,8 @@ none writes a component. U-0 and U-1 come first; nothing above
   restates X-9, X-10, X-13, X-15, X-16, Q-5 and Q-8 by what is still missing;
   extends X-11 to the files 4.0 added (the component model, `states.json`,
   `surfaces.json`, the shader manifest, the record and the reference pictures);
-  rewrites Q-4 for the five overlays; marks X-3 to X-8 and Q-7 as additions to
+  rewrites Q-4 for the five overlays; adds X-17, conformance pictures
+  covering every model entry (the board exports are not in git); marks X-3 to X-8 and Q-7 as additions to
   the baseline (R-28), waiting on plan §13.3 question 1. Updates the "Core
   read" line.
 - Done when: every row cites a 4.0 file, or a spike file for what 4.0 left
@@ -219,7 +222,10 @@ none writes a component. U-0 and U-1 come first; nothing above
   compare per quality (values exactly; depth by `read-depth`'s signs; glass and
   overlays by level), with the web's tolerances marked provisional (plan §13.3
   question 3); builds the fetch and the comparison in `xtask` with a planted
-  difference. The scenes themselves are drawn when F-06 can draw them.
+  difference. For an entry no conformance picture covers, defines the review
+  step on this Mac against its v49 board: a side-by-side, the measured
+  differences with their sizes, recorded in `evidence/`, the board itself not
+  copied. The scenes themselves are drawn when F-06 can draw them.
 - Done when: `evidence-plan.md` cites only the baseline as the appearance
   standard; `verify-appearance` fails on a planted difference and on a picture
   whose hash does not match; no baseline picture is committed to this
@@ -267,8 +273,14 @@ says "beside the baseline", it means the baseline's pictures for the same board
   (E4) with TalkBack. VoiceOver speech on hardware, dictation and one-time codes
   are TestFlight checklist items.
 - Goal: the same three answers on iOS, iPadOS and Android.
-- Does: as before (superseded file), recording output against the roles of
-  `platforms/ios.json` and `android.json`.
+- Does: the S-01 screen inside a native view on a current and an older
+  device of each system, once through the windowing crate and once through a
+  hand-written native view. Records VoiceOver and TalkBack output against the
+  roles `platforms/ios.json` and `android.json` propose; the state of the
+  accessibility adapters for both systems, read from their repositories on the
+  day, including text editing; soft-keyboard entry, autocorrection, dictation,
+  one-time-code offers and the edit menu; safe-area and keyboard insets;
+  suspend and resume with the surface lost.
 - Produces: `docs/spikes/S-02-mobile-host.md`, the decision between
   branches 1 and 2 of design 08 §3, and P-3's evidence for those registers.
 - Done when: a path to an accessible, text-capable view exists on both
@@ -282,7 +294,11 @@ says "beside the baseline", it means the baseline's pictures for the same board
   keys included. Stick-class limits and overscan from beta testers.
 - Goal: prove the library runs and can be operated by a remote on tvOS and
   Android TV.
-- Does: as before, against `platforms/tv.json`.
+- Does: confirms the Rust target's support level and toolchain needs for
+  tvOS; runs the S-01 screen on a current Apple TV and a stick-class Android TV
+  (simulator and emulator first); records remote key delivery, the root Back
+  rule, VoiceOver and TalkBack on television against `platforms/tv.json`'s
+  roles, overscan, and the GPU backend and features each device reports.
 - Produces: `docs/spikes/S-03-television-host.md`.
 - Done when: a go or no-go for each television system, with what a
   stick-class device cannot do.
@@ -358,6 +374,11 @@ says "beside the baseline", it means the baseline's pictures for the same board
   E3; Windows and Linux at E2 where a runner has the service.
 - Goal: confirm every binding in design 04, or replace it, as the
   `technologies` each register will list.
+- Does: from a running build on each system, calls each service of design
+  04 §4 once: settings and their change notices, insets, window chrome,
+  haptics, pickers, sharing, notifications, the macOS menu bar, biometrics,
+  media session, attitude. Compares each scroll-physics model with the
+  system's own scroll view.
 - Produces: `docs/spikes/S-09-platform-services.md`: one row per service per
   system, **stated** or replaced, with store-review implications, in the shape
   of a register `technologies` entry (P-3).
@@ -367,8 +388,17 @@ says "beside the baseline", it means the baseline's pictures for the same board
 
 - Status: not started. **Waits on:** plan §13.3 question 1 for whether
   sound is drawn in the baseline first.
-- Goal, Does, Done when: as before (superseded file). The candidates are
-  never tokens.
+- Goal: find out whether the sound set of design 07 is good, by ear.
+- Does: synthesises candidate recipes for the fifteen cues; plays them
+  through a phone speaker, a laptop, a television and headphones, in a quiet
+  room and with music playing; measures latency from input to sound on each
+  device class; holds two listening sessions with Meridian's designers.
+- Produces: `docs/spikes/S-10-sound.md`, candidate recipe values for X-7,
+  and a recommendation per voice: synthesised or recorded.
+- Done when: Meridian's designers have signed the listening record, and each
+  voice is marked synthesised or recorded.
+- Do not: treat the candidates as tokens. They become values only when core
+  publishes them.
 
 ### S-11 · The evidence plan
 
