@@ -83,3 +83,48 @@ impl Range {
         Self { min, max }
     }
 }
+
+/// Which way a shadow layer's ink is mixed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Toward {
+    /// Mixed toward black.
+    Black,
+    /// Mixed toward white.
+    White,
+}
+
+/// A shadow layer's ink, as core's DTCG `shadow` type writes it: a role
+/// (`contact`, `cast` or `highlight`, or a palette role), optionally mixed
+/// toward black or white by an amount, and given an alpha or a strength.
+/// `prismata.js` resolves it per palette and mode; nothing here does.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Ink {
+    /// The role the ink is drawn from.
+    pub role: &'static str,
+    /// The direction of the mix, if any.
+    pub toward: Option<Toward>,
+    /// How far it is mixed, 0 to 1.
+    pub amount: Option<f64>,
+    /// Its alpha, 0 to 1, where core states one.
+    pub alpha: Option<f64>,
+    /// A multiplier on the role's own alpha, where core states one.
+    pub strength: Option<f64>,
+}
+
+/// One layer of a shadow, in points at 100% elevation.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ShadowLayer {
+    /// An inner layer: an edge line, which elevation does not scale.
+    pub inner: bool,
+    /// Horizontal offset.
+    pub x: f64,
+    /// Vertical offset.
+    pub y: f64,
+    /// Blur radius.
+    pub blur: f64,
+    /// The ink.
+    pub ink: Ink,
+}
+
+/// A shadow: its layers, outermost first as core lists them.
+pub type Shadow = &'static [ShadowLayer];
