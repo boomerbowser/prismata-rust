@@ -9143,7 +9143,7 @@ U  Core 4.0 adoption ───► pinned to 4.0.0; codegen, ports, vectors, scen
 S  Spikes  ─────────────► evidence; go or no-go                               (no component is written)
         └─► P-1 core export request ─► core release
         └─► P-3 register entries for six systems ─► Meridian's rulings
-        └─► baseline additions (native, television, sound, haptics) ─► Meridian's route (§13.3)
+        └─► U-8 baseline additions (native, television, sound, haptics) ─► Meridian's approval
 F  Foundation ──────────► the workspace, engines, hosts, catalogue app
 C  Component slices D–P ► the model's 284
 N  Native slices ───────► native entries and blocks, once drawn in the baseline and in core
@@ -9156,7 +9156,7 @@ R  Release evidence ────► 1.0
 <ul>
 <li><strong>U comes first.</strong> Nothing else is worked on until U-0 and U-1 are merged,
 because every crate above <code>prismata-core</code> reads what they generate. U-2 to
-U-7 may run in any order after them; each entry they gate says so.</li>
+U-8 may run in any order after them; each entry they gate says so.</li>
 <li><strong>S runs alongside F.</strong> Open spikes (S-01 to S-04, S-08 to S-10, S-14) are
 the only work allowed to write throwaway code. Nothing from a spike is
 carried into the workspace without going through an F entry.</li>
@@ -9184,7 +9184,7 @@ tiers of §12. Mobile and television hosts finish behind them.</li>
 <tr>
 <td>M0.4</td>
 <td><strong>On core 4.0</strong></td>
-<td>U-0 to U-7 merged: generated from 4.0.0, every port's vectors from 4.0.0, the scene and motion on 4.0's data, the design files bannered &quot;Revised against core 4.0.0&quot;, the disposition and export needs re-based, the conformance gate defined against the baseline's pictures</td>
+<td>U-0 to U-8 merged: generated from 4.0.0, every port's vectors from 4.0.0, the scene and motion on 4.0's data, the design files bannered &quot;Revised against core 4.0.0&quot;, the disposition and export needs re-based, the conformance gate defined against the baseline's pictures, with native tolerances proposed; the baseline additions drawn and put to Meridian (U-8)</td>
 </tr>
 <tr>
 <td>M1</td>
@@ -9227,16 +9227,18 @@ tiers of §12. Mobile and television hosts finish behind them.</li>
 <p>The 2 December plan sized the work for a team of eighteen
 (<span class="path">superseded</span> §3). This plan is
 worked by an agent (§14), so those weeks do not apply. The size of the work is
-stated by entries: 8 U entries, 11 spikes not yet closed, 3 shared entries, 15 foundation
+stated by entries: 9 U entries, 11 spikes not yet closed, 3 shared entries, 15 foundation
 entries, 13 component slices covering 284 model entries, and the N, T, A, H, Q
-and R phases. <strong>This is the plan's estimate; Meridian has not ruled on sizing
-or on who works the plan after the agent</strong> (§13.3, question 4).</p>
+and R phases. Meridian ruled on 21 December that the agent completes the plan
+itself (§13.3, ruling 4), so no team size or weeks are estimated.</p>
 <h2 id="plan--4-team">4. Team</h2>
-<p>Meridian confirmed a squad shape on 2 December 2026 (D-11): one foundation
-squad first, then three on component slices. On 21 December Meridian said a
-separate agent works through this plan. The squad shape stands for any team
-that joins later; the agent works the entries in the order of §14, one at a
-time. Headcount is not ruled.</p>
+<p>On 21 December 2026 Meridian ruled: &quot;the agent is expected to complete this
+task themselves.&quot; The agent works every entry, in the order of §14, one at a
+time, through to the release evidence of R; 1.0 itself is Meridian's call
+(M7). What only a person can do stays with a person. That covers captures on
+devices the agent cannot reach and S-10's listening sessions. Anything that
+needs Meridian's accounts stays with them too. The squad shape of 2 December (D-11) applies only if a
+team joins later.</p>
 <h2 id="plan--5-the-repository">5. The repository</h2>
 <p><code>boomerbowser/prismata-rust</code>, created by Meridian on 2 December 2026. The
 workspace holds <code>prismata-core</code>, <code>prismata-codegen</code>, <code>prismata-motion</code>,
@@ -9336,7 +9338,9 @@ never enter CI or this repository.</p>
 <h2 id="plan--7-definition-of-done-for-an-entry">7. Definition of done, for an entry</h2>
 <p>A component entry is <code>implemented</code> when the eight things of design 05 §3.2
 exist and pass from a release build, and its appearance matches the baseline: its
-conformance picture within the tolerance in force (§13.3, question 3) where one
+conformance picture within the native tolerance once Meridian rules the values
+U-7 proposes (§13.3, ruling 3), and until then by a side-by-side Meridian
+sees, as <code>04-verification.md</code> says, where one
 exists, otherwise its board in the v49 exports, reviewed on this Mac. A
 difference is listed with its size, and Meridian has seen it. A foundation entry is done when
 its &quot;done when&quot; is met and every gate it enables runs in CI. Nothing is done on
@@ -9361,6 +9365,8 @@ date, in the words given, before anything is built on them.</li>
 if wrong), so work survives a lost context.</li>
 </ul>
 <h2 id="plan--9-risks">9. Risks</h2>
+<p>The Owner column names the area of the work. Under §13.3's ruling 4 the agent
+owns every risk.</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -9512,9 +9518,9 @@ if wrong), so work survives a lost context.</li>
 <tr>
 <td>R-20</td>
 <td><strong>New.</strong> Additions for native systems, television, sound or haptics now go through the baseline before core (R-28), so N, T and A start later</td>
-<td>High</td>
+<td>Medium</td>
 <td>Those phases</td>
-<td>The C slices build forms on existing surfaces meanwhile; §13.3 question 1 asks Meridian for the route</td>
+<td>Ruled (§13.3, 1): the agent designs and draws them in U-8, or has core's session draw them; the C slices build forms on existing surfaces until Meridian approves the drawings and core publishes them</td>
 <td>Lead</td>
 </tr>
 <tr>
@@ -9522,7 +9528,7 @@ if wrong), so work survives a lost context.</li>
 <td><strong>New.</strong> The register's role mappings stay <code>proposed</code>, so accessibility semantics are built on unruled mappings</td>
 <td>Medium</td>
 <td>F-11 and every slice</td>
-<td>P-3 proposes them from S-01, S-02 and S-09 evidence; §13.3 question 2</td>
+<td>Ruled (§13.3, 2): P-3 proposes them from S-01, S-02, S-09 and S-14 evidence as one pull request to core; semantics built before Meridian rules it are labelled provisional</td>
 <td>Platform</td>
 </tr>
 <tr>
@@ -9530,7 +9536,7 @@ if wrong), so work survives a lost context.</li>
 <td><strong>New.</strong> No tolerance is ruled for native conformance (B-7), so &quot;matches the baseline&quot; cannot fail a build</td>
 <td>High</td>
 <td>Every appearance claim</td>
-<td>U-7 builds the gate with the web's measured tolerances as provisional numbers, marked so, until Meridian rules (§13.3 question 3)</td>
+<td>Ruled (§13.3, 3): U-7 proposes native values first, from measurement; the web's numbers are not a stand-in. Until Meridian rules, the gate runs on the proposed values, marked <code>proposed</code>, and each difference also goes to Meridian as a side-by-side</td>
 <td>Quality</td>
 </tr>
 </tbody>
@@ -9806,48 +9812,43 @@ lands (entry F-02).</p>
 </tr>
 </tbody>
 </table></div>
-<h3 id="plan--13-3-questions-for-meridian">13.3 Questions for Meridian</h3>
-<p>Put as one batch when this plan was delivered. Until each is ruled, the entries
-named carry it in <code>Depends on</code> and take the recommendation's interim; none of
-them blocks U.</p>
+<h3 id="plan--13-3-rulings-on-the-questions">13.3 Rulings on the questions</h3>
+<p>Put as one batch in the hand-over of PR #19 and ruled by Meridian on
+21 December 2026. Their words are in <code>requirements.md</code>, &quot;Rulings on this
+brief&quot;.</p>
 <div class="table"><table>
 <thead>
 <tr>
 <th>#</th>
 <th>Question</th>
-<th>Recommended</th>
-<th>If declined</th>
-<th>Entries</th>
+<th>Ruled</th>
+<th>Carried into</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>1</td>
-<td>The native entries and blocks, the native motion recipes, the room scale, sound, haptics (X-3 to X-8, Q-7) were accepted for core on 2 December (D-6 to D-9). Under R-28 an addition is drawn in the baseline first. Who draws them, and when?</td>
-<td>Meridian's design team draws them in Sketch as one baseline change after the C slices reach M4; the library builds forms on existing surfaces meanwhile</td>
-<td>The N, T and A phases are left out of 1.0 and planned again when the baseline has them</td>
-<td>N-A, N-B, T, A</td>
+<td>Who draws the additions for native systems, television, sound and haptics (X-3 to X-8, Q-7) in the baseline, and when</td>
+<td>&quot;The agent designs and draws them as part of the realignment step, or has the core session draw them.&quot; The plan reads the realignment step as the U phase: U-8. The drawings still stop for Meridian's approval before the record, core or this library build on them</td>
+<td>U-8, U-4, S-10, C-G, N, T, A, R-20</td>
 </tr>
 <tr>
 <td>2</td>
-<td>The six registers' role mappings and techniques for Rust's systems are all <code>proposed</code></td>
-<td>P-3 proposes them from S-01, S-02, S-09 and S-14 evidence, as one pull request to core, for Meridian to rule</td>
-<td>Each system keeps <code>proposed</code> mappings, and the library labels its semantics provisional until ruled</td>
-<td>P-3, F-07, F-11</td>
+<td>Who proposes the six registers' role mappings and techniques</td>
+<td>The recommendation: P-3, from S-01, S-02, S-09 and S-14 evidence, as one pull request to core for Meridian to rule</td>
+<td>P-3, F-07, F-11, R-21</td>
 </tr>
 <tr>
 <td>3</td>
-<td>Native conformance has no ruled tolerance (B-7)</td>
-<td>Use the web's measured tolerances (P-51 A) as provisional numbers in <code>verify-appearance</code>, and propose native ones from M2's measurements</td>
-<td>Every appearance difference goes to Meridian as a side-by-side until a tolerance is ruled</td>
-<td>U-7, F-06, every slice</td>
+<td>Which tolerance native conformance uses (B-7)</td>
+<td>&quot;Propose native values first&quot;. Meridian's reason: native systems give direct GPU access and better tooling, so the baseline is easier to reproduce there than on the web. The web's P-51 A numbers are not used as a stand-in</td>
+<td>U-7, U-2 (09), S-04, S-14, §7, R-22</td>
 </tr>
 <tr>
 <td>4</td>
-<td>The plan is worked by an agent. Sizing and headcount were never ruled</td>
-<td>State the size by entries only, and rule on people when a team joins</td>
-<td>The 2 December estimates are restored and re-based at M1</td>
-<td>§3, §4</td>
+<td>Sizing and headcount</td>
+<td>&quot;The agent is expected to complete this task themselves.&quot; Sized by entries; no team</td>
+<td>§3, §4, §9</td>
 </tr>
 </tbody>
 </table></div>
@@ -9855,7 +9856,7 @@ them blocks U.</p>
 <p>The agent that works this plan reads, before its first entry: this file,
 <code>requirements.md</code> to its end, <code>core-4.0-gap.md</code>, <code>libraries/CONTRACT.md</code> and
 <code>AGENTS.md</code> at <code>v4.0.0</code>, the baseline's handoff README, and the entry.</p>
-<p><strong>Order.</strong> U-0, then U-1. Then U-2 to U-7, each before the entries it gates.
+<p><strong>Order.</strong> U-0, then U-1. Then U-2 to U-8, each before the entries it gates.
 Then the open spikes and F in the order of <code>handoff-entries.md</code>, then C and
 the rest. Within a phase, an entry starts only when its <code>Depends on</code> is met.</p>
 <p><strong>One entry at a time.</strong> For each:</p>
@@ -9876,11 +9877,15 @@ recommendation, before:</p>
 <li>anything that departs from the baseline or an earlier ruling;</li>
 <li>opening a pull request to core (P-1, P-2, P-3), or anything in core's
 repository;</li>
-<li>anything that touches §13.3's questions beyond the recorded interim;</li>
+<li>what §13.3's rulings leave to Meridian (U-8's drawings, P-3's pull
+request and its mappings, U-7's tolerance values);</li>
 <li>posting anything upstream (the vello#2036 comment included);</li>
 <li>publishing a release, claiming a name, or spending money or an account.</li>
 </ul>
-<p><strong>Never:</strong> edit core, its baseline or Prismata React; copy a baseline picture
+<p><strong>Never:</strong> edit core, its baseline or Prismata React, with one exception:
+U-8 draws the additions §13.3 ruling 1 names in the baseline, the one change
+to the baseline Meridian has asked for (R-64's own exception), and touches no
+existing board; copy a baseline picture
 into this repository; type a value in; present a simulated result as a device
 result; merge an entry whose done-when is not met; skip a gate to get green.</p>
 <p><strong>Where it records:</strong> rulings in <code>requirements.md</code>; progress in each entry's
@@ -10260,10 +10265,11 @@ checked; the doubled small timings.</li>
 families, motion, availability); 44pt controls; the floors; icons from the
 record's set; R-28 for anything new.</li>
 <li>06: blocks and screens from the model.</li>
-<li>07: sound and haptics wait on the baseline route (plan §13.3, question 1).</li>
+<li>07: sound and haptics as U-8 designs them for the baseline (plan §13.3,
+ruling 1).</li>
 <li>08: semantics from the register's roles, proposed until ruled.</li>
-<li>09: conformance against the baseline's pictures; tolerances (B-7, plan
-§13.3 question 3); the new gates <code>verify-timing</code>, <code>verify-floors</code>,
+<li>09: conformance against the baseline's pictures; native tolerances,
+proposed first (B-7, plan §13.3 ruling 3); the new gates <code>verify-timing</code>, <code>verify-floors</code>,
 <code>verify-appearance</code>.</li>
 </ul>
 </li>
@@ -10307,7 +10313,7 @@ extends X-11 to the files 4.0 added (the component model, <code>states.json</cod
 <code>surfaces.json</code>, the shader manifest, the record and the reference pictures);
 rewrites Q-4 for the five overlays; adds X-17, conformance pictures
 covering every model entry (the board exports are not in git); marks X-3 to X-8 and Q-7 as additions to
-the baseline (R-28), waiting on plan §13.3 question 1. Updates the &quot;Core
+the baseline (R-28), drawn by U-8 (plan §13.3, ruling 1). Updates the &quot;Core
 read&quot; line.</li>
 <li>Done when: every row cites a 4.0 file, or a spike file for what 4.0 left
 open; no row asks for what 4.0 publishes.</li>
@@ -10352,23 +10358,58 @@ pictures, and an evidence plan that says so.</li>
 <li>Waits on: U-0.</li>
 <li>Reads: <code>evidence-plan.md</code> (S-11); <code>baseline/handoff/04-verification.md</code>;
 <code>baseline/record/reference/</code> and <code>reference-hashes.json</code> at <code>v4.0.0</code>;
-<code>proposals/2026-12-20-web-conformance-report.md</code> (the web's measured
-tolerances).</li>
+<code>proposals/2026-12-20-web-conformance-report.md</code> (how the web measured its
+tolerances; its numbers are not used here).</li>
 <li>Does: re-bases <code>evidence-plan.md</code> from the web's screenshots to the
 baseline's pictures; defines <code>verify-appearance</code>: fetch the pictures at the
 pinned tag, check their hashes, render the matching conformance scenes, and
 compare per quality (values exactly; depth by <code>read-depth</code>'s signs; glass and
-overlays by level), with the web's tolerances marked provisional (plan §13.3
-question 3); builds the fetch and the comparison in <code>xtask</code> with a planted
+overlays by level). Proposes a native value per quality first (plan §13.3,
+ruling 3), starting from the baseline's own noise floor
+(<code>04-verification.md</code> §4), not from the web's numbers, and revises it from
+S-04, S-14 and M2's measurements. The gate runs on the proposed values,
+marked <code>proposed</code>, until Meridian rules them, and each difference also goes
+to Meridian as a side-by-side. The values go to core as a proposal, the way
+the web's conformance report did, on Meridian's yes; builds the fetch and the comparison in <code>xtask</code> with a planted
 difference. For an entry no conformance picture covers, defines the review
 step on this Mac against its v49 board: a side-by-side, the measured
 differences with their sizes, recorded in <code>evidence/</code>, the board itself not
 copied. The scenes themselves are drawn when F-06 can draw them.</li>
 <li>Done when: <code>evidence-plan.md</code> cites only the baseline as the appearance
 standard; <code>verify-appearance</code> fails on a planted difference and on a picture
-whose hash does not match; no baseline picture is committed to this
+whose hash does not match; the native values are put to Meridian; no baseline picture is committed to this
 repository.</li>
 <li>Do not: commit a picture, or tune a tolerance to pass.</li>
+</ul>
+<h3 id="entries--u-8-baseline-additions-for-native-systems-television-sound-and-haptics">U-8 · Baseline additions for native systems, television, sound and haptics</h3>
+<ul>
+<li>Goal: what this library needs that the baseline lacks is designed and drawn
+in Sketch, approved by Meridian, and ready for the record and core.</li>
+<li>Ruled: plan §13.3, ruling 1 (21 December 2026): &quot;The agent designs and
+draws them as part of the realignment step, or has the core session draw
+them.&quot;</li>
+<li>Waits on: U-2 (design 05 §5, 06 §3 and 07 revised against 4.0) and U-4
+(which of X-3 to X-8 and Q-7 are additions to the baseline).</li>
+<li>Reads: the baseline's handoff README and <code>REVIEW.md</code> at <code>v4.0.0</code>; the ten
+documents and the v49 exports for the language the additions must match;
+design 05 §5, 06 §3 and 07; <code>export-needs.md</code> X-3 to X-8 and Q-7.</li>
+<li>Does: designs each addition in the baseline's own language (materials,
+floors, motion rules, dark mode designed for itself): the native entries
+and blocks, the native motion recipes, the room scale and television focus,
+the sound cues and the haptic patterns. Sound and haptics, which a board
+cannot play, are drawn as specimen boards that give each cue's or pattern's
+parameters. Draws them as new boards, Sketch-first, through the baseline's
+own way of adding boards; R-64 allows that only for a change Meridian has
+asked for, as this one is. Either draws them itself or hands the brief to
+core's session, whichever is working core's baseline at the time, one
+writer at a time. Puts the boards to Meridian as one batch. Once approved,
+the record carries them and core publishes them, through a pull request to
+core opened on Meridian's yes, as P-1 is.</li>
+<li>Done when: every addition of X-3 to X-8 and Q-7 is drawn and Meridian has
+ruled on it; the approved ones are in the record and requested in core.</li>
+<li>Do not: change an existing board, value or record entry; commit the
+documents except at a build Meridian approves; build N, T or A on a drawing
+before core releases it; copy a board into this repository.</li>
 </ul>
 <hr>
 <h2 id="entries--s-spikes">S · Spikes</h2>
@@ -10458,8 +10499,8 @@ scrolling list; a Frost menu over a Resin toolbar; every fallback from the
 system's own settings; <code>lite</code>; 100% to 200% scaling, in both modes and at
 least two palettes. Measures frame time and memory per device class.</li>
 <li>Produces: <code>docs/spikes/S-04-materials.md</code>: each capture beside the
-baseline's picture, the numbers, the measured differences (input to plan
-§13.3 question 3), and Q-4 restated for the overlays.</li>
+baseline's picture, the numbers, the measured differences (input to U-7's
+native tolerance proposal), and Q-4 restated for the overlays.</li>
 <li>Done when: every material and overlay is drawn or is an export need, each
 difference from the baseline is measured, and each device class has a
 fidelity rule that holds its frame rate.</li>
@@ -10521,8 +10562,8 @@ of a register <code>technologies</code> entry (P-3).</li>
 </ul>
 <h3 id="entries--s-10-sound">S-10 · Sound</h3>
 <ul>
-<li>Status: not started. <strong>Waits on:</strong> plan §13.3 question 1 for whether
-sound is drawn in the baseline first.</li>
+<li>Status: not started. Sound's place in the baseline is drawn by U-8 (plan
+§13.3, ruling 1); the listening sessions need Meridian's designers.</li>
 <li>Goal: find out whether the sound set of design 07 is good, by ear.</li>
 <li>Does: synthesises candidate recipes for the fifteen cues; plays them
 through a phone speaker, a laptop, a television and headphones, in a quiet
@@ -10570,8 +10611,8 @@ of §11.4; the frame split's cost; alignment through <code>drawer-in</code>.</li
 <code>NSVisualEffectView</code> (E4); Mica and Acrylic on Windows 11 are beta items.</li>
 <li>Produces: <code>docs/spikes/S-14-native-materials.md</code>: each mapping with its
 captures and a proposed technique (<code>native</code>, <code>native-adjusted</code>, or
-<code>prismata</code>) for P-3; the frame cost; measured differences for plan §13.3
-question 3.</li>
+<code>prismata</code>) for P-3; the frame cost; measured differences for U-7's native
+tolerance proposal.</li>
 <li>Done when: every candidate has a reviewed proposal for the versions in
 hand, or waits for a tester's captures.</li>
 <li>Do not: use a native material anywhere its register entry is not ruled.</li>
@@ -10598,7 +10639,8 @@ from a build, with availability as the registers rule it. <strong>Done when</str
 Same rules for opening it as P-1.</p>
 <h3 id="entries--p-3-register-entries-for-rust-s-systems">P-3 · Register entries for Rust's systems</h3>
 <ul>
-<li>Waits on: S-01, S-02, S-03, S-09, S-14, U-3; plan §13.3 question 2.</li>
+<li>Waits on: S-01, S-02, S-03, S-09, S-14, U-3. Ruled (plan §13.3, ruling 2):
+this entry proposes them.</li>
 <li>Does: proposes, for <code>windows</code>, <code>linux</code>, <code>macos</code>, <code>ios</code>, <code>android</code> and
 <code>tv</code>: each role's semantics from the hosts' screen-reader evidence; each
 material's technique from S-14; each component whose availability differs
@@ -10789,7 +10831,7 @@ with the baseline's pictures for it.</p>
 <td>C-G</td>
 <td>G: inputs, part two</td>
 <td>26</td>
-<td>Date and time on ICU4X; the wheel is the compact form of these entries; the public <code>WheelPicker</code> waits on the baseline route (plan §13.3 question 1)</td>
+<td>Date and time on ICU4X; the wheel is the compact form of these entries; the public <code>WheelPicker</code> waits on U-8's drawing and core's release of it</td>
 </tr>
 <tr>
 <td>C-H</td>
@@ -10851,8 +10893,8 @@ with the baseline's pictures for it.</p>
 their slices.</p>
 <hr>
 <h2 id="entries--n-native-slices">N · Native slices</h2>
-<p><strong>Wait on:</strong> plan §13.3 question 1, then the baseline's drawing of each entry
-and core's release of it (R-28).</p>
+<p><strong>Wait on:</strong> U-8's drawing of each entry, Meridian's approval of it, and
+core's release of it (R-28).</p>
 <h3 id="entries--n-a-native-components">N-A · Native components</h3>
 <p>The entries of design 05 §5 that the baseline and core have published, made
 public. Most are the crate-private presenters the C slices already built.
@@ -10863,8 +10905,8 @@ and matches its baseline picture.</p>
 built only from built entries.</p>
 <hr>
 <h2 id="entries--t-the-television-pass">T · The television pass</h2>
-<p><strong>Waits on:</strong> S-03; plan §13.3 question 1 for the room scale (X-6) and the
-television focus pictures (Q-7). D-9 is confirmed.</p>
+<p><strong>Waits on:</strong> S-03; U-8 for the room scale (X-6) and the television focus
+pictures (Q-7), approved and released by core. D-9 is confirmed.</p>
 <ul>
 <li>Evidence: both television systems at E3, with remote input scripted.</li>
 <li>Does: the room form of every entry that has one; <code>focus-shelf</code>,
@@ -10875,7 +10917,7 @@ both television systems, with the walk-through recorded.</li>
 </ul>
 <hr>
 <h2 id="entries--a-sound">A · Sound</h2>
-<p><strong>Waits on:</strong> S-10, plan §13.3 question 1, X-7, X-8. D-8 is confirmed.
+<p><strong>Waits on:</strong> S-10, U-8, X-7, X-8. D-8 is confirmed.
 Optional: the library ships without it.</p>
 <ul>
 <li>Does: <code>prismata-sound</code> as design 07 §5; the cue bindings; the per-class
@@ -10964,7 +11006,7 @@ Meridian's call.</strong></p>
 </tr>
 <tr>
 <td>P-1</td>
-<td>P-1 (core export request) and P-3 (register entries); additions to the baseline go by plan §13.3 question 1</td>
+<td>P-1 (core export request) and P-3 (register entries); additions to the baseline go through U-8</td>
 </tr>
 <tr>
 <td>P-2</td>
@@ -11530,6 +11572,61 @@ against 4.0 before anything is built on it.</li>
 <li>Who starts the entries, and when, follows Meridian's word: &quot;we will have a
 separate agent work through the plan(s)&quot;. The session that remade the plan
 started none.</li>
+</ul>
+<h3 id="brief--rulings-on-this-brief-21-december-2026">Rulings on this brief (21 December 2026)</h3>
+<p>The four questions of the plan's §13.3 were put in the hand-over of PR #19,
+each with its recommendation and its fallback. Meridian's reply, verbatim and
+in full:</p>
+<blockquote>
+<p>Merge it, and 1: The agent designs and draws them as part of the realignment step, or has the core session draw them. 2: Recommended. 3: Propose native values first as operating systems have desktop environments and other useful features like native GPU integration &amp; tooling that make reproducing Prismata's baseline easier than it was to do on web. 4: the agent is expected to complete this task themselves.</p>
+</blockquote>
+<div class="table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Question put</th>
+<th>Ruled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Who draws the additions for native systems, television, sound and haptics (X-3 to X-8, Q-7) in the baseline, and when? Recommended: Meridian's design team, after M4</td>
+<td>Declined as put. The agent working this plan designs and draws them as part of the realignment step, or has the core session draw them. The plan reads &quot;the realignment step&quot; as the U phase and adds U-8 for it</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Who proposes the six registers' role mappings and techniques? Recommended: P-3, from S-01, S-02, S-09 and S-14 evidence, as one pull request to core for Meridian to rule</td>
+<td>Recommendation confirmed</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Which tolerance native conformance uses until one is ruled (B-7). Recommended: the web's P-51 A as provisional numbers</td>
+<td>Declined as put. Native values are proposed first, because the operating systems' desktop environments, native GPU integration and tooling make the baseline easier to reproduce than on the web. The web's tolerances are not used as a stand-in</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Sizing and headcount. Recommended: size by entries, rule on people when a team joins</td>
+<td>The agent is expected to complete the plan itself</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What these rulings replace:</strong> the 2 December team plan's assumption that
+people work the slices (D-11's squad shape stands only for a team that may
+join later), and the B-7 default that the first platform to reach conformance
+(the web) proposes the numbers every library uses, for this library's native
+systems only.</p>
+<p><strong>What these rulings do not cover:</strong></p>
+<ul>
+<li>Approval of the drawings. Under R-28 and Sketch-first, U-8's boards are
+approved by Meridian before the record, core or this library builds on them,
+and the documents are committed only at a build Meridian approves.</li>
+<li>The mappings themselves. P-3's pull request is still opened on Meridian's
+yes and its mappings stay <code>proposed</code> in core until Meridian rules them.</li>
+<li>The native tolerance values. U-7 proposes them; Meridian rules them.</li>
+<li>Whether the agent may use subagents or other threads. The ruling says the
+agent completes the work; it does not say how.</li>
+<li>Any other library. These rulings are for Prismata Rust.</li>
 </ul>
 </section>
   </main>
