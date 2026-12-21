@@ -124,10 +124,11 @@ none writes a component. U-0 and U-1 come first; nothing above
     families, motion, availability); 44pt controls; the floors; icons from the
     record's set; R-28 for anything new.
   - 06: blocks and screens from the model.
-  - 07: sound and haptics wait on the baseline route (plan §13.3, question 1).
+  - 07: sound and haptics as U-8 designs them for the baseline (plan §13.3,
+    ruling 1).
   - 08: semantics from the register's roles, proposed until ruled.
-  - 09: conformance against the baseline's pictures; tolerances (B-7, plan
-    §13.3 question 3); the new gates `verify-timing`, `verify-floors`,
+  - 09: conformance against the baseline's pictures; native tolerances,
+    proposed first (B-7, plan §13.3 ruling 3); the new gates `verify-timing`, `verify-floors`,
     `verify-appearance`.
 - Done when: every design file carries the banner; a search of `docs/design`
   for `approved-crystal`, `prismata-preview`, `Amethyst` and `3.2.1` finds only
@@ -169,7 +170,7 @@ none writes a component. U-0 and U-1 come first; nothing above
   `surfaces.json`, the shader manifest, the record and the reference pictures);
   rewrites Q-4 for the five overlays; adds X-17, conformance pictures
   covering every model entry (the board exports are not in git); marks X-3 to X-8 and Q-7 as additions to
-  the baseline (R-28), waiting on plan §13.3 question 1. Updates the "Core
+  the baseline (R-28), drawn by U-8 (plan §13.3, ruling 1). Updates the "Core
   read" line.
 - Done when: every row cites a 4.0 file, or a spike file for what 4.0 left
   open; no row asks for what 4.0 publishes.
@@ -214,23 +215,58 @@ none writes a component. U-0 and U-1 come first; nothing above
 - Waits on: U-0.
 - Reads: `evidence-plan.md` (S-11); `baseline/handoff/04-verification.md`;
   `baseline/record/reference/` and `reference-hashes.json` at `v4.0.0`;
-  `proposals/2026-12-20-web-conformance-report.md` (the web's measured
-  tolerances).
+  `proposals/2026-12-20-web-conformance-report.md` (how the web measured its
+  tolerances; its numbers are not used here).
 - Does: re-bases `evidence-plan.md` from the web's screenshots to the
   baseline's pictures; defines `verify-appearance`: fetch the pictures at the
   pinned tag, check their hashes, render the matching conformance scenes, and
   compare per quality (values exactly; depth by `read-depth`'s signs; glass and
-  overlays by level), with the web's tolerances marked provisional (plan §13.3
-  question 3); builds the fetch and the comparison in `xtask` with a planted
+  overlays by level). Proposes a native value per quality first (plan §13.3,
+  ruling 3), starting from the baseline's own noise floor
+  (`04-verification.md` §4), not from the web's numbers, and revises it from
+  S-04, S-14 and M2's measurements. The gate runs on the proposed values,
+  marked `proposed`, until Meridian rules them, and each difference also goes
+  to Meridian as a side-by-side. The values go to core as a proposal, the way
+  the web's conformance report did, on Meridian's yes; builds the fetch and the comparison in `xtask` with a planted
   difference. For an entry no conformance picture covers, defines the review
   step on this Mac against its v49 board: a side-by-side, the measured
   differences with their sizes, recorded in `evidence/`, the board itself not
   copied. The scenes themselves are drawn when F-06 can draw them.
 - Done when: `evidence-plan.md` cites only the baseline as the appearance
   standard; `verify-appearance` fails on a planted difference and on a picture
-  whose hash does not match; no baseline picture is committed to this
+  whose hash does not match; the native values are put to Meridian; no baseline picture is committed to this
   repository.
 - Do not: commit a picture, or tune a tolerance to pass.
+
+### U-8 · Baseline additions for native systems, television, sound and haptics
+
+- Goal: what this library needs that the baseline lacks is designed and drawn
+  in Sketch, approved by Meridian, and ready for the record and core.
+- Ruled: plan §13.3, ruling 1 (21 December 2026): "The agent designs and
+  draws them as part of the realignment step, or has the core session draw
+  them."
+- Waits on: U-2 (design 05 §5, 06 §3 and 07 revised against 4.0) and U-4
+  (which of X-3 to X-8 and Q-7 are additions to the baseline).
+- Reads: the baseline's handoff README and `REVIEW.md` at `v4.0.0`; the ten
+  documents and the v49 exports for the language the additions must match;
+  design 05 §5, 06 §3 and 07; `export-needs.md` X-3 to X-8 and Q-7.
+- Does: designs each addition in the baseline's own language (materials,
+  floors, motion rules, dark mode designed for itself): the native entries
+  and blocks, the native motion recipes, the room scale and television focus,
+  the sound cues and the haptic patterns. Sound and haptics, which a board
+  cannot play, are drawn as specimen boards that give each cue's or pattern's
+  parameters. Draws them as new boards, Sketch-first, through the baseline's
+  own way of adding boards; R-64 allows that only for a change Meridian has
+  asked for, as this one is. Either draws them itself or hands the brief to
+  core's session, whichever is working core's baseline at the time, one
+  writer at a time. Puts the boards to Meridian as one batch. Once approved,
+  the record carries them and core publishes them, through a pull request to
+  core opened on Meridian's yes, as P-1 is.
+- Done when: every addition of X-3 to X-8 and Q-7 is drawn and Meridian has
+  ruled on it; the approved ones are in the record and requested in core.
+- Do not: change an existing board, value or record entry; commit the
+  documents except at a build Meridian approves; build N, T or A on a drawing
+  before core releases it; copy a board into this repository.
 
 ---
 
@@ -323,8 +359,8 @@ says "beside the baseline", it means the baseline's pictures for the same board
   system's own settings; `lite`; 100% to 200% scaling, in both modes and at
   least two palettes. Measures frame time and memory per device class.
 - Produces: `docs/spikes/S-04-materials.md`: each capture beside the
-  baseline's picture, the numbers, the measured differences (input to plan
-  §13.3 question 3), and Q-4 restated for the overlays.
+  baseline's picture, the numbers, the measured differences (input to U-7's
+  native tolerance proposal), and Q-4 restated for the overlays.
 - Done when: every material and overlay is drawn or is an export need, each
   difference from the baseline is measured, and each device class has a
   fidelity rule that holds its frame rate.
@@ -386,8 +422,8 @@ says "beside the baseline", it means the baseline's pictures for the same board
 
 ### S-10 · Sound
 
-- Status: not started. **Waits on:** plan §13.3 question 1 for whether
-  sound is drawn in the baseline first.
+- Status: not started. Sound's place in the baseline is drawn by U-8 (plan
+  §13.3, ruling 1); the listening sessions need Meridian's designers.
 - Goal: find out whether the sound set of design 07 is good, by ear.
 - Does: synthesises candidate recipes for the fifteen cues; plays them
   through a phone speaker, a laptop, a television and headphones, in a quiet
@@ -435,8 +471,8 @@ says "beside the baseline", it means the baseline's pictures for the same board
   `NSVisualEffectView` (E4); Mica and Acrylic on Windows 11 are beta items.
 - Produces: `docs/spikes/S-14-native-materials.md`: each mapping with its
   captures and a proposed technique (`native`, `native-adjusted`, or
-  `prismata`) for P-3; the frame cost; measured differences for plan §13.3
-  question 3.
+  `prismata`) for P-3; the frame cost; measured differences for U-7's native
+  tolerance proposal.
 - Done when: every candidate has a reviewed proposal for the versions in
   hand, or waits for a tester's captures.
 - Do not: use a native material anywhere its register entry is not ruled.
@@ -467,7 +503,8 @@ Same rules for opening it as P-1.
 
 ### P-3 · Register entries for Rust's systems
 
-- Waits on: S-01, S-02, S-03, S-09, S-14, U-3; plan §13.3 question 2.
+- Waits on: S-01, S-02, S-03, S-09, S-14, U-3. Ruled (plan §13.3, ruling 2):
+  this entry proposes them.
 - Does: proposes, for `windows`, `linux`, `macos`, `ios`, `android` and
   `tv`: each role's semantics from the hosts' screen-reader evidence; each
   material's technique from S-14; each component whose availability differs
@@ -638,7 +675,7 @@ with the baseline's pictures for it.
 | C-D | D: utility and layout | 39 | `safe-area` behaviour inside `Screen`; `portal` is the overlay layer; `resizable`, `drag-handle` and `toolbar` weigh more with a pointer |
 | C-E | E: typography and actions | 26 | Text scaling to the largest system size in every golden set; the button's variants and loading slot from `patterns.json` and `states.json` |
 | C-F | F: inputs, part one | 26 | Input methods and content types in every text input; `native-select` as its availability rules |
-| C-G | G: inputs, part two | 26 | Date and time on ICU4X; the wheel is the compact form of these entries; the public `WheelPicker` waits on the baseline route (plan §13.3 question 1) |
+| C-G | G: inputs, part two | 26 | Date and time on ICU4X; the wheel is the compact form of these entries; the public `WheelPicker` waits on U-8's drawing and core's release of it |
 | C-H | H: forms | — | Design 01 §5 and F-09's model across the inputs; system autofill |
 | C-I | I: navigation and overlays | 28 | The `Navigation` model; `menubar` to the macOS menu bar; overlays that leave the window, each behind its capture review; the five overlays, Glimmer the default; `dialog-in` and `dialog-out` |
 | C-J | J: data display | 36 | `list` and `data-table` with full keyboard models, virtualised |
@@ -656,8 +693,8 @@ their slices.
 
 ## N · Native slices
 
-**Wait on:** plan §13.3 question 1, then the baseline's drawing of each entry
-and core's release of it (R-28).
+**Wait on:** U-8's drawing of each entry, Meridian's approval of it, and
+core's release of it (R-28).
 
 ### N-A · Native components
 
@@ -675,8 +712,8 @@ built only from built entries.
 
 ## T · The television pass
 
-**Waits on:** S-03; plan §13.3 question 1 for the room scale (X-6) and the
-television focus pictures (Q-7). D-9 is confirmed.
+**Waits on:** S-03; U-8 for the room scale (X-6) and the television focus
+pictures (Q-7), approved and released by core. D-9 is confirmed.
 
 - Evidence: both television systems at E3, with remote input scripted.
 - Does: the room form of every entry that has one; `focus-shelf`,
@@ -689,7 +726,7 @@ television focus pictures (Q-7). D-9 is confirmed.
 
 ## A · Sound
 
-**Waits on:** S-10, plan §13.3 question 1, X-7, X-8. D-8 is confirmed.
+**Waits on:** S-10, U-8, X-7, X-8. D-8 is confirmed.
 Optional: the library ships without it.
 
 - Does: `prismata-sound` as design 07 §5; the cue bindings; the per-class
@@ -761,7 +798,7 @@ Meridian's call.**
 | S-12 | Done; mapped into availability terms by U-3 |
 | S-13 | S-13, after U-4 |
 | S-14 | S-14, producing register techniques |
-| P-1 | P-1 (core export request) and P-3 (register entries); additions to the baseline go by plan §13.3 question 1 |
+| P-1 | P-1 (core export request) and P-3 (register entries); additions to the baseline go through U-8 |
 | P-2 | P-2 |
 | F-00, F-01 | Done |
 | F-02, F-03 | Done against 3.2.1; U-0, U-1 and U-6 carry them; their remaining work stays |

@@ -428,3 +428,36 @@ instruction, verbatim and in full:
 - Who starts the entries, and when, follows Meridian's word: "we will have a
   separate agent work through the plan(s)". The session that remade the plan
   started none.
+
+### Rulings on this brief (21 December 2026)
+
+The four questions of the plan's §13.3 were put in the hand-over of PR #19,
+each with its recommendation and its fallback. Meridian's reply, verbatim and
+in full:
+
+> Merge it, and 1: The agent designs and draws them as part of the realignment step, or has the core session draw them. 2: Recommended. 3: Propose native values first as operating systems have desktop environments and other useful features like native GPU integration & tooling that make reproducing Prismata's baseline easier than it was to do on web. 4: the agent is expected to complete this task themselves.
+
+| # | Question put | Ruled |
+|---|---|---|
+| 1 | Who draws the additions for native systems, television, sound and haptics (X-3 to X-8, Q-7) in the baseline, and when? Recommended: Meridian's design team, after M4 | Declined as put. The agent working this plan designs and draws them as part of the realignment step, or has the core session draw them. The plan reads "the realignment step" as the U phase and adds U-8 for it |
+| 2 | Who proposes the six registers' role mappings and techniques? Recommended: P-3, from S-01, S-02, S-09 and S-14 evidence, as one pull request to core for Meridian to rule | Recommendation confirmed |
+| 3 | Which tolerance native conformance uses until one is ruled (B-7). Recommended: the web's P-51 A as provisional numbers | Declined as put. Native values are proposed first, because the operating systems' desktop environments, native GPU integration and tooling make the baseline easier to reproduce than on the web. The web's tolerances are not used as a stand-in |
+| 4 | Sizing and headcount. Recommended: size by entries, rule on people when a team joins | The agent is expected to complete the plan itself |
+
+**What these rulings replace:** the 2 December team plan's assumption that
+people work the slices (D-11's squad shape stands only for a team that may
+join later), and the B-7 default that the first platform to reach conformance
+(the web) proposes the numbers every library uses, for this library's native
+systems only.
+
+**What these rulings do not cover:**
+
+- Approval of the drawings. Under R-28 and Sketch-first, U-8's boards are
+  approved by Meridian before the record, core or this library builds on them,
+  and the documents are committed only at a build Meridian approves.
+- The mappings themselves. P-3's pull request is still opened on Meridian's
+  yes and its mappings stay `proposed` in core until Meridian rules them.
+- The native tolerance values. U-7 proposes them; Meridian rules them.
+- Whether the agent may use subagents or other threads. The ruling says the
+  agent completes the work; it does not say how.
+- Any other library. These rulings are for Prismata Rust.
