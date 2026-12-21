@@ -461,3 +461,24 @@ systems only.
 - Whether the agent may use subagents or other threads. The ruling says the
   agent completes the work; it does not say how.
 - Any other library. These rulings are for Prismata Rust.
+
+## Rulings on the implementation agent's questions (21 December 2026)
+
+Three questions were still open when the implementation agent started. They
+were put to Meridian in the working session as one multiple-choice batch. The
+answers, verbatim:
+
+> 1 · Helpers: "A: One at a time (Recommended)"
+>
+> 2 · The select's 'short plain list': "A: Draw it in U-8 (Recommended)"
+>
+> 3 · macOS CI runner: "No CI runner"
+
+| # | Question put | Ruled |
+|---|---|---|
+| I-1 | May the agent use sister sessions or subagents? The 21 December ruling did not say | At most one sister session at a time, on files apart from the agent's own (U-8's drawings may go to core's session). The agent reviews and merges its pull requests |
+| I-2 | How is the `select`'s "short plain list" threshold set? S-12 ruled the form cells as written and never set a number, and the baseline draws no native picker | U-8 draws the native select form with its threshold, and Meridian rules on it with those boards. Until then `select` always uses Prismata's own sheet or menu; `native-select` stays the system picker |
+| I-3 | What does a pull request do when GitHub assigns no macOS runner? | Put as "re-run once, then merge on local gates" (recommended) or "wait for a hosted run". Answered in Meridian's own words: "No CI runner". Read by the agent as: a pull request does not wait for, or re-run, a hosted macOS runner; the macOS gates run on this Mac and are listed in the pull request. Whether to remove the hosted macOS job from the workflow was not asked, and is not done |
+
+**What these rulings do not cover:** the design of U-8's native select form,
+which Meridian rules on with the boards; any Linux or Windows runner.
