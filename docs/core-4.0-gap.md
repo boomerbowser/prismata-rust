@@ -1,7 +1,8 @@
 # What core 4.0 changes for Prismata Rust
 
 21 December 2026. A finding, read from core's repository at `v4.0.0`
-(`origin/main` `34ae453`) through git objects, and from the npm registry. This
+(`b058a7f`; `origin/main`'s `34ae453` adds only two CI workflow changes)
+through git objects, and from the npm registry. This
 library read core 3.2.1 (`51e876c`) until now. The remade plan
 ([`development-plan.md`](development-plan.md)) cites this file; its U entries
 close each item below. In the paths, `pkg/` is `packages/npm/` in core's
@@ -18,7 +19,7 @@ Core 4.0 follows the Sketch baseline (R-58). The web's screenshots in
 | Source | Where | Note |
 |---|---|---|
 | The baseline's ten Sketch documents | `baseline/Prismata Baseline/` | Read, never edited or rebuilt (R-64) |
-| Pictures of every board | `baseline/exports/v49/`; review pictures in `baseline/exports/review/` | What appearance is compared with |
+| Pictures of every board | `baseline/exports/v49/`; review pictures in `baseline/exports/review/` | On this Mac only: core's `baseline/.gitignore` excludes `exports/`, so they are in no commit or release. Read for review, never copied |
 | Conformance reference pictures | `baseline/record/reference/` (34), hashed in `baseline/record/reference-hashes.json` | Not in the npm tarball or the release bundle (§4, X-11) |
 | The record | `baseline/record/values.json`, `components/`, `icons.json`, `changes-from-3.2.2.json` | The neutral source core generates from. CONTRACT §2: what a native library reads first |
 | Rulings, verbatim | `baseline/REVIEW.md` | |
@@ -58,7 +59,7 @@ Core 4.0 follows the Sketch baseline (R-58). The web's screenshots in
   icons 1.5x (R-65, IC-1); Haze and Stone never on Plastic, on Frost only in a
   frame.
 
-## 3. What breaks in this repository (checked)
+## 3. What breaks in this repository (checked, except the counts in the last bullet but one, read once)
 
 - `prismata-codegen` refuses 4.0's motion recipes: its field list
   (`crates/prismata-codegen/src/main.rs`, about l.958) has no `tracks`,
@@ -98,6 +99,7 @@ Core 4.0 follows the Sketch baseline (R-58). The web's screenshots in
 | X-13 Contract and registry text | Partly: CONTRACT §6 and §7 name Rust on every system; §1 still says Windows and Linux; `rust/PARITY.md` still says planned | |
 | X-14 Variants and per-state declarations | Answered by the component model and `states.json` | `patterns.json` `button.variants`; `states.json` |
 | X-15 Material tolerances | Partly: the web's were ruled (P-51 A); native ones are not (B-7: "None has been ruled yet") (checked) | `baseline/handoff/04-verification.md` §4; `proposals/2026-12-20-web-conformance-report.md` |
+| X-17 (new) Conformance pictures for every model entry | Not answered: 34 pictures in git cover a few boards; the board exports are not in git | `baseline/record/reference/`; `baseline/.gitignore` |
 | X-16 Resin planes as data | Partly: `surfaces.json` `stacking`; no per-record plane field | |
 | Q-1 Blending space | Answered: encoded sRGB (B-6, 4 December) (checked) | the B proposal, l.524 |
 | Q-2, Q-3 Specular | Moot for the baseline tier: it draws no specular | `02-mechanisms.md`; `materials.md` |

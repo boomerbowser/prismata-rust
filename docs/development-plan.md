@@ -38,7 +38,7 @@ wherever it disagrees with them. What changed is in
 can carry it out with the entry, the design and the sources it names in front
 of it and nothing else.
 
-**Core read:** `@prismata/core` 4.0.0, `v4.0.0` at `34ae453` (20 December
+**Core read:** `@prismata/core` 4.0.0, `v4.0.0` at `b058a7f` (20 December
 2026).
 
 ## Global constraints
@@ -48,8 +48,8 @@ Every entry's requirements include these.
 - **No value is typed in.** Colours, lengths, durations, alphas, frequencies
   and levels come from generated code. `lint-tokens` fails a literal.
 - **The Sketch baseline is the acceptance standard.** Appearance is compared
-  with `baseline/exports/v49/` and the conformance pictures in
-  `baseline/record/reference/`, at the pinned core tag (§13.1). The library
+  with the baseline's pictures (§13.1): the 34 conformance pictures in core's
+  git, and the board exports, which exist on this Mac only. The library
   draws what the baseline draws, with as few compromises as each platform
   allows; whatever it cannot match is listed with the size of the difference
   (R-60). Following the baseline is never a question. A deliberate departure
@@ -182,7 +182,7 @@ R  Release evidence ────► 1.0
 The 2 December plan sized the work for a team of eighteen
 ([superseded](superseded/development-plan-2026-12-02.md) §3). This plan is
 worked by an agent (§14), so those weeks do not apply. The size of the work is
-stated by entries: 8 U entries, 11 open spikes, 3 shared entries, 15 foundation
+stated by entries: 8 U entries, 11 spikes not yet closed, 3 shared entries, 15 foundation
 entries, 13 component slices covering 284 model entries, and the N, T, A, H, Q
 and R phases. **This is the plan's estimate; Meridian has not ruled on sizing
 or on who works the plan after the agent** (§13.3, question 4).
@@ -258,17 +258,21 @@ and lets `verify-catalogue` map files to entries mechanically.
 | **Follow core** | On core's release | Fetch the new release by version and integrity, regenerate, regenerate the vectors, open a pull request, run everything. Adopting a major version is a U phase of its own, planned before it is merged |
 | **Beta** | The release pipeline, at the end of every slice | Release binaries of the catalogue application for every system, to Meridian's beta testers (§12.3), each with its slice's checklist and the report bundle (§12.4) |
 
-The baseline's pictures are fetched at the pinned core tag from core's
+The conformance pictures are fetched at the pinned core tag from core's
 repository, checked against `baseline/record/reference-hashes.json`, and held
 in the CI cache only. Until core's release bundle carries them (X-11), that
-fetch is the one place this repository reads core outside the npm package.
+fetch is the one place this repository reads core outside the npm package. The
+board exports in `baseline/exports/v49/` are not in git (core ignores
+`exports/`): they exist on this Mac only, are read there for review at E4, and
+never enter CI or this repository.
 
 ## 7. Definition of done, for an entry
 
 A component entry is `implemented` when the eight things of design 05 §3.2
-exist and pass from a release build, and its appearance matches the baseline's
-picture for it within the tolerance in force (§13.2), or the difference is
-listed with its size and Meridian has seen it. A foundation entry is done when
+exist and pass from a release build, and its appearance matches the baseline: its
+conformance picture within the tolerance in force (§13.3, question 3) where one
+exists, otherwise its board in the v49 exports, reviewed on this Mac. A
+difference is listed with its size, and Meridian has seen it. A foundation entry is done when
 its "done when" is met and every gate it enables runs in CI. Nothing is done on
 a developer's machine alone.
 
@@ -418,7 +422,8 @@ follows the script of design 08 §3.
 | What | Where it is read | Pinned by |
 |---|---|---|
 | Tokens, flat values, the component model, states, motion recipes, surfaces, surface recipes, the catalogue, icons, fonts, shaders, the core JavaScript the ports mirror | The npm tarball of `@prismata/core` 4.0.0 | Version and SHA-512 integrity in the root manifest (`cargo xtask fetch`) |
-| The baseline's pictures and record, where the tarball lacks them | Core's repository at tag `v4.0.0`, through git objects | The tag's commit, and `reference-hashes.json` for the pictures |
+| The record and the 34 conformance pictures, where the tarball lacks them | Core's repository at tag `v4.0.0`, through git objects | The tag's commit, and `reference-hashes.json` for the pictures |
+| The board exports, for the entries no conformance picture covers | `core/baseline/exports/v49/` on this Mac only (not in git, not in any release) | Read for review at E4; never copied, never in CI. X-17 asks core for conformance pictures covering every model entry |
 | The registers, CONTRACT and `rust/PARITY.md` | Core's repository at `v4.0.0` | The tag's commit |
 
 `surface-recipes.json` is the web's register entry, written in CSS terms. The
