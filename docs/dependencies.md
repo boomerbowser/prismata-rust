@@ -25,7 +25,7 @@ on every commit.
 | [`accesskit_android`](https://github.com/AccessKit/accesskit) | 0.9.1 | MIT OR Apache-2.0 | 1.87 | 2026-10-25 | 110,752 | `prismata-platform::android` |  |
 | [`icu`](https://github.com/unicode-org/icu4x) | 2.4.0 | Unicode-3.0 | 1.88 | 2026-10-22 | 1,148,463 | `prismata-ui::intl` | `Unicode-3.0`: permissive, added to the allow list explicitly |
 | [`objc2`](https://github.com/madsmtm/objc2) | 0.6.5 | MIT | 1.71 | 2026-10-05 | 75,755,307 | `prismata-platform::apple` |  |
-| [`objc2-ui-kit`](https://github.com/madsmtm/objc2) | 0.3.2 | Zlib OR Apache-2.0 OR MIT | 1.71 | 2025-10-04 | 34,860,376 | `prismata-platform::apple` (UIKit) | The framework crates last released October 2025 while `objc2` itself released October 2026; S-09 checks the API coverage needed (Liquid Glass, 04 §4.8) |
+| [`objc2-ui-kit`](https://github.com/madsmtm/objc2) | 0.3.2 | Zlib OR Apache-2.0 OR MIT | 1.71 | 2025-10-04 | 34,860,376 | `prismata-platform::apple` (UIKit) | The framework crates last released October 2025 while `objc2` itself released October 2026; S-09 checks the API coverage needed (the system's glass material, 04 §4.8) |
 | [`objc2-app-kit`](https://github.com/madsmtm/objc2) | 0.3.2 | Zlib OR Apache-2.0 OR MIT | 1.71 | 2025-10-04 | 48,464,362 | `prismata-platform::apple` (AppKit) | As `objc2-ui-kit` |
 | [`jni`](https://github.com/jni-rs/jni-rs) | 0.22.4 | MIT OR Apache-2.0 | 1.85.0 | 2026-03-16 | 97,134,707 | `prismata-platform::android` |  |
 | [`ndk`](https://github.com/rust-mobile/ndk) | 0.9.0 | MIT OR Apache-2.0 | 1.66 | 2024-04-26 | 26,979,956 | `prismata-platform::android` | **No release since 26 April 2024.** Maintenance risk; S-02 weighs it against `android-activity` and direct `ndk-sys` use |

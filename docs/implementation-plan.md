@@ -83,7 +83,7 @@ is a different programme.
 ### 2.2 Materials: the library's own renderer
 
 The guide settles the principle:
-- Mica and Acrylic are window backdrops, not in-window surfaces.
+- The system's backdrops belong to a window, not to a surface inside it.
 - Compositor blur is not portable.
 - So the library blurs in its own wgpu pass.
 
@@ -231,7 +231,7 @@ four:
 
 The programme handoff §3, the guide in full, plus:
 
-- **No system backdrop in Prismata's place.** Mica, Acrylic and compositor
+- **No system backdrop in Prismata's place.** The system's window backdrop and compositor
   blur are never a material.
 - **Generated Rust is never edited.** Tokens and recipes reach Rust through
   core's generated export once P-1 provides it, or a build script that reads

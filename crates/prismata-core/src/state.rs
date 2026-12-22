@@ -121,7 +121,7 @@ pub fn overlay_for(overlay: &JsValue, panel: &JsValue) -> &'static str {
         .as_str()
         .and_then(|o| OVERLAYS.iter().find(|v| **v == o).copied())
         .unwrap_or("glimmer");
-    if choice == "reverie" && matches!(panel.as_str(), Some("frost" | "acrylic")) {
+    if choice == "reverie" && panel.as_str() == Some("frost") {
         return "glimmer";
     }
     choice

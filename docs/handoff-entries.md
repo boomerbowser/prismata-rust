@@ -351,6 +351,21 @@ none writes a component. U-0 and U-1 come first; nothing above
   documents except at a build Meridian approves; build N, T or A on a drawing
   before core releases it; copy a board into this repository.
 
+### U-9 · Core 5.0.1: the renames
+
+- Status: **Done, 21 December 2026.** Pinned to 5.0.1 (`v5.0.1`, `52818ff`),
+  regenerated, and the ports and vectors moved with it.
+- Goal: the library takes the names core released after Meridian's ruling that
+  Prismata never names outside platform materials (c52z8, N-1).
+- What changed in core: `acrylicBlur` and `acrylicSaturation` became
+  `frostBlur` and `frostSaturation`; `micaInactive` became `plasticInactive`;
+  the `--pr-acrylic-*` and `--pr-mica-inactive` properties, the `acrylic` panel
+  name in `overlayFor` and the `inspiration` fields are gone. No token value,
+  motion recipe, surface recipe or baseline picture changed, so the design
+  files' reading of 4.0 stands.
+- Done when: `cargo xtask ci` is green on 5.0.1, and no hand-written file
+  outside history and S-14's evidence names an outside material.
+
 ---
 
 ## S · Spikes

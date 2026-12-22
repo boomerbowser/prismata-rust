@@ -70,7 +70,7 @@ Entries are numbered from N-1, and H-00 to H-06 add to them.
 None of the four toolkits documents a way for a widget to read what has
 already been drawn beneath it. The library blurs in its own wgpu pass (§2.2),
 so each test screen checks whether the toolkit's paint can be split or hooked
-at a material surface. Mica, Acrylic and compositor blur stay ruled out. If no
+at a material surface. The system's window backdrop and compositor blur stay ruled out. If no
 hook exists, the library adds one to the toolkit's renderer or contributes it
 upstream. This is Q-1's "contribute the missing piece" branch.
 H-00 measures the cost. Source: `spikes/H-02-toolkit.md`.
