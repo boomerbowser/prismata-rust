@@ -1,5 +1,10 @@
 # 09 · Robustness and quality
 
+> **Revised against core 4.0.0 (21 December 2026).** Appearance is checked
+> against the Sketch baseline's pictures (§5.1), with native tolerances
+> proposed first (plan §13.3, ruling 3); `verify-timing`, `verify-floors` and
+> `verify-appearance` join the gates. Only what 4.0 made wrong was changed.
+
 Requirement 9: robust and fully functional, so that developers can use it
 without worrying about app-breaking bugs coming from this crate.
 
@@ -92,7 +97,7 @@ Forbidden in five crates (01 §11). In the four that need it:
 
 | Layer | What it covers | Tooling | Runs |
 |---|---|---|---|
-| Conformance | The ports of core's resolver, palette generator, state machine, spring and fidelity resolver against core's own vectors | Generated fixtures | Every commit |
+| Conformance | The ports of core's resolver, palette generator, state machine and state families, presets and material frames, spring and fidelity resolver against vectors generated from core's own JavaScript in the pinned package | Generated fixtures | Every commit |
 | Unit | Each component's states, forms, callbacks and feedback against `NullPlatform`; each recipe's channels and budgets | `cargo test` | Every commit |
 | Property | Layout never overlaps what it must not and never returns non-finite boxes; the tree diff applied to any two view trees yields the second; any sequence of edits to a text field keeps a valid selection; any retarget keeps position continuous | Property testing | Every commit |
 | Fuzz | Event sequences into a tree; theme and recipe data; text editing with composition; the C ABI | Coverage-guided fuzzing, with a corpus kept in the repository | Nightly, and for a fixed time on each pull request |
@@ -104,6 +109,31 @@ Forbidden in five crates (01 §11). In the four that need it:
 | Soak | Hours of random interaction per device class: memory flat, no frame at rest, no panic | The catalogue application in soak mode | Nightly, on devices |
 | Performance | Frame time, start-up time, binary size and clean build time against recorded thresholds | Benchmarks | Every pull request |
 | Device | §6 | People with the devices in hand, the simulators and emulators, and beta testers for the rest (plan §12) | Each slice, and each release |
+
+### 5.1 Conformance against the baseline
+
+The Sketch baseline is the acceptance standard (R-58). Two kinds of picture
+stand for it, and neither is ever copied into this repository:
+
+- **The conformance pictures** in core's `baseline/record/reference/` (34 at
+  4.0), hashed in `reference-hashes.json`. `verify-appearance` fetches them at
+  the pinned tag into the CI cache, checks their hashes, renders the matching
+  conformance scenes and compares.
+- **The board exports** in core's `baseline/exports/v49/`, which exist on
+  Meridian's Mac only. An entry no conformance picture covers is reviewed there:
+  a side-by-side and the measured differences with their sizes, recorded in
+  `evidence/`, the board itself not copied. Core is asked for pictures that
+  cover every model entry (`export-needs.md` X-17).
+
+Each quality is compared its own way, as the baseline's `04-verification.md`
+describes: values exactly; depth by `read-depth`'s signs and lightness;
+glass and overlays by level. The tolerance for each is proposed for native
+systems first, from the baseline's own noise floor and from S-04, S-14 and
+M2's measurements (plan entry U-7; §13.3, ruling 3). The web's P-51 A values
+are not used as a stand-in. Until Meridian rules the native values, the gate
+runs on the proposed ones, marked `proposed`, and each difference also goes to
+Meridian as a side-by-side. What a platform cannot match is listed with the
+size of the difference (R-60).
 
 ## 6. Gates
 
@@ -121,12 +151,14 @@ name; the rest are this library's.
 | `verify-catalogue` | Every `build` entry has a catalogue screen for each form it declares (R-18) |
 | `verify-targets` | Every target meets the minimum at 100% to 200% scale and at the largest text size, measured in the running application (R-10) |
 | `verify-behaviour` | Springs match core; volume is conserved; states change in the frame of the input under every tier |
+| `verify-timing` | Every recipe meets the timing rules T-1 to T-5 as `motion.timingRules` states them, and the gate fails on a planted violation of each (03 §1) |
+| `verify-floors` | No text, icon or indicator crosses a spacing floor for its density, and every field keeps its rim (R-41, R-46, R-50), at every scale factor and text size |
 | `verify-idle` | With no input and no pending work, zero frames are drawn over ten seconds, on every host |
 | `verify-focus` | No focus ring after a pointer or touch press; a ring after keyboard, remote and programmatic focus |
 | `verify-keyboard`, `verify-touch`, `verify-remote` | Every component is fully operable by that input alone |
 | `verify-theme` | Each axis changes what it should and nothing else, per scope |
 | `verify-materials` | Every surface draws its recipe's layers and all four fallbacks, on each backend, through Prismata's own path on every system; every reviewed native mapping passes the automatic checks of 02 §11.3 |
-| `verify-appearance` | Device captures match the approved baseline within the reviewed tolerance |
+| `verify-appearance` | Renders and captures match the baseline's pictures within the native tolerance, `proposed` until Meridian rules it; a picture whose hash does not match fails (§5.1) |
 | `verify-a11y` | Tree snapshots match; visible labels equal accessible names; every gesture has an action |
 | `verify-faults` | The fault-injection suite ends with a responsive tree and no panic |
 | `verify-feedback` | Silence when gated; cues in the frame of their state change; loudness within target |
@@ -136,7 +168,7 @@ name; the rest are this library's.
 
 ## 7. Evidence on devices (D-10)
 
-CONTRACT §5 asks for every component across six palettes, both modes, both
+CONTRACT §5 asks for every component across eight palettes, both modes, both
 densities, full and reduced effects and both directions, with real device
 review. Programme rule 7 proposes adding atmosphere styles and fidelity tiers.
 This library adds forms and motion tiers.
