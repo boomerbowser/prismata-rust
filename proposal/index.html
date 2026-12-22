@@ -1937,7 +1937,7 @@ silently substituting flat styling. The order of retreat is fixed: drop the
 optical layer, then <code>full</code> to <code>baseline</code>, then <code>baseline</code> to <code>lite</code> on
 supporting surfaces first, keeping palette, silhouette, contour, readable text
 and depth. <code>lite</code> drops the blur, which S-04 found to be the smaller part of a
-frame, so the shadow cache comes before any retreat. Each step is a fidelity rule a reviewer can read, and the catalogue
+frame on a real GPU, so the shadow cache comes before any retreat. Each step is a fidelity rule a reviewer can read, and the catalogue
 application shows which rule a device matched.</p>
 <h2 id="materials--9-the-software-path">9. The software path</h2>
 <p><code>prismata-render</code> with the feature <code>software</code> draws with no GPU: content through
@@ -11606,7 +11606,7 @@ stick-class device cannot do.</li>
 </ul>
 <h3 id="entries--s-04-the-materials-against-the-baseline">S-04 · The materials, against the baseline</h3>
 <ul>
-<li>Status (21 December 2026): <strong>run on Metal, open on the Pixel.</strong> Findings in
+<li>Status (21 December 2026): <strong>run on Metal, llvmpipe and WARP; open on the Pixel.</strong> Findings in
 <span class="path"><code>spikes/S-04-materials.md</code></span>. All five materials and
 five overlays are drawn, 254 of 256 regions within 1.5 levels of 255. Design 02
 is corrected: each pane blurs its own pixels. <strong>Open:</strong> the Pixel's Vulkan and

@@ -444,7 +444,7 @@ says "beside the baseline", it means the baseline's pictures for the same board
 
 ### S-04 · The materials, against the baseline
 
-- Status (21 December 2026): **run on Metal, open on the Pixel.** Findings in
+- Status (21 December 2026): **run on Metal, llvmpipe and WARP; open on the Pixel.** Findings in
   [`spikes/S-04-materials.md`](spikes/S-04-materials.md). All five materials and
   five overlays are drawn, 254 of 256 regions within 1.5 levels of 255. Design 02
   is corrected: each pane blurs its own pixels. **Open:** the Pixel's Vulkan and

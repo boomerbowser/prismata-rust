@@ -9,15 +9,15 @@ through git objects, read only. **Spike code** (throwaway):
 
 | Question | Answer | Label |
 |---|---|---|
-| Does a strata compositor draw the five materials and five overlays to the baseline? | Yes. Of 256 regions compared, 219 are within 1 level of 255, 254 within 1.5, and the worst is 1.66 (§2) | Metal **stated** |
+| Does a strata compositor draw the five materials and five overlays to the baseline? | Yes. Of 256 regions compared, 219 are within 1 level of 255, 254 within 1.5, and the worst is 1.66 (§2) | Metal, and software Vulkan, OpenGL and Direct3D 12 (§6), **stated** |
 | Can the surfaces of a stratum share one blur, as design 02 §3 had it? | **No.** The baseline's glass blurs only the pixels under its own pane and repeats that pane's edge. A shared blur is up to 8.1 levels off (§3) | **stated** |
 | Can a pane's own blur be cheap? | Yes. Reduced first, it stays within 0.27 of a level of the full-size one, in 7.2 ms against 16.9 for the dialog scene | **stated** |
 | Can shadows and feathers be drawn without blur passes? | Yes, with one correction for Haze's edge (§4) | **stated** |
 | What does a frame cost? | 4.3 to 7.5 ms for three of four full-window scenes at 2x on this Mac, 13 to 13.6 ms for a list of nine Resin cards. Outer shadows are more than half of the list's cost (§5) | this Mac **stated**; other devices **unknown** |
-| Does `lite` rescue a slow device? | Not by itself. It saves 0.8 to 2.4 ms here, because the blur was never the main cost | this Mac **stated** |
+| Does `lite` rescue a slow device? | Little on this Mac: it saves 0.8 to 2.4 ms, because the blur is the smaller cost. A lot without a GPU: 2.4 to 3.5 times faster (§6) | **stated** for both |
 
 **Done-when, against the entry.** Every material and overlay is drawn, and each
-difference is measured: met on Metal. "Each device class has a fidelity rule that
+difference is measured: met. "Each device class has a fidelity rule that
 holds its frame rate": **not met**. Only this Mac's class was measured. S-04 stays
 open on the Pixel 6 Pro, which was not attached.
 
@@ -154,10 +154,36 @@ drawn once and stretched like a nine-part picture. The last column is the most t
 Memory is 24 MB for the window's picture at 8 bits a channel, and up to 18 MB more for blurs
 when one set of textures is reused from pane to pane.
 
-## 6. What is not covered
+## 6. The other backends
 
-- **The Pixel 6 Pro** (Vulkan, OpenGL ES), and so any phone or television. Linux and Windows
-  software renderers are in §7.
+Run on GitHub's runners with no GPU: Mesa's llvmpipe (LLVM 22.1.2) through Vulkan and
+OpenGL, and WARP through Direct3D 12. Each drew the 20 overlay boards at 2x and was
+compared with the same pictures. The full tables are the workflow's `s04-Linux` and
+`s04-Windows` files.
+
+| Backend | Mean of 148 regions | Within 0.5 | Within 1 | Worst |
+|---|---|---|---|---|
+| Metal, this Mac | 0.67 | 45 | 124 | 1.53 |
+| Vulkan and OpenGL, llvmpipe | 0.49 | 75 | 142 | 1.47 |
+| Direct3D 12, WARP | 0.49 | 78 | 142 | 1.44 |
+
+No region is more than 0.34 worse than on Metal. The software renderers come closer to
+Sketch with the same shader, so part of Metal's difference is how it rounds 8-bit
+blending. Sixteen-bit targets on Metal recover some of it, and F-06 should weigh them.
+
+| Dialog scene at 1x | Baseline tier | `lite` |
+|---|---|---|
+| Vulkan, llvmpipe | 285 ms | 82 ms |
+| Direct3D 12, WARP | 2,084 ms | 852 ms |
+
+So the GPU path is unusable without a GPU, on either tier. Such a machine takes the
+software path of design 02 §9, as S-05 found for text. The OpenGL `lite` timing ended in a
+timeout while waiting for the queue, after the pictures and the first timing were done;
+it was not looked into.
+
+## 7. What is not covered
+
+- **The Pixel 6 Pro** (Vulkan, OpenGL ES), and so any phone or television. No real GPU driver on Linux or Windows either.
 - **Fallbacks for single panes** (`forcedColors`, `opaque`, `reducedTransparency`,
   `noBackdropFilter`). Only the overlays' and the dialog's were drawn, because only they have
   boards. F-06 draws the rest from the scene's own branch.

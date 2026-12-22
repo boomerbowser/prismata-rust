@@ -191,3 +191,4 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
   - Found: an inner layer's sigma is half its blur, not 0.435 of it. Design 02 §4.3 corrected.
   - Found: outer shadows, not blurs, are most of a heavy frame, so `lite` saves little here. F-06 caches them.
   - Ruling: S-04 stays open on the Pixel's runs, as S-05 does. F-06 may build on what is stated. Cost if wrong: a phone or television needs another rule or a cheaper path.
+  - llvmpipe (Vulkan, OpenGL) and WARP (Direct3D 12) draw the overlay boards slightly closer to Sketch than Metal does (mean 0.49 against 0.67). F-06 weighs 16-bit targets on Metal. Neither is fast enough to use: no GPU means the software path.
