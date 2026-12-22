@@ -433,6 +433,91 @@ fn verify_timing() -> Result<()> {
     outcome
 }
 
+/// A copy of what the generator reads of the package: its manifest and tokens.
+fn copy_package(package: &Path, to: &Path) -> Result<()> {
+    let tokens = to.join("tokens");
+    let model = tokens.join("components");
+    std::fs::create_dir_all(&model).map_err(|e| format!("{}: {e}", model.display()))?;
+    std::fs::copy(package.join("package.json"), to.join("package.json"))
+        .map_err(|e| e.to_string())?;
+    for (from, into) in [
+        (package.join("tokens"), tokens),
+        (package.join("tokens").join("components"), model),
+    ] {
+        for entry in std::fs::read_dir(&from)
+            .map_err(|e| format!("{}: {e}", from.display()))?
+            .flatten()
+        {
+            if entry.path().extension().is_some_and(|e| e == "json") {
+                std::fs::copy(entry.path(), into.join(entry.file_name()))
+                    .map_err(|e| e.to_string())?;
+            }
+        }
+    }
+    Ok(())
+}
+
+/// U-6's done-when, every run: changing one entry of the component model in a
+/// copy of core changes only that entry's generated lines. Returns the lines
+/// that changed outside it, and how many changed inside.
+fn one_entry(package: &Path, integrity: &str, dir: &Path) -> Result<(Vec<String>, usize)> {
+    const ENTRY: &str = "icon-button";
+    let source = dir.join("package");
+    copy_package(package, &source)?;
+    let file = source
+        .join("tokens")
+        .join("components")
+        .join("actions.json");
+    let text = std::fs::read_to_string(&file).map_err(|e| e.to_string())?;
+    let mut category: serde_json::Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;
+    let name = category
+        .get_mut("components")
+        .and_then(serde_json::Value::as_array_mut)
+        .and_then(|list| {
+            list.iter_mut()
+                .find(|c| c.get("id").and_then(serde_json::Value::as_str) == Some(ENTRY))
+        })
+        .and_then(|entry| entry.get_mut("name"))
+        .ok_or("actions.json has no icon-button with a name")?;
+    *name = serde_json::Value::String("Planted name".to_owned());
+    std::fs::write(&file, category.to_string()).map_err(|e| e.to_string())?;
+    let out = dir.join("generated");
+    codegen(&source, integrity, &out, false)?;
+    let mut outside = Vec::new();
+    let mut inside = 0usize;
+    for entry in std::fs::read_dir(generated_dir())
+        .map_err(|e| e.to_string())?
+        .flatten()
+    {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        let committed = std::fs::read_to_string(entry.path()).map_err(|e| e.to_string())?;
+        let fresh = std::fs::read_to_string(out.join(&name)).map_err(|e| e.to_string())?;
+        if committed.lines().count() != fresh.lines().count() {
+            outside.push(format!("{name}: a different number of lines"));
+            continue;
+        }
+        // The entry a line belongs to: the last component id at or above it.
+        let mut current = String::new();
+        for (a, b) in committed.lines().zip(fresh.lines()) {
+            if let Some(id) = a
+                .trim()
+                .strip_prefix("(\"id\", Json::Text(\"")
+                .and_then(|r| r.split('"').next())
+            {
+                id.clone_into(&mut current);
+            }
+            if a != b {
+                if name == "model.rs" && current == ENTRY {
+                    inside = inside.saturating_add(1);
+                } else {
+                    outside.push(format!("{name}: {}", b.trim()));
+                }
+            }
+        }
+    }
+    Ok((outside, inside))
+}
+
 /// F-02's done-when, every run: regenerating from the pinned release changes
 /// nothing, and changing one palette colour in a copy of it changes exactly
 /// the two lines that carry that colour and nothing else.
@@ -457,7 +542,16 @@ fn verify_generated() -> Result<()> {
             changed.join("\n")
         );
     }
-    let pass = fresh.is_ok() && one_change_ok;
+    let mutated = root().join("target").join("xtask").join("core-entry");
+    let (outside, inside) = one_entry(&package, &pin.integrity, &mutated)?;
+    let one_entry_ok = outside.is_empty() && inside > 0;
+    if !one_entry_ok {
+        eprintln!(
+            "verify-generated: one changed model entry changed {inside} of its lines, and these outside it:\n{}",
+            outside.join("\n")
+        );
+    }
+    let pass = fresh.is_ok() && one_change_ok && one_entry_ok;
     stamp::write(
         "verify-generated",
         pass,
@@ -465,9 +559,14 @@ fn verify_generated() -> Result<()> {
         &[("lines_changed_by_one_colour", changed.len())],
     )?;
     fresh?;
+    if !one_entry_ok {
+        return Err(
+            "one changed model entry changed lines outside it, or none of its own".to_owned(),
+        );
+    }
     if one_change_ok {
         println!(
-            "verify-generated: current with @prismata/core {}; one changed colour changes only the lines that carry it",
+            "verify-generated: current with @prismata/core {}; one changed colour changes only the lines that carry it, and one changed model entry only its own",
             pin.version
         );
         Ok(())
@@ -482,19 +581,7 @@ fn verify_generated() -> Result<()> {
 fn one_change(package: &Path, integrity: &str, dir: &Path) -> Result<(Vec<String>, Vec<String>)> {
     let source = dir.join("package");
     let tokens = source.join("tokens");
-    std::fs::create_dir_all(&tokens).map_err(|e| format!("{}: {e}", tokens.display()))?;
-    std::fs::copy(package.join("package.json"), source.join("package.json"))
-        .map_err(|e| e.to_string())?;
-    // Files the generator reads that the change does not touch.
-    std::fs::copy(
-        package.join("tokens").join("motion-recipes.json"),
-        tokens.join("motion-recipes.json"),
-    )
-    .map_err(|e| e.to_string())?;
-    for file in ["surface-recipes.json", "surfaces.json"] {
-        std::fs::copy(package.join("tokens").join(file), tokens.join(file))
-            .map_err(|e| e.to_string())?;
-    }
+    copy_package(package, &source)?;
     let flat_text = std::fs::read_to_string(package.join("tokens").join("prismata.json"))
         .map_err(|e| e.to_string())?;
     let flat: serde_json::Value = serde_json::from_str(&flat_text).map_err(|e| e.to_string())?;
@@ -521,7 +608,7 @@ fn one_change(package: &Path, integrity: &str, dir: &Path) -> Result<(Vec<String
     let out = dir.join("generated");
     codegen(&source, integrity, &out, false)?;
     let mut changed = Vec::new();
-    for name in ["mod.rs", "tokens.rs", "flat.rs", "data.rs"] {
+    for name in ["mod.rs", "tokens.rs", "flat.rs", "data.rs", "states.rs"] {
         let committed =
             std::fs::read_to_string(generated_dir().join(name)).map_err(|e| e.to_string())?;
         let regenerated = std::fs::read_to_string(out.join(name)).map_err(|e| e.to_string())?;

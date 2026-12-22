@@ -241,6 +241,19 @@ none writes a component. U-0 and U-1 come first; nothing above
 
 ### U-6 · States and the component model as code
 
+- Status: **Done, 21 December 2026.** `tokens/components/` and
+  `tokens/states.json` are generated whole (`generated/model.rs`,
+  `generated/states.rs`, one value per line) and read through typed views in
+  `prismata_core::model`: components, parts, patterns and their variants,
+  each state's family and what it changes per part, motion ids,
+  availability, the control recipes and the resolved layers. The codegen
+  refuses a field core's schema does not have. A test walks all 284 entries
+  and finds one family for each of the 1,012 states, the same in the model,
+  `states.json` and the port of `stateFamilyFor`; it also checks that every
+  motion, surface and component an entry names exists. `verify-generated`
+  covers both files, and changes one entry in a copy of core on every run to
+  check that only that entry's lines change. Finding: the dialog's `overlay`,
+  `overlay-out` and `dismiss` are presets in `presets.js`, not recipes (X-9).
 - Goal: the model and the states exist as typed, generated Rust that F-08
   and the C slices build on.
 - Waits on: U-0, U-1.

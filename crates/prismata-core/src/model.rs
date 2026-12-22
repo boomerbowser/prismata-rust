@@ -1,0 +1,438 @@
+//! Core's component model and its states (core 4.0; CONTRACT §3 and §4), read
+//! through typed views over the generated trees, as [`crate::surfaces`] reads
+//! the surface recipes.
+//!
+//! The model is each component's specification: its role, parts, layout, the
+//! family of each state, motion ids and availability per system. A state is
+//! drawn by its family. Geometry names values of the record by path; nothing
+//! here resolves or restates one.
+
+use crate::generated::model::MODEL;
+use crate::generated::states::STATES;
+use crate::json::Json;
+use crate::state::{STATE_FAMILIES, StateFamily};
+
+type Pairs = &'static [(&'static str, Json)];
+
+fn text(node: &'static Json, key: &str) -> Option<&'static str> {
+    node.get(key).and_then(Json::as_str)
+}
+
+fn items(node: &'static Json, key: &str) -> &'static [Json] {
+    node.get(key).and_then(Json::as_array).unwrap_or_default()
+}
+
+fn pairs(node: &'static Json, key: &str) -> Pairs {
+    node.get(key).and_then(Json::as_object).unwrap_or_default()
+}
+
+fn texts(node: &'static Json, key: &str) -> impl Iterator<Item = &'static str> {
+    items(node, key).iter().filter_map(Json::as_str)
+}
+
+fn family(name: &str) -> Option<StateFamily> {
+    STATE_FAMILIES.into_iter().find(|f| f.as_str() == name)
+}
+
+/// What a component is for: one of the model's twelve roles, which each
+/// system's register maps to that system's semantics.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Role {
+    /// Starts an action.
+    Action,
+    /// Turns something on or off.
+    Toggle,
+    /// Takes typed text.
+    TextEntry,
+    /// Chooses among values.
+    Choice,
+    /// Sets a value in a range.
+    Range,
+    /// Moves between places.
+    Navigation,
+    /// Reports a status.
+    Status,
+    /// Holds other content.
+    Container,
+    /// Rises above the scene.
+    Overlay,
+    /// Shows media.
+    Media,
+    /// Draws data.
+    Chart,
+    /// Shows content.
+    Display,
+}
+
+impl Role {
+    /// Every role, in the schema's order.
+    pub const ALL: [Self; 12] = [
+        Self::Action,
+        Self::Toggle,
+        Self::TextEntry,
+        Self::Choice,
+        Self::Range,
+        Self::Navigation,
+        Self::Status,
+        Self::Container,
+        Self::Overlay,
+        Self::Media,
+        Self::Chart,
+        Self::Display,
+    ];
+
+    /// Core's name for it.
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Action => "action",
+            Self::Toggle => "toggle",
+            Self::TextEntry => "text-entry",
+            Self::Choice => "choice",
+            Self::Range => "range",
+            Self::Navigation => "navigation",
+            Self::Status => "status",
+            Self::Container => "container",
+            Self::Overlay => "overlay",
+            Self::Media => "media",
+            Self::Chart => "chart",
+            Self::Display => "display",
+        }
+    }
+
+    /// Parses core's name for it.
+    #[must_use]
+    pub fn parse(name: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|r| r.as_str() == name)
+    }
+}
+
+/// How a component is available on a system (B-8).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Availability {
+    /// Prismata's own, the default.
+    Prismata,
+    /// The system's control, styled to the baseline.
+    NativeStyled,
+    /// The system's control in Prismata's place.
+    NativeSubstitute,
+    /// Exists on this system only.
+    PlatformOnly,
+    /// Not applicable there.
+    NotApplicable,
+}
+
+impl Availability {
+    /// Parses core's name for it.
+    #[must_use]
+    pub fn parse(name: &str) -> Option<Self> {
+        match name {
+            "prismata" => Some(Self::Prismata),
+            "native-styled" => Some(Self::NativeStyled),
+            "native-substitute" => Some(Self::NativeSubstitute),
+            "platform-only" => Some(Self::PlatformOnly),
+            "not-applicable" => Some(Self::NotApplicable),
+            _ => None,
+        }
+    }
+}
+
+/// A component of the model.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Component(&'static Json);
+
+impl Component {
+    /// Its id, such as `date-picker`.
+    #[must_use]
+    pub fn id(&self) -> &'static str {
+        text(self.0, "id").unwrap_or_default()
+    }
+    /// Its display name.
+    #[must_use]
+    pub fn name(&self) -> &'static str {
+        text(self.0, "name").unwrap_or_default()
+    }
+    /// Its category, such as `inputs`.
+    #[must_use]
+    pub fn category(&self) -> &'static str {
+        text(self.0, "category").unwrap_or_default()
+    }
+    /// Its role.
+    #[must_use]
+    pub fn role(&self) -> Option<Role> {
+        text(self.0, "role").and_then(Role::parse)
+    }
+    /// How its parts are laid out: `row`, `column`, `stack` or `layer`.
+    #[must_use]
+    pub fn direction(&self) -> Option<&'static str> {
+        self.0.get("layout").and_then(|l| text(l, "direction"))
+    }
+    /// The components it is composed of.
+    pub fn uses(&self) -> impl Iterator<Item = &'static str> {
+        texts(self.0, "uses")
+    }
+    /// Its top-level parts, in drawing order.
+    pub fn parts(&self) -> impl Iterator<Item = Part> {
+        items(self.0, "parts").iter().map(Part)
+    }
+    /// Its states.
+    pub fn states(&self) -> impl Iterator<Item = State> {
+        pairs(self.0, "states")
+            .iter()
+            .map(|(name, node)| State { name, node })
+    }
+    /// The state `name`.
+    #[must_use]
+    pub fn state(&self, name: &str) -> Option<State> {
+        self.states().find(|s| s.name == name)
+    }
+    /// The ids of the motion recipes it plays.
+    pub fn motion(&self) -> impl Iterator<Item = &'static str> {
+        texts(self.0, "motion")
+    }
+    /// Its availability on `system` (`windows`, `linux`, `macos`, `ios`,
+    /// `android`, `tv` or `web`).
+    #[must_use]
+    pub fn availability(&self, system: &str) -> Option<Availability> {
+        self.0
+            .get("availability")
+            .and_then(|a| text(a, system))
+            .and_then(Availability::parse)
+    }
+}
+
+/// A part of a component or a pattern.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Part(&'static Json);
+
+impl Part {
+    /// Its name, as the baseline names its layer.
+    #[must_use]
+    pub fn name(&self) -> &'static str {
+        text(self.0, "name").unwrap_or_default()
+    }
+    /// Its kind, such as `shell` or `label`; `None` for a pattern's instance.
+    #[must_use]
+    pub fn kind(&self) -> Option<&'static str> {
+        text(self.0, "kind")
+    }
+    /// The shared pattern it is an instance of.
+    #[must_use]
+    pub fn pattern(&self) -> Option<Pattern> {
+        text(self.0, "pattern").and_then(pattern)
+    }
+    /// The variant of that pattern.
+    #[must_use]
+    pub fn variant(&self) -> Option<&'static str> {
+        text(self.0, "variant")
+    }
+    /// Whether this instance draws the pattern's optional part `name` in the
+    /// state `state`.
+    #[must_use]
+    pub fn draws(&self, name: &str, state: &str) -> bool {
+        match self.0.get("with").and_then(|w| w.get(name)) {
+            Some(Json::Bool(drawn)) => *drawn,
+            Some(Json::Array(states)) => states.iter().any(|s| s.as_str() == Some(state)),
+            _ => false,
+        }
+    }
+    /// The surface it wears, an id of `surfaces.json`.
+    #[must_use]
+    pub fn surface(&self) -> Option<&'static str> {
+        text(self.0, "surface")
+    }
+    /// Whether it stands `raised` or `dipped`.
+    #[must_use]
+    pub fn form(&self) -> Option<&'static str> {
+        text(self.0, "form")
+    }
+    /// Its elevation level.
+    #[must_use]
+    pub fn level(&self) -> Option<&'static str> {
+        text(self.0, "level")
+    }
+    /// The step of the type scale its text takes.
+    #[must_use]
+    pub fn type_step(&self) -> Option<&'static str> {
+        text(self.0, "type")
+    }
+    /// Its own role, where it has one.
+    #[must_use]
+    pub fn role(&self) -> Option<Role> {
+        text(self.0, "role").and_then(Role::parse)
+    }
+    /// The states it is drawn in; empty where it is always drawn.
+    pub fn when(&self) -> impl Iterator<Item = &'static str> {
+        texts(self.0, "when")
+    }
+    /// Whether an instance chooses to draw it.
+    #[must_use]
+    pub fn is_optional(&self) -> bool {
+        matches!(self.0.get("optional"), Some(Json::Bool(true)))
+    }
+    /// The component it is an instance of.
+    #[must_use]
+    pub fn component(&self) -> Option<&'static str> {
+        text(self.0, "component")
+    }
+    /// Its geometry: a name, and the path of the record's value for it.
+    pub fn geometry(&self) -> impl Iterator<Item = (&'static str, &'static str)> {
+        pairs(self.0, "geometry")
+            .iter()
+            .filter_map(|(k, v)| Some((*k, v.as_str()?)))
+    }
+    /// The parts inside it, in drawing order.
+    pub fn parts(&self) -> impl Iterator<Item = Part> {
+        items(self.0, "parts").iter().map(Part)
+    }
+}
+
+/// A state of a component.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct State {
+    name: &'static str,
+    node: &'static Json,
+}
+
+impl State {
+    /// Its name, such as `pressed`.
+    #[must_use]
+    pub fn name(&self) -> &'static str {
+        self.name
+    }
+    /// The family that says how the material bends.
+    #[must_use]
+    pub fn family(&self) -> Option<StateFamily> {
+        text(self.node, "family").and_then(family)
+    }
+    /// What it changes on named parts.
+    pub fn changes(&self) -> impl Iterator<Item = (&'static str, Change)> {
+        pairs(self.node, "parts")
+            .iter()
+            .map(|(name, node)| (*name, Change(node)))
+    }
+}
+
+/// What a state changes on one part.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Change(&'static Json);
+
+impl Change {
+    fn flag(self, key: &str) -> bool {
+        matches!(self.0.get(key), Some(Json::Bool(true)))
+    }
+    /// The part's own family in this state.
+    #[must_use]
+    pub fn family(&self) -> Option<StateFamily> {
+        text(self.0, "family").and_then(family)
+    }
+    /// The part appears in this state.
+    #[must_use]
+    pub fn appears(&self) -> bool {
+        self.flag("appears")
+    }
+    /// The part is hidden in this state.
+    #[must_use]
+    pub fn hidden(&self) -> bool {
+        self.flag("hidden")
+    }
+    /// The part is lifted in this state.
+    #[must_use]
+    pub fn lift(&self) -> bool {
+        self.flag("lift")
+    }
+    /// The part takes the selected tint.
+    #[must_use]
+    pub fn is_selected(&self) -> bool {
+        text(self.0, "tint") == Some("selected")
+    }
+    /// The signal it shows: `success`, `attention`, `danger` or `info`.
+    #[must_use]
+    pub fn signal(&self) -> Option<&'static str> {
+        text(self.0, "signal")
+    }
+    /// Which end it sits at, `start` or `end`.
+    #[must_use]
+    pub fn at(&self) -> Option<&'static str> {
+        text(self.0, "at")
+    }
+}
+
+/// Parts several components share, such as the button.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Pattern(&'static Json);
+
+impl Pattern {
+    /// The variant an instance takes when it names none.
+    #[must_use]
+    pub fn default_variant(&self) -> Option<&'static str> {
+        text(self.0, "defaultVariant")
+    }
+    /// Its variants' names.
+    pub fn variants(&self) -> impl Iterator<Item = &'static str> {
+        pairs(self.0, "variants").iter().map(|(name, _)| *name)
+    }
+    /// Whether `variant` leaves the part `name` out.
+    #[must_use]
+    pub fn hides(&self, variant: &str, name: &str) -> bool {
+        self.0
+            .get("variants")
+            .and_then(|v| v.get(variant))
+            .is_some_and(|v| texts(v, "hidden").any(|p| p == name))
+    }
+    /// Its parts, in drawing order.
+    pub fn parts(&self) -> impl Iterator<Item = Part> {
+        items(self.0, "parts").iter().map(Part)
+    }
+}
+
+/// Every component, category by category in the index's order.
+pub fn components() -> impl Iterator<Item = Component> {
+    items(&MODEL, "files")
+        .iter()
+        .filter_map(Json::as_str)
+        .filter_map(|file| MODEL.get(file))
+        .flat_map(|category| items(category, "components"))
+        .map(Component)
+}
+
+/// The component `id`.
+#[must_use]
+pub fn component(id: &str) -> Option<Component> {
+    components().find(|c| c.id() == id)
+}
+
+/// The shared pattern `name`.
+#[must_use]
+pub fn pattern(name: &str) -> Option<Pattern> {
+    MODEL
+        .get("patterns")?
+        .get("patterns")?
+        .get(name)
+        .map(Pattern)
+}
+
+/// The family `states.json` gives each state of the component `id`.
+pub fn recorded_families(
+    id: &str,
+) -> impl Iterator<Item = (&'static str, Option<StateFamily>)> + use<> {
+    items(&STATES, "components")
+        .iter()
+        .find(|c| text(c, "id") == Some(id))
+        .map_or(&[][..], |c| pairs(c, "states"))
+        .iter()
+        .map(|(name, f)| (*name, f.as_str().and_then(family)))
+}
+
+/// A recipe of `states.json`: `control`, `skeleton` or `progressBar`.
+#[must_use]
+pub fn state_recipe(name: &str) -> Option<&'static Json> {
+    STATES.get("recipes")?.get(name)
+}
+
+/// The layers `states.json` resolves for a palette and a mode (`light` or
+/// `dark`), at the default settings.
+#[must_use]
+pub fn resolved(palette: &str, mode: &str) -> Option<&'static Json> {
+    STATES.get("resolved")?.get(palette)?.get(mode)
+}
