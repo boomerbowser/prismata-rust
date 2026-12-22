@@ -608,3 +608,24 @@ not mentioned; and opening the pull request to core.
 
 **Still not ruled:** the haptic patterns, and the board of motion tiers and
 device profiles (X-5), which no question named.
+
+**On haptics, devices, core and the sound libraries, the same day.** Meridian, verbatim:
+
+> Haptics: "Haptics for all the platforms that support them, comprehensively drawn"
+>
+> Motion by device: "Approve as drawn (Recommended)"
+>
+> A pull request to core with the approved additions: "Yes, open it (Recommended)"
+>
+> The proposed sound library is perfect, make it's overall volume and the volume of all of it's elements configurable, make a second sound library of much softer, gentler sounds that are quieter and more pleasant to the ear for people with misophonia or people who are uneased by the realism of our main sound library, then and only then you can consider the sound requirements to be complete. Also make sure all platforms have optional access to Prismata's sound libraries
+
+| # | Ruled |
+|---|---|
+| U8-8 | The motion tiers and device profiles are approved (X-5) |
+| U8-9 | The main sound library is approved. Sound is complete only with every volume configurable, a second gentle library, and optional access on every platform |
+| U8-10 | Haptics are drawn for every platform that supports them |
+
+**Where these stand:** all three are built in
+[core's pull request 95](https://github.com/boomerbowser/prismata/pull/95). The gentle library waits to
+be heard and the haptic patterns to be reviewed. Until core releases them, this library builds nothing
+on them.

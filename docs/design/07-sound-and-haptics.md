@@ -71,13 +71,20 @@ repeats without a person's action.
 Haptics are in `prismata-platform`, not in the optional sound crate: they need
 no audio stack and are expected on phones.
 
-| System | How a cue is rendered |
+| Device | How a cue is rendered |
 |---|---|
-| iOS, iPadOS | The system's feedback generators for the common cues (impact, selection, notification), prepared just before use. Core Haptics patterns for cues the generators do not cover, once core publishes them |
-| Android | The view's haptic-feedback constants first, because they follow the person's system setting and the device's tuning; composed vibration primitives where the device reports support |
-| macOS | The trackpad's feedback performer for `detent`, `limit` and alignment while dragging |
-| Windows | Haptic-capable pens and touchpads through the input-haptics interface, where present (**unknown**; S-09) |
-| tvOS, Android TV, Linux, other desktops | `Unsupported`: nothing happens |
+| iPhone | The feedback generators where one fits; Core Haptics plays core's pattern where none does |
+| iPad with Pencil Pro or a haptic trackpad | The generators at a point, and the canvas generator (iPadOS 17.5) |
+| Mac trackpad | The feedback performer's three patterns |
+| Android | The view's haptic constants first, because they follow the person's setting; then the vibration envelope (API 36); then composed primitives (API 30) |
+| Windows 11 | The input haptics manager's named waveforms, on a pen, touchpad or mouse |
+| Game controllers on any system, television included | Two motors: low for weight, high for crispness |
+| Linux touchpads | Only where the desktop passes them through (kernel 6.18 and later) |
+| Anything else | `Unsupported`: nothing happens |
+
+Core publishes a pattern for each cue and each device's answer to it
+(`haptics.json`, U8-10). Ten cues play by default; the rest are there to turn
+on.
 
 Rules:
 
@@ -180,6 +187,25 @@ high modes asleep, which is most of what makes a sound soft. The fitted numbers
 are core's, after S-10's listening sessions on real phone speakers, laptop
 speakers, television speakers and headphones, reviewed by Meridian the way the
 visual baseline was.
+
+### 4.3.1 The gentle library, and the volumes
+
+> **Added 22 December 2026** on U8-9. The data is core's (`sounds.json`).
+
+`gentle` has the same sixteen cues for anyone `main` sets on edge. Misophonia
+is a reaction to particular, patterned, mostly people-made sounds whatever
+their loudness (Swedo and others, 2022), so a quieter `main` would not serve.
+The gentle cues are smooth tones only: no strike, slide or crush, nothing in
+under 25ms, nothing a listener could name. `release` and `detent` are silent, a
+repeated cue fades by 4 dB and rests after five, and a moving finger makes no
+sound. It makes no medical claim. A person's choice of library overrides the
+product's.
+
+Every volume runs from 0 to 1.5 and they multiply: `overall`, `voices`,
+`elements` (contact, weight, travel, texture, tone), `held` and `cues`. No cue
+passes one and a half times its library's peak. The element volumes need the
+renderer, so `prismata-sound` ports it and is checked against core's
+recordings; it renders at 48 kHz and lets the device resample.
 
 ### 4.4 Why synthesised
 

@@ -4963,33 +4963,48 @@ no audio stack and are expected on phones.</p>
 <div class="table"><table>
 <thead>
 <tr>
-<th>System</th>
+<th>Device</th>
 <th>How a cue is rendered</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>iOS, iPadOS</td>
-<td>The system's feedback generators for the common cues (impact, selection, notification), prepared just before use. Core Haptics patterns for cues the generators do not cover, once core publishes them</td>
+<td>iPhone</td>
+<td>The feedback generators where one fits; Core Haptics plays core's pattern where none does</td>
+</tr>
+<tr>
+<td>iPad with Pencil Pro or a haptic trackpad</td>
+<td>The generators at a point, and the canvas generator (iPadOS 17.5)</td>
+</tr>
+<tr>
+<td>Mac trackpad</td>
+<td>The feedback performer's three patterns</td>
 </tr>
 <tr>
 <td>Android</td>
-<td>The view's haptic-feedback constants first, because they follow the person's system setting and the device's tuning; composed vibration primitives where the device reports support</td>
+<td>The view's haptic constants first, because they follow the person's setting; then the vibration envelope (API 36); then composed primitives (API 30)</td>
 </tr>
 <tr>
-<td>macOS</td>
-<td>The trackpad's feedback performer for <code>detent</code>, <code>limit</code> and alignment while dragging</td>
+<td>Windows 11</td>
+<td>The input haptics manager's named waveforms, on a pen, touchpad or mouse</td>
 </tr>
 <tr>
-<td>Windows</td>
-<td>Haptic-capable pens and touchpads through the input-haptics interface, where present (<strong>unknown</strong>; S-09)</td>
+<td>Game controllers on any system, television included</td>
+<td>Two motors: low for weight, high for crispness</td>
 </tr>
 <tr>
-<td>tvOS, Android TV, Linux, other desktops</td>
+<td>Linux touchpads</td>
+<td>Only where the desktop passes them through (kernel 6.18 and later)</td>
+</tr>
+<tr>
+<td>Anything else</td>
 <td><code>Unsupported</code>: nothing happens</td>
 </tr>
 </tbody>
 </table></div>
+<p>Core publishes a pattern for each cue and each device's answer to it
+(<code>haptics.json</code>, U8-10). Ten cues play by default; the rest are there to turn
+on.</p>
 <p>Rules:</p>
 <ul>
 <li><strong>The system's own pattern is preferred</strong> to a custom one. It is what the
@@ -5173,6 +5188,23 @@ high modes asleep, which is most of what makes a sound soft. The fitted numbers
 are core's, after S-10's listening sessions on real phone speakers, laptop
 speakers, television speakers and headphones, reviewed by Meridian the way the
 visual baseline was.</p>
+<h3 id="feedback--4-3-1-the-gentle-library-and-the-volumes">4.3.1 The gentle library, and the volumes</h3>
+<blockquote>
+<p><strong>Added 22 December 2026</strong> on U8-9. The data is core's (<code>sounds.json</code>).</p>
+</blockquote>
+<p><code>gentle</code> has the same sixteen cues for anyone <code>main</code> sets on edge. Misophonia
+is a reaction to particular, patterned, mostly people-made sounds whatever
+their loudness (Swedo and others, 2022), so a quieter <code>main</code> would not serve.
+The gentle cues are smooth tones only: no strike, slide or crush, nothing in
+under 25ms, nothing a listener could name. <code>release</code> and <code>detent</code> are silent, a
+repeated cue fades by 4 dB and rests after five, and a moving finger makes no
+sound. It makes no medical claim. A person's choice of library overrides the
+product's.</p>
+<p>Every volume runs from 0 to 1.5 and they multiply: <code>overall</code>, <code>voices</code>,
+<code>elements</code> (contact, weight, travel, texture, tone), <code>held</code> and <code>cues</code>. No cue
+passes one and a half times its library's peak. The element volumes need the
+renderer, so <code>prismata-sound</code> ports it and is checked against core's
+recordings; it renders at 48 kHz and lets the device resample.</p>
 <h3 id="feedback--4-4-why-synthesised">4.4 Why synthesised</h3>
 <p>A cue is rendered from its recipe into a short buffer when the engine starts.
 Recordings were weighed and set aside (ADR 010):</p>
@@ -11518,14 +11550,14 @@ repository.</li>
 <h3 id="entries--u-8-baseline-additions-for-native-systems-television-sound-and-haptics">U-8 · Baseline additions for native systems, television, sound and haptics</h3>
 <ul>
 <li>Status: drawn, and ruled in part on 22 December 2026 (<code>requirements.md</code>,
-U8-1 to U8-7). The native entries, blocks and motion, the sounds, the select's threshold
+U8-1 to U8-10). The native entries, blocks and motion, the sounds, the select's threshold
 and the television are approved as drawn. The third sound set is the
-approved one (U8-6). The haptic patterns and the device profiles are not
-ruled. The five Sketch documents, the page that plays the cues, and the
-notes are in core's <code>baseline/proposals/native-additions/</code>, uncommitted. The
-baseline's ten documents, builder and record are unchanged. Open: those two
-rulings, the record, and the pull request to core on Meridian's
-yes. S-10 hears the sounds on phones and televisions and S-09 confirms the haptic
+approved one (U8-6). The device profiles are approved (U8-8). The five Sketch documents, the page that plays the cues, and the
+notes are in core's <code>baseline/Prismata Native/</code> and <code>baseline/native/</code>. The
+baseline's ten documents, builder and record are unchanged. Open: the gentle sound
+library and the haptic patterns, for review in core's pull request 95, which
+carries all of U-8; then core's own release of the entries, recipes and room
+tokens. S-10 hears the sounds on phones and televisions and S-09 confirms the haptic
 mappings.</li>
 <li>Goal: what this library needs that the baseline lacks is designed and drawn
 in Sketch, approved by Meridian, and ready for the record and core.</li>
@@ -13022,6 +13054,39 @@ not mentioned; and opening the pull request to core.</p>
 </table></div>
 <p><strong>Still not ruled:</strong> the haptic patterns, and the board of motion tiers and
 device profiles (X-5), which no question named.</p>
+<p><strong>On haptics, devices, core and the sound libraries, the same day.</strong> Meridian, verbatim:</p>
+<blockquote>
+<p>Haptics: &quot;Haptics for all the platforms that support them, comprehensively drawn&quot;</p>
+<p>Motion by device: &quot;Approve as drawn (Recommended)&quot;</p>
+<p>A pull request to core with the approved additions: &quot;Yes, open it (Recommended)&quot;</p>
+<p>The proposed sound library is perfect, make it's overall volume and the volume of all of it's elements configurable, make a second sound library of much softer, gentler sounds that are quieter and more pleasant to the ear for people with misophonia or people who are uneased by the realism of our main sound library, then and only then you can consider the sound requirements to be complete. Also make sure all platforms have optional access to Prismata's sound libraries</p>
+</blockquote>
+<div class="table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Ruled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U8-8</td>
+<td>The motion tiers and device profiles are approved (X-5)</td>
+</tr>
+<tr>
+<td>U8-9</td>
+<td>The main sound library is approved. Sound is complete only with every volume configurable, a second gentle library, and optional access on every platform</td>
+</tr>
+<tr>
+<td>U8-10</td>
+<td>Haptics are drawn for every platform that supports them</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Where these stand:</strong> all three are built in
+<a href="https://github.com/boomerbowser/prismata/pull/95" target="_blank" rel="noopener">core's pull request 95</a>. The gentle library waits to
+be heard and the haptic patterns to be reviewed. Until core releases them, this library builds nothing
+on them.</p>
 </section>
   </main>
 </div>
