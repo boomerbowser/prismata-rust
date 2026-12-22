@@ -1,0 +1,28 @@
+# Spike S-02 (the phone and tablet host), Android: the S-01 screen inside a hand-written SurfaceView. Throwaway and
+# standalone, like the others: nothing here is carried into the library's workspace, and nothing it draws is a design.
+[package]
+name = "s02"
+version = "0.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+rust-version = "1.98"
+
+[lib]
+crate-type = ["cdylib"]
+
+[workspace]
+
+[dependencies]
+# Read with `cargo info` on 22 December 2026. jni is the version accesskit_android is on.
+accesskit = "0.25.2"
+accesskit_android = "0.10.0"
+jni = "0.22.5"
+wgpu = "30.0.2"
+raw-window-handle = "0.6"
+vello_cpu = "0.4.0"
+parley = { version = "0.14.0", features = ["complex-scripts"] }
+pollster = "1.0.3"
+
+[profile.dev]
+opt-level = 3

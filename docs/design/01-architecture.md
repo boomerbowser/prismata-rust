@@ -85,7 +85,7 @@ compile time and binary size proportional to what an application uses.
 
 | Crate | Tier | What it is |
 |---|---|---|
-| **`prismata-shell`** | 1 | The standalone application shell: event loop, windows, lifecycle, multi-window, on a maintained windowing crate |
+| **`prismata-shell`** | 1 | The standalone application shell: event loop, windows, lifecycle, multi-window. On a maintained windowing crate on the desktop; on phones and tablets, a scene or an activity around `prismata-embed`'s view (S-02) |
 | **`prismata-embed`** | 1 | A Prismata view for a native host. A C ABI, a Swift package (`PrismataView` for UIKit, AppKit and SwiftUI), an Android library (`PrismataView` for views and Compose), and a Win32 and WinUI wrapper |
 | `prismata-bevy`, `prismata-egui`, `prismata-iced` | 2 | Render-to-texture islands, each feature-gated in its own crate so their dependencies never reach other users |
 
@@ -357,12 +357,12 @@ the crate that wraps it.
 
 | Need | Candidate | Wrapped in | What is known |
 |---|---|---|---|
-| Windows, event loop | winit | `prismata-shell` | Desktop: mature. Its UIKit backend covers iOS and tvOS, and Android is supported (**reported**, 2 December search). Not relied on in `prismata-embed` |
+| Windows, event loop | winit | `prismata-shell` | Desktop only. iOS 27 stops an application built on it, and on Android it passes no composed text (S-02). Not relied on in `prismata-embed` |
 | GPU | wgpu | `prismata-render` | Direct3D 12 and Vulkan: **stated** (guide). Metal, and OpenGL ES where nothing else exists: **reported**; confirmed on devices by S-03 and S-04 |
 | Content rasterisation (paths, glyphs, images) | Vello's GPU and hybrid renderers; Skia through `skia-safe` | `prismata-render::content` | Chosen by spike S-05 on five measured criteria (02 §4). Vello's blur is not needed: the compositor owns blur |
 | Layout | Taffy (flexbox, grid, block) | `prismata-ui::layout` | Maintained by the Dioxus project |
 | Text shaping, bidi, editing | Parley with Fontique | `prismata-text` | Text and AccessKit text properties: **stated** (H-02). Bidirectional editing: **unknown** (H-02), S-01 |
-| Accessibility protocol | AccessKit | `prismata-a11y`, hosts | UI Automation, AT-SPI, macOS: **stated**. Android adapter: **reported**. iOS: in development under a grant (**reported**); S-02 |
+| Accessibility protocol | AccessKit | `prismata-a11y`, hosts | UI Automation, AT-SPI, macOS: **stated**. Android and iOS: **stated** (S-02) |
 | Internationalisation | ICU4X: calendars, dates, numbers, plurals, collation, segmentation | `prismata-ui::intl` | Replaces `@internationalized/date` and `/number`; behaviour is checked against them (old plan, H-14) |
 | Apple APIs | the `objc2` crate family | `prismata-platform::apple` | Generated bindings to UIKit, AppKit, Core Haptics and the rest |
 | Android APIs | `jni`, `ndk`, plus the library's Kotlin shim | `prismata-platform::android` | The shim exists because several APIs must be subclassed in the JVM |

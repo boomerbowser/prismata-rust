@@ -10,7 +10,7 @@ on every commit.
 
 | Crate | Version | Licence | Min. Rust | Released | Downloads (90 days) | For | Note |
 |---|---|---|---|---|---|---|---|
-| [`winit`](https://github.com/rust-windowing/winit) | 0.30.13 | Apache-2.0 | 1.70.0 | 2026-03-02 | 19,663,084 | `prismata-shell`: windows, event loop | Apache-2.0 only, not dual: permitted (Q-3) |
+| [`winit`](https://github.com/rust-windowing/winit) | 0.30.13 | Apache-2.0 | 1.70.0 | 2026-03-02 | 19,663,084 | `prismata-shell` on the desktop: windows, event loop | Apache-2.0 only, not dual: permitted (Q-3). Not used on phones (S-02) |
 | [`wgpu`](https://github.com/gfx-rs/wgpu) | 30.0.2 | MIT OR Apache-2.0 | 1.87.0 | 2026-11-12 | 23,495,390 | `prismata-render`: GPU |  |
 | [`vello`](https://github.com/linebender/vello) | 0.12.0 | Apache-2.0 OR MIT | 1.89 | 2026-11-11 | 537,586 | `prismata-render::content` candidate (S-05) |  |
 | [`vello_hybrid`](https://github.com/linebender/vello) | 0.2.0 | Apache-2.0 OR MIT | 1.88 | 2026-08-07 | 49,516 | `prismata-render::content` candidate (S-05) | Superseded: renamed `vello_gpu` (below). This release is still on wgpu 29 (S-05, 3 December) |
@@ -22,13 +22,14 @@ on every commit.
 | [`fontique`](https://github.com/linebender/parley) | 0.13.0 | Apache-2.0 OR MIT | 1.88 | 2026-11-12 | 5,501,196 | `prismata-text`: font enumeration and fallback |  |
 | [`accesskit`](https://github.com/AccessKit/accesskit) | 0.25.2 | MIT OR Apache-2.0 | 1.87 | 2026-10-25 | 15,478,217 | `prismata-a11y` |  |
 | [`accesskit_winit`](https://github.com/AccessKit/accesskit) | 0.34.2 | Apache-2.0 | 1.87 | 2026-10-25 | 9,958,601 | `prismata-shell`: desktop adapters |  |
-| [`accesskit_android`](https://github.com/AccessKit/accesskit) | 0.9.1 | MIT OR Apache-2.0 | 1.87 | 2026-10-25 | 110,752 | `prismata-platform::android` |  |
+| [`accesskit_android`](https://github.com/AccessKit/accesskit) | 0.10.0 | MIT OR Apache-2.0 | 1.87 | 2026-12-06 | 225,765 | `prismata-platform::android` | Used through its lower layer, `Adapter`, so the view can add headings and list positions (S-02) |
+| [`accesskit_ios`](https://github.com/AccessKit/accesskit) | 0.3.0 | MIT OR Apache-2.0 | 1.87 | 2026-12-06 | 2,611,134 | `prismata-platform::apple` (UIKit) | Built on `objc2` 0.5, so two versions of it are compiled until the adapter moves (S-02) |
 | [`icu`](https://github.com/unicode-org/icu4x) | 2.4.0 | Unicode-3.0 | 1.88 | 2026-10-22 | 1,148,463 | `prismata-ui::intl` | `Unicode-3.0`: permissive, added to the allow list explicitly |
 | [`objc2`](https://github.com/madsmtm/objc2) | 0.6.5 | MIT | 1.71 | 2026-10-05 | 75,755,307 | `prismata-platform::apple` |  |
 | [`objc2-ui-kit`](https://github.com/madsmtm/objc2) | 0.3.2 | Zlib OR Apache-2.0 OR MIT | 1.71 | 2025-10-04 | 34,860,376 | `prismata-platform::apple` (UIKit) | The framework crates last released October 2025 while `objc2` itself released October 2026; S-09 checks the API coverage needed (the system's glass material, 04 §4.8) |
 | [`objc2-app-kit`](https://github.com/madsmtm/objc2) | 0.3.2 | Zlib OR Apache-2.0 OR MIT | 1.71 | 2025-10-04 | 48,464,362 | `prismata-platform::apple` (AppKit) | As `objc2-ui-kit` |
-| [`jni`](https://github.com/jni-rs/jni-rs) | 0.22.4 | MIT OR Apache-2.0 | 1.85.0 | 2026-03-16 | 97,134,707 | `prismata-platform::android` |  |
-| [`ndk`](https://github.com/rust-mobile/ndk) | 0.9.0 | MIT OR Apache-2.0 | 1.66 | 2024-04-26 | 26,979,956 | `prismata-platform::android` | **No release since 26 April 2024.** Maintenance risk; S-02 weighs it against `android-activity` and direct `ndk-sys` use |
+| [`jni`](https://github.com/jni-rs/jni-rs) | 0.22.5 | MIT OR Apache-2.0 | 1.85.0 | 2026-12-15 | 114,071,608 | `prismata-platform::android` |  |
+| [`ndk`](https://github.com/rust-mobile/ndk) | 0.9.0 | MIT OR Apache-2.0 | 1.66 | 2024-04-26 | 26,979,956 | `prismata-platform::android` | **No release since 26 April 2024.** **Not needed** (S-02): the two calls it was for are declared directly |
 | [`windows`](https://github.com/microsoft/windows-rs) | 0.101.0 | MIT OR Apache-2.0 | 1.85 | 2026-11-30 | 125,869,220 | `prismata-platform::windows` |  |
 | [`ashpd`](https://github.com/bilelmoussaoui/ashpd) | 0.14.3 | MIT | 1.89 | 2026-11-21 | 9,293,050 | `prismata-platform::linux` (portals) |  |
 | [`wayland-client`](https://github.com/smithay/wayland-rs) | 0.31.15 | MIT | 1.71 | 2026-07-22 | 36,091,500 | `prismata-platform::linux` |  |

@@ -591,12 +591,12 @@ not claim more.</p>
 <td><strong>1</strong></td>
 <td><code>prismata-shell</code>: Prismata owns the window</td>
 <td>Prismata. It drew them, in its own frame graph (02 §3)</td>
-<td>Prismata, through AccessKit's window adapters. Windows, macOS and Linux: <strong>stated</strong> (H-02). Android: an adapter exists (<strong>reported</strong>, 2 December search). iOS and tvOS: <strong>unknown</strong>, spike S-02</td>
-<td>Prismata, through the platform backend's input-method bridge (08 §4). Desktop composition through winit: <strong>stated</strong> by S-01, with the library's own bridge on macOS and Windows for what winit drops. Soft keyboards: <strong>unknown</strong>, S-02</td>
+<td>Prismata, through AccessKit's window adapters. Windows, macOS and Linux: <strong>stated</strong> (H-02). iOS, iPadOS and Android: <strong>stated</strong> (S-02), through the library's own view. tvOS: <strong>unknown</strong>, S-03</td>
+<td>Prismata, through the platform backend's input-method bridge (08 §4). Desktop composition through winit: <strong>stated</strong> by S-01, with the library's own bridge on macOS and Windows for what winit drops. Soft keyboards: <strong>stated</strong> by S-02, through the library's own view</td>
 </tr>
 <tr>
 <td><strong>1</strong></td>
-<td><code>prismata-embed</code>: a Prismata view inside a native application. SwiftUI, UIKit, AppKit, Compose and Android views are decided by S-02. Win32, WinUI, GTK and Qt hosts are <strong>unknown</strong> until S-01's embedding check, and count as tier 1 only if H-3's gate passes</td>
+<td><code>prismata-embed</code>: a Prismata view inside a native application. UIKit and Android views: <strong>stated</strong> (S-02), and SwiftUI and Compose place that same view. AppKit's bridge is S-01's. Win32, WinUI, GTK and Qt hosts are <strong>unknown</strong> until S-01's embedding check, and count as tier 1 only if H-3's gate passes</td>
 <td>Prismata, inside its own view. What the host drew <em>outside</em> the view is not readable, so the view's ground is Plastic, or the bounded system backdrop of 02 §7</td>
 <td>Prismata, with the platform adapter attached to the native view the host placed</td>
 <td>Prismata's view implements the platform's text-input protocol itself</td>
@@ -939,7 +939,7 @@ compile time and binary size proportional to what an application uses.</p>
 <tr>
 <td><strong><code>prismata-shell</code></strong></td>
 <td>1</td>
-<td>The standalone application shell: event loop, windows, lifecycle, multi-window, on a maintained windowing crate</td>
+<td>The standalone application shell: event loop, windows, lifecycle, multi-window. On a maintained windowing crate on the desktop; on phones and tablets, a scene or an activity around <code>prismata-embed</code>'s view (S-02)</td>
 </tr>
 <tr>
 <td><strong><code>prismata-embed</code></strong></td>
@@ -1250,7 +1250,7 @@ the crate that wraps it.</p>
 <td>Windows, event loop</td>
 <td>winit</td>
 <td><code>prismata-shell</code></td>
-<td>Desktop: mature. Its UIKit backend covers iOS and tvOS, and Android is supported (<strong>reported</strong>, 2 December search). Not relied on in <code>prismata-embed</code></td>
+<td>Desktop only. iOS 27 stops an application built on it, and on Android it passes no composed text (S-02). Not relied on in <code>prismata-embed</code></td>
 </tr>
 <tr>
 <td>GPU</td>
@@ -1280,7 +1280,7 @@ the crate that wraps it.</p>
 <td>Accessibility protocol</td>
 <td>AccessKit</td>
 <td><code>prismata-a11y</code>, hosts</td>
-<td>UI Automation, AT-SPI, macOS: <strong>stated</strong>. Android adapter: <strong>reported</strong>. iOS: in development under a grant (<strong>reported</strong>); S-02</td>
+<td>UI Automation, AT-SPI, macOS: <strong>stated</strong>. Android and iOS: <strong>stated</strong> (S-02)</td>
 </tr>
 <tr>
 <td>Internationalisation</td>
@@ -5458,17 +5458,18 @@ realise a row when assistive technology asks for it.</p>
 <td>Android, Android TV</td>
 <td>The accessibility node provider</td>
 <td>TalkBack, Switch Access</td>
-<td>An adapter is published (<strong>reported</strong>); S-02</td>
+<td><strong>Stated</strong> by S-02 on Android with TalkBack. It marks no headings and gives no list positions, so the view adds both. Television is S-03's</td>
 </tr>
 <tr>
 <td>iOS, iPadOS, tvOS</td>
 <td>UIAccessibility</td>
 <td>VoiceOver, Switch Control, Voice Control</td>
-<td><strong>Unknown.</strong> An adapter is in funded development (<strong>reported</strong>) and text editing is said to be limited (<strong>reported</strong>); S-02 decides</td>
+<td><strong>Stated</strong> by S-02 for iOS and iPadOS, text editing included; VoiceOver's own speech waits for a device. tvOS is S-03's</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>If S-02 finds the iOS or tvOS adapter is not ready,</strong> the library does not
+<p><strong>S-02 found the iOS adapter ready</strong>, so the branch below is kept for tvOS (S-03).
+<strong>If the tvOS adapter is not ready,</strong> the library does not
 ship an inaccessible phone build and call it done. The plan's branch is fixed
 in advance:</p>
 <ol>
@@ -5534,10 +5535,14 @@ optical effect runs on the field.</p>
 (S-01 §4). The windowing crate composes correctly there, but it loses dictated text
 and inserted emoji on macOS, adds held accents beside the letter they replace, and
 does not speak Text Services. On Linux it uses the windowing crate's events, from
-the release that passes surrounding text (winit 0.31). Phones are S-02's finding.
+the release that passes surrounding text (winit 0.31). On phones and tablets winit is
+not used, and both hosts share the library's own view (S-02). On Android the library
+draws the selection handles and the magnifier, which the system gives only to its own
+text views. A call from the keyboard changes the text, and the drawing waits for the next frame.
 The caret's place is sent only when it moved: on Wayland each call brings an event
 back. While a dialog is modal, the rest of the screen is left out of the tree, since
-the adapters do not hide it. <code>prismata-embed</code> always uses the
+the adapters do not hide it. On macOS and Android a dialog's title and question are
+announced as it opens, because VoiceOver and TalkBack read only the button that takes the focus. <code>prismata-embed</code> always uses the
 backend's bridge, on the native view the host supplied.</p>
 <h2 id="accessibility--5-text">5. Text</h2>
 <div class="table"><table>
@@ -10489,15 +10494,15 @@ owns every risk.</p>
 <tbody>
 <tr>
 <td>R-1</td>
-<td>The accessibility adapter for iOS and tvOS is not ready when the phone slices need it</td>
-<td>High</td>
+<td>The accessibility adapter for tvOS is not ready when the television slices need it. iOS is <strong>closed</strong>: S-02 found it ready</td>
+<td>Medium</td>
 <td>Phone and television builds cannot be called accessible</td>
 <td>S-02 decides early; the fallback is designed (design 08 §3) and sized into F-11</td>
 <td>Platform</td>
 </tr>
 <tr>
 <td>R-2</td>
-<td>Soft-keyboard text input through the windowing crate is insufficient</td>
+<td><strong>Closed by S-02.</strong> Soft-keyboard text input through the windowing crate is insufficient, and phones use the library's own view</td>
 <td>Medium</td>
 <td>Text fields on phones</td>
 <td>The platform backend's own bridge is the designed path for <code>prismata-embed</code>; S-02 measures the shell</td>
@@ -11647,12 +11652,11 @@ says &quot;beside the baseline&quot;, it means the baseline's pictures for the s
 (U-7).</p>
 <h3 id="entries--s-01-the-desktop-host-and-its-three-answers">S-01 · The desktop host and its three answers</h3>
 <ul>
-<li>Status (22 December 2026): <strong>run on macOS, Windows and Linux; open on
-VoiceOver's speech only.</strong> Findings in
+<li>Status: <strong>Done, 22 December 2026.</strong> Findings in
 <span class="path"><code>spikes/S-01-desktop-host.md</code></span>. winit and AccessKit
-stay for all three. Orca (GNOME and KDE) and NVDA read every control. Text entry
-on macOS and Windows needs the library's own bridge (F-07, F-11). Listening to
-VoiceOver on Meridian's Mac waits for their word.</li>
+stay for all three. NVDA, Orca (GNOME and KDE) and VoiceOver read every control.
+On macOS a dialog announces its own question (F-11), and text entry on macOS and
+Windows needs the library's own bridge (F-07, F-11).</li>
 <li>Evidence: Windows and Linux at E2 on CI runners (the AccessKit tree, the
 adapters' tests, composition through scripted input-method events); macOS at
 E4. Narrator, NVDA and Orca walk-throughs, the WinUI and GTK embedding check
@@ -11675,7 +11679,13 @@ shortfall is written up with a decided fallback.</li>
 </ul>
 <h3 id="entries--s-02-the-phone-and-tablet-host">S-02 · The phone and tablet host</h3>
 <ul>
-<li>Status: not started.</li>
+<li>Status: <strong>Done, 22 December 2026.</strong> Findings in
+<span class="path"><code>spikes/S-02-mobile-host.md</code></span>. Phones and tablets use
+a native view the library writes, and not winit: iOS 27 stops a winit application
+as it opens. AccessKit's adapters are ready on both systems, so neither branch of
+design 08 §3 is needed. TalkBack reads every control. F-07 draws Android's
+selection handles; F-11 announces dialogs and adds headings and list positions there.
+Not run: VoiceOver on a device, an older version of each system, and the Pixel.</li>
 <li>Evidence: iOS and iPadOS in the simulator (E3); Android on the Pixel 6 Pro
 (E4) with TalkBack. VoiceOver speech on hardware, dictation and one-time codes
 are TestFlight checklist items.</li>
