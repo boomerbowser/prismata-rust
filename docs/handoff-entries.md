@@ -270,6 +270,18 @@ none writes a component. U-0 and U-1 come first; nothing above
 
 ### U-7 · Conformance against the baseline
 
+- Status: **Built, 21 December 2026; the native values wait for Meridian's
+  ruling.** `cargo xtask verify-appearance` fetches the 34 conformance
+  pictures at the pinned tag, checks each against core's hashes (and the hash
+  list against its own pin), and holds two comparisons: level, for glass,
+  overlays and fills, and depth, as `read-depth.mjs` reads it. It plants a
+  damaged picture, a step past the level tolerance and a sunk half on every
+  run and fails if one passes. The tolerances are data
+  (`docs/conformance/native-tolerances.json`), `proposed`, with their basis;
+  the file may not say `ruled` without naming a ruling. `evidence-plan.md` §4
+  has the method and the review step for an entry no picture covers. It
+  compares no scene yet: F-06 draws them. No baseline picture is in this
+  repository.
 - Goal: a gate that compares the library's drawing with the baseline's
   pictures, and an evidence plan that says so.
 - Waits on: U-0.

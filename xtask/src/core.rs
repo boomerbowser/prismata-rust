@@ -17,32 +17,66 @@ pub(crate) struct Pin {
     pub(crate) integrity: String,
 }
 
-/// Reads the pin from the root manifest.
-pub(crate) fn pin() -> crate::Result<Pin> {
+/// The members of `[workspace.metadata.prismata.<table>]` in the root
+/// manifest, unquoted.
+pub(crate) fn metadata(table: &str) -> crate::Result<Vec<(String, String)>> {
     let manifest = std::fs::read_to_string(crate::root().join("Cargo.toml"))
         .map_err(|e| format!("Cargo.toml: {e}"))?;
-    let mut inside = false;
-    let (mut version, mut integrity) = (None, None);
-    for line in manifest.lines() {
-        let line = line.trim();
-        if line.starts_with('[') {
-            inside = line == "[workspace.metadata.prismata.core]";
-            continue;
-        }
-        if inside && let Some((key, value)) = line.split_once('=') {
-            let value = value.trim().trim_matches('"').to_owned();
-            match key.trim() {
-                "version" => version = Some(value),
-                "integrity" => integrity = Some(value),
-                _ => {}
-            }
-        }
-    }
+    let header = format!("[workspace.metadata.prismata.{table}]");
+    Ok(manifest
+        .lines()
+        .map(str::trim)
+        .skip_while(|line| *line != header)
+        .skip(1)
+        .take_while(|line| !line.starts_with('['))
+        .filter_map(|line| line.split_once('='))
+        .map(|(key, value)| {
+            (
+                key.trim().to_owned(),
+                value.trim().trim_matches('"').to_owned(),
+            )
+        })
+        .collect())
+}
+
+/// The member `key` of a metadata table.
+pub(crate) fn member(table: &str, key: &str) -> crate::Result<String> {
+    metadata(table)?
+        .into_iter()
+        .find(|(k, _)| k == key)
+        .map(|(_, v)| v)
+        .ok_or_else(|| format!("Cargo.toml: [workspace.metadata.prismata.{table}] has no {key}"))
+}
+
+/// Reads the pin from the root manifest.
+pub(crate) fn pin() -> crate::Result<Pin> {
     Ok(Pin {
-        version: version.ok_or("Cargo.toml: [workspace.metadata.prismata.core] has no version")?,
-        integrity: integrity
-            .ok_or("Cargo.toml: [workspace.metadata.prismata.core] has no integrity")?,
+        version: member("core", "version")?,
+        integrity: member("core", "integrity")?,
     })
+}
+
+/// Downloads `url` to `to`.
+pub(crate) fn download(url: &str, to: &std::path::Path) -> crate::Result<()> {
+    let status = Command::new("curl")
+        .args([
+            "--fail",
+            "--silent",
+            "--show-error",
+            "--location",
+            "--retry",
+            "3",
+            "--output",
+        ])
+        .arg(to)
+        .arg(url)
+        .status()
+        .map_err(|e| format!("curl: {e}"))?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(format!("could not download {url}"))
+    }
 }
 
 /// Standard base64, as npm writes integrity hashes.
@@ -89,21 +123,7 @@ pub(crate) fn fetch() -> crate::Result<PathBuf> {
         "https://registry.npmjs.org/@prismata/core/-/core-{}.tgz",
         pin.version
     );
-    let status = Command::new("curl")
-        .args([
-            "--fail",
-            "--silent",
-            "--show-error",
-            "--location",
-            "--output",
-        ])
-        .arg(&tarball)
-        .arg(&url)
-        .status()
-        .map_err(|e| format!("curl: {e}"))?;
-    if !status.success() {
-        return Err(format!("could not download {url}"));
-    }
+    download(&url, &tarball)?;
     let bytes = std::fs::read(&tarball).map_err(|e| format!("{}: {e}", tarball.display()))?;
     let actual = format!("sha512-{}", base64(&Sha512::digest(&bytes)));
     if actual != pin.integrity {
