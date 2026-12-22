@@ -2284,7 +2284,14 @@ level an arriving element has reached (<code>depth</code>) and the selected tint
 geometry per slot, so the shading moves continuously; the port does the same.
 A recipe with <code>parts</code> moves each part (a loader's width, shape and ring) on its
 own delay and duration. <code>partWay</code> records the frame part of the way between two
-keyframes, as the baseline draws it (R-36).
+keyframes, as the baseline draws it (R-36).</p>
+<p><strong>The edge always moves with the movement</strong> (N-3). The player takes a recipe
+whole: there is no call that plays its keyframes without its material tracks,
+so a component cannot lose the bend by leaving something out. What a finger
+holds part-way is bent in proportion, through the same function. Under <code>still</code>
+motion the end state's shading is drawn at once. Where core ships a recipe with
+no bend or depth that changes, the gap is core's to close, and a test holds the
+list of them so that it can only shrink.
 Generation turns each recipe's keyframes into <strong>tracks</strong>: one curve per animated
 property, expressed over the spring's displacement, not over time. Displacement
 is the <code>u_progress</code> the shader manifest already defines, so geometry and optics
@@ -3862,8 +3869,18 @@ form exists, and one screen reader per system.</li>
 <td>Catalogue</td>
 </tr>
 <tr>
+<td>Neumorphic edge</td>
+<td>Raised, dipped, held or convex in every state, and moving between them in every animation. It is the elevation style and how a control answers the hand, so no component animates position, size or colour alone</td>
+<td>N-3</td>
+</tr>
+<tr>
+<td>Room for sub-elements</td>
+<td>A component grows to hold a ring, tick, badge, clear button or error glyph as it appears, and shrinks as it leaves: 16 and a gap of 16 before a button's label (<code>loading-in</code>, <code>loading-out</code>). A label that changes takes the width it needs the same way. Nothing is laid over text, neighbours move with it, and reduced motion takes the end size at once. The view declares the sub-element; layout makes the room, so a component cannot forget to</td>
+<td>N-4, core R-7, R-50</td>
+</tr>
+<tr>
 <td>Loading</td>
-<td>A continuous indicator bound to real pending work (03 §7)</td>
+<td>A continuous indicator bound to real pending work (03 §7), in the room above</td>
 <td><code>motion.md</code></td>
 </tr>
 <tr>
@@ -6051,6 +6068,14 @@ name; the rest are this library's.</p>
 <tr>
 <td><code>verify-timing</code></td>
 <td>Every recipe meets the timing rules T-1 to T-5 as <code>motion.timingRules</code> states them, and the gate fails on a planted violation of each (03 §1)</td>
+</tr>
+<tr>
+<td><code>verify-bend</code></td>
+<td>In a running application, every animation of every component changes its material's shading between its first and last frame, in both modes; fails on a planted component that moves with a still edge (N-3)</td>
+</tr>
+<tr>
+<td><code>verify-room</code></td>
+<td>Every component state that adds a sub-element widens the component while it is there and gives the room back, with frames in between; fails on a planted overlay (N-4)</td>
 </tr>
 <tr>
 <td><code>verify-floors</code></td>
@@ -12251,7 +12276,7 @@ Meridian's call.</strong></p>
 </tbody>
 </table></div>
 </section>
-<section id="brief" class="doc" hidden><h1 id="brief--the-brief">The brief</h1><nav class="on-page" aria-label="In this section"><span>In this section</span><button type="button" data-jump="brief--the-brief-of-2-december-2026">The brief of 2 December 2026</button><button type="button" data-jump="brief--go-ahead-to-begin-the-plan-2-december-2026">Go-ahead to begin the plan (2 December 2026)</button><button type="button" data-jump="brief--development-without-test-devices-2-december-2026">Development without test devices (2 December 2026)</button><button type="button" data-jump="brief--native-materials-2-december-2026">Native materials (2 December 2026)</button><button type="button" data-jump="brief--s-11-and-s-12-rulings-2-december-2026">S-11 and S-12 rulings (2 December 2026)</button><button type="button" data-jump="brief--working-while-ci-is-down-2-december-2026">Working while CI is down (2 December 2026)</button><button type="button" data-jump="brief--q-s05-1-ruling-3-december-2026">Q-S05-1 ruling (3 December 2026)</button><button type="button" data-jump="brief--revising-the-plan-for-core-4-0-21-december-2026">Revising the plan for core 4.0 (21 December 2026)</button><button type="button" data-jump="brief--rulings-on-the-implementation-agent-s-questions-21-december-2026">Rulings on the implementation agent's questions (21 December 2026)</button><button type="button" data-jump="brief--naming-outside-platform-materials-21-december-2026">Naming outside platform materials (21 December 2026)</button><button type="button" data-jump="brief--testing-on-this-mac-until-1-0-21-december-2026">Testing on this Mac until 1.0 (21 December 2026)</button><button type="button" data-jump="brief--native-tolerances-and-gstreamer-21-december-2026">Native tolerances and GStreamer (21 December 2026)</button><button type="button" data-jump="brief--u-8-s-boards-first-ruling-22-december-2026">U-8's boards, first ruling (22 December 2026)</button></nav>
+<section id="brief" class="doc" hidden><h1 id="brief--the-brief">The brief</h1><nav class="on-page" aria-label="In this section"><span>In this section</span><button type="button" data-jump="brief--the-brief-of-2-december-2026">The brief of 2 December 2026</button><button type="button" data-jump="brief--go-ahead-to-begin-the-plan-2-december-2026">Go-ahead to begin the plan (2 December 2026)</button><button type="button" data-jump="brief--development-without-test-devices-2-december-2026">Development without test devices (2 December 2026)</button><button type="button" data-jump="brief--native-materials-2-december-2026">Native materials (2 December 2026)</button><button type="button" data-jump="brief--s-11-and-s-12-rulings-2-december-2026">S-11 and S-12 rulings (2 December 2026)</button><button type="button" data-jump="brief--working-while-ci-is-down-2-december-2026">Working while CI is down (2 December 2026)</button><button type="button" data-jump="brief--q-s05-1-ruling-3-december-2026">Q-S05-1 ruling (3 December 2026)</button><button type="button" data-jump="brief--revising-the-plan-for-core-4-0-21-december-2026">Revising the plan for core 4.0 (21 December 2026)</button><button type="button" data-jump="brief--rulings-on-the-implementation-agent-s-questions-21-december-2026">Rulings on the implementation agent's questions (21 December 2026)</button><button type="button" data-jump="brief--naming-outside-platform-materials-21-december-2026">Naming outside platform materials (21 December 2026)</button><button type="button" data-jump="brief--testing-on-this-mac-until-1-0-21-december-2026">Testing on this Mac until 1.0 (21 December 2026)</button><button type="button" data-jump="brief--native-tolerances-and-gstreamer-21-december-2026">Native tolerances and GStreamer (21 December 2026)</button><button type="button" data-jump="brief--u-8-s-boards-first-ruling-22-december-2026">U-8's boards, first ruling (22 December 2026)</button><button type="button" data-jump="brief--neumorphism-and-growing-components-22-december-2026">Neumorphism and growing components (22 December 2026)</button></nav>
 <h2 id="brief--the-brief-of-2-december-2026">The brief of 2 December 2026</h2>
 <p>Given by Meridian Digital, verbatim. It supersedes the scope above where the two
 differ; what it supersedes, item by item, is in
@@ -13120,6 +13145,45 @@ releases them, this library builds nothing on them.</p>
 </tbody>
 </table></div>
 <p>U-8 is ruled whole.</p>
+<h2 id="brief--neumorphism-and-growing-components-22-december-2026">Neumorphism and growing components (22 December 2026)</h2>
+<p>Meridian, on the preview page for touch, sound and motion, verbatim:</p>
+<blockquote>
+<p>The animations in this example seem to have lost almost the entirety of their neumorphic effects, which are drawn in the baseline and should not be disturbed. If anything, they should be enhanced, refined, iterated and improved on. Please review Prismata Rust and alert your sister sessions that are working on Prismata’s core and other component libraries to do the same so that this does not happen again. Prismata’s adherence to the adoption of neumorphism is an extremely important tenant that distinguishes prismorphism as more than simply a way of blending glassmorphism with Material Design principles. The neumorphic effects in Prismata are what make the materials feel alive (aside from the material effects themselves and how they influence Prismata’s sounds, haptics, and motion), and most importantly what makes Prismata feel responsive to the user. It is also our chosen elevation style, is essential to readability, etc etc.</p>
+</blockquote>
+<blockquote>
+<p>The loading and success buttons (as well as elements and components like it that need to be resized to fit elements and sub-elements that aren’t always visibly present within the element and/or component) are supposed to grow and shrink to accommodate their appearing and disappearing sub-elements. This is drawn in the baseline, should be included in core, and appears to be missing entirely from the component library. We are deeply, deeply concerned. Please remedy this immediately (contact your sister sessions with this top-priority task), make sure something like it doesn’t happen again, and ensure that every effect like this is drawn in the baseline and included in core, so that there isn’t another downstream disaster like this again.</p>
+</blockquote>
+<div class="table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Ruled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N-3</td>
+<td>Every animation keeps the neumorphic edge moving with the material</td>
+</tr>
+<tr>
+<td>N-4</td>
+<td>A component grows and shrinks with the sub-elements that come and go in it; every such effect is drawn in the baseline and carried by core</td>
+</tr>
+<tr>
+<td>N-5</td>
+<td>Every change flows baseline first, then core as needed, then the library as needed</td>
+</tr>
+</tbody>
+</table></div>
+<p>On N-5, the same day, verbatim:</p>
+<blockquote>
+<p>These are great, but nowhere near as smooth and refined as they used to be. Ensure that these changes are coming first from the baseline, then from core as needed, and then in your specific component library as needed. That is the flow all changes in Prismata should follow at all times, ensure it is enshrined as such so that no agent can make this mistake again.</p>
+</blockquote>
+<p><strong>The review of this library.</strong> The motion engine carries the bend, depth and tint, equal to core's
+frame for frame, and the loading recipes' own clocks. No component exists yet, so none has lost
+either effect. The design was silent on both: design 05 described loading as an indicator with no word
+on the room it needs. Design 03, 05 and 09 now state both rules, two gates are added, and a test pins
+the recipes whose edge core leaves still.</p>
 </section>
   </main>
 </div>

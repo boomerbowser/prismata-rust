@@ -1,2 +1,6 @@
 target/
 .DS_Store
+
+# Working notes kept locally
+AGENTS.md
+CLAUDE.md

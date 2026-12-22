@@ -643,3 +643,27 @@ releases them, this library builds nothing on them.
 | U8-12 | Haptics have the main sound library's range and method, and are approved once they land with the sound and the animation. They do: a contact waits for its animation to arrive (core's `lands` and `arrivals`) |
 
 U-8 is ruled whole.
+
+## Neumorphism and growing components (22 December 2026)
+
+Meridian, on the preview page for touch, sound and motion, verbatim:
+
+> The animations in this example seem to have lost almost the entirety of their neumorphic effects, which are drawn in the baseline and should not be disturbed. If anything, they should be enhanced, refined, iterated and improved on. Please review Prismata Rust and alert your sister sessions that are working on Prismata’s core and other component libraries to do the same so that this does not happen again. Prismata’s adherence to the adoption of neumorphism is an extremely important tenant that distinguishes prismorphism as more than simply a way of blending glassmorphism with Material Design principles. The neumorphic effects in Prismata are what make the materials feel alive (aside from the material effects themselves and how they influence Prismata’s sounds, haptics, and motion), and most importantly what makes Prismata feel responsive to the user. It is also our chosen elevation style, is essential to readability, etc etc.
+
+> The loading and success buttons (as well as elements and components like it that need to be resized to fit elements and sub-elements that aren’t always visibly present within the element and/or component) are supposed to grow and shrink to accommodate their appearing and disappearing sub-elements. This is drawn in the baseline, should be included in core, and appears to be missing entirely from the component library. We are deeply, deeply concerned. Please remedy this immediately (contact your sister sessions with this top-priority task), make sure something like it doesn’t happen again, and ensure that every effect like this is drawn in the baseline and included in core, so that there isn’t another downstream disaster like this again.
+
+| # | Ruled |
+|---|---|
+| N-3 | Every animation keeps the neumorphic edge moving with the material |
+| N-4 | A component grows and shrinks with the sub-elements that come and go in it; every such effect is drawn in the baseline and carried by core |
+| N-5 | Every change flows baseline first, then core as needed, then the library as needed |
+
+On N-5, the same day, verbatim:
+
+> These are great, but nowhere near as smooth and refined as they used to be. Ensure that these changes are coming first from the baseline, then from core as needed, and then in your specific component library as needed. That is the flow all changes in Prismata should follow at all times, ensure it is enshrined as such so that no agent can make this mistake again.
+
+**The review of this library.** The motion engine carries the bend, depth and tint, equal to core's
+frame for frame, and the loading recipes' own clocks. No component exists yet, so none has lost
+either effect. The design was silent on both: design 05 described loading as an indicator with no word
+on the room it needs. Design 03, 05 and 09 now state both rules, two gates are added, and a test pins
+the recipes whose edge core leaves still.
