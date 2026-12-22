@@ -15,6 +15,7 @@
 //! result always names the commit, tree state, lock file and toolchain it ran
 //! against.
 
+mod appearance;
 mod core;
 mod lint_tokens;
 mod stamp;
@@ -41,6 +42,7 @@ fn main() -> ExitCode {
         "verify-generated" => verify_generated(),
         "verify-conformance" => verify_conformance(),
         "verify-timing" => verify_timing(),
+        "verify-appearance" => appearance::verify(),
         "ci" => ci(),
         other => Err(format!("unknown gate {other}")),
     };
@@ -654,6 +656,7 @@ fn ci() -> Result<()> {
     test.args(["test", "--workspace", "--locked"]);
     run(test, "cargo test")?;
     verify_timing()?;
+    appearance::verify()?;
     lint_tokens_gate(&[])?;
     verify_gates()
 }

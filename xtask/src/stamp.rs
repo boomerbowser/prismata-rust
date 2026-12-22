@@ -16,14 +16,17 @@ fn output(program: &str, args: &[&str]) -> Option<String> {
         .map(|s| s.trim().to_owned())
 }
 
-fn sha256(path: &std::path::Path) -> Option<String> {
-    let bytes = std::fs::read(path).ok()?;
-    let digest = Sha256::digest(&bytes);
+/// The SHA-256 of `bytes`, in lower-case hexadecimal.
+pub(crate) fn sha256_of(bytes: &[u8]) -> String {
     let mut hex = String::with_capacity(64);
-    for byte in digest {
+    for byte in Sha256::digest(bytes) {
         let _ = write!(hex, "{byte:02x}");
     }
-    Some(hex)
+    hex
+}
+
+fn sha256(path: &std::path::Path) -> Option<String> {
+    std::fs::read(path).ok().map(|bytes| sha256_of(&bytes))
 }
 
 /// Writes `target/evidence/<gate>.json`.

@@ -1,0 +1,22 @@
+{
+  "about": "How far a native render may be from the Sketch baseline, per quality (plan entry U-7; development-plan.md §13.3, ruling 3). verify-appearance reads this file. The values start from the baseline's own noise floor (baseline/handoff/04-verification.md §4), not from the web's tolerances, and are revised from the measurements of S-04, S-14 and M2.",
+  "status": "proposed",
+  "ruling": null,
+  "values": {
+    "max": 0,
+    "unit": "difference",
+    "basis": "Values are compared as resolved text, which the conformance vectors already hold to exact agreement."
+  },
+  "depth": {
+    "light": 1.0,
+    "dark": 1.5,
+    "unit": "L*",
+    "basis": "read-depth.mjs reads two exports of the same file up to 1 L* apart in light and 1.5 L* in dark. A smaller difference is not a difference. Readings of opposite sign that are both past the floor are further apart than it, so they fail."
+  },
+  "level": {
+    "max": 0.5,
+    "cell": 4,
+    "unit": "levels of 255, the mean over 4pt cells in the worst channel",
+    "basis": "Sketch exports the same picture byte for byte, so the baseline adds no noise of its own. What is left is 8-bit rounding, at most half a level. Averaging over cells takes out grain and edge smoothing, which no two renderers place alike."
+  }
+}

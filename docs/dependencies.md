@@ -47,6 +47,7 @@ on every commit.
 | [`proc-macro2`](https://github.com/dtolnay/proc-macro2) | 1.0.107 | MIT OR Apache-2.0 | 1.71 | 2026-07-19 | 531,408,501 | `xtask` (`lint-tokens`) |  |
 | [`heck`](https://github.com/withoutboats/heck) | 0.5.0 | MIT OR Apache-2.0 | 1.56 | 2024-03-12 | 417,908,194 | `prismata-codegen` |  |
 | [`sha2`](https://github.com/RustCrypto/hashes) | 0.11.3 | MIT OR Apache-2.0 | 1.88 | 2026-11-30 | 440,012,084 | `xtask` (evidence stamps) |  |
+| [`png`](https://github.com/image-rs/image-png) | 0.18.1 | MIT OR Apache-2.0 | 1.73 | 2026-02-14 | 390,480,945 | `xtask` (`verify-appearance`) | Added 21 December 2026 (U-7) |
 | [`cargo-deny`](https://github.com/EmbarkStudios/cargo-deny) | 0.22.2 | MIT OR Apache-2.0 | 1.95.0 | 2026-11-27 | 2,809,643 | `verify-supply` (tool) | Tool, not a dependency; MSRV 1.95 is the tool's own |
 | [`cargo-semver-checks`](https://github.com/obi1kenobi/cargo-semver-checks) | 0.52.0 | Apache-2.0 OR MIT | 1.93 | 2026-12-02 | 182,954 | `verify-semver` (tool) | Tool, released the day of this audit |
 
