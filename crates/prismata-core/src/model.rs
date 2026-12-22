@@ -4,9 +4,13 @@
 //!
 //! The model is each component's specification: its role, parts, layout, the
 //! family of each state, motion ids and availability per system. A state is
-//! drawn by its family. Geometry names values of the record by path; nothing
-//! here resolves or restates one.
+//! drawn by its family. Geometry names values of the record by path, and
+//! [`geometry`] reads the value at one. [`Sizing`] says how a component takes
+//! its width (CONTRACT §10), and [`Growth`] how it makes room for what a state
+//! brings (CONTRACT §12 and §13).
 
+use crate::generated::data::DATA;
+use crate::generated::geometry::GEOMETRY;
 use crate::generated::model::MODEL;
 use crate::generated::states::STATES;
 use crate::json::Json;
@@ -137,6 +141,225 @@ impl Availability {
     }
 }
 
+/// Names an enum whose values are core's words.
+macro_rules! words {
+    ($(#[$doc:meta])* $name:ident { $($(#[$each:meta])* $variant:ident = $word:literal,)* }) => {
+        $(#[$doc])*
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+        pub enum $name { $($(#[$each])* $variant,)* }
+
+        impl $name {
+            /// Every one, in core's order.
+            pub const ALL: &[Self] = &[$(Self::$variant,)*];
+
+            /// Core's name for it.
+            #[must_use]
+            pub fn as_str(self) -> &'static str {
+                match self { $(Self::$variant => $word,)* }
+            }
+
+            /// Parses core's name for it.
+            #[must_use]
+            pub fn parse(name: &str) -> Option<Self> {
+                Self::ALL.iter().copied().find(|v| v.as_str() == name)
+            }
+        }
+    };
+}
+
+words! {
+    /// How a component takes width (CONTRACT §10).
+    SizingKind {
+        /// As wide as its content.
+        Hug = "hug",
+        /// As wide as the space it is given, between its minimum and maximum.
+        Fill = "fill",
+        /// Drawn at one size.
+        Fixed = "fixed",
+        /// Fills the width and keeps its proportions.
+        Ratio = "ratio",
+        /// Lays out its children in the width its parent gives.
+        Container = "container",
+        /// Draws no box of its own.
+        None = "none",
+    }
+}
+
+words! {
+    /// What a component does with less room than its minimum (CONTRACT §10).
+    Below {
+        /// Parts side by side go one above the other.
+        Stack = "stack",
+        /// Its items flow onto further rows.
+        Wrap = "wrap",
+        /// What does not fit folds into a More menu.
+        Collapse = "collapse",
+        /// Its content scrolls sideways inside it.
+        Scroll = "scroll",
+        /// Its columns become rows.
+        Reflow = "reflow",
+        /// Its options become a select.
+        Select = "select",
+        /// Fewer ticks and labels.
+        Simplify = "simplify",
+        /// One line with an ellipsis, where the full text stays reachable.
+        Truncate = "truncate",
+        /// It grows taller instead.
+        Grow = "grow",
+    }
+}
+
+words! {
+    /// The way a component grows for a sub-element (CONTRACT §12).
+    GrowthAxis {
+        /// Wider.
+        Width = "width",
+        /// Taller.
+        Height = "height",
+        /// Not at all: the room is already there.
+        None = "none",
+    }
+}
+
+words! {
+    /// Where the room opens (CONTRACT §12).
+    GrowthSide {
+        /// Before the content, in reading order.
+        Leading = "leading",
+        /// After the content.
+        Trailing = "trailing",
+        /// Under the content.
+        Below = "below",
+        /// In the place of what was there.
+        Replaces = "replaces",
+    }
+}
+
+/// A named size of the sizing contract, in points.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Size {
+    /// At comfortable density.
+    pub comfortable: f64,
+    /// At compact density.
+    pub compact: f64,
+}
+
+/// The size `name` of `group` (`min` or `max`) in core's sizing numbers.
+fn size(group: &str, name: &str) -> Option<Size> {
+    let value = DATA.get("sizing")?.get(group)?.get(name)?;
+    match value.as_f64() {
+        Some(one) => Some(Size {
+            comfortable: one,
+            compact: one,
+        }),
+        None => Some(Size {
+            comfortable: value.get("comfortable")?.as_f64()?,
+            compact: value.get("compact")?.as_f64()?,
+        }),
+    }
+}
+
+/// How a component takes its size.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Sizing(&'static Json);
+
+impl Sizing {
+    /// How it takes width.
+    #[must_use]
+    pub fn kind(&self) -> Option<SizingKind> {
+        text(self.0, "kind").and_then(SizingKind::parse)
+    }
+    /// What it does with less room than its minimum.
+    #[must_use]
+    pub fn below(&self) -> Option<Below> {
+        text(self.0, "below").and_then(Below::parse)
+    }
+    /// The name of its minimum.
+    #[must_use]
+    pub fn min_name(&self) -> Option<&'static str> {
+        text(self.0, "min")
+    }
+    /// Its minimum width.
+    #[must_use]
+    pub fn min(&self) -> Option<Size> {
+        self.min_name().and_then(|n| size("min", n))
+    }
+    /// The name of its maximum.
+    #[must_use]
+    pub fn max_name(&self) -> Option<&'static str> {
+        text(self.0, "max")
+    }
+    /// Its maximum width. For `bubble` it is a fraction of the thread's width.
+    #[must_use]
+    pub fn max(&self) -> Option<Size> {
+        self.max_name().and_then(|n| size("max", n))
+    }
+    /// The exception to the target it has leave for, such as `calendar-day`.
+    #[must_use]
+    pub fn exception(&self) -> Option<&'static str> {
+        text(self.0, "exception")
+    }
+}
+
+/// How a component makes room for what a state brings, and gives it back.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Growth(&'static Json);
+
+impl Growth {
+    /// The state that brings it.
+    #[must_use]
+    pub fn state(&self) -> &'static str {
+        text(self.0, "state").unwrap_or_default()
+    }
+    /// Which of the eight approved patterns it follows, `A` to `H`.
+    #[must_use]
+    pub fn pattern(&self) -> &'static str {
+        text(self.0, "pattern").unwrap_or_default()
+    }
+    /// What arrives, such as `loading ring`; `None` where nothing new does.
+    #[must_use]
+    pub fn sub_element(&self) -> Option<&'static str> {
+        text(self.0, "subElement")
+    }
+    /// The way the component grows.
+    #[must_use]
+    pub fn axis(&self) -> Option<GrowthAxis> {
+        text(self.0, "axis").and_then(GrowthAxis::parse)
+    }
+    /// Where the room opens.
+    #[must_use]
+    pub fn side(&self) -> Option<GrowthSide> {
+        text(self.0, "side").and_then(GrowthSide::parse)
+    }
+    /// The path of the sub-element's size.
+    #[must_use]
+    pub fn size(&self) -> Option<&'static str> {
+        text(self.0, "size")
+    }
+    /// The path of the gap beside it.
+    #[must_use]
+    pub fn gap(&self) -> Option<&'static str> {
+        text(self.0, "gap")
+    }
+    /// The recipe that opens the room.
+    #[must_use]
+    pub fn enter(&self) -> Option<&'static str> {
+        text(self.0, "enter")
+    }
+    /// The recipe that closes it.
+    #[must_use]
+    pub fn exit(&self) -> Option<&'static str> {
+        text(self.0, "exit")
+    }
+}
+
+/// The record's value at a `path` the model's geometry names: a length in
+/// points unless its unit says otherwise, or a word of Prismata's own.
+#[must_use]
+pub fn geometry(path: &str) -> Option<&'static Json> {
+    GEOMETRY.get("paths")?.get(path)?.get("value")
+}
+
 /// A component of the model.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Component(&'static Json);
@@ -189,6 +412,15 @@ impl Component {
     /// The ids of the motion recipes it plays.
     pub fn motion(&self) -> impl Iterator<Item = &'static str> {
         texts(self.0, "motion")
+    }
+    /// How it takes its size.
+    #[must_use]
+    pub fn sizing(&self) -> Option<Sizing> {
+        self.0.get("sizing").map(Sizing)
+    }
+    /// How it makes room for what each state brings.
+    pub fn grows(&self) -> impl Iterator<Item = Growth> {
+        items(self.0, "grows").iter().map(Growth)
     }
     /// Its availability on `system` (`windows`, `linux`, `macos`, `ios`,
     /// `android`, `tv` or `web`).

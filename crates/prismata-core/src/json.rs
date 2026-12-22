@@ -40,6 +40,15 @@ impl Json {
         }
     }
 
+    /// The number, if this is one.
+    #[must_use]
+    pub fn as_f64(&self) -> Option<f64> {
+        match self {
+            Json::Number(number) => Some(*number),
+            _ => None,
+        }
+    }
+
     /// The members, if this is an object.
     #[must_use]
     pub fn as_object(&self) -> Option<&'static [(&'static str, Json)]> {
