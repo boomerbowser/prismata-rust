@@ -1,5 +1,10 @@
 # 01 · Architecture
 
+> **Revised against core 4.0.0 (21 December 2026).** Generated data now comes
+> from 4.0's files, the component model and `states.json` included; the
+> adapter (B-13) carries the reading until core publishes a typed Rust export
+> (X-1). Only what 4.0 made wrong was changed.
+
 ## 1. Principles
 
 1. **Core draws nothing.** Tokens, recipes and arithmetic are usable with no
@@ -26,7 +31,7 @@ version. An application depends on `prismata` and turns on features.
 
 | Crate | Holds | Notes |
 |---|---|---|
-| **`prismata-core`** | Generated tokens (typed, not strings); the six palettes and both modes; surface recipes; motion recipes; the catalogue; sound and haptic recipes once core publishes them; the resolver (preferences normalisation, elevation-scaled shadows, composites, scaled durations); the palette generator and contrast checks; the interaction state machine; spring mathematics; the fidelity and motion-tier resolvers; the device-class model | `#![no_std]` with `alloc`. `#![forbid(unsafe_code)]`. No dependency that draws, opens a file or reads a clock. Optional `serde` feature |
+| **`prismata-core`** | Generated tokens (typed, not strings); the eight palettes and both modes; surface recipes and the stacking rules; motion recipes with their tracks, parts and timing; the component model and the state families (`states.json`); the catalogue; sound and haptic recipes once core publishes them; the resolver (preferences normalisation, elevation-scaled shadows, composites, scaled durations); the palette generator and contrast checks; the interaction state machine; spring mathematics; the fidelity and motion-tier resolvers; the device-class model | `#![no_std]` with `alloc`. `#![forbid(unsafe_code)]`. No dependency that draws, opens a file or reads a clock. Optional `serde` feature |
 
 This is requirement 6. It exists for the reason `@prismata/core` exists: so that
 anything can render Prismata correctly from it with no renderer attached. A game
@@ -36,9 +41,11 @@ team's own toolkit can depend on this crate alone.
 It is **generated and ported, never authored**. Values come from core's JSON
 through `prismata-codegen` (§9). Logic that exists only in core's JavaScript
 (`prismata.js`, `preferences.js`, `palette.js`, `state.js`, `spring.js`,
-`fidelity.js`) is ported and held to conformance vectors core generates
-(programme observation O-3; `export-needs.md` X-2). A port that disagrees with a
-vector fails the build.
+`fidelity.js`, `presets.js`, `modality.js`) is ported and held to conformance vectors core generates
+(programme observation O-3; `export-needs.md` X-2). Until core publishes them,
+this repository generates the vectors itself, from the JavaScript in the pinned
+package (`crates/prismata-core/vectors/`). A port that disagrees with a vector
+fails the build.
 
 ### 2.2 Layer 1: engines
 
@@ -134,11 +141,12 @@ photograph pixels.
   **`prismata`**.
 - Types take no prefix: `prismata::Button`, as `std` types take none. The web's
   `pr-` prefix exists because CSS has one global namespace, and Rust does not.
-- A component's type is its catalogue name in upper camel case: `date-picker`
-  is `DatePicker`. `disposition.md` lists all 284.
-- Materials are `Material::{Plastic, Frost, Resin, Haze, Stone, Mirage}`.
-  Surfaces are `Surface::{Control, Field, Dock, …}`, one variant per record in
-  `surface-recipes.json`, generated.
+- A component's type is its name in core's component model, in upper camel
+  case: `date-picker` is `DatePicker`. `disposition.md` lists all 284.
+- Materials are `Material::{Plastic, Frost, Resin, Haze, Stone}`, and the five
+  overlays `Overlay::{Glimmer, Reverie, Oasis, Aura, Sky}` (Mirage is the
+  family's name, R-61). Surfaces are `Surface::{Control, Field, Dock, …}`, one
+  variant per record (25 in 4.0), generated.
 - Motion recipes are `Recipe::{Press, Hover, MenuIn, …}`, generated from
   `motion-recipes.json`. A recipe that is not in core has no variant, so it
   cannot be played.
@@ -391,17 +399,21 @@ Two things the library **does** write, and why:
 
 ## 9. Generated code
 
-`prismata-codegen` reads the files `@prismata/core` publishes and writes Rust
-into `prismata-core/src/generated/`. The generated files are committed, carry a
-banner naming core's version and commit, and are never edited. CI regenerates
+`prismata-codegen` reads the files `@prismata/core` publishes, from the npm
+tarball pinned by version and integrity, and writes Rust into
+`prismata-core/src/generated/`. The generated files are committed, carry a
+banner naming core's version and integrity, and are never edited. CI regenerates
 them and fails on any difference, which is how a stale token is caught (R-12).
 
 | Core file | Generated Rust |
 |---|---|
-| `tokens/prismata.tokens.json` | `Token` constants with real types: `Color`, `Length`, `Duration`, `Ratio`. Not the strings the Swift and Kotlin exports carry (O-2) |
-| `tokens/prismata.json` | `Palette`, `Mode` and the role tables |
-| `tokens/surface-recipes.json` | `Surface` and one `SurfaceRecipe` per record, with fallback and variant branches as data |
-| `tokens/motion-recipes.json` | `Recipe`, each with its spring, tracks, signature, material and reduced-motion note |
+| `tokens/prismata.tokens.json` | `Token` constants with real types: `Color`, `ColorA`, `Length`, `Ms`, `Shadow` (the DTCG `shadow` type, for the elevation levels). Not the strings the Swift and Kotlin exports carry (O-2). Seed-shaped data the file carries is listed, not dropped |
+| `tokens/prismata.json` | `Palette`, `Mode` and the role tables, and the whole file as a static tree the resolver reads (`data`) |
+| `tokens/surfaces.json` | The surfaces and the stacking rules (`allowed`, `conditional`, `never`, `framing`) |
+| `tokens/surface-recipes.json` | The web's register entry for each surface, read through the adapter (B-13) for its structure, fallback and variant branches, and `fidelity.baseline.bend` |
+| `tokens/motion-recipes.json` | `Recipe`, each with its spring, keyframes, material tracks, part-way frame, parts, timing intention, signature, material and reduced-motion note; the timing rules T-1 to T-5 come from the DTCG file |
+| `tokens/components/` | The component model: each entry's role, parts, patterns, layout, the family of each state, motion and availability per system (plan entry U-6) |
+| `tokens/states.json` | The ten state families, the family of every catalogue state, the control recipes and the resolved layers per palette and mode (U-6) |
 | `tokens/catalogue.json` | `CatalogueEntry` records, used by the catalogue application and the status record |
 | `assets/shaders/manifest.json` | The uniform block, in declared order, and the `degradesTo` table |
 | `assets/icons/` | The icon set as path data, addressed by name |
@@ -409,8 +421,10 @@ them and fails on any difference, which is how a stale token is caught (R-12).
 
 The preferred route is that core's own `tools/build-tokens.cjs` emits
 `exports/prismata-tokens.rs` (the guide's open decision 3), and
-`prismata-codegen` shrinks to the parts core does not export. Until P-1 rules,
-the generator reads the JSON.
+`prismata-codegen` shrinks to the parts core does not export. 4.0 publishes no
+Rust export, so B-13's adapter stands: the generator reads the JSON, resolving
+values from the token files and never from the CSS text, and is retired when
+X-1 lands.
 
 ## 10. Errors
 
@@ -447,7 +461,7 @@ the generator reads the JSON.
 | 001 | A hosted library that owns its components | One toolkit; an adapter per toolkit (00 §3) | A larger foundation; one implementation of everything above it |
 | 002 | Closures over application state as the base view model | Messages; signals; immediate mode | No runtime imposed; the other styles are adapters; compile time needs S-08 |
 | 003 | A scene of strata, with content rasterisation delegated and the material compositor owned | Extending one 2D renderer; drawing everything ourselves | The backdrop is always readable; the 2D renderer stays replaceable |
-| 004 | Blend in the web's colour space by default | Linear-light blending | The approved baseline is reproduced; a linear path stays available for S-04 to compare (02 §5) |
+| 004 | Blend in encoded sRGB | Linear-light blending | Ruled for every platform (B-6, 4 December 2026): the baseline is drawn that way (02 §5) |
 | 005 | Springs evaluated in closed form | Numerical integration | Frame-rate independent at 60, 90 and 120 Hz; matches `spring.js` exactly |
 | 006 | Tiers select channels and never alter springs | A separate recipe set per tier | Signatures survive on every device; one recipe file |
 | 007 | Platform services as fallible traits with a `null` backend | Direct calls behind `cfg` in components | Components are testable off-device; a missing service cannot crash |
