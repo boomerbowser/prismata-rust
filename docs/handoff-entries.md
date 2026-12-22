@@ -270,8 +270,8 @@ none writes a component. U-0 and U-1 come first; nothing above
 
 ### U-7 · Conformance against the baseline
 
-- Status: **Built, 21 December 2026; the native values wait for Meridian's
-  ruling.** `cargo xtask verify-appearance` fetches the 34 conformance
+- Status: **Done, 21 December 2026.** Meridian ruled that the proposed
+  values are used now and ruled at M2, on measured renders (N-2). `cargo xtask verify-appearance` fetches the 34 conformance
   pictures at the pinned tag, checks each against core's hashes (and the hash
   list against its own pin), and holds two comparisons: level, for glass,
   overlays and fills, and depth, as `read-depth.mjs` reads it. It plants a
@@ -598,7 +598,7 @@ remaining work is what is listed.
 
 - Status: **Done (2 December 2026)** ([`dependencies.md`](dependencies.md),
   `deny.toml`, `verify-supply` green). Advisories since updated (#17).
-  **Open for Meridian:** GStreamer's LGPL-2.1 against Q-3, before slice M.
+  GStreamer is ruled out (N-3, 21 December 2026): Q-3 stands.
 
 ### F-01 · The workspace and CI
 

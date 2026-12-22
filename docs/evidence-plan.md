@@ -91,8 +91,9 @@ repository.**
 | Glass, overlays, fills | Mean difference between the averages of 4pt cells, in the worst channel | 0.5 of 255 |
 
 The tolerances are data, in `conformance/native-tolerances.json`, each with
-its basis. They are **proposed**: Meridian rules them (plan §13.3, ruling 3),
-and the gate prints their status on every run. They start from the baseline's
+its basis. They are **proposed**: Meridian ruled on 21 December 2026 that the
+gate uses them now and that they are ruled at M2, on measured renders (N-2).
+The gate prints their status on every run. They start from the baseline's
 own noise floor. The depth values equal the web's (P-51 A) because both come
 from the same measured noise; the level value is tighter than any of the
 web's. S-04, S-14 and M2 measure real renders and revise them. Text is left
@@ -152,8 +153,8 @@ The application sends nothing. The tester attaches the bundle to an issue.
 
 ## 8. Still open
 
-- **The native tolerances of `verify-appearance`** (§4) are proposed and wait
-  for Meridian's ruling.
+- **The native tolerances of `verify-appearance`** (§4) are proposed, and are
+  ruled at M2 (N-2).
 - **The Apple membership and the Windows certificate (S11-4)** are ruled
   needs. A person with Meridian's accounts sets them up. Until then,
   E5 on Apple systems and signed Windows builds wait, and development does

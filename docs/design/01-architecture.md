@@ -371,7 +371,7 @@ the crate that wraps it.
 | Audio output | cpal, or the platform's own audio session | `prismata-sound` | S-10 |
 | Charts geometry | kurbo for paths; scales and layouts ported from the algorithms React uses | `prismata-charts` | The d3 modules React depends on are small, published algorithms |
 | QR codes, syntax highlighting, Markdown | `qrcode`, `syntect` or tree-sitter, `pulldown-cmark` | their components | F-00 audits each |
-| Video and audio playback | AVFoundation, Media3, Media Foundation, GStreamer | `prismata-media` | The platform's engine, never a bundled codec |
+| Video and audio playback | AVFoundation, Media3, Media Foundation; on Linux, a player the application supplies | `prismata-media` | The platform's engine, never a bundled codec. GStreamer is LGPL, so Q-3 rules it out (N-3) |
 
 Two things the library **does** write, and why:
 
