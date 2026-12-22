@@ -34,9 +34,9 @@ pub const ATMOSPHERE_TWO: (f64, f64) = (0.19, 0.23);
 /// See [`ATMOSPHERE_ONE`].
 pub const ATMOSPHERE_GLOW: (f64, f64) = (0.14, 0.18);
 /// `prismata.js` line 79: Frost's fill is the translucency plus this, capped.
-pub const ACRYLIC_LIFT: f64 = 0.1;
+pub const FROST_LIFT: f64 = 0.1;
 /// `prismata.js` line 79: the cap.
-pub const ACRYLIC_CAP: f64 = 0.94;
+pub const FROST_CAP: f64 = 0.94;
 /// `prismata.js` line 148: the control edge's alpha.
 pub const CONTROL_EDGE_ALPHA: f64 = 0.18;
 /// `prismata.js` line 182: the four focus feathers, percent, light then dark.

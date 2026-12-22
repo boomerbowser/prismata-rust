@@ -77,7 +77,7 @@ one-screen spike per candidate, before H-00. Finish H-02 after it.
   and on a low-end machine.
 - **Done when:** every recipe field is drawn, or is an export need, or is a
   recorded compromise awaiting Meridian.
-- **Do not:** use Mica, Acrylic or compositor blur as a material.
+- **Do not:** use the system's window backdrop or compositor blur as a material.
 
 ### H-01 · The applicability pass
 

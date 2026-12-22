@@ -2,8 +2,8 @@
  "function": "state.overlayFor",
  "core": {
   "package": "@prismata/core",
-  "version": "4.0.0",
-  "integrity": "sha512-bpj6TXhbvU+j8oWK9OfgiTdTmVWs3t0yPEly12hHpADU5l+GuAFzMPlwwqX2ZvnDWURr7HsGot5Mz5vD96MWCg=="
+  "version": "5.0.1",
+  "integrity": "sha512-OL1Q/U5BCBJmoekBCmv6gwOczb+rXrOCupeUqJYBeb2qyqEi84fRkU3cbSUwkyywGNuUFO8lqYG/VI0VIoSghw=="
  },
  "engine": "node v24.22.2 darwin-arm64",
  "generator": "crates/prismata-core/vectors/gen-core-vectors.mjs",
@@ -20,13 +20,6 @@
   {
    "input": [
     "glimmer",
-    "acrylic"
-   ],
-   "output": "glimmer"
-  },
-  {
-   "input": [
-    "glimmer",
     "resin"
    ],
    "output": "glimmer"
@@ -92,13 +85,6 @@
   {
    "input": [
     "reverie",
-    "acrylic"
-   ],
-   "output": "glimmer"
-  },
-  {
-   "input": [
-    "reverie",
     "resin"
    ],
    "output": "reverie"
@@ -158,13 +144,6 @@
    "input": [
     "oasis",
     "frost"
-   ],
-   "output": "oasis"
-  },
-  {
-   "input": [
-    "oasis",
-    "acrylic"
    ],
    "output": "oasis"
   },
@@ -230,13 +209,6 @@
    "input": [
     "aura",
     "frost"
-   ],
-   "output": "aura"
-  },
-  {
-   "input": [
-    "aura",
-    "acrylic"
    ],
    "output": "aura"
   },
@@ -302,13 +274,6 @@
    "input": [
     "sky",
     "frost"
-   ],
-   "output": "sky"
-  },
-  {
-   "input": [
-    "sky",
-    "acrylic"
    ],
    "output": "sky"
   },
@@ -374,13 +339,6 @@
    "input": [
     "Glimmer",
     "frost"
-   ],
-   "output": "glimmer"
-  },
-  {
-   "input": [
-    "Glimmer",
-    "acrylic"
    ],
    "output": "glimmer"
   },
@@ -446,13 +404,6 @@
    "input": [
     "mirage",
     "frost"
-   ],
-   "output": "glimmer"
-  },
-  {
-   "input": [
-    "mirage",
-    "acrylic"
    ],
    "output": "glimmer"
   },
@@ -518,13 +469,6 @@
    "input": [
     "",
     "frost"
-   ],
-   "output": "glimmer"
-  },
-  {
-   "input": [
-    "",
-    "acrylic"
    ],
    "output": "glimmer"
   },
@@ -590,13 +534,6 @@
    "input": [
     null,
     "frost"
-   ],
-   "output": "glimmer"
-  },
-  {
-   "input": [
-    null,
-    "acrylic"
    ],
    "output": "glimmer"
   },
@@ -664,15 +601,6 @@
      "$undefined": true
     },
     "frost"
-   ],
-   "output": "glimmer"
-  },
-  {
-   "input": [
-    {
-     "$undefined": true
-    },
-    "acrylic"
    ],
    "output": "glimmer"
   },
@@ -754,13 +682,6 @@
    "input": [
     3,
     "frost"
-   ],
-   "output": "glimmer"
-  },
-  {
-   "input": [
-    3,
-    "acrylic"
    ],
    "output": "glimmer"
   },
@@ -826,13 +747,6 @@
    "input": [
     {},
     "frost"
-   ],
-   "output": "glimmer"
-  },
-  {
-   "input": [
-    {},
-    "acrylic"
    ],
    "output": "glimmer"
   },

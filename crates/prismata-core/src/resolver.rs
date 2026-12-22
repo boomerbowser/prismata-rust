@@ -715,8 +715,8 @@ pub fn resolve(value: &JsValue, mode: &JsValue) -> Result<Vec<(String, JsValue)>
     );
     t.set("--pr-foundation-muted", p("text"));
     t.text(
-        "--pr-mica-inactive",
-        dtext(&["material", "micaInactive", mode_name]),
+        "--pr-plastic-inactive",
+        dtext(&["material", "plasticInactive", mode_name]),
     );
     t.text(
         "--pr-atmosphere-one",
@@ -784,8 +784,8 @@ pub fn resolve(value: &JsValue, mode: &JsValue) -> Result<Vec<(String, JsValue)>
             core_factor * pick(k::ATMOSPHERE_GLOW.0, k::ATMOSPHERE_GLOW.1),
         )?,
     );
-    let frost_alpha = js::min(k::ACRYLIC_CAP, tint + k::ACRYLIC_LIFT);
-    t.set("--pr-acrylic-fill", reduced_or(&surface, frost_alpha)?);
+    let frost_alpha = js::min(k::FROST_CAP, tint + k::FROST_LIFT);
+    t.set("--pr-frost-fill", reduced_or(&surface, frost_alpha)?);
     let glass_opacity = num_of(data(&["material", "glassOpacity"]));
     let content_opacity = num_of(data(&["material", "contentOpacity"]));
     t.set("--pr-glass-fill", reduced_or(&surface, glass_opacity)?);
@@ -1033,11 +1033,11 @@ pub fn resolve(value: &JsValue, mode: &JsValue) -> Result<Vec<(String, JsValue)>
     ]));
     t.set("--pr-label-fill", reduced_or(&surface, stone_alpha)?);
     t.text(
-        "--pr-acrylic-blur",
+        "--pr-frost-blur",
         if s.reduced {
             "0px".to_owned()
         } else {
-            dpx(&["material", "acrylicBlur"])
+            dpx(&["material", "frostBlur"])
         },
     );
     t.text(
@@ -1049,8 +1049,8 @@ pub fn resolve(value: &JsValue, mode: &JsValue) -> Result<Vec<(String, JsValue)>
         },
     );
     t.text(
-        "--pr-acrylic-saturation",
-        format!("{}%", dtext(&["material", "acrylicSaturation"])),
+        "--pr-frost-saturation",
+        format!("{}%", dtext(&["material", "frostSaturation"])),
     );
     t.text(
         "--pr-glass-saturation",
@@ -1134,11 +1134,7 @@ pub fn resolve(value: &JsValue, mode: &JsValue) -> Result<Vec<(String, JsValue)>
     );
     // Named material exports, keeping the legacy names for existing adopters.
     let aliases = [
-        ("plastic-inactive", "mica-inactive"),
         ("plastic-fill", "canvas"),
-        ("frost-fill", "acrylic-fill"),
-        ("frost-blur", "acrylic-blur"),
-        ("frost-saturation", "acrylic-saturation"),
         ("resin-fill", "glass-fill"),
         ("resin-blur", "glass-blur"),
         ("resin-saturation", "glass-saturation"),

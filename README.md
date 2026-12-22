@@ -32,7 +32,7 @@ binaries covering systems that have no host ([`docs/development-plan.md`](docs/d
   renderer, as `@prismata/core` does for the web.
 - The six **materials** are drawn by the library's own compositor, which reads
   the real pixels beneath each surface. Where a platform's own material
-  (Liquid Glass, Mica, Acrylic) fits Prismata's specification it renders the
+  fits Prismata's specification it renders the
   surface with a native flair, and Prismata's rendering is always the fallback.
 - Every catalogue entry has **device forms**: compact touch, regular pointer,
   and room distance.

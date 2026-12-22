@@ -28,7 +28,7 @@ use crate::js::{self, JsError, JsValue};
 pub enum Tier {
     /// The approved appearance; the default.
     Baseline,
-    /// Liquid Glass edge lensing and a specular, for capable GPUs.
+    /// Rim dispersion on the glass bend and a specular, for capable GPUs.
     Full,
     /// No live backdrop filters: Frost and Resin from a frozen Plastic.
     Lite,

@@ -2,8 +2,8 @@
  "function": "resolver.normalize",
  "core": {
   "package": "@prismata/core",
-  "version": "4.0.0",
-  "integrity": "sha512-bpj6TXhbvU+j8oWK9OfgiTdTmVWs3t0yPEly12hHpADU5l+GuAFzMPlwwqX2ZvnDWURr7HsGot5Mz5vD96MWCg=="
+  "version": "5.0.1",
+  "integrity": "sha512-OL1Q/U5BCBJmoekBCmv6gwOczb+rXrOCupeUqJYBeb2qyqEi84fRkU3cbSUwkyywGNuUFO8lqYG/VI0VIoSghw=="
  },
  "engine": "node v24.22.2 darwin-arm64",
  "generator": "crates/prismata-core/vectors/gen-core-vectors.mjs",

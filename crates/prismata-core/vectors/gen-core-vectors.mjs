@@ -320,7 +320,7 @@ const motionRecipes = require('./tokens/motion-recipes.json').recipes;
 
 // state.overlayFor: every overlay, against every panel and some hostile ones.
 const overlayChoices = [...state.OVERLAYS, 'Glimmer', 'mirage', '', null, undefined, 3, {}];
-const panels = ['frost', 'acrylic', 'resin', 'haze', 'stone', 'plastic', '', null, undefined, 'Frost'];
+const panels = ['frost', 'resin', 'haze', 'stone', 'plastic', '', null, undefined, 'Frost'];
 files['state.overlayFor'] = overlayChoices.flatMap((o) => panels.map((p) => ({ input: enc([o, p]), output: call(() => state.overlayFor(o, p)) })));
 
 // state.stateFamilyFor: every override row, every name in the lists, unknown
