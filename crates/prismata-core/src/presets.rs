@@ -31,6 +31,10 @@ pub enum Preset {
     Haze,
     /// Stone: paint only.
     Stone,
+    /// An overlay arriving (4.0's name; `mirage` stays as its alias).
+    Overlay,
+    /// An overlay leaving.
+    OverlayOut,
     /// Mirage washing across the scene.
     Mirage,
     /// Mirage leaving.
@@ -40,12 +44,14 @@ pub enum Preset {
 }
 
 /// Every preset, in core's order.
-pub const PRESETS: [Preset; 8] = [
+pub const PRESETS: [Preset; 10] = [
     Preset::Plastic,
     Preset::Frost,
     Preset::Resin,
     Preset::Haze,
     Preset::Stone,
+    Preset::Overlay,
+    Preset::OverlayOut,
     Preset::Mirage,
     Preset::MirageOut,
     Preset::Dismiss,
@@ -61,6 +67,8 @@ impl Preset {
             Self::Resin => "resin",
             Self::Haze => "haze",
             Self::Stone => "stone",
+            Self::Overlay => "overlay",
+            Self::OverlayOut => "overlay-out",
             Self::Mirage => "mirage",
             Self::MirageOut => "mirage-out",
             Self::Dismiss => "dismiss",
@@ -79,15 +87,15 @@ impl Preset {
         match self {
             Self::Plastic | Self::Frost | Self::Haze | Self::Stone => "material",
             Self::Resin => "liquid",
-            Self::Mirage => "flow",
-            Self::MirageOut | Self::Dismiss => "departure",
+            Self::Overlay | Self::Mirage => "flow",
+            Self::OverlayOut | Self::MirageOut | Self::Dismiss => "departure",
         }
     }
 
     /// `EXITING`: whether it reads as leaving, and so takes the exit easing.
     #[must_use]
     pub fn exits(self) -> bool {
-        matches!(self, Self::Dismiss | Self::MirageOut)
+        matches!(self, Self::Dismiss | Self::OverlayOut | Self::MirageOut)
     }
 
     /// `travelRole(name)`: the travel token it moves by, `travel-<role>`.
@@ -274,8 +282,8 @@ pub fn keyframes(preset: Preset, measured: &Measured) -> PresetKeyframes {
     };
     let opacity = |n: f64| ("opacity", Value::Number(n));
     result.keyframes = match preset {
-        Preset::Mirage | Preset::MirageOut => {
-            let entering = preset == Preset::Mirage;
+        Preset::Overlay | Preset::OverlayOut | Preset::Mirage | Preset::MirageOut => {
+            let entering = matches!(preset, Preset::Overlay | Preset::Mirage);
             if measured.soft_flow {
                 let start = vec![opacity(0.0), ("--pr-flow-reach", text("0%"))];
                 let end = vec![opacity(1.0), ("--pr-flow-reach", text("100%"))];

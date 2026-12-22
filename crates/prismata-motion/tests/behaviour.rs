@@ -1,4 +1,4 @@
-//! What design 03 promises of the engine, on core's own 57 springs (brought in
+//! What design 03 promises of the engine, on core's own 66 springs (brought in
 //! from spike S-07 by plan entry F-04):
 //! §2 frame-rate independence and retargeting without a seam, §6 a finger's
 //! release handed to the spring, §7 nothing moving at rest, and plan
@@ -30,8 +30,8 @@ fn recipes() -> Vec<(String, Spring, f64)> {
 }
 
 #[test]
-fn there_are_57_springs() {
-    assert_eq!(recipes().len(), 57);
+fn there_are_66_springs() {
+    assert_eq!(recipes().len(), 66);
 }
 
 /// The engine's general solution, started from rest at 0 towards 1, is the
@@ -306,5 +306,5 @@ fn recipes_with_springs_play_and_indicators_do_not() {
             ),
         }
     }
-    assert_eq!(played, 57);
+    assert_eq!(played, 66);
 }

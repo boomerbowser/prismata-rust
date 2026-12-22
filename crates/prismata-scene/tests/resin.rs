@@ -184,7 +184,8 @@ fn text_cannot_make_what_code_cannot() {
 /// filter inside `.pr-resin`, `.pr-glass`, `.pr-resin-haze`, a dock and a
 /// group; `field`, `status` and `table` also sample Resin but are not on that
 /// list (recorded in `export-needs.md`, X-16). This pins the derived set, so
-/// a core release that changes it is noticed.
+/// a core release that changes it is noticed. Core 4.0.0 added `dialog`: its
+/// record became Resin that samples its backdrop.
 #[test]
 fn the_resin_planes_are_those_core_s_data_describes() {
     let planes: Vec<&str> = recipes()
@@ -199,6 +200,7 @@ fn the_resin_planes_are_those_core_s_data_describes() {
             "resin-panel",
             "field",
             "compact",
+            "dialog",
             "status",
             "table",
             "dock",
