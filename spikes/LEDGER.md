@@ -192,3 +192,8 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
   - Found: outer shadows, not blurs, are most of a heavy frame, so `lite` saves little here. F-06 caches them.
   - Ruling: S-04 stays open on the Pixel's runs, as S-05 does. F-06 may build on what is stated. Cost if wrong: a phone or television needs another rule or a cheaper path.
   - llvmpipe (Vulkan, OpenGL) and WARP (Direct3D 12) draw the overlay boards slightly closer to Sketch than Metal does (mean 0.49 against 0.67). F-06 weighs 16-bit targets on Metal. Neither is fast enough to use: no GPU means the software path.
+- 2026-12-22 S-01 run on macOS, Windows and Linux; findings in `docs/spikes/S-01-desktop-host.md`.
+  - Ruling: `prismata-shell` stays on winit and AccessKit; the library writes its own text-input bridge for macOS and Windows. Cost if wrong: the bridge is work `prismata-embed` needs anyway.
+  - The macOS window is never shown and takes no focus, because the Mac is in use (Continuity c65g4). Cost: VoiceOver's speech is not heard. S-01 stays open on it.
+  - Found and corrected: Orca's first silence was the container's missing sound card, its second an unfocused window, and only the third (the status line) a fault of the tree. NVDA's "blank" was arrow keys that never reached the window.
+  - Found and corrected: winit's source reads as if macOS always dropped text with nothing composed. It does so in a fresh field only; after one composition its flag is never cleared, and the text arrives.
