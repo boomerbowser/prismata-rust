@@ -592,7 +592,7 @@ not claim more.</p>
 <td><code>prismata-shell</code>: Prismata owns the window</td>
 <td>Prismata. It drew them, in its own frame graph (02 §3)</td>
 <td>Prismata, through AccessKit's window adapters. Windows, macOS and Linux: <strong>stated</strong> (H-02). Android: an adapter exists (<strong>reported</strong>, 2 December search). iOS and tvOS: <strong>unknown</strong>, spike S-02</td>
-<td>Prismata, through the platform backend's input-method bridge (08 §4). Desktop composition through winit: to be shown by S-01, as H-02 already required. Soft keyboards: <strong>unknown</strong>, S-02</td>
+<td>Prismata, through the platform backend's input-method bridge (08 §4). Desktop composition through winit: <strong>stated</strong> by S-01, with the library's own bridge on macOS and Windows for what winit drops. Soft keyboards: <strong>unknown</strong>, S-02</td>
 </tr>
 <tr>
 <td><strong>1</strong></td>
@@ -5530,9 +5530,14 @@ system offers the right keyboard and the right saved values.</p>
 <p>During composition the marked text is drawn underlined in place, the candidate
 window is positioned at the caret in screen coordinates, and no motion or
 optical effect runs on the field.</p>
-<p><code>prismata-shell</code> uses the windowing crate's input-method events where they are
-sufficient and the platform backend's own bridge where they are not. Which is
-which, per system, is S-01 and S-02's finding. <code>prismata-embed</code> always uses the
+<p>On macOS and Windows <code>prismata-shell</code> uses the platform backend's own bridge
+(S-01 §4). The windowing crate composes correctly there, but it loses dictated text
+and inserted emoji on macOS, adds held accents beside the letter they replace, and
+does not speak Text Services. On Linux it uses the windowing crate's events, from
+the release that passes surrounding text (winit 0.31). Phones are S-02's finding.
+The caret's place is sent only when it moved: on Wayland each call brings an event
+back. While a dialog is modal, the rest of the screen is left out of the tree, since
+the adapters do not hide it. <code>prismata-embed</code> always uses the
 backend's bridge, on the native view the host supplied.</p>
 <h2 id="accessibility--5-text">5. Text</h2>
 <div class="table"><table>
@@ -11642,7 +11647,12 @@ says &quot;beside the baseline&quot;, it means the baseline's pictures for the s
 (U-7).</p>
 <h3 id="entries--s-01-the-desktop-host-and-its-three-answers">S-01 · The desktop host and its three answers</h3>
 <ul>
-<li>Status: not started.</li>
+<li>Status (22 December 2026): <strong>run on macOS, Windows and Linux; open on
+VoiceOver's speech only.</strong> Findings in
+<span class="path"><code>spikes/S-01-desktop-host.md</code></span>. winit and AccessKit
+stay for all three. Orca (GNOME and KDE) and NVDA read every control. Text entry
+on macOS and Windows needs the library's own bridge (F-07, F-11). Listening to
+VoiceOver on Meridian's Mac waits for their word.</li>
 <li>Evidence: Windows and Linux at E2 on CI runners (the AccessKit tree, the
 adapters' tests, composition through scripted input-method events); macOS at
 E4. Narrator, NVDA and Orca walk-throughs, the WinUI and GTK embedding check

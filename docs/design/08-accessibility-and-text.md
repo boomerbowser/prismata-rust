@@ -92,9 +92,14 @@ During composition the marked text is drawn underlined in place, the candidate
 window is positioned at the caret in screen coordinates, and no motion or
 optical effect runs on the field.
 
-`prismata-shell` uses the windowing crate's input-method events where they are
-sufficient and the platform backend's own bridge where they are not. Which is
-which, per system, is S-01 and S-02's finding. `prismata-embed` always uses the
+On macOS and Windows `prismata-shell` uses the platform backend's own bridge
+(S-01 §4). The windowing crate composes correctly there, but it loses dictated text
+and inserted emoji on macOS, adds held accents beside the letter they replace, and
+does not speak Text Services. On Linux it uses the windowing crate's events, from
+the release that passes surrounding text (winit 0.31). Phones are S-02's finding.
+The caret's place is sent only when it moved: on Wayland each call brings an event
+back. While a dialog is modal, the rest of the screen is left out of the tree, since
+the adapters do not hide it. `prismata-embed` always uses the
 backend's bridge, on the native view the host supplied.
 
 ## 5. Text

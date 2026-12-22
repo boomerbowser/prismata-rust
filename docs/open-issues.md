@@ -81,3 +81,16 @@ egui 0.37 shapes Arabic but does not reorder mixed-direction rows. The fix,
 egui PR #8818, has been in review since 14 November 2026. If egui is chosen,
 reviewing or finishing that PR is part of the work, not a fork. Source:
 `spikes/H-02-toolkit.md`.
+
+### N-3 · `accesskit_macos` names the heading role wrongly (S-01)
+
+`accesskit_macos` 0.27.3 reports `Heading` where macOS expects `AXHeading`
+(`src/node.rs`, line 125), so VoiceOver may not offer headings to move between. The
+fix is one word. It goes upstream only on Meridian's word; until it is released,
+F-11's gate on macOS lists the role as a known difference.
+
+### N-4 · A tap that starts work within one frame (from Prismata SwiftUI)
+
+There, a press, a release and the start of loading in the same frame skipped the
+button's growth. F-08 tests it: states reached within one frame still play
+the change from what was last drawn.
