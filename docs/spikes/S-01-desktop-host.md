@@ -12,7 +12,7 @@ winit 0.30.13, AccessKit 0.25.2, wgpu 30.0.2, Parley 0.14.0, Rust 1.100.1.
 | Question (design 00 §4) | Windows | Linux, GNOME and KDE on Wayland | macOS |
 |---|---|---|---|
 | Are the pixels behind a surface the library's? | Yes, **stated** (Direct3D 12) | Yes, **stated** (Vulkan) | Yes, **stated** (Metal) |
-| Is there a tree a screen reader can use? | Yes, **stated**: NVDA reads every control, the caret and the status (§2) | Yes, **stated**: Orca does, on both desktops (§2) | The tree is right but for one role (§3), **stated**. What VoiceOver says is **unknown** |
+| Is there a tree a screen reader can use? | Yes, **stated**: NVDA reads every control, the caret and the status (§2) | Yes, **stated**: Orca does, on both desktops (§2) | Yes, **stated**: VoiceOver reads the field, buttons, list and status. It does not read a dialog's question as it opens (§2), and one role is wrong (§3) |
 | Does the library own text entry? | Composition yes, **stated**. Voice typing, handwriting and reconversion need the library's own bridge (§4) | Composition yes, **stated**. Changing text already typed no, until winit 0.31 (§4) | Composition yes, **stated**. Dictation, the character viewer and held accents **fail** and need the library's own bridge (§4) |
 
 **The decision.** `prismata-shell` stays on winit and AccessKit on all three
@@ -21,9 +21,7 @@ writes itself, the one `prismata-embed` needs in any case (design 08 §4). On
 Linux it goes through winit once 0.31 is stable.
 
 **Done-when, against the entry.** Each answer is stated for each system, or its
-shortfall has a decided fallback: met, except that nobody has heard VoiceOver.
-Reading its speech means running it aloud on Meridian's Mac, which waits for
-their word. The WinUI and GTK embedding check, Narrator, and real per-monitor
+shortfall has a decided fallback: met. The WinUI and GTK embedding check, Narrator, and real per-monitor
 scaling stay on the first beta's checklist, as the entry says.
 
 ## 1. What was run
@@ -36,24 +34,24 @@ code. The dialog blurs what is behind it, read back from the frame just drawn.
 |---|---|
 | Windows | The tree through UI Automation from another process, then a walk with key presses while NVDA kept its own log of what it says |
 | Linux | The tree through AT-SPI, then moved through as an assistive technology does while Orca logged its speech. The container has no sound card, so each sentence was logged and not sent on to the speech engine |
-| macOS | The window stayed hidden and never took the focus, because the Mac was in use. The spike calls the accessibility and text-input protocols on its own view, as the system does. No system input method, dictation or screen reader ran |
+| macOS | The window stayed hidden and never took the focus, because the Mac was in use. The spike calls the accessibility and text-input protocols on its own view, as the system does. No system input method or dictation ran. VoiceOver ran after that, twice for about a minute with Meridian's leave, over a visible window that moved its own focus |
 
 ## 2. What the screen readers said
 
-| Moment | NVDA | Orca (the same on GNOME and KDE) |
-|---|---|---|
-| The field | "Item name, edit, Tea" | "Item name entry Tea" |
-| The button | "Add, button" | "Add button." |
-| Into the list | "Items, list", "Bread" | "Items List with 4 items", "Bread." |
-| Arabic item | "نعناع" | "نعناع.", "not selected." |
-| Japanese item | not reached | "お茶.", "not selected." |
-| After Add | "Added Tea a, 4 items" | "Added Sugar, 4 items" |
-| The dialog opens | "Remove this item?, dialog, Bread will be taken off the list.", "Keep, button" | "Remove this item? dialog お茶 will be taken off the list.", "Keep button." |
-| Left, left, left, right, Home, End in "Tea a" | "a", "space", "a", "space", "T", "blank" | not pressed |
+| Moment | NVDA | Orca (the same on GNOME and KDE) | VoiceOver |
+|---|---|---|---|
+| The field | "Item name, edit, Tea" | "Item name entry Tea" | "Insertion at end of text. Item name edit text has keyboard focus" |
+| The button | "Add, button" | "Add button." | not caught |
+| Into the list | "Items, list", "Bread" | "Items List with 4 items", "Bread." | "Bread (1 of 4)" |
+| Arabic item | "نعناع" | "نعناع.", "not selected." | "نعناع (2 of 4)" |
+| Japanese item | not reached | "お茶.", "not selected." | "お茶 (3 of 4)" |
+| After Add | "Added Tea a, 4 items" | "Added Sugar, 4 items" | "Added Tea a, 4 items" |
+| The dialog opens | "Remove this item?, dialog, Bread will be taken off the list.", "Keep, button" | "Remove this item? dialog お茶 will be taken off the list.", "Keep button." | **"Keep button"** alone |
+| Left, left, left, right, Home, End in "Tea a" | "a", "space", "a", "space", "T", "blank" | not pressed | the letter typed, no more was caught |
 
 UI Automation reads "Tea 日本" letter by letter, each with its place on the screen.
 
-Three things the tree must do, each learned from a silence:
+Four things the library must do, each learned from a silence:
 
 1. **A status line carries its words as its name.** As a value, Orca never spoke it.
 2. **GNOME gives no focus to a window until there is a keyboard**, so a headless
@@ -61,6 +59,14 @@ Three things the tree must do, each learned from a silence:
 3. **What lies behind a modal dialog stays in the tree** on all three systems.
    AccessKit marks the dialog modal and hides nothing, so `prismata-ui` leaves the
    rest out while a dialog is open.
+
+4. **On macOS a dialog announces its title and question itself.** VoiceOver went
+   straight to the button in both runs. `prismata-a11y` sends them as an
+   announcement when the dialog opens, and F-11 holds a test to it.
+
+VoiceOver was read through its own scripting, by its last phrase, so a phrase that
+was quickly replaced can be missing here. Its command for the next heading could
+not be called that way, so the effect of the wrong role stays **unknown**.
 
 ## 3. The roles, for P-3
 
