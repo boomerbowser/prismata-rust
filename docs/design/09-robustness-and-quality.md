@@ -152,6 +152,8 @@ name; the rest are this library's.
 | `verify-targets` | Every target meets the minimum at 100% to 200% scale and at the largest text size, measured in the running application (R-10) |
 | `verify-behaviour` | Springs match core; volume is conserved; states change in the frame of the input under every tier |
 | `verify-timing` | Every recipe meets the timing rules T-1 to T-5 as `motion.timingRules` states them, and the gate fails on a planted violation of each (03 §1) |
+| `verify-bend` | In a running application, every animation of every component changes its material's shading between its first and last frame, in both modes; fails on a planted component that moves with a still edge (N-3) |
+| `verify-room` | Every component state that adds a sub-element widens the component while it is there and gives the room back, with frames in between; fails on a planted overlay (N-4) |
 | `verify-floors` | No text, icon or indicator crosses a spacing floor for its density, and every field keeps its rim (R-41, R-46, R-50), at every scale factor and text size |
 | `verify-idle` | With no input and no pending work, zero frames are drawn over ten seconds, on every host |
 | `verify-focus` | No focus ring after a pointer or touch press; a ring after keyboard, remote and programmatic focus |

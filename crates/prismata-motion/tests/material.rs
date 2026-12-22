@@ -176,3 +176,72 @@ fn every_part_way_frame_lies_between_its_keyframes() {
         }
     }
 }
+
+/// Recipes core ships whose edge stays still while they move (core 5.0.1). Each is a gap in core, not a
+/// licence: Meridian ruled on 22 December 2026 that every animation keeps the material bending. A recipe
+/// leaves this list when core gives it a bend or a depth, and none may join it.
+const STILL: &[&str] = &[
+    "selection-travel",
+    "switch-on",
+    "switch-off",
+    "check",
+    "slider-step",
+    "icon-turn",
+    "field-focus",
+    "field-invalid",
+    "field-valid",
+    "hint-in",
+    "page-out",
+    "view-push-out",
+    "frost-unfold",
+    "plastic-settle",
+    "check-off",
+];
+
+/// By its tracks, or by a `shape` part, which is how the loading recipes settle into the held dip.
+fn moves_the_material(recipe: &Recipe) -> bool {
+    let shaped = recipe
+        .parts
+        .is_some_and(|p| p.iter().any(|p| p.part == "shape"));
+    shaped
+        || recipe.tracks.is_some_and(|t| {
+            t.bend.is_some_and(|b| b.iter().any(|b| b.amount > 0.0))
+                || t.depth.is_some_and(|d| d.windows(2).any(|w| w[0] != w[1]))
+        })
+}
+
+#[test]
+fn no_new_recipe_moves_with_a_still_edge() {
+    let still: Vec<&str> = RECIPES
+        .iter()
+        .filter(|r| r.continuous.is_none() && !moves_the_material(r))
+        .map(|r| r.id)
+        .collect();
+    assert_eq!(
+        still, STILL,
+        "the neumorphic edge must move with the material"
+    );
+}
+
+#[test]
+fn a_button_opens_room_for_its_ring_and_closes_it() {
+    let slot = |id: &str| -> Vec<&str> {
+        let recipe = RECIPES.iter().find(|r| r.id == id).unwrap();
+        assert!(
+            recipe.parts.unwrap().iter().any(|p| p.part == "width"),
+            "{id}"
+        );
+        recipe
+            .keyframes
+            .iter()
+            .flat_map(|k| k.declarations)
+            .filter(|(name, _)| *name == "--pr-loading-slot")
+            .filter_map(|(_, v)| match v {
+                KeyframeValue::Text(t) => Some(*t),
+                KeyframeValue::Number(_) => None,
+            })
+            .collect()
+    };
+    assert_eq!(slot("loading-in"), ["0px", "32px"]);
+    assert_eq!(slot("loading-out"), ["32px", "0px"]);
+}

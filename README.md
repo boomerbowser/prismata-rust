@@ -93,3 +93,13 @@ node prismata-rust/tools/build-proposal.mjs
 
 rewrites `proposal/index.html`, the single-page reading copy, from the
 Markdown files.
+
+## How a change reaches this library
+
+1. **The baseline.** Prismata's Sketch baseline draws it, and Meridian approves it.
+2. **Core, as needed.** `@prismata/core` carries the approved values, the component model and the contract.
+3. **This library, as needed.** It builds what core carries, with each system's own technique.
+
+Nothing is invented here. A look, movement, sound or haptic the baseline has not drawn is listed in
+[`docs/export-needs.md`](docs/export-needs.md) and waits. `lint-tokens` and `verify-generated` fail on a value
+written by hand.

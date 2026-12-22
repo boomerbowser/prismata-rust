@@ -90,6 +90,14 @@ geometry per slot, so the shading moves continuously; the port does the same.
 A recipe with `parts` moves each part (a loader's width, shape and ring) on its
 own delay and duration. `partWay` records the frame part of the way between two
 keyframes, as the baseline draws it (R-36).
+
+**The edge always moves with the movement** (N-3). The player takes a recipe
+whole: there is no call that plays its keyframes without its material tracks,
+so a component cannot lose the bend by leaving something out. What a finger
+holds part-way is bent in proportion, through the same function. Under `still`
+motion the end state's shading is drawn at once. Where core ships a recipe with
+no bend or depth that changes, the gap is core's to close, and a test holds the
+list of them so that it can only shrink.
 Generation turns each recipe's keyframes into **tracks**: one curve per animated
 property, expressed over the spring's displacement, not over time. Displacement
 is the `u_progress` the shader manifest already defines, so geometry and optics
