@@ -9,8 +9,10 @@
 )]
 
 use prismata_core::generated::motion::RECIPES;
+use prismata_core::generated::motion::Transform;
 use prismata_core::model::{
-    Availability, Part, component, components, pattern, recorded_families, resolved, state_recipe,
+    Availability, Below, GrowthAxis, GrowthSide, Part, SizingKind, component, components, geometry,
+    pattern, recorded_families, resolved, state_recipe,
 };
 use prismata_core::presets::Preset;
 use prismata_core::state::{StateFamily, state_family_for};
@@ -133,6 +135,95 @@ fn the_recipes_and_resolved_layers_are_there() {
             for state in ["default", "hover", "pressed", "loading"] {
                 let layer = resolved(p.key, mode).and_then(|r| r.get(state));
                 assert!(layer.is_some(), "{} {mode} {state}", p.key);
+            }
+        }
+    }
+}
+
+#[test]
+fn every_component_says_how_it_takes_its_size() {
+    for c in components() {
+        let s = c.sizing().unwrap_or_else(|| panic!("{}: sizing", c.id()));
+        assert!(s.kind().is_some(), "{}: kind", c.id());
+        // A name core writes has a number behind it.
+        assert_eq!(s.min_name().is_some(), s.min().is_some(), "{}: min", c.id());
+        assert_eq!(s.max_name().is_some(), s.max().is_some(), "{}: max", c.id());
+    }
+    let field = component("text-input").and_then(|c| c.sizing()).unwrap();
+    assert_eq!(field.kind(), Some(SizingKind::Fill));
+    // A field holds its minimum; a rule is for what gives way below it.
+    assert!(field.min().is_some_and(|m| m.comfortable > m.compact) && field.below().is_none());
+    let reflows = |c: &prismata_core::model::Component| {
+        c.sizing().and_then(|s| s.below()) == Some(Below::Reflow)
+    };
+    assert_eq!(components().filter(reflows).count(), 39);
+}
+
+#[test]
+fn every_growth_names_a_state_a_pattern_and_recipes_that_exist() {
+    let mut count = 0;
+    for c in components() {
+        for g in c.grows() {
+            count += 1;
+            let at = format!("{} {}", c.id(), g.state());
+            assert!(c.state(g.state()).is_some(), "{at}: state");
+            assert!(("A"..="H").contains(&g.pattern()), "{at}: pattern");
+            assert!(g.axis().is_some(), "{at}: axis");
+            for recipe in g.enter().into_iter().chain(g.exit()) {
+                assert!(RECIPES.iter().any(|r| r.id == recipe), "{at}: {recipe}");
+            }
+            // What makes the component larger says where the room opens.
+            if g.axis() != Some(GrowthAxis::None) {
+                assert!(g.side().is_some() && g.enter().is_some(), "{at}: room");
+            }
+        }
+    }
+    assert_eq!(count, 86);
+    let loading = component("button").unwrap().grows().next().unwrap();
+    assert_eq!(
+        (
+            loading.state(),
+            loading.axis(),
+            loading.side(),
+            loading.enter(),
+            loading.exit()
+        ),
+        (
+            "loading",
+            Some(GrowthAxis::Width),
+            Some(GrowthSide::Leading),
+            Some("loading-in"),
+            Some("loading-out")
+        )
+    );
+}
+
+#[test]
+fn every_geometry_path_of_the_model_has_a_value() {
+    let mut paths = 0;
+    for c in components() {
+        for p in c.parts() {
+            walk(p, &mut |p| {
+                for (name, path) in p.geometry() {
+                    paths += 1;
+                    assert!(geometry(path).is_some(), "{} {name}: {path}", c.id());
+                }
+            });
+        }
+    }
+    assert!(paths > 0);
+}
+
+#[test]
+fn the_numeric_frames_are_the_keyframes() {
+    for r in RECIPES {
+        assert_eq!(r.frames.len(), r.keyframes.len(), "{}", r.id);
+        for (n, k) in r.frames.iter().zip(r.keyframes) {
+            assert_eq!(n.offset, k.offset, "{}", r.id);
+            let css = k.declarations.iter().any(|(p, _)| *p == "transform");
+            assert_eq!(!n.transform.is_empty(), css, "{}", r.id);
+            for t in n.transform {
+                assert!(!matches!(t, Transform::Stretch(x) if *x <= 0.0), "{}", r.id);
             }
         }
     }

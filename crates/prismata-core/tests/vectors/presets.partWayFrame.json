@@ -2,8 +2,8 @@
  "function": "presets.partWayFrame",
  "core": {
   "package": "@prismata/core",
-  "version": "5.0.1",
-  "integrity": "sha512-OL1Q/U5BCBJmoekBCmv6gwOczb+rXrOCupeUqJYBeb2qyqEi84fRkU3cbSUwkyywGNuUFO8lqYG/VI0VIoSghw=="
+  "version": "5.4.0",
+  "integrity": "sha512-oGk442XAquEWZhGuyhJQyPt7mr9IWy+wScnV6ZJmK2c8mpyfWQK4z0Y5YlBKN8rtUxtKbgXnR1NL7ruDu3KsVg=="
  },
  "engine": "node v24.22.2 darwin-arm64",
  "generator": "crates/prismata-core/vectors/gen-core-vectors.mjs",
@@ -33,6 +33,44 @@
      {
       "transform": "scale(1,1)",
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ]
+     },
+     {
+      "offset": 0.3333333333333333,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 1.1098
+       }
+      ]
+     },
+     {
+      "offset": 0.6666666666666666,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 0.9606
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ]
      }
     ],
     "use": "Buttons, icon buttons and segmented controls. Disabled controls never animate.",
@@ -132,6 +170,35 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ]
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 1.06
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ]
+     }
+    ],
     "use": "Fine-pointer affordance only; keyboard focus is immediate.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "resin",
@@ -223,6 +290,35 @@
      {
       "transform": "scale(1,1)",
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 0.9652
+       }
+      ]
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 1.0402
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ]
      }
     ],
     "use": "Selected chips, radios, toggles and navigation; set selected semantics first.",
@@ -323,6 +419,42 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": -96,
+         "unit": "pt"
+        }
+       }
+      ],
+      "width": {
+       "value": 88,
+       "unit": "pt"
+      }
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": 0,
+         "unit": "pt"
+        }
+       }
+      ],
+      "width": {
+       "value": 112,
+       "unit": "pt"
+      }
+     }
+    ],
     "measured": "The keyframes are a sample: the pill leaving an 88px segment for the 112px segment beside it. A player measures both segments when the choice changes and substitutes the departing segment’s offset from the arriving one, and its size, for the first keyframe; the last keyframe is always the arriving segment where it stands. PrismataMotion.travel() does this on the web.",
     "overshoot": "never",
     "travelException": "The pill crosses its own strip from the segment that was chosen to the one that is; the strip is its bound, and the distance is wherever the two segments stand.",
@@ -411,6 +543,59 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": -16,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "stretch",
+        "x": 0.8076
+       }
+      ]
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": 2,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "stretch",
+        "x": 1.1882
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": 0,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ]
+     }
+    ],
     "use": "Animate the thumb after its checked state is applied.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "resin",
@@ -488,6 +673,59 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": 16,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "stretch",
+        "x": 0.8076
+       }
+      ]
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": -2,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "stretch",
+        "x": 1.1882
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": 0,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ]
+     }
+    ],
     "use": "Animate the thumb after its unchecked state is applied.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "resin",
@@ -559,6 +797,48 @@
      {
       "clipPath": "circle(80% at 50% 50%)",
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "clip": {
+       "shape": "circle",
+       "radius": {
+        "value": 0,
+        "unit": "%"
+       },
+       "at": {
+        "x": {
+         "value": 50,
+         "unit": "%"
+        },
+        "y": {
+         "value": 65,
+         "unit": "%"
+        }
+       }
+      }
+     },
+     {
+      "offset": 1,
+      "clip": {
+       "shape": "circle",
+       "radius": {
+        "value": 80,
+        "unit": "%"
+       },
+       "at": {
+        "x": {
+         "value": 50,
+         "unit": "%"
+        },
+        "y": {
+         "value": 50,
+         "unit": "%"
+        }
+       }
+      }
      }
     ],
     "use": "Checkbox and radio indicators; retain a visible non-color state.",
@@ -634,6 +914,28 @@
       "transform": "scale(1,1)",
       "opacity": 1,
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 1.1
+       }
+      ],
+      "opacity": 0.75
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ],
+      "opacity": 1
      }
     ],
     "use": "Range outputs, steppers and scrubber labels; value updates immediately.",
@@ -715,6 +1017,50 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "rotate",
+        "axis": "z",
+        "deg": -32
+       },
+       {
+        "fn": "stretch",
+        "x": 0.92
+       }
+      ]
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "rotate",
+        "axis": "z",
+        "deg": 16
+       },
+       {
+        "fn": "stretch",
+        "x": 1.08
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "rotate",
+        "axis": "z",
+        "deg": 0
+       },
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ]
+     }
+    ],
     "use": "Disclosure chevrons; parent expanded state is authoritative.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "resin",
@@ -790,6 +1136,35 @@
      {
       "transform": "scale(1)",
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 0.8929
+       }
+      ]
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 1.072
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ]
      }
     ],
     "use": "Only after clipboard write succeeds; retain textual confirmation.",
@@ -885,6 +1260,35 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ]
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 1.044
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ]
+     }
+    ],
     "use": "Supplementary focus response; never animate or delay the actual focus ring.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "resin",
@@ -970,6 +1374,58 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "skew",
+        "axis": "x",
+        "deg": 0
+       }
+      ]
+     },
+     {
+      "offset": 0.25,
+      "transform": [
+       {
+        "fn": "skew",
+        "axis": "x",
+        "deg": -2.8
+       }
+      ]
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "skew",
+        "axis": "x",
+        "deg": 2
+       }
+      ]
+     },
+     {
+      "offset": 0.75,
+      "transform": [
+       {
+        "fn": "skew",
+        "axis": "x",
+        "deg": -0.8
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "skew",
+        "axis": "x",
+        "deg": 0
+       }
+      ]
+     }
+    ],
     "use": "Single low-amplitude cue with persistent error text; never repeated shaking.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "resin",
@@ -1047,6 +1503,35 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ]
+     },
+     {
+      "offset": 0.45,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 1.04
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ]
+     }
+    ],
     "use": "After real local validation; never imply a remote operation succeeded.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "resin",
@@ -1120,6 +1605,16 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "opacity": 0
+     },
+     {
+      "offset": 1,
+      "opacity": 1
+     }
+    ],
     "use": "Inline help, character guidance and validation details.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "resin",
@@ -1191,6 +1686,16 @@
      {
       "opacity": 0,
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "opacity": 1
+     },
+     {
+      "offset": 1,
+      "opacity": 0
      }
     ],
     "use": "Hide the help only after completion; do not remove focused content.",
@@ -1277,6 +1782,83 @@
      {
       "transform": "perspective(900px) rotateX(0) translateZ(0)",
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 900,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "x",
+        "deg": -10
+       },
+       {
+        "fn": "translate",
+        "axis": "z",
+        "distance": {
+         "value": -18,
+         "unit": "pt"
+        }
+       }
+      ]
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 900,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "x",
+        "deg": 2
+       },
+       {
+        "fn": "translate",
+        "axis": "z",
+        "distance": {
+         "value": 16,
+         "unit": "pt"
+        }
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 900,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "x",
+        "deg": 0
+       },
+       {
+        "fn": "translate",
+        "axis": "z",
+        "distance": {
+         "value": 0,
+         "unit": "pt"
+        }
+       }
+      ]
      }
     ],
     "use": "Selected tab panels; apply aria-selected and hidden state synchronously.",
@@ -1379,6 +1961,83 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 1100,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "translate",
+        "axis": "y",
+        "distance": {
+         "value": 90,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "x",
+        "deg": 10
+       }
+      ]
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 1100,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "translate",
+        "axis": "y",
+        "distance": {
+         "value": -8,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "x",
+        "deg": -0.8
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 1100,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "translate",
+        "axis": "y",
+        "distance": {
+         "value": 0,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "x",
+        "deg": 0
+       }
+      ]
+     }
+    ],
     "use": "New local view after routing is committed; preserve focus and history.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "plastic",
@@ -1476,6 +2135,60 @@
       "transform": "perspective(900px) translateY(-75px) rotateX(-10deg)",
       "opacity": 0,
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 900,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "translate",
+        "axis": "y",
+        "distance": {
+         "value": 0,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "x",
+        "deg": 0
+       }
+      ],
+      "opacity": 1
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 900,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "translate",
+        "axis": "y",
+        "distance": {
+         "value": -75,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "x",
+        "deg": -10
+       }
+      ],
+      "opacity": 0
      }
     ],
     "use": "Departing view only; never postpone route authorization or loading.",
@@ -1577,6 +2290,83 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 1400,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": 100,
+         "unit": "%"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "y",
+        "deg": -8
+       }
+      ]
+     },
+     {
+      "offset": 0.55,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 1400,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": -12,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "y",
+        "deg": 0.8
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 1400,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": 0,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "y",
+        "deg": 0
+       }
+      ]
+     }
+    ],
     "use": "A view pushed onto a stack. It arrives from the inline-end edge, along the reading direction, so the movement says the stack went forward. Mirror it for a pop, and again for right-to-left.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "plastic",
@@ -1674,6 +2464,60 @@
       "transform": "perspective(1400px) translateX(-28%) rotateY(4deg)",
       "opacity": 0.55,
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 1400,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": 0,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "y",
+        "deg": 0
+       }
+      ],
+      "opacity": 1
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 1400,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": -28,
+         "unit": "%"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "y",
+        "deg": 4
+       }
+      ],
+      "opacity": 0.55
      }
     ],
     "use": "The view a push covered. It travels a fraction of the incoming view's distance and stays behind it, so the two read as one stack rather than two independent slides; it is still there, which is what makes the back gesture legible.",
@@ -1778,6 +2622,50 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": -10,
+         "unit": "pt"
+        }
+       }
+      ],
+      "opacity": 0
+     },
+     {
+      "offset": 0.62,
+      "transform": [
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": 4,
+         "unit": "pt"
+        }
+       }
+      ],
+      "opacity": 1
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": 0,
+         "unit": "pt"
+        }
+       }
+      ],
+      "opacity": 1
+     }
+    ],
     "use": "New breadcrumb item; current-page semantics stay explicit.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "resin",
@@ -1864,6 +2752,83 @@
      {
       "transform": "perspective(1200px) translateX(0) rotateY(0)",
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 1200,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": 105,
+         "unit": "%"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "y",
+        "deg": -24
+       }
+      ]
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 1200,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": -16,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "y",
+        "deg": 2
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 1200,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": 0,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "y",
+        "deg": 0
+       }
+      ]
      }
     ],
     "use": "Side sheets and inspector panels; establish modality first.",
@@ -1961,6 +2926,58 @@
      {
       "transform": "perspective(1200px) translateX(105%) rotateY(-16deg)",
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 1200,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": 0,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "y",
+        "deg": 0
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 1200,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": 105,
+         "unit": "%"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "y",
+        "deg": -16
+       }
+      ]
      }
     ],
     "use": "Keep modal focus contained until dismissal completes.",
@@ -2061,6 +3078,38 @@
       "transform": "scale(1,1)",
       "opacity": 1,
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 0.92
+       }
+      ],
+      "opacity": 0
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 1.04
+       }
+      ],
+      "opacity": 1
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ],
+      "opacity": 1
      }
     ],
     "use": "Dropdowns, selects and command menus; keyboard behavior belongs to the component.",
@@ -2168,6 +3217,38 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ],
+      "opacity": 1
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 1.04
+       }
+      ],
+      "opacity": 1
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 0.92
+       }
+      ],
+      "opacity": 0
+     }
+    ],
     "use": "Close menus and restore trigger focus when appropriate.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "frost",
@@ -2269,6 +3350,62 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "clip": {
+       "shape": "inset",
+       "top": {
+        "value": 35,
+        "unit": "%"
+       },
+       "right": {
+        "value": 45,
+        "unit": "%"
+       },
+       "bottom": {
+        "value": 35,
+        "unit": "%"
+       },
+       "left": {
+        "value": 45,
+        "unit": "%"
+       },
+       "round": {
+        "value": 24,
+        "unit": "pt"
+       }
+      },
+      "opacity": 0
+     },
+     {
+      "offset": 1,
+      "clip": {
+       "shape": "inset",
+       "top": {
+        "value": 0,
+        "unit": "%"
+       },
+       "right": {
+        "value": 0,
+        "unit": "%"
+       },
+       "bottom": {
+        "value": 0,
+        "unit": "%"
+       },
+       "left": {
+        "value": 0,
+        "unit": "%"
+       },
+       "round": {
+        "value": 12,
+        "unit": "pt"
+       }
+      },
+      "opacity": 1
+     }
+    ],
     "use": "Noninteractive descriptions on focus or hover; Escape dismisses.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "frost",
@@ -2362,6 +3499,62 @@
       "clipPath": "inset(35% 45% round 24px)",
       "opacity": 0,
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "clip": {
+       "shape": "inset",
+       "top": {
+        "value": 0,
+        "unit": "%"
+       },
+       "right": {
+        "value": 0,
+        "unit": "%"
+       },
+       "bottom": {
+        "value": 0,
+        "unit": "%"
+       },
+       "left": {
+        "value": 0,
+        "unit": "%"
+       },
+       "round": {
+        "value": 12,
+        "unit": "pt"
+       }
+      },
+      "opacity": 1
+     },
+     {
+      "offset": 1,
+      "clip": {
+       "shape": "inset",
+       "top": {
+        "value": 35,
+        "unit": "%"
+       },
+       "right": {
+        "value": 45,
+        "unit": "%"
+       },
+       "bottom": {
+        "value": 35,
+        "unit": "%"
+       },
+       "left": {
+        "value": 45,
+        "unit": "%"
+       },
+       "round": {
+        "value": 24,
+        "unit": "pt"
+       }
+      },
+      "opacity": 0
      }
     ],
     "use": "Pointer and focus must both leave before hiding.",
@@ -2463,6 +3656,38 @@
       "transform": "scale(1,1)",
       "opacity": 1,
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 0.92
+       }
+      ],
+      "opacity": 0
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 1.04
+       }
+      ],
+      "opacity": 1
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ],
+      "opacity": 1
      }
     ],
     "use": "Nonmodal details with outside-click, Escape and focus handling.",
@@ -2570,6 +3795,38 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ],
+      "opacity": 1
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 1.04
+       }
+      ],
+      "opacity": 1
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 0.92
+       }
+      ],
+      "opacity": 0
+     }
+    ],
     "use": "Dismiss nonmodal details without trapping focus.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "frost",
@@ -2671,6 +3928,62 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "clip": {
+       "shape": "inset",
+       "top": {
+        "value": 0,
+        "unit": "pt"
+       },
+       "right": {
+        "value": 0,
+        "unit": "pt"
+       },
+       "bottom": {
+        "value": 100,
+        "unit": "%"
+       },
+       "left": {
+        "value": 0,
+        "unit": "pt"
+       },
+       "round": {
+        "value": 24,
+        "unit": "pt"
+       }
+      },
+      "opacity": 0
+     },
+     {
+      "offset": 1,
+      "clip": {
+       "shape": "inset",
+       "top": {
+        "value": 0,
+        "unit": "pt"
+       },
+       "right": {
+        "value": 0,
+        "unit": "pt"
+       },
+       "bottom": {
+        "value": 0,
+        "unit": "%"
+       },
+       "left": {
+        "value": 0,
+        "unit": "pt"
+       },
+       "round": {
+        "value": 0,
+        "unit": "pt"
+       }
+      },
+      "opacity": 1
+     }
+    ],
     "use": "Animate visible content after expanding; no scripted height measurement needed.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "haze",
@@ -2764,6 +4077,62 @@
       "clipPath": "inset(0 0 100% 0 round 24px)",
       "opacity": 0,
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "clip": {
+       "shape": "inset",
+       "top": {
+        "value": 0,
+        "unit": "pt"
+       },
+       "right": {
+        "value": 0,
+        "unit": "pt"
+       },
+       "bottom": {
+        "value": 0,
+        "unit": "%"
+       },
+       "left": {
+        "value": 0,
+        "unit": "pt"
+       },
+       "round": {
+        "value": 0,
+        "unit": "pt"
+       }
+      },
+      "opacity": 1
+     },
+     {
+      "offset": 1,
+      "clip": {
+       "shape": "inset",
+       "top": {
+        "value": 0,
+        "unit": "pt"
+       },
+       "right": {
+        "value": 0,
+        "unit": "pt"
+       },
+       "bottom": {
+        "value": 100,
+        "unit": "%"
+       },
+       "left": {
+        "value": 0,
+        "unit": "pt"
+       },
+       "round": {
+        "value": 24,
+        "unit": "pt"
+       }
+      },
+      "opacity": 0
      }
     ],
     "use": "Hide content after completion; return focus first if a child has focus.",
@@ -2862,6 +4231,62 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "opacity": 0,
+      "clip": {
+       "shape": "inset",
+       "top": {
+        "value": 8,
+        "unit": "%"
+       },
+       "right": {
+        "value": 4,
+        "unit": "%"
+       },
+       "bottom": {
+        "value": 8,
+        "unit": "%"
+       },
+       "left": {
+        "value": 4,
+        "unit": "%"
+       },
+       "round": {
+        "value": 36,
+        "unit": "pt"
+       }
+      }
+     },
+     {
+      "offset": 1,
+      "opacity": 1,
+      "clip": {
+       "shape": "inset",
+       "top": {
+        "value": 0,
+        "unit": "%"
+       },
+       "right": {
+        "value": 0,
+        "unit": "%"
+       },
+       "bottom": {
+        "value": 0,
+        "unit": "%"
+       },
+       "left": {
+        "value": 0,
+        "unit": "%"
+       },
+       "round": {
+        "value": 0,
+        "unit": "pt"
+       }
+      }
+     }
+    ],
     "use": "Real added messages, table rows, cards and collection items.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "haze",
@@ -2955,6 +4380,62 @@
       "opacity": 0,
       "clipPath": "inset(8% 4% round 36px)",
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "opacity": 1,
+      "clip": {
+       "shape": "inset",
+       "top": {
+        "value": 0,
+        "unit": "%"
+       },
+       "right": {
+        "value": 0,
+        "unit": "%"
+       },
+       "bottom": {
+        "value": 0,
+        "unit": "%"
+       },
+       "left": {
+        "value": 0,
+        "unit": "%"
+       },
+       "round": {
+        "value": 0,
+        "unit": "pt"
+       }
+      }
+     },
+     {
+      "offset": 1,
+      "opacity": 0,
+      "clip": {
+       "shape": "inset",
+       "top": {
+        "value": 8,
+        "unit": "%"
+       },
+       "right": {
+        "value": 4,
+        "unit": "%"
+       },
+       "bottom": {
+        "value": 8,
+        "unit": "%"
+       },
+       "left": {
+        "value": 4,
+        "unit": "%"
+       },
+       "round": {
+        "value": 36,
+        "unit": "pt"
+       }
+      }
      }
     ],
     "use": "Remove after completion; announce the actual change and keep focus valid.",
@@ -3053,6 +4534,38 @@
      {
       "transform": "rotate(0)",
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "rotate",
+        "axis": "z",
+        "deg": -2.8
+       }
+      ]
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "rotate",
+        "axis": "z",
+        "deg": 1.4
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "rotate",
+        "axis": "z",
+        "deg": 0
+       }
+      ]
      }
     ],
     "use": "Supplement DOM reordering; use layout() for measured bounded displacement.",
@@ -3159,6 +4672,24 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "opacity": 0
+     },
+     {
+      "offset": 0.3,
+      "opacity": 1
+     },
+     {
+      "offset": 0.68,
+      "opacity": 1
+     },
+     {
+      "offset": 1,
+      "opacity": 0
+     }
+    ],
     "use": "A brief update cue paired with actual content or announcement.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "haze",
@@ -3242,6 +4773,62 @@
       "opacity": 1,
       "clipPath": "inset(0% 0% round 0px)",
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "opacity": 0,
+      "clip": {
+       "shape": "inset",
+       "top": {
+        "value": 8,
+        "unit": "%"
+       },
+       "right": {
+        "value": 4,
+        "unit": "%"
+       },
+       "bottom": {
+        "value": 8,
+        "unit": "%"
+       },
+       "left": {
+        "value": 4,
+        "unit": "%"
+       },
+       "round": {
+        "value": 36,
+        "unit": "pt"
+       }
+      }
+     },
+     {
+      "offset": 1,
+      "opacity": 1,
+      "clip": {
+       "shape": "inset",
+       "top": {
+        "value": 0,
+        "unit": "%"
+       },
+       "right": {
+        "value": 0,
+        "unit": "%"
+       },
+       "bottom": {
+        "value": 0,
+        "unit": "%"
+       },
+       "left": {
+        "value": 0,
+        "unit": "%"
+       },
+       "round": {
+        "value": 0,
+        "unit": "pt"
+       }
+      }
      }
     ],
     "use": "Only on a new message; do not replay on virtualized history or steal scroll.",
@@ -3339,6 +4926,62 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "opacity": 0,
+      "clip": {
+       "shape": "inset",
+       "top": {
+        "value": 8,
+        "unit": "%"
+       },
+       "right": {
+        "value": 4,
+        "unit": "%"
+       },
+       "bottom": {
+        "value": 8,
+        "unit": "%"
+       },
+       "left": {
+        "value": 4,
+        "unit": "%"
+       },
+       "round": {
+        "value": 36,
+        "unit": "pt"
+       }
+      }
+     },
+     {
+      "offset": 1,
+      "opacity": 1,
+      "clip": {
+       "shape": "inset",
+       "top": {
+        "value": 0,
+        "unit": "%"
+       },
+       "right": {
+        "value": 0,
+        "unit": "%"
+       },
+       "bottom": {
+        "value": 0,
+        "unit": "%"
+       },
+       "left": {
+        "value": 0,
+        "unit": "%"
+       },
+       "round": {
+        "value": 0,
+        "unit": "pt"
+       }
+      }
+     }
+    ],
     "use": "Live status text with a persistent dismiss button.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "frost",
@@ -3434,6 +5077,62 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "opacity": 1,
+      "clip": {
+       "shape": "inset",
+       "top": {
+        "value": 0,
+        "unit": "%"
+       },
+       "right": {
+        "value": 0,
+        "unit": "%"
+       },
+       "bottom": {
+        "value": 0,
+        "unit": "%"
+       },
+       "left": {
+        "value": 0,
+        "unit": "%"
+       },
+       "round": {
+        "value": 0,
+        "unit": "pt"
+       }
+      }
+     },
+     {
+      "offset": 1,
+      "opacity": 0,
+      "clip": {
+       "shape": "inset",
+       "top": {
+        "value": 8,
+        "unit": "%"
+       },
+       "right": {
+        "value": 4,
+        "unit": "%"
+       },
+       "bottom": {
+        "value": 8,
+        "unit": "%"
+       },
+       "left": {
+        "value": 4,
+        "unit": "%"
+       },
+       "round": {
+        "value": 36,
+        "unit": "pt"
+       }
+      }
+     }
+    ],
     "use": "No timer required; manual dismissal preserves reading time.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "frost",
@@ -3526,6 +5225,16 @@
      {
       "opacity": 1,
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "opacity": 0.8
+     },
+     {
+      "offset": 1,
+      "opacity": 1
      }
     ],
     "use": "Use after a successful operation with text and a recognizable mark.",
@@ -3626,6 +5335,38 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ],
+      "opacity": 1
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 1.08
+       }
+      ],
+      "opacity": 0.82
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ],
+      "opacity": 1
+     }
+    ],
     "use": "Single finite cue for important text; never flash or loop.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "stone",
@@ -3717,6 +5458,52 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "clip": {
+       "shape": "inset",
+       "top": {
+        "value": 0,
+        "unit": "pt"
+       },
+       "right": {
+        "value": 6,
+        "unit": "%"
+       },
+       "bottom": {
+        "value": 0,
+        "unit": "pt"
+       },
+       "left": {
+        "value": 0,
+        "unit": "pt"
+       }
+      }
+     },
+     {
+      "offset": 1,
+      "clip": {
+       "shape": "inset",
+       "top": {
+        "value": 0,
+        "unit": "pt"
+       },
+       "right": {
+        "value": 0,
+        "unit": "pt"
+       },
+       "bottom": {
+        "value": 0,
+        "unit": "pt"
+       },
+       "left": {
+        "value": 0,
+        "unit": "pt"
+       }
+      }
+     }
+    ],
     "use": "Actual progress is set first; this animation does not fabricate completion.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "stone",
@@ -3798,6 +5585,62 @@
       "opacity": 1,
       "clipPath": "inset(0% 0% round 0px)",
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "opacity": 0,
+      "clip": {
+       "shape": "inset",
+       "top": {
+        "value": 8,
+        "unit": "%"
+       },
+       "right": {
+        "value": 4,
+        "unit": "%"
+       },
+       "bottom": {
+        "value": 8,
+        "unit": "%"
+       },
+       "left": {
+        "value": 4,
+        "unit": "%"
+       },
+       "round": {
+        "value": 36,
+        "unit": "pt"
+       }
+      }
+     },
+     {
+      "offset": 1,
+      "opacity": 1,
+      "clip": {
+       "shape": "inset",
+       "top": {
+        "value": 0,
+        "unit": "%"
+       },
+       "right": {
+        "value": 0,
+        "unit": "%"
+       },
+       "bottom": {
+        "value": 0,
+        "unit": "%"
+       },
+       "left": {
+        "value": 0,
+        "unit": "%"
+       },
+       "round": {
+        "value": 0,
+        "unit": "pt"
+       }
+      }
      }
     ],
     "use": "Replace a skeleton only when real data arrives; no endless shimmer.",
@@ -3893,6 +5736,16 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "opacity": 0
+     },
+     {
+      "offset": 1,
+      "opacity": 1
+     }
+    ],
     "use": "Shown only when the collection is actually empty.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "resin",
@@ -3986,6 +5839,59 @@
      {
       "transform": "perspective(900px) rotateY(0)",
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 900,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "y",
+        "deg": -16
+       }
+      ]
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 900,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "y",
+        "deg": 2
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 900,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "y",
+        "deg": 0
+       }
+      ]
      }
     ],
     "use": "After an image decodes or media becomes ready; reserve layout space.",
@@ -4084,6 +5990,16 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "opacity": 0
+     },
+     {
+      "offset": 1,
+      "opacity": 1
+     }
+    ],
     "use": "Optional descriptive caption; text remains accessible in reduced motion.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "resin",
@@ -4177,6 +6093,83 @@
      {
       "transform": "perspective(900px) rotateY(0) translateX(0)",
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 900,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "y",
+        "deg": 44
+       },
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": 80,
+         "unit": "pt"
+        }
+       }
+      ]
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 900,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "y",
+        "deg": -4
+       },
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": -12,
+         "unit": "pt"
+        }
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 900,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "y",
+        "deg": 0
+       },
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": 0,
+         "unit": "pt"
+        }
+       }
+      ]
      }
     ],
     "use": "Explicit next/previous navigation; never autoplay.",
@@ -4280,6 +6273,83 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 900,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "y",
+        "deg": -44
+       },
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": -80,
+         "unit": "pt"
+        }
+       }
+      ]
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 900,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "y",
+        "deg": 4
+       },
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": 12,
+         "unit": "pt"
+        }
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 900,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "y",
+        "deg": 0
+       },
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": 0,
+         "unit": "pt"
+        }
+       }
+      ]
+     }
+    ],
     "use": "Maintain item count and keyboard navigation.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "frost",
@@ -4381,6 +6451,50 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "rotate",
+        "axis": "z",
+        "deg": 0
+       },
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ]
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "rotate",
+        "axis": "z",
+        "deg": -4
+       },
+       {
+        "fn": "stretch",
+        "x": 1.04
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "rotate",
+        "axis": "z",
+        "deg": 0
+       },
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ]
+     }
+    ],
     "use": "Visual lift for a selected movable item; keyboard alternative required.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "resin",
@@ -4474,6 +6588,35 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 1.071
+       }
+      ]
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 0.9456
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ]
+     }
+    ],
     "use": "After a valid local move, with undo where data changes.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "resin",
@@ -4565,6 +6708,35 @@
      {
       "transform": "scale(1)",
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 0.9607
+       }
+      ]
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 1.0157
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ]
      }
     ],
     "use": "After measured layout size changes; never animate focus or hide handles.",
@@ -4666,6 +6838,65 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 0.6827
+       },
+       {
+        "fn": "skew",
+        "axis": "x",
+        "deg": -9
+       }
+      ]
+     },
+     {
+      "offset": 0.3333333333333333,
+      "transform": [
+       {
+        "fn": "scale",
+        "x": 1.16,
+        "y": 0.86
+       },
+       {
+        "fn": "skew",
+        "axis": "x",
+        "deg": 4
+       }
+      ]
+     },
+     {
+      "offset": 0.6666666666666666,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 0.9658
+       },
+       {
+        "fn": "skew",
+        "axis": "x",
+        "deg": -1
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       },
+       {
+        "fn": "skew",
+        "axis": "x",
+        "deg": 0
+       }
+      ]
+     }
+    ],
     "use": "Explicit material choreography for a large specimen; replay is a visual study, not an application action.",
     "reduced": "Keep the resting material visible; omit choreography.",
     "spring": {
@@ -4763,6 +6994,83 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 1200,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "y",
+        "deg": -65
+       },
+       {
+        "fn": "translate",
+        "axis": "z",
+        "distance": {
+         "value": -90,
+         "unit": "pt"
+        }
+       }
+      ]
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 1200,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "y",
+        "deg": 8
+       },
+       {
+        "fn": "translate",
+        "axis": "z",
+        "distance": {
+         "value": 110,
+         "unit": "pt"
+        }
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 1200,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "y",
+        "deg": 0
+       },
+       {
+        "fn": "translate",
+        "axis": "z",
+        "distance": {
+         "value": 0,
+         "unit": "pt"
+        }
+       }
+      ]
+     }
+    ],
     "use": "Explicit material choreography for a large specimen; replay is a visual study, not an application action.",
     "reduced": "Keep the resting material visible; omit choreography.",
     "travelException": "Large panel unfolding uses up to 110px depth; never use on a small control.",
@@ -4839,6 +7147,83 @@
      {
       "transform": "perspective(1200px) translateY(0) rotateX(0)",
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 1200,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "translate",
+        "axis": "y",
+        "distance": {
+         "value": 120,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "x",
+        "deg": 9
+       }
+      ]
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 1200,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "translate",
+        "axis": "y",
+        "distance": {
+         "value": -8,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "x",
+        "deg": -1
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "perspective",
+        "distance": {
+         "value": 1200,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "translate",
+        "axis": "y",
+        "distance": {
+         "value": 0,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "rotate",
+        "axis": "x",
+        "deg": 0
+       }
+      ]
      }
     ],
     "use": "Explicit material choreography for a large specimen; replay is a visual study, not an application action.",
@@ -4920,6 +7305,38 @@
       "transform": "scale(.986,1.0142)",
       "opacity": 0.82,
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 0.986
+       }
+      ],
+      "opacity": 0.82
+     },
+     {
+      "offset": 0.55,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 1.011
+       }
+      ],
+      "opacity": 1
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 0.986
+       }
+      ],
+      "opacity": 0.82
      }
     ],
     "use": "Explicit material choreography for a large specimen; replay is a visual study, not an application action.",
@@ -5018,6 +7435,35 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ]
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 1.013
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ]
+     }
+    ],
     "use": "Explicit material choreography for a large specimen; replay is a visual study, not an application action.",
     "reduced": "Keep the resting material visible; omit choreography.",
     "spring": {
@@ -5106,6 +7552,48 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "clip": {
+       "shape": "circle",
+       "radius": {
+        "value": 80,
+        "unit": "%"
+       },
+       "at": {
+        "x": {
+         "value": 50,
+         "unit": "%"
+        },
+        "y": {
+         "value": 50,
+         "unit": "%"
+        }
+       }
+      }
+     },
+     {
+      "offset": 1,
+      "clip": {
+       "shape": "circle",
+       "radius": {
+        "value": 0,
+        "unit": "%"
+       },
+       "at": {
+        "x": {
+         "value": 50,
+         "unit": "%"
+        },
+        "y": {
+         "value": 65,
+         "unit": "%"
+        }
+       }
+      }
+     }
+    ],
     "use": "Checkbox and radio indicators returning to unchecked. Paired with `check`; the iris closes toward the same point it opened from.",
     "reduced": "Apply the unchecked state immediately; omit the iris.",
     "material": "plastic",
@@ -5191,6 +7679,28 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "rotate",
+        "axis": "z",
+        "deg": 0
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "rotate",
+        "axis": "z",
+        "deg": 360
+       }
+      ]
+     }
+    ],
     "use": "A loader, or an indeterminate progress ring, only while an operation is genuinely pending. Starts when the work starts and stops when it resolves. One period for every continuous indicator, so two in one view never tick against each other.",
     "reduced": "Static: the whole track visible and nothing turning. Never a partial arc, which reports a measurement nobody took.",
     "material": "stone",
@@ -5220,6 +7730,34 @@
      {
       "transform": "translateX(100%)",
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": -100,
+         "unit": "%"
+        }
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "translate",
+        "axis": "x",
+        "distance": {
+         "value": 100,
+         "unit": "%"
+        }
+       }
+      ]
      }
     ],
     "travelException": "A travelling segment crosses its own track, and the track is its bound; the travel is a fraction of the track rather than a distance on the page.",
@@ -5254,6 +7792,34 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "backgroundPosition": {
+       "x": {
+        "value": 200,
+        "unit": "%"
+       },
+       "y": {
+        "value": 0,
+        "unit": "pt"
+       }
+      }
+     },
+     {
+      "offset": 1,
+      "backgroundPosition": {
+       "x": {
+        "value": -200,
+        "unit": "%"
+       },
+       "y": {
+        "value": 0,
+        "unit": "pt"
+       }
+      }
+     }
+    ],
     "use": "A skeleton while its content is genuinely loading, on the Haze fill and never on the text that replaces it. Ends with skeleton-resolve.",
     "reduced": "Static Haze fill.",
     "material": "haze",
@@ -5282,6 +7848,54 @@
       "clipPath": "inset(0 0 0 0)",
       "opacity": 1,
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "clip": {
+       "shape": "inset",
+       "top": {
+        "value": 100,
+        "unit": "%"
+       },
+       "right": {
+        "value": 0,
+        "unit": "pt"
+       },
+       "bottom": {
+        "value": 0,
+        "unit": "pt"
+       },
+       "left": {
+        "value": 0,
+        "unit": "pt"
+       }
+      },
+      "opacity": 0
+     },
+     {
+      "offset": 1,
+      "clip": {
+       "shape": "inset",
+       "top": {
+        "value": 0,
+        "unit": "pt"
+       },
+       "right": {
+        "value": 0,
+        "unit": "pt"
+       },
+       "bottom": {
+        "value": 0,
+        "unit": "pt"
+       },
+       "left": {
+        "value": 0,
+        "unit": "pt"
+       }
+      },
+      "opacity": 1
      }
     ],
     "overshoot": "never",
@@ -5376,6 +7990,35 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 1.1098
+       }
+      ]
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 0.9606
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ]
+     }
+    ],
     "use": "A press held down stays dipped; this is its letting go. Press and release stay one recipe where the press is not held.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "resin",
@@ -5468,6 +8111,35 @@
      {
       "transform": "scale(1,1)",
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ]
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 0.98
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ]
      }
     ],
     "use": "The swell settles as slowly as it rose.",
@@ -5565,6 +8237,35 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ]
+     },
+     {
+      "offset": 0.5,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 1.04
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ]
+     }
+    ],
     "use": "A step, event or item that is done takes its raised face (R-35, 21A).",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "haze",
@@ -5660,6 +8361,62 @@
       "transform": "translateY(0) scale(1,1)",
       "opacity": 1,
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "translate",
+        "axis": "y",
+        "distance": {
+         "value": 16,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "stretch",
+        "x": 0.94
+       }
+      ],
+      "opacity": 0
+     },
+     {
+      "offset": 0.6,
+      "transform": [
+       {
+        "fn": "translate",
+        "axis": "y",
+        "distance": {
+         "value": -4,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "stretch",
+        "x": 1.02
+       }
+      ],
+      "opacity": 1
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "translate",
+        "axis": "y",
+        "distance": {
+         "value": 0,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ],
+      "opacity": 1
      }
     ],
     "use": "A dialog opening over its overlay; focus moves in first.",
@@ -5763,6 +8520,44 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "translate",
+        "axis": "y",
+        "distance": {
+         "value": 0,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ],
+      "opacity": 1
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "translate",
+        "axis": "y",
+        "distance": {
+         "value": 8,
+         "unit": "pt"
+        }
+       },
+       {
+        "fn": "stretch",
+        "x": 0.96
+       }
+      ],
+      "opacity": 0
+     }
+    ],
     "use": "A dialog closing; focus returns to what opened it.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "resin",
@@ -5863,6 +8658,50 @@
       "transform": "translateY(0)",
       "opacity": 1,
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "translate",
+        "axis": "y",
+        "distance": {
+         "value": -12,
+         "unit": "pt"
+        }
+       }
+      ],
+      "opacity": 1
+     },
+     {
+      "offset": 0.6,
+      "transform": [
+       {
+        "fn": "translate",
+        "axis": "y",
+        "distance": {
+         "value": 4,
+         "unit": "pt"
+        }
+       }
+      ],
+      "opacity": 1
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "translate",
+        "axis": "y",
+        "distance": {
+         "value": 0,
+         "unit": "pt"
+        }
+       }
+      ],
+      "opacity": 1
      }
     ],
     "use": "An open popover moving to stay beside its anchor.",
@@ -5968,6 +8807,35 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 0.96
+       }
+      ]
+     },
+     {
+      "offset": 0.6,
+      "transform": [
+       {
+        "fn": "stretch",
+        "x": 1.016
+       }
+      ]
+     },
+     {
+      "offset": 1,
+      "transform": [
+       {
+        "fn": "scale",
+        "by": 1
+       }
+      ]
+     }
+    ],
     "use": "A floating window settling to its new size after a drag.",
     "reduced": "Apply the semantic state immediately; omit decorative movement.",
     "material": "frost",
@@ -6058,6 +8926,22 @@
       "offset": 1
      }
     ],
+    "frames": [
+     {
+      "offset": 0,
+      "--pr-loading-slot": {
+       "value": 0,
+       "unit": "pt"
+      }
+     },
+     {
+      "offset": 1,
+      "--pr-loading-slot": {
+       "value": 32,
+       "unit": "pt"
+      }
+     }
+    ],
     "use": "A button taking aria-busy: the slot for the ring opens before the label, the press settles into the held dip, and the ring fades in.",
     "reduced": "Every part takes its end value at once (core: present the final semantic state immediately).",
     "material": "resin",
@@ -6122,6 +9006,22 @@
      {
       "--pr-loading-slot": "0px",
       "offset": 1
+     }
+    ],
+    "frames": [
+     {
+      "offset": 0,
+      "--pr-loading-slot": {
+       "value": 32,
+       "unit": "pt"
+      }
+     },
+     {
+      "offset": 1,
+      "--pr-loading-slot": {
+       "value": 0,
+       "unit": "pt"
+      }
      }
     ],
     "use": "A button leaving aria-busy: the ring fades first, then the slot closes and the button rises back to rest.",

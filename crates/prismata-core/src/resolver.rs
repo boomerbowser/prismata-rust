@@ -757,6 +757,24 @@ pub fn resolve(value: &JsValue, mode: &JsValue) -> Result<Vec<(String, JsValue)>
         );
     }
     t.text("--pr-field-rim", dpx(&["floors", "fieldRim", density]));
+    // The sizing contract (CONTRACT §10): each minimum and maximum for the
+    // density. The bubble's maximum is a share of its thread.
+    for side in ["min", "max"] {
+        for (key, v) in data(&["sizing", side]).as_object().unwrap_or(&[]) {
+            let v = match v {
+                Json::Object(_) => num_of(data(&["sizing", side, key, density])),
+                v => num_of(*v),
+            };
+            t.text(
+                format!("--pr-sizing-{side}-{}", camel_to_kebab(key)),
+                if *key == "bubble" {
+                    format!("{}%", n(v * k::PERCENT))
+                } else {
+                    px(v)
+                },
+            );
+        }
+    }
     t.text("--pr-atmosphere-level", n(level / k::PERCENT));
     t.text("--pr-atmosphere-hue", n(js::max(level / k::PERCENT, floor)));
     t.set("--pr-decorative-base", p0("decorative"));

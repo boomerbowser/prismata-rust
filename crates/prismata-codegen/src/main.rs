@@ -137,6 +137,18 @@ fn static_tree(banner: &str, docs: &str, item: &str, name: &str, tree: &str) -> 
     )
 }
 
+/// `geometry.json` as a static tree.
+fn geometry_tree(core: &Path, banner: &str) -> Result<String> {
+    let geometry = read_json(&core.join("tokens/geometry.json"))?;
+    Ok(static_tree(
+        banner,
+        "//! `tokens/geometry.json`, whole, as a static [`Json`] tree: the baseline's\n//! value at every path the component model's geometry names.\n\n",
+        "The geometry file.",
+        "GEOMETRY",
+        &json_lines(&geometry, 0)?,
+    ))
+}
+
 /// Generates every file, as `(file name, contents)`.
 fn generate(core: &Path, integrity: &str) -> Result<Vec<(String, String)>> {
     let dtcg = read_json(&core.join("tokens/prismata.tokens.json"))?;
@@ -180,7 +192,7 @@ fn generate(core: &Path, integrity: &str) -> Result<Vec<(String, String)>> {
     let skipped = emit_flat(&flat, &mut flat_out)?;
 
     let mut motion_out = banner.clone();
-    motion_out.push_str("//! `tokens/motion-recipes.json`, typed: every recipe, its spring and its\n//! keyframes, and the policies. Keyframes are core's CSS text until core\n//! publishes typed tracks (`export-needs.md` X-10).\n\n");
+    motion_out.push_str("//! `tokens/motion-recipes.json`, typed: every recipe, its spring and its\n//! keyframes, and the policies. `keyframes` holds core's CSS text and `frames`\n//! the same as numbers.\n\n");
     motion_out.push_str("#![allow(clippy::unreadable_literal, clippy::doc_markdown, clippy::excessive_precision, clippy::wildcard_imports, reason = \"generated: literals are written exactly as core publishes them, and each module imports the value types\")]\n\n");
     motion_out.push_str("#[allow(unused_imports, reason = \"the policies may carry a colour; today they do not\")]\nuse crate::types::{Color, ColorA, Ms};\n\n");
     let recipe_count = emit_motion(&recipes, &mut motion_out)?;
@@ -226,10 +238,11 @@ fn generate(core: &Path, integrity: &str) -> Result<Vec<(String, String)>> {
         &json_lines(&states, 0)?,
     );
 
+    let geometry_out = geometry_tree(core, &banner)?;
     let mut module = banner;
     let _ = write!(
         module,
-        "//! Generated from `@prismata/core`. Never edited by hand.\n\npub mod data;\npub mod flat;\npub mod model;\npub mod motion;\npub mod stacking;\npub mod states;\npub mod surfaces;\npub mod tokens;\n\n/// The `@prismata/core` version these files were generated from.\npub const CORE_VERSION: &str = {version:?};\n/// The npm integrity of the `@prismata/core` package these files were generated from.\npub const CORE_INTEGRITY: &str = {integrity:?};\n/// Tokens generated from the DTCG file.\npub const TOKEN_COUNT: usize = {};\n/// Values of the flat file the generator could not type and left out.\npub const FLAT_SKIPPED: &[&str] = &{skipped:?};\n/// Data in the DTCG file that is not DTCG tokens, left to the flat file.\npub const DTCG_SKIPPED: &[&str] = &{dtcg_skipped:?};\n/// Motion recipes generated.\npub const RECIPE_COUNT: usize = {recipe_count};\n",
+        "//! Generated from `@prismata/core`. Never edited by hand.\n\npub mod data;\npub mod flat;\npub mod geometry;\npub mod model;\npub mod motion;\npub mod stacking;\npub mod states;\npub mod surfaces;\npub mod tokens;\n\n/// The `@prismata/core` version these files were generated from.\npub const CORE_VERSION: &str = {version:?};\n/// The npm integrity of the `@prismata/core` package these files were generated from.\npub const CORE_INTEGRITY: &str = {integrity:?};\n/// Tokens generated from the DTCG file.\npub const TOKEN_COUNT: usize = {};\n/// Values of the flat file the generator could not type and left out.\npub const FLAT_SKIPPED: &[&str] = &{skipped:?};\n/// Data in the DTCG file that is not DTCG tokens, left to the flat file.\npub const DTCG_SKIPPED: &[&str] = &{dtcg_skipped:?};\n/// Motion recipes generated.\npub const RECIPE_COUNT: usize = {recipe_count};\n",
         dtcg_emitter.count
     );
     // Formatted here, so that `cargo fmt` over the workspace leaves generated
@@ -242,6 +255,7 @@ fn generate(core: &Path, integrity: &str) -> Result<Vec<(String, String)>> {
         ("motion.rs".to_owned(), rustfmt(&motion_out)?),
         ("surfaces.rs".to_owned(), rustfmt(&surfaces_out)?),
         ("stacking.rs".to_owned(), rustfmt(&stacking_out)?),
+        ("geometry.rs".to_owned(), rustfmt(&geometry_out)?),
         ("model.rs".to_owned(), rustfmt(&model_out)?),
         ("states.rs".to_owned(), rustfmt(&states_out)?),
     ])
@@ -1169,6 +1183,83 @@ pub enum KeyframeValue {
     Number(f64),
 }
 
+/// A length of a numeric keyframe.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum FrameLength {
+    /// In points.
+    Pt(f64),
+    /// In percent of the element's own size.
+    Percent(f64),
+}
+
+/// An axis of a numeric transform.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FrameAxis {
+    /// Across.
+    X,
+    /// Down.
+    Y,
+    /// Towards the eye.
+    Z,
+}
+
+/// One function of a numeric transform. They apply in the order listed.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Transform {
+    /// A scale, across and down.
+    Scale(f64, f64),
+    /// A deformation that keeps its area: `x` across and its reciprocal down,
+    /// at every instant, an interrupted one included.
+    Stretch(f64),
+    /// A move along an axis.
+    Translate(FrameAxis, FrameLength),
+    /// A turn about an axis, in degrees.
+    Rotate(FrameAxis, f64),
+    /// A skew along an axis, in degrees.
+    Skew(FrameAxis, f64),
+    /// The distance of the eye.
+    Perspective(FrameLength),
+}
+
+/// The shape a numeric keyframe clips to.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Clip {
+    /// A circle.
+    Circle {
+        /// Its radius.
+        radius: FrameLength,
+        /// Its centre, across and down.
+        at: [FrameLength; 2],
+    },
+    /// The box, drawn in from each side.
+    Inset {
+        /// Top, right, bottom and left.
+        sides: [FrameLength; 4],
+        /// The corners' radius.
+        round: Option<FrameLength>,
+    },
+}
+
+/// A keyframe as numbers (core's `frames`): what a renderer reads in place of
+/// [`Keyframe`]'s CSS text.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Frame {
+    /// Where it falls, 0 to 1; `None` where core leaves it to be spaced evenly.
+    pub offset: Option<f64>,
+    /// The transform, in order; empty where the keyframe sets none.
+    pub transform: &'static [Transform],
+    /// The opacity.
+    pub opacity: Option<f64>,
+    /// The clip.
+    pub clip: Option<Clip>,
+    /// The width.
+    pub width: Option<FrameLength>,
+    /// The room a loading ring takes (`--pr-loading-slot`).
+    pub loading_slot: Option<FrameLength>,
+    /// The background's place, across and down.
+    pub background_position: Option<[FrameLength; 2]>,
+}
+
 /// How a continuous indicator loops, for the recipes that carry no spring.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Continuous {
@@ -1271,6 +1362,8 @@ pub struct Recipe {
     pub spring: Option<RecipeSpring>,
     /// Its keyframes.
     pub keyframes: &'static [Keyframe],
+    /// The same keyframes as numbers.
+    pub frames: &'static [Frame],
     /// Where it is used.
     pub usage: &'static str,
     /// What reduced motion does.
@@ -1310,6 +1403,7 @@ pub struct Recipe {
         "duration",
         "engine",
         "keyframes",
+        "frames",
         "use",
         "reduced",
         "material",
@@ -1403,6 +1497,7 @@ pub struct Recipe {
                 "Keyframe {{ offset: {offset}, declarations: {declarations} }}"
             ));
         }
+        let numbers = frames_expr(r.get("frames")).map_err(|e| format!("recipe {id}: {e}"))?;
         let continuous = match (r.get("loop"), r.get("direction"), r.get("easing")) {
             (None, None, None) => "None".to_owned(),
             (
@@ -1442,7 +1537,7 @@ pub struct Recipe {
         let name = const_ident(id);
         let _ = writeln!(
             out,
-            "/// `{id}`\npub static {name}: Recipe = Recipe {{ id: {id:?}, category: {}, label: {}, duration: Ms({}), engine: {}, material: Material::{}, signature: Signature::{}, spring: {spring}, keyframes: &[{}], usage: {}, reduced: {}, measured: {}, overshoot: {}, travel_exception: {}, layer: {}, continuous: {continuous}, stagger: {stagger}, timing: Timing::{timing}, tracks: {tracks}, part_way: {part_way}, parts: {parts}, arrival: {}, added: {} }};\n",
+            "/// `{id}`\npub static {name}: Recipe = Recipe {{ id: {id:?}, category: {}, label: {}, duration: Ms({}), engine: {}, material: Material::{}, signature: Signature::{}, spring: {spring}, keyframes: &[{}], frames: {numbers}, usage: {}, reduced: {}, measured: {}, overshoot: {}, travel_exception: {}, layer: {}, continuous: {continuous}, stagger: {stagger}, timing: Timing::{timing}, tracks: {tracks}, part_way: {part_way}, parts: {parts}, arrival: {}, added: {} }};\n",
             text("category")?,
             text("label")?,
             number(r.get("duration"), "duration")?,
@@ -1540,6 +1635,166 @@ fn text_of<'a>(value: Option<&'a Value>, what: &str) -> Result<&'a str> {
     value
         .and_then(Value::as_str)
         .ok_or_else(|| format!("{what} is not text"))
+}
+
+/// A length of a numeric keyframe.
+fn length_expr(value: Option<&Value>, what: &str) -> Result<String> {
+    let l = value
+        .and_then(Value::as_object)
+        .ok_or_else(|| format!("{what} is not a length"))?;
+    only_keys(l, &["value", "unit"], what)?;
+    let n = num(l.get("value"), what)?;
+    match text_of(l.get("unit"), what)? {
+        "pt" => Ok(format!("FrameLength::Pt({n})")),
+        "%" => Ok(format!("FrameLength::Percent({n})")),
+        unit => Err(format!("{what}: unknown unit {unit}")),
+    }
+}
+
+/// One function of a numeric transform.
+fn transform_expr(value: &Value) -> Result<String> {
+    let t = value
+        .as_object()
+        .ok_or("a transform function is not an object")?;
+    let name = text_of(t.get("fn"), "a transform function's name")?;
+    let axis = || match text_of(t.get("axis"), name)? {
+        "x" => Ok("FrameAxis::X"),
+        "y" => Ok("FrameAxis::Y"),
+        "z" => Ok("FrameAxis::Z"),
+        other => Err(format!("{name}: unknown axis {other}")),
+    };
+    let (known, expr): (&[&str], String) = match name {
+        "scale" if t.contains_key("by") => {
+            let by = num(t.get("by"), name)?;
+            (&["fn", "by"], format!("Transform::Scale({by}, {by})"))
+        }
+        "scale" => (
+            &["fn", "x", "y"],
+            format!(
+                "Transform::Scale({}, {})",
+                num(t.get("x"), name)?,
+                num(t.get("y"), name)?
+            ),
+        ),
+        "stretch" => (
+            &["fn", "x"],
+            format!("Transform::Stretch({})", num(t.get("x"), name)?),
+        ),
+        "translate" => (
+            &["fn", "axis", "distance"],
+            format!(
+                "Transform::Translate({}, {})",
+                axis()?,
+                length_expr(t.get("distance"), name)?
+            ),
+        ),
+        "rotate" => (
+            &["fn", "axis", "deg"],
+            format!(
+                "Transform::Rotate({}, {})",
+                axis()?,
+                num(t.get("deg"), name)?
+            ),
+        ),
+        "skew" => (
+            &["fn", "axis", "deg"],
+            format!("Transform::Skew({}, {})", axis()?, num(t.get("deg"), name)?),
+        ),
+        "perspective" => (
+            &["fn", "distance"],
+            format!(
+                "Transform::Perspective({})",
+                length_expr(t.get("distance"), name)?
+            ),
+        ),
+        other => return Err(format!("unknown transform function {other}")),
+    };
+    only_keys(t, known, name)?;
+    Ok(expr)
+}
+
+/// The shape a numeric keyframe clips to.
+fn clip_expr(value: &Value) -> Result<String> {
+    let c = value.as_object().ok_or("clip is not an object")?;
+    match text_of(c.get("shape"), "clip.shape")? {
+        "circle" => {
+            only_keys(c, &["shape", "radius", "at"], "a circle")?;
+            Ok(format!(
+                "Clip::Circle {{ radius: {}, at: [{}, {}] }}",
+                length_expr(c.get("radius"), "radius")?,
+                length_expr(value.pointer("/at/x"), "at.x")?,
+                length_expr(value.pointer("/at/y"), "at.y")?
+            ))
+        }
+        "inset" => {
+            only_keys(
+                c,
+                &["shape", "top", "right", "bottom", "left", "round"],
+                "an inset",
+            )?;
+            let sides = ["top", "right", "bottom", "left"]
+                .into_iter()
+                .map(|side| length_expr(c.get(side), side))
+                .collect::<Result<Vec<_>>>()?;
+            let round = match c.get("round") {
+                None => "None".to_owned(),
+                round => format!("Some({})", length_expr(round, "round")?),
+            };
+            Ok(format!(
+                "Clip::Inset {{ sides: [{}], round: {round} }}",
+                sides.join(", ")
+            ))
+        }
+        other => Err(format!("unknown clip {other}")),
+    }
+}
+
+/// A recipe's keyframes as numbers.
+fn frames_expr(frames: Option<&Value>) -> Result<String> {
+    let some = |value: Option<&Value>, read: &dyn Fn(&Value) -> Result<String>| match value {
+        None => Ok("None".to_owned()),
+        Some(v) => read(v).map(|e| format!("Some({e})")),
+    };
+    let mut out = Vec::new();
+    for frame in frames.and_then(Value::as_array).ok_or("no frames")? {
+        let f = frame.as_object().ok_or("a frame is not an object")?;
+        only_keys(
+            f,
+            &[
+                "offset",
+                "transform",
+                "opacity",
+                "clip",
+                "width",
+                "--pr-loading-slot",
+                "backgroundPosition",
+            ],
+            "a frame",
+        )?;
+        let transform = f
+            .get("transform")
+            .map(|t| t.as_array().ok_or("a frame's transform is not a list"))
+            .transpose()?
+            .into_iter()
+            .flatten()
+            .map(transform_expr)
+            .collect::<Result<Vec<_>>>()?;
+        out.push(format!(
+            "Frame {{ offset: {}, transform: &[{}], opacity: {}, clip: {}, width: {}, loading_slot: {}, background_position: {} }}",
+            some(f.get("offset"), &|v| num(Some(v), "offset"))?,
+            transform.join(", "),
+            some(f.get("opacity"), &|v| num(Some(v), "opacity"))?,
+            some(f.get("clip"), &clip_expr)?,
+            some(f.get("width"), &|v| length_expr(Some(v), "width"))?,
+            some(f.get("--pr-loading-slot"), &|v| length_expr(Some(v), "slot"))?,
+            some(f.get("backgroundPosition"), &|v| Ok(format!(
+                "[{}, {}]",
+                length_expr(v.get("x"), "backgroundPosition.x")?,
+                length_expr(v.get("y"), "backgroundPosition.y")?
+            )))?,
+        ));
+    }
+    Ok(format!("&[{}]", out.join(", ")))
 }
 
 /// A recipe's `tracks` (NM-2).
@@ -1748,6 +2003,40 @@ fn emit_entries(out: &mut String, map: &Map<String, Value>, at: &str, depth: usi
 }
 
 /// A JSON value as a `crate::json::Json` constant expression.
+/// Fails on a field of a component's `sizing` or `grows` that
+/// `prismata_core::model` does not know.
+fn check_sizing(entry: &Map<String, Value>, id: &str) -> Result<()> {
+    const SIZING: &[&str] = &["kind", "below", "min", "max", "exception"];
+    const GROWTH: &[&str] = &[
+        "state",
+        "pattern",
+        "subElement",
+        "axis",
+        "side",
+        "size",
+        "gap",
+        "enter",
+        "exit",
+        "drawn",
+    ];
+    let sizing = entry
+        .get("sizing")
+        .and_then(Value::as_object)
+        .ok_or_else(|| format!("{id}: no sizing"))?;
+    only_keys(sizing, SIZING, &format!("{id}: sizing"))?;
+    for growth in entry
+        .get("grows")
+        .and_then(Value::as_array)
+        .ok_or_else(|| format!("{id}: grows is not a list"))?
+    {
+        let growth = growth
+            .as_object()
+            .ok_or_else(|| format!("{id}: a growth is not an object"))?;
+        only_keys(growth, GROWTH, &format!("{id}: grows"))?;
+    }
+    Ok(())
+}
+
 /// Fails on a field of the component model that `prismata_core::model` does
 /// not know, so a change in core's schema is seen, not dropped. The lists are
 /// `baseline/record/components/schema.json`'s, with what the published files
@@ -1764,6 +2053,8 @@ fn check_model(model: &Value) -> Result<()> {
         "motion",
         "availability",
         "uses",
+        "sizing",
+        "grows",
     ];
     const PART: &[&str] = &[
         "name",
@@ -1821,6 +2112,7 @@ fn check_model(model: &Value) -> Result<()> {
             let id = text_of(entry.get("id"), "a component's id")?;
             only_keys(entry, ENTRY, id)?;
             parts(entry.get("parts"), id)?;
+            check_sizing(entry, id)?;
             for (name, state) in entry
                 .get("states")
                 .and_then(Value::as_object)
