@@ -10,7 +10,7 @@ Each entry is one unit of work, with a goal, its inputs, what it produces, a
 checkable done-when, what it waits on, and what not to do. H-00 to H-06 are the
 **design phase**: no component is written. H-10 onwards is the **build**. Paths
 starting with `core/` or `libraries/` are in `core/`.
-"The guide" is `libraries/rust/PARITY.md` in core, on `main` since `441d6b3`.
+"The guide" is `libraries/rust/PARITY.md` in core, on `main` since `d35b7ea`.
 
 Before any entry, read `libraries/CONTRACT.md` and the guide in full, and look
 at the four approved baseline screenshots

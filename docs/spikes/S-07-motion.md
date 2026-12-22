@@ -2,7 +2,7 @@
 
 **Entry:** `handoff-entries.md` S-07. **Run:** 2 December 2026, on an Apple M2
 Pro (integrated GPU, Metal), macOS 27.2, Rust 1.100.1 and 1.98.1, Node 24.22.2.
-**Core read:** `@prismata/core` 3.2.1 at `51e876c`, read only.
+**Core read:** `@prismata/core` 3.2.1 at `8f8dfe1`, read only.
 
 **Spike code** (throwaway): [`../../spikes/S-07/`](../../spikes/S-07/). It
 reuses S-06's JavaScript-semantics and maths modules, its vector format and

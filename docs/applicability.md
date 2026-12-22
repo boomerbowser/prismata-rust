@@ -3,7 +3,7 @@
 Plan entry S-12. **Ruled on 2 December 2026: every disposition and every form
 as written** (`requirements.md`, "S-11 and S-12 rulings"; the decisions are in
 `s11-s12-decisions.md`). Recorded from `tools/disposition.txt` at that date, for
-core 3.2.1 at `51e876c`. Kept until plan entry P-2 creates core's status record
+core 3.2.1 at `8f8dfe1`. Kept until plan entry P-2 creates core's status record
 `libraries/status/rust.json`. What each form does is in `disposition.md`.
 
 | Entry | Category | Disposition | Compact | Regular | Room | Ruling |

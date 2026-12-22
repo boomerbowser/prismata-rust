@@ -6,7 +6,7 @@ core. Plan entry S-13 confirms or drops each row with evidence from the spikes
 and hands the file to P-1. Until core publishes a row, the library does not
 build what depends on it and types no value in its place.
 
-**Core read:** `@prismata/core` 4.0.0, tag `v4.0.0` at `b058a7f` (20 December
+**Core read:** `@prismata/core` 4.0.0, tag `v4.0.0` at `4c3769c` (20 December
 2026), re-based by plan entry U-4 on 21 December 2026. What 4.0 answered is in
 the first table, with its evidence; what it left is restated below. Since 4.0
 an addition is drawn in the Sketch baseline first, approved, then carried into

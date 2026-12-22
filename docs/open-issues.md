@@ -27,7 +27,7 @@ library.
 React's Platforms page already uses, with the crate `prismata`. It was unclaimed
 on crates.io that day. Nothing has been reserved; the team claims it when it
 creates the repository, and if it has been taken by then, the name comes back
-to the user. Core records the ruling in the guide on `main` at `3cb008b`
+to the user. Core records the ruling in the guide on `main` at `b0e0896`
 (core PR #10).
 
 ### Q-3 · Slint's licence
@@ -41,7 +41,7 @@ it can come back as a new question.
 ### Q-4 · Where the Rust plan lives
 
 **Closed 29 November 2026.** The guide was rebased onto 3.1.0 and merged as core
-PR #9 (`441d6b3`), and this folder points at `main`. Its registry entry reaches
+PR #9 (`d35b7ea`), and this folder points at `main`. Its registry entry reaches
 published consumers, including the preview site's Platforms page, with the next
 core release.
 
@@ -51,7 +51,7 @@ core release.
 upstream. The library depends on published toolkit releases. A fork is allowed
 only while its change is a pull request the toolkit's maintainers are
 reviewing, and the library returns to the release once it lands. Core records
-the ruling under the guide's open decision 1 on `main` at `c6df9ec` (core
+the ruling under the guide's open decision 1 on `main` at `0daaf9e` (core
 PR #12).
 
 The question came from the H-02 paper pass: AccessKit is in System76's fork of

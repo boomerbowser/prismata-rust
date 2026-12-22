@@ -18,7 +18,7 @@ that the library registry and React's documentation Platforms page also plan a
 Rust library for Windows and Linux. Asked whether it belonged in the
 sister-library programme, so that the plans don't diverge, the user answered:
 "Yes, a fourth library". It is built on core's `libraries/rust/PARITY.md`, which is attributed to
-Meridian Digital and was merged as core PR #9 (`441d6b3`).
+Meridian Digital and was merged as core PR #9 (`d35b7ea`).
 
 ## Carried over from Prismata React's brief, to confirm
 
@@ -405,7 +405,7 @@ for that setting?" Meridian's reply, verbatim and in full:
 ## Revising the plan for core 4.0 (21 December 2026)
 
 Core 4.0.0 was released on 20 December 2026 and is `latest` on npm. This
-library's design, disposition and plan read core 3.2.1 (`51e876c`). Meridian's
+library's design, disposition and plan read core 3.2.1 (`8f8dfe1`). Meridian's
 instruction, verbatim and in full:
 
 > Remake the Rust library's implementation plan(s) to support Core 4.0, we will have a separate agent work through the plan(s)

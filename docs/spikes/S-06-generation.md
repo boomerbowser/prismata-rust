@@ -3,7 +3,7 @@
 **Entry:** `handoff-entries.md` S-06. **Run:** 2 December 2026, on an Apple M2
 Pro, macOS 27.2, Rust 1.100.1 (stable) and 1.98.1 (proposed MSRV), Node
 24.22.2 (V8 13.6.233.17). **Core read:** `@prismata/core` 3.2.1,
-`prismata-design-system` at `51e876c`, read only.
+`prismata-design-system` at `8f8dfe1`, read only.
 
 **Spike code** (throwaway, standalone workspace): [`../../spikes/S-06/`](../../spikes/S-06/).
 Progress and rulings: [`../../spikes/LEDGER.md`](../../spikes/LEDGER.md).
@@ -277,7 +277,7 @@ One file per function, written by core's own code: `tokens/conformance/<module>.
 ```json
 {
   "function": "palette.generatePalette",
-  "core": { "package": "@prismata/core", "version": "3.2.1", "commit": "51e876c" },
+  "core": { "package": "@prismata/core", "version": "3.2.1", "commit": "8f8dfe1" },
   "generator": "…",
   "seed": "0x5eed0006",
   "encoding": "…",
