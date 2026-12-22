@@ -5044,7 +5044,7 @@ contains no audio code and opens no audio device.</p>
 <p><strong>Rewritten 22 December 2026</strong> on two rulings (<code>requirements.md</code>, U8-4 and
 U8-5). The sounds imitate the materials' real ones, are soft, and tell the
 person what they just did &quot;as if it was an action they were performing in
-real life&quot;. The third set is drawn and waits to be heard.</p>
+real life&quot;. The third set is approved (U8-6).</p>
 </blockquote>
 <p><strong>A cue is a small performance.</strong> It is built the way film Foley is: in passes
 (the hand, the travel, the contact, the settling), on props chosen for their
@@ -5142,7 +5142,11 @@ louder than <code>success</code>. Meaning is still carried by the words on scree
 </tr>
 <tr>
 <td><code>held</code></td>
-<td>The two sounds a moving finger makes: their tone when slow and when fast</td>
+<td>The sounds a moving finger makes (a slider or a swiped row, a carried item, a sheet): their level, and their tone when slow and when fast</td>
+</tr>
+<tr>
+<td><code>travel</code></td>
+<td>How far the travel noise is turned down (0.75, ruled), the cues it applies to, and where it does not</td>
 </tr>
 <tr>
 <td><code>ms</code></td>
@@ -11514,15 +11518,14 @@ repository.</li>
 <h3 id="entries--u-8-baseline-additions-for-native-systems-television-sound-and-haptics">U-8 · Baseline additions for native systems, television, sound and haptics</h3>
 <ul>
 <li>Status: drawn, and ruled in part on 22 December 2026 (<code>requirements.md</code>,
-U8-1 to U8-5). The native entries, blocks and motion, the select's threshold
-and the television are approved as drawn. The sounds were redone as the real
-sounds of the materials, then again as soft, performed actions (U8-5), and
-the third set waits to be heard; the haptic patterns are not
+U8-1 to U8-7). The native entries, blocks and motion, the sounds, the select's threshold
+and the television are approved as drawn. The third sound set is the
+approved one (U8-6). The haptic patterns and the device profiles are not
 ruled. The five Sketch documents, the page that plays the cues, and the
 notes are in core's <code>baseline/proposals/native-additions/</code>, uncommitted. The
-baseline's ten documents, builder and record are unchanged. Open: the sound
-and haptic ruling, the record, and the pull request to core on Meridian's
-yes. S-10 judges the sounds on real speakers and S-09 confirms the haptic
+baseline's ten documents, builder and record are unchanged. Open: those two
+rulings, the record, and the pull request to core on Meridian's
+yes. S-10 hears the sounds on phones and televisions and S-09 confirms the haptic
 mappings.</li>
 <li>Goal: what this library needs that the baseline lacks is designed and drawn
 in Sketch, approved by Meridian, and ready for the record and core.</li>
@@ -12994,6 +12997,31 @@ not mentioned; and opening the pull request to core.</p>
 </tr>
 </tbody>
 </table></div>
+<p><strong>On the third sound set and the motion, the same day.</strong> Meridian, verbatim:</p>
+<blockquote>
+<p>Make the wind-like sounds for dragging and transition states about 25% quieter without affecting any of the other sounds (exclude the &quot;Pick it up and put it down&quot; and &quot;A sheet&quot; examples from this entirely) and then it's perfect.</p>
+<p>Side note, we fully approve of your proposed animations, so you can consider the entire Motion section ruled and approved</p>
+</blockquote>
+<div class="table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Ruled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U8-6</td>
+<td>The third sound set is approved with one change, made: the travel noise in <code>select</code>, <code>toggle-on</code>, <code>toggle-off</code>, <code>detent</code>, <code>limit</code>, <code>focus</code>, <code>arrive</code>, <code>success</code> and <code>danger</code>, and under a slider or a swiped row, is at 75% of its level. Every contact, <code>lift</code>, <code>drop</code>, <code>present</code>, <code>dismiss</code>, and what a carried item or a sheet sounds like are unchanged</td>
+</tr>
+<tr>
+<td>U8-7</td>
+<td>The 11 motion recipes are approved, having been seen moving</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Still not ruled:</strong> the haptic patterns, and the board of motion tiers and
+device profiles (X-5), which no question named.</p>
 </section>
   </main>
 </div>
