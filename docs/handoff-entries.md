@@ -170,6 +170,17 @@ none writes a component. U-0 and U-1 come first; nothing above
 
 ### U-3 · The disposition against the component model
 
+- Status: **Done, 21 December 2026.** `tools/build-disposition.mjs` reads the
+  pinned 4.0.0 tarball by default and core's component model beside the
+  catalogue; it fails when the two disagree on the entries, or when a model
+  availability is not a B-8 value. Each row shows the entry's role. Every
+  ruled disposition is mapped into B-8 terms per system (`build` and
+  `re-expressed` → `prismata`, the delegated `native-select` →
+  `native-substitute`, `not-applicable` → `not-applicable`, a room form ruled
+  "not offered" → `not-applicable` on `tv`). The model says `prismata` for all
+  284 on every system, so 87 differences are listed for P-3, each with its
+  ruling: 36 for the six not-applicable entries, 6 for `native-select`, 45
+  for the television forms (S12-3). No ruled disposition was changed.
 - Goal: every model entry has its availability on each of Rust's systems
   in the contract's terms (B-8), with S-12's rulings carried over.
 - Waits on: U-0.
