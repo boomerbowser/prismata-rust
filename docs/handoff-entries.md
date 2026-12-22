@@ -328,6 +328,15 @@ none writes a component. U-0 and U-1 come first; nothing above
 
 ### U-8 · Baseline additions for native systems, television, sound and haptics
 
+- Status: drawn, 22 December 2026; waiting on Meridian's ruling. Five Sketch
+  documents, a page that plays the cues and moves the recipes, and the notes
+  are in core's `baseline/proposals/native-additions/` (local to core's
+  checkout and uncommitted until Meridian approves a build). They cover X-3
+  to X-8, Q-7 and the select's threshold (I-2). The baseline's ten documents,
+  builder and record are unchanged. The boards pass the baseline's own spacing
+  audit and cast no dark shadow the approved documents do not. The sound
+  numbers are a start for S-10 to fit by ear, and S-09 confirms the haptic
+  mappings. Open: the ruling, then the record and the pull request to core.
 - Goal: what this library needs that the baseline lacks is designed and drawn
   in Sketch, approved by Meridian, and ready for the record and core.
 - Ruled: plan §13.3, ruling 1 (21 December 2026): "The agent designs and
