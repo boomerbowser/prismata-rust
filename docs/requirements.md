@@ -657,6 +657,8 @@ Meridian, on the preview page for touch, sound and motion, verbatim:
 | N-3 | Every animation keeps the neumorphic edge moving with the material |
 | N-4 | A component grows and shrinks with the sub-elements that come and go in it; every such effect is drawn in the baseline and carried by core |
 | N-5 | Every change flows baseline first, then core as needed, then the library as needed |
+| N-6 | The baseline and core are deliberated by Meridian with the Core & Baseline agent only. This library builds what core has released to it, and reports needs and defects |
+| N-7 | Neumorphism stays balanced with the glass, as the baseline draws it, and nothing regresses without Meridian's explicit approval |
 
 On N-5, the same day, verbatim:
 
@@ -667,3 +669,11 @@ frame for frame, and the loading recipes' own clocks. No component exists yet, s
 either effect. The design was silent on both: design 05 described loading as an indicator with no word
 on the room it needs. Design 03, 05 and 09 now state both rules, two gates are added, and a test pins
 the recipes whose edge core leaves still.
+
+On N-6 and N-7, the same day, verbatim:
+
+> this proposed new Switch design is hideous (too much neumorphism, not balanced with glassmorphism and limited Material Design principles like the rest of the baseline)
+
+> Prismata should never regress unless we (Meridian) explicitly approve it.
+
+> You shouldnt even have material to present us with in this preview page until its been drawn in the baseline, accepted into core by us after deliberation with the Core & Baseline agent (not you, you are the Rust agent), and then made available to you through core.

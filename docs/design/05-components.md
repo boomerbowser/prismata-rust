@@ -165,7 +165,7 @@ This extends the old plan's five to eight, because there are more devices.
 | Selection | Label weight. A pill indicator may travel behind it (`selection-travel`); a check mark never means selected | CONTRACT §4 |
 | Disabled | `component.action.disabledOpacity`, no press motion, still focusable where the platform expects it, and never the only explanation | Catalogue |
 | Neumorphic edge | Raised, dipped, held or convex in every state, and moving between them in every animation. It is the elevation style and how a control answers the hand, so no component animates position, size or colour alone | N-3 |
-| Room for sub-elements | A component grows to hold a ring, tick, badge, clear button or error glyph as it appears, and shrinks as it leaves: 16 and a gap of 16 before a button's label (`loading-in`, `loading-out`). A label that changes takes the width it needs the same way. Nothing is laid over text, neighbours move with it, and reduced motion takes the end size at once. The view declares the sub-element; layout makes the room, so a component cannot forget to | N-4, core R-7, R-50 |
+| Room for sub-elements | A component grows and shrinks with a sub-element exactly where core's component model says it does (`grows`), by the size, gap, side and recipes given there. Today that is the button's loading ring. A state core has not given a growth has none here. Reduced motion takes the end size at once | N-4, core's component model |
 | Loading | A continuous indicator bound to real pending work (03 §7), in the room above | `motion.md` |
 | Errors | Words beside the control, a field-state indicator, and the tree's invalid state | `DESIGN.md` |
 | Fallbacks | All four material branches; `still` motion; forced colours | CONTRACT §2, §4 |
