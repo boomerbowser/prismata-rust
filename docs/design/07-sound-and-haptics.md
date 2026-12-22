@@ -73,10 +73,10 @@ no audio stack and are expected on phones.
 
 | Device | How a cue is rendered |
 |---|---|
-| iPhone | The feedback generators where one fits; Core Haptics plays core's pattern where none does |
+| iPhone | Core Haptics plays core's pattern; a feedback generator only where core names one |
 | iPad with Pencil Pro or a haptic trackpad | The generators at a point, and the canvas generator (iPadOS 17.5) |
 | Mac trackpad | The feedback performer's three patterns |
-| Android | The view's haptic constants first, because they follow the person's setting; then the vibration envelope (API 36); then composed primitives (API 30) |
+| Android | Core's pattern as a vibration envelope where the phone supports one (API 36), else as a waveform with strengths or composed primitives, always as touch feedback so the person's setting rules it; the view's constant where the motor has no strengths |
 | Windows 11 | The input haptics manager's named waveforms, on a pen, touchpad or mouse |
 | Game controllers on any system, television included | Two motors: low for weight, high for crispness |
 | Linux touchpads | Only where the desktop passes them through (kernel 6.18 and later) |
@@ -88,13 +88,18 @@ on.
 
 Rules:
 
-- **The system's own pattern is preferred** to a custom one. It is what the
-  device's maker tuned and what the person has felt in every other
-  application.
+- **Core's pattern is preferred** wherever strength can be set (U8-12). One
+  system name often serves several moments, so they come to feel the same.
+  The system's named pattern plays where strength cannot be set.
 - **The system's setting is obeyed.** If touch feedback is off, there is none.
 - **Default: on, following the system**, on phones and tablets. This is the
   one feedback sense that defaults on, because its absence is what would be
   unusual there.
+- **One event.** A cue's sound, haptic and animation start together, and its
+  contact lands when the animation arrives. Core gives the moment (`lands`, and
+  `arrivals` for each recipe); the motion engine passes the arrival of the
+  spring it is really running, a retargeted one included. With reduced motion
+  nothing waits.
 - **Never for decoration.** No haptic accompanies an animation for its own
   sake; only the cues of §2.
 - **Rate.** A dragged slider ticks no more often than core's proposed minimum

@@ -328,15 +328,15 @@ none writes a component. U-0 and U-1 come first; nothing above
 
 ### U-8 · Baseline additions for native systems, television, sound and haptics
 
-- Status: drawn, and ruled in part on 22 December 2026 (`requirements.md`,
-  U8-1 to U8-10). The native entries, blocks and motion, the sounds, the select's threshold
+- Status: **Done, 22 December 2026**: drawn, and ruled whole (`requirements.md`,
+  U8-1 to U8-12). The native entries, blocks and motion, the sounds, the select's threshold
   and the television are approved as drawn. The third sound set is the
   approved one (U8-6). The device profiles are approved (U8-8). The five Sketch documents, the page that plays the cues, and the
   notes are in core's `baseline/Prismata Native/` and `baseline/native/`. The
-  baseline's ten documents, builder and record are unchanged. Open: the gentle sound
-  library and the haptic patterns, for review in core's pull request 95, which
-  carries all of U-8; then core's own release of the entries, recipes and room
-  tokens. S-10 hears the sounds on phones and televisions and S-09 confirms the haptic
+  baseline's ten documents, builder and record are unchanged. The gentle library and
+  the haptic patterns are approved (U8-11, U8-12), and core's pull request 95
+  carries all of U-8. Core's own release of the entries, recipes and room
+  tokens follows it. S-10 hears the sounds on phones and televisions and S-09 confirms the haptic
   mappings.
 - Goal: what this library needs that the baseline lacks is designed and drawn
   in Sketch, approved by Meridian, and ready for the record and core.
