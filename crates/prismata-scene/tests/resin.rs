@@ -208,3 +208,26 @@ fn the_resin_planes_are_those_core_s_data_describes() {
         ]
     );
 }
+
+/// The scene's structural rule and core's stacking data agree: Resin may not
+/// sit on Resin, and Haze and Stone never sit on Plastic (U-5, X-16).
+#[test]
+fn the_resin_rule_agrees_with_core_s_stacking_rules() {
+    use prismata_scene::stacking::{Verdict, frame_for, verdict};
+    assert!(
+        matches!(
+            verdict("Resin", "Resin"),
+            Verdict::Never | Verdict::Unlisted
+        ),
+        "core's stacking rules allow Resin on Resin, which the scene refuses"
+    );
+    assert_eq!(verdict("Resin", "Plastic"), Verdict::Allowed);
+    assert_eq!(verdict("Haze", "Plastic"), Verdict::Never);
+    assert_eq!(verdict("Stone", "Plastic"), Verdict::Never);
+    assert_eq!(
+        verdict("Stone", "Frost"),
+        Verdict::Conditional("frostAsFrame")
+    );
+    assert_eq!(frame_for(true), Some("Resin"));
+    assert_eq!(frame_for(false), Some("Frost"));
+}

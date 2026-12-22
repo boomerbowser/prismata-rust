@@ -213,6 +213,17 @@ none writes a component. U-0 and U-1 come first; nothing above
 
 ### U-5 · The scene and motion on 4.0
 
+- Status: **Done, 21 December 2026.** The scene reads 4.0's 25 records
+  (U-0, U-1) and gains `overlay` (the five overlays, `overlay_for`, and the
+  paint each takes under every fallback and tier, CONTRACT §2) and `stacking`
+  (`surfaces.json`'s rules, with the framing material); a test holds the
+  scene's Resin rule and core's stacking data to the same answer. Motion
+  gains `material` (each recipe's tracks as a shadow per keyframe, equal to
+  `presets.materialFrames` for every recipe in four themes, and each part's
+  clock) and `timing` (core's `motion-rules.cjs` ported). `cargo xtask
+  verify-timing` passes all 69 recipes and finds a planted violation of each
+  rule; it runs in `cargo xtask ci`. Review focus 5 has its first,
+  scene-level test (`prismata-scene/tests/review_focus_5.rs`).
 - Goal: `prismata-scene` and `prismata-motion` run on 4.0's data.
 - Waits on: U-0, U-1.
 - Reads: F-04's and F-05's Status (superseded file); design 02 and 03 as

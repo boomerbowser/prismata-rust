@@ -15,5 +15,8 @@ categories = ["gui", "graphics", "no-std"]
 [dependencies]
 prismata-core.workspace = true
 
+[dev-dependencies]
+prismata-motion.workspace = true
+
 [lints]
 workspace = true

@@ -12,6 +12,11 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+extern crate alloc;
+
+pub mod material;
+pub mod timing;
+
 use prismata_core::generated::flat::motion::MAX_DURATION;
 use prismata_core::generated::motion::Recipe;
 use prismata_core::generated::tokens::semantic::range::MOTION_SPEED_RANGE;
