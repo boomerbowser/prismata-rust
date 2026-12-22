@@ -626,6 +626,20 @@ device profiles (X-5), which no question named.
 | U8-10 | Haptics are drawn for every platform that supports them |
 
 **Where these stand:** all three are built in
-[core's pull request 95](https://github.com/boomerbowser/prismata/pull/95). The gentle library waits to
-be heard and the haptic patterns to be reviewed. Until core releases them, this library builds nothing
-on them.
+[core's pull request 95](https://github.com/boomerbowser/prismata/pull/95). Until core
+releases them, this library builds nothing on them.
+
+**On the gentle library, picking up, and haptics, the same day.** Meridian, verbatim:
+
+> For drag-and-drop on the Main sound library, we would prefer the "picking up" sound to sound less like the releasing of suction and more like the lifting of an object (try to be easy with the wind-like sounds though). Gentle library is approved, make a preview page for haptics and then once approved, merge #95
+
+> The haptics need more range, depth and variety to them, try to apply the same philosophy to haptics that you applied to the main sound library, but make the haptics much more pronounced and distinct where they need to be, and also much more gentle (yet also distinct) where they need to be.
+
+> We love this version of the haptics, please refine them some more so they feel fully integrated with the sounds and animations (same thing goes if the sounds and animations need any refinements to feel integrated, theres an agent working on core that you can message) and then they're approved
+
+| # | Ruled |
+|---|---|
+| U8-11 | The gentle library is approved. Picking up sounds like lifting an object, with little travel noise |
+| U8-12 | Haptics have the main sound library's range and method, and are approved once they land with the sound and the animation. They do: a contact waits for its animation to arrive (core's `lands` and `arrivals`) |
+
+U-8 is ruled whole.

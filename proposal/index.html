@@ -4970,7 +4970,7 @@ no audio stack and are expected on phones.</p>
 <tbody>
 <tr>
 <td>iPhone</td>
-<td>The feedback generators where one fits; Core Haptics plays core's pattern where none does</td>
+<td>Core Haptics plays core's pattern; a feedback generator only where core names one</td>
 </tr>
 <tr>
 <td>iPad with Pencil Pro or a haptic trackpad</td>
@@ -4982,7 +4982,7 @@ no audio stack and are expected on phones.</p>
 </tr>
 <tr>
 <td>Android</td>
-<td>The view's haptic constants first, because they follow the person's setting; then the vibration envelope (API 36); then composed primitives (API 30)</td>
+<td>Core's pattern as a vibration envelope where the phone supports one (API 36), else as a waveform with strengths or composed primitives, always as touch feedback so the person's setting rules it; the view's constant where the motor has no strengths</td>
 </tr>
 <tr>
 <td>Windows 11</td>
@@ -5007,13 +5007,18 @@ no audio stack and are expected on phones.</p>
 on.</p>
 <p>Rules:</p>
 <ul>
-<li><strong>The system's own pattern is preferred</strong> to a custom one. It is what the
-device's maker tuned and what the person has felt in every other
-application.</li>
+<li><strong>Core's pattern is preferred</strong> wherever strength can be set (U8-12). One
+system name often serves several moments, so they come to feel the same.
+The system's named pattern plays where strength cannot be set.</li>
 <li><strong>The system's setting is obeyed.</strong> If touch feedback is off, there is none.</li>
 <li><strong>Default: on, following the system</strong>, on phones and tablets. This is the
 one feedback sense that defaults on, because its absence is what would be
 unusual there.</li>
+<li><strong>One event.</strong> A cue's sound, haptic and animation start together, and its
+contact lands when the animation arrives. Core gives the moment (<code>lands</code>, and
+<code>arrivals</code> for each recipe); the motion engine passes the arrival of the
+spring it is really running, a retargeted one included. With reduced motion
+nothing waits.</li>
 <li><strong>Never for decoration.</strong> No haptic accompanies an animation for its own
 sake; only the cues of §2.</li>
 <li><strong>Rate.</strong> A dragged slider ticks no more often than core's proposed minimum
@@ -11549,15 +11554,15 @@ repository.</li>
 </ul>
 <h3 id="entries--u-8-baseline-additions-for-native-systems-television-sound-and-haptics">U-8 · Baseline additions for native systems, television, sound and haptics</h3>
 <ul>
-<li>Status: drawn, and ruled in part on 22 December 2026 (<code>requirements.md</code>,
-U8-1 to U8-10). The native entries, blocks and motion, the sounds, the select's threshold
+<li>Status: <strong>Done, 22 December 2026</strong>: drawn, and ruled whole (<code>requirements.md</code>,
+U8-1 to U8-12). The native entries, blocks and motion, the sounds, the select's threshold
 and the television are approved as drawn. The third sound set is the
 approved one (U8-6). The device profiles are approved (U8-8). The five Sketch documents, the page that plays the cues, and the
 notes are in core's <code>baseline/Prismata Native/</code> and <code>baseline/native/</code>. The
-baseline's ten documents, builder and record are unchanged. Open: the gentle sound
-library and the haptic patterns, for review in core's pull request 95, which
-carries all of U-8; then core's own release of the entries, recipes and room
-tokens. S-10 hears the sounds on phones and televisions and S-09 confirms the haptic
+baseline's ten documents, builder and record are unchanged. The gentle library and
+the haptic patterns are approved (U8-11, U8-12), and core's pull request 95
+carries all of U-8. Core's own release of the entries, recipes and room
+tokens follows it. S-10 hears the sounds on phones and televisions and S-09 confirms the haptic
 mappings.</li>
 <li>Goal: what this library needs that the baseline lacks is designed and drawn
 in Sketch, approved by Meridian, and ready for the record and core.</li>
@@ -13084,9 +13089,37 @@ device profiles (X-5), which no question named.</p>
 </tbody>
 </table></div>
 <p><strong>Where these stand:</strong> all three are built in
-<a href="https://github.com/boomerbowser/prismata/pull/95" target="_blank" rel="noopener">core's pull request 95</a>. The gentle library waits to
-be heard and the haptic patterns to be reviewed. Until core releases them, this library builds nothing
-on them.</p>
+<a href="https://github.com/boomerbowser/prismata/pull/95" target="_blank" rel="noopener">core's pull request 95</a>. Until core
+releases them, this library builds nothing on them.</p>
+<p><strong>On the gentle library, picking up, and haptics, the same day.</strong> Meridian, verbatim:</p>
+<blockquote>
+<p>For drag-and-drop on the Main sound library, we would prefer the &quot;picking up&quot; sound to sound less like the releasing of suction and more like the lifting of an object (try to be easy with the wind-like sounds though). Gentle library is approved, make a preview page for haptics and then once approved, merge #95</p>
+</blockquote>
+<blockquote>
+<p>The haptics need more range, depth and variety to them, try to apply the same philosophy to haptics that you applied to the main sound library, but make the haptics much more pronounced and distinct where they need to be, and also much more gentle (yet also distinct) where they need to be.</p>
+</blockquote>
+<blockquote>
+<p>We love this version of the haptics, please refine them some more so they feel fully integrated with the sounds and animations (same thing goes if the sounds and animations need any refinements to feel integrated, theres an agent working on core that you can message) and then they're approved</p>
+</blockquote>
+<div class="table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Ruled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U8-11</td>
+<td>The gentle library is approved. Picking up sounds like lifting an object, with little travel noise</td>
+</tr>
+<tr>
+<td>U8-12</td>
+<td>Haptics have the main sound library's range and method, and are approved once they land with the sound and the animation. They do: a contact waits for its animation to arrive (core's <code>lands</code> and <code>arrivals</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>U-8 is ruled whole.</p>
 </section>
   </main>
 </div>
