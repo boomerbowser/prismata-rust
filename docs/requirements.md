@@ -562,3 +562,27 @@ marked open in `dependencies.md` and F-00's Status. Answers, verbatim:
 
 **Carried into:** `conformance/native-tolerances.json` and `evidence-plan.md`
 (U-7); `dependencies.md`, F-00's Status, and design 01 and 04's media rows.
+
+## U-8's boards, first ruling (22 December 2026)
+
+The native, television, motion, sound and haptic boards were put to Meridian
+as one batch of four question cards. Answers, verbatim:
+
+> Native entries, blocks and motion: "Approve as drawn (Recommended)"
+>
+> When select opens the system's own picker: "Up to 7 plain options (Recommended)"
+>
+> Television: "Approve as drawn (Recommended)"
+>
+> Sound and haptics: "Entirely redo the sounds to imitate the real sounds emitted by our materials in real life"
+
+| # | Ruled |
+|---|---|
+| U8-1 | The 29 native entries, 16 blocks and 11 recipes go into the baseline as drawn |
+| U8-2 | `select` opens the system's picker for up to 7 plain options, Prismata's sheet or menu for 8 to 12 or for anything richer, and a full-height list with a search past 12. This settles I-2 |
+| U8-3 | Room distance is one factor of two on a 1080-line television. Focus is the ring, a rise of 8 (4 in a panel, none in a bar) and the hover swell, with no enlargement. This settles Q-7 |
+| U8-4 | The first sound set is withdrawn. Each cue is redone as the real sound of its material |
+
+**What these rulings do not cover:** the second sound set, which Meridian has
+yet to hear; the haptic patterns, which shared the fourth question and were
+not mentioned; and opening the pull request to core.

@@ -109,39 +109,43 @@ contains no audio code and opens no audio device.
 
 ### 4.2 The character
 
-The sound set is a design language in the way the materials are. Its premise:
-**each material has a voice, and a cue is that material being touched.**
+> **Rewritten 22 December 2026** on Meridian's ruling: "Entirely redo the
+> sounds to imitate the real sounds emitted by our materials in real life"
+> (`requirements.md`, U8-4). The first set's voices, five-note scale and notes
+> are withdrawn.
 
-| Material | Voice | Used by |
-|---|---|---|
-| Resin | Struck glass: a clear, short tone with a quick fall. The brightest voice, because Resin is the surface nearest the hand | `tap`, `select`, `toggle-*`, `lift`, `drop` |
-| Stone | A soft knock: almost unpitched, damped at once. A step you feel more than hear | `detent`, `limit` |
-| Frost | Air through a soft filter, opening for arrival and closing for departure. No attack to speak of | `present`, `dismiss` |
-| Haze | A breath: the quietest voice, so that frequent cues stay beneath notice | `focus`, `arrive` |
-| Plastic | A warm, low body with a gentle rise: the foundation speaking | `success`, `attention`, `danger` |
+**A cue is a real piece of the material being touched.** Nothing is a note.
+
+| Material | The piece | What is heard | Used by |
+|---|---|---|---|
+| Resin | A cast resin tile, and a smaller chip | A dense, dry clack | `tap`, `select`, `toggle-*`, `lift`, `drop` |
+| Stone | A pebble against a pebble or a slab | A hard, high click with a short clink | `detent`, `limit` |
+| Frost | A glass pane under rime, brushed by a palm | Rime crackling, the pane faint beneath | `present`, `dismiss` |
+| Haze | Mist moving past | Air with no edge to it | `focus`, `arrive` |
+| Plastic | A moulded shell, its lid, a full box | A snap, a knock, a dull thud | `success`, `attention`, `danger` |
 
 The overlays have no voice. A modal's arrival is Frost's `present`, and an
 overlay that made its own sound would be the kind of emphasis the comfort
 ruling warns against.
 
-Six rules hold the set together:
+Five rules hold the set together:
 
-1. **One scale.** Every pitched cue takes its notes from one five-note scale,
-   so two cues that overlap are consonant by construction.
-2. **Direction means direction.** On, arriving and succeeding rise. Off and
-   leaving fall. `toggle-off` is `toggle-on` reversed in pitch, not a different
-   sound.
-3. **Status is never alarming.** `danger` is two low notes close together. It
-   is not a buzzer, and it is not louder than `success`. Meaning is carried by
-   the words on screen (CONTRACT §4); the sound only reinforces.
-4. **Short.** No interaction cue outlasts the motion it accompanies, and none
-   is longer than core's state duration token. Status cues may run to the
-   spatial duration token.
-5. **Quiet.** Every cue is normalised to one loudness target well beneath
-   speech and media, and the library lowers its own cues further while media is
-   playing. It never lowers the media.
-6. **Palette-independent.** Like status colours, the voices do not change with
-   the brand palette. A switch sounds the same in every Meridian product.
+1. **The physics decides the pitch.** A struck piece rings in the modes its
+   size, stiffness and density give it, and dies as fast as its material
+   swallows vibration. That loss is what the ear knows a material by.
+2. **The action carries the meaning.** On is a piece seating, off is one
+   letting go. Success is a lid closing, and danger is a thud on something
+   that does not open. Meaning is still carried by the words on screen
+   (CONTRACT §4); the sound only reinforces.
+3. **Status is never alarming.** `danger` is not a buzzer, and it is not
+   louder than `success`.
+4. **Short.** No interaction cue is longer than core's state duration token.
+   Status cues may run to the spatial duration token.
+5. **Quiet.** Every cue meets one loudness target well beneath speech and
+   media, and a peak ceiling, because a real click packs its energy into a few
+   milliseconds. The library lowers its own cues further while media is
+   playing. It never lowers the media. The sounds do not change with the
+   palette.
 
 ### 4.3 Sound recipes
 
@@ -150,19 +154,21 @@ A cue is data, in the shape motion recipes have. This design asks core to own
 
 | Field | Meaning |
 |---|---|
-| `id`, `material`, `signature` | The cue, the voice it uses, and the motion signature it accompanies |
-| `voice.partials` | A few sine partials, each with a frequency ratio, a level and a decay |
-| `voice.noise` | An optional band of filtered noise, with a level and a decay |
-| `pitch` | A degree of the scale, never a frequency |
-| `envelope` | Attack and release |
-| `duration` | A reference to a duration token |
-| `level` | A reference to a loudness token |
+| `materials` | Stiffness, density, Poisson's ratio and loss factor of each material |
+| `pieces` | A material, its size across and thick, how firmly it is held, and how much of the touch itself is heard |
+| `id`, `voice` | The cue, and the material it speaks for |
+| `events` | What happens and when: a strike (piece, strength, length of contact), rime breaking, or air moving |
+| `ms` | Its length, within a duration token |
+| `level` | A reference to a loudness token; the peak ceiling is one value for all |
 | `haptic` | The haptic pattern the same cue maps to, per platform |
 | `reduced` | What plays under the product's quiet setting: usually nothing |
 
-The fitted numbers are core's, produced in S-10's listening sessions on real
-phone speakers, laptop speakers, television speakers and headphones, and
-reviewed by Meridian the way the visual baseline was.
+A struck piece is a free plate. Its modes are
+`m · h · sqrt(E / (ρ(1 − ν²))) / (2π · sqrt(12) · L²)`, and each fades by
+`π · f · η` plus its support. The constants are typical handbook values. The
+fitted numbers are core's, after S-10's listening sessions on real phone
+speakers, laptop speakers, television speakers and headphones, reviewed by
+Meridian the way the visual baseline was.
 
 ### 4.4 Why synthesised
 
@@ -235,7 +241,8 @@ engine.play(Cue::Tap);
 - With the feature off, the binary links no audio library (a symbol check).
 - With sound on and the system silenced, the output buffer is all zeros.
 - No cue's rendered buffer exceeds the loudness target or its duration token.
-- Every pair of pitched cues is consonant by the scale rule.
+- One tap on each piece keeps the order of the real materials: stone is
+  brighter than resin and resin than plastic; glass rings longest.
 - The audio callback is run under a checker that fails on allocation or
   locking.
 - Each cue fires in the same frame as its state change, for pointer, touch,
