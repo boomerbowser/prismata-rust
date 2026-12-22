@@ -119,6 +119,8 @@ impl ApplicationHandler<User> for App {
                     Key::Named(NamedKey::ArrowDown | NamedKey::ArrowUp) if f.0 >= 20 && f.0 < 1000 => { let n = if event.logical_key == Key::Named(NamedKey::ArrowDown) { (s.chosen + 1).min(s.items.len() - 1) } else { s.chosen.saturating_sub(1) }; s.chosen = n; s.focus = accesskit::NodeId(20 + n as u64); }
                     Key::Named(NamedKey::ArrowLeft) if f == FIELD => s.edit(|d| if shift { d.select_left() } else { d.move_left() }),
                     Key::Named(NamedKey::ArrowRight) if f == FIELD => s.edit(|d| if shift { d.select_right() } else { d.move_right() }),
+                    Key::Named(NamedKey::Home) if f == FIELD => s.edit(|d| d.move_to_line_start()),
+                    Key::Named(NamedKey::End) if f == FIELD => s.edit(|d| d.move_to_line_end()),
                     Key::Named(NamedKey::Backspace) if f == FIELD => s.edit(|d| d.backdelete()),
                     _ if f == FIELD => if let Some(t) = &event.text && !t.chars().any(char::is_control) { let t = t.to_string(); s.edit(|d| d.insert_or_replace_selection(&t)); },
                     _ => {}
