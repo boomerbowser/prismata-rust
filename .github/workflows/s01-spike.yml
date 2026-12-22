@@ -1,0 +1,47 @@
+# Spike S-01 (the desktop host) on Windows, at E2: the tree through UI Automation, composition through the
+# input-method manager, and NVDA's own log of what it says. Throwaway, like the spike: it runs only when the
+# spike changes, is not a required check, and goes when S-01 is closed.
+name: Spike S-01
+
+on:
+  pull_request:
+    paths:
+      - "spikes/S-01/**"
+      - ".github/workflows/s01-spike.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows, UI Automation and NVDA
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: spikes/S-01
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the pinned toolchain
+        run: rustup toolchain install
+      - name: Build
+        run: cargo build
+      - name: Fetch NVDA (a test tool, never shipped)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        continue-on-error: true
+        run: |
+          gh release download --repo nvaccess/nvda --pattern 'nvda_*.exe' --dir nvda-setup
+          $s = (Get-ChildItem nvda-setup/nvda_*.exe | Where-Object Name -notmatch 'controller|symbols' | Select-Object -First 1).FullName
+          Get-FileHash $s | Format-List
+          Start-Process $s -ArgumentList '--create-portable-silent',"--portable-path=$PWD\nvda" -Wait
+          Get-ChildItem nvda | Select-Object -First 5
+      - name: Run
+        run: ./windows/run.ps1
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: s01-windows
+          path: spikes/S-01/out/
