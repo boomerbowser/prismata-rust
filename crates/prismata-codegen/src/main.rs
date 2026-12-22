@@ -106,6 +106,37 @@ fn read_json(path: &Path) -> Result<Value> {
     serde_json::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))
 }
 
+/// The component model: `index`, `patterns`, then each category file in the
+/// index's order, gathered into one object keyed as the files are.
+fn read_model(core: &Path) -> Result<Value> {
+    let dir = core.join("tokens/components");
+    let index = read_json(&dir.join("index.json"))?;
+    let mut model = Map::new();
+    let mut files = Vec::new();
+    model.insert("index".into(), index.clone());
+    model.insert("patterns".into(), read_json(&dir.join("patterns.json"))?);
+    for category in index
+        .get("categories")
+        .and_then(Value::as_array)
+        .ok_or("components/index.json has no categories")?
+    {
+        let file = text_of(category.get("file"), "a category's file")?;
+        files.push(Value::String(file.to_owned()));
+        model.insert(file.to_owned(), read_json(&dir.join(file))?);
+    }
+    model.insert("files".into(), Value::Array(files));
+    let model = Value::Object(model);
+    check_model(&model)?;
+    Ok(model)
+}
+
+/// A generated module holding one of core's files as a static `Json` tree.
+fn static_tree(banner: &str, docs: &str, item: &str, name: &str, tree: &str) -> String {
+    format!(
+        "{banner}{docs}#![allow(clippy::unreadable_literal, clippy::excessive_precision, reason = \"generated: numbers are written exactly as core publishes them\")]\n\nuse crate::json::Json;\n\n/// {item}\npub static {name}: Json = {tree};\n"
+    )
+}
+
 /// Generates every file, as `(file name, contents)`.
 fn generate(core: &Path, integrity: &str) -> Result<Vec<(String, String)>> {
     let dtcg = read_json(&core.join("tokens/prismata.tokens.json"))?;
@@ -113,6 +144,8 @@ fn generate(core: &Path, integrity: &str) -> Result<Vec<(String, String)>> {
     let recipes = read_json(&core.join("tokens/motion-recipes.json"))?;
     let surfaces = read_json(&core.join("tokens/surface-recipes.json"))?;
     let surface_rules = read_json(&core.join("tokens/surfaces.json"))?;
+    let states = read_json(&core.join("tokens/states.json"))?;
+    let model = read_model(core)?;
     let package = read_json(&core.join("package.json"))?;
     let version = package
         .get("version")
@@ -152,34 +185,51 @@ fn generate(core: &Path, integrity: &str) -> Result<Vec<(String, String)>> {
     motion_out.push_str("#[allow(unused_imports, reason = \"the policies may carry a colour; today they do not\")]\nuse crate::types::{Color, ColorA, Ms};\n\n");
     let recipe_count = emit_motion(&recipes, &mut motion_out)?;
 
-    let mut surfaces_out = banner.clone();
-    surfaces_out.push_str("//! `tokens/surface-recipes.json`, whole, as a static [`Json`] tree. Every\n//! value is core's CSS text; `crate::surfaces` reads it through typed views.\n\n");
-    surfaces_out.push_str("#![allow(clippy::unreadable_literal, clippy::excessive_precision, reason = \"generated: numbers are written exactly as core publishes them\")]\n\n");
-    surfaces_out.push_str("use crate::json::Json;\n\n/// The surface recipe file.\npub static SURFACE_RECIPES: Json = ");
-    surfaces_out.push_str(&json_expr(&surfaces)?);
-    surfaces_out.push_str(";\n");
+    let surfaces_out = static_tree(
+        &banner,
+        "//! `tokens/surface-recipes.json`, whole, as a static [`Json`] tree. Every\n//! value is core's CSS text; `crate::surfaces` reads it through typed views.\n\n",
+        "The surface recipe file.",
+        "SURFACE_RECIPES",
+        &json_expr(&surfaces)?,
+    );
 
     let dtcg_skipped = &dtcg_emitter.skipped;
-    let mut data_out = banner.clone();
-    data_out.push_str("//! `tokens/prismata.json`, whole, as a static [`Json`] tree: the file\n//! `prismata.js` reads as `data`. The resolver reads the records whose shape\n//! `flat` does not type (the control recipes, the floors' rules) from here.\n\n");
-    data_out.push_str("#![allow(clippy::unreadable_literal, clippy::excessive_precision, reason = \"generated: numbers are written exactly as core publishes them\")]\n\n");
-    data_out
-        .push_str("use crate::json::Json;\n\n/// The flat token file.\npub static DATA: Json = ");
-    data_out.push_str(&json_expr(&flat)?);
-    data_out.push_str(";\n");
+    let data_out = static_tree(
+        &banner,
+        "//! `tokens/prismata.json`, whole, as a static [`Json`] tree: the file\n//! `prismata.js` reads as `data`. The resolver reads the records whose shape\n//! `flat` does not type (the control recipes, the floors' rules) from here.\n\n",
+        "The flat token file.",
+        "DATA",
+        &json_expr(&flat)?,
+    );
 
-    let mut stacking_out = banner.clone();
-    stacking_out.push_str("//! `tokens/surfaces.json`, whole, as a static [`Json`] tree: the surfaces\n//! and the stacking rules (`allowed`, `conditional`, `never`, `framing`).\n\n");
-    stacking_out.push_str("#![allow(clippy::unreadable_literal, clippy::excessive_precision, reason = \"generated: numbers are written exactly as core publishes them\")]\n\n");
-    stacking_out
-        .push_str("use crate::json::Json;\n\n/// The surfaces file.\npub static SURFACES: Json = ");
-    stacking_out.push_str(&json_expr(&surface_rules)?);
-    stacking_out.push_str(";\n");
+    let stacking_out = static_tree(
+        &banner,
+        "//! `tokens/surfaces.json`, whole, as a static [`Json`] tree: the surfaces\n//! and the stacking rules (`allowed`, `conditional`, `never`, `framing`).\n\n",
+        "The surfaces file.",
+        "SURFACES",
+        &json_expr(&surface_rules)?,
+    );
+
+    let model_out = static_tree(
+        &banner,
+        "//! `tokens/components/`, the component model, as a static [`Json`] tree:\n//! `index`, `patterns`, `files` (the category files in the index's order)\n//! and each category file under its name. `crate::model` reads it through\n//! typed views.\n\n",
+        "The component model.",
+        "MODEL",
+        &json_lines(&model, 0)?,
+    );
+
+    let states_out = static_tree(
+        &banner,
+        "//! `tokens/states.json`, whole, as a static [`Json`] tree: the ten state\n//! families, the family of every catalogue state, the control recipes and\n//! the resolved layers per palette and mode.\n\n",
+        "The states file.",
+        "STATES",
+        &json_lines(&states, 0)?,
+    );
 
     let mut module = banner;
     let _ = write!(
         module,
-        "//! Generated from `@prismata/core`. Never edited by hand.\n\npub mod data;\npub mod flat;\npub mod motion;\npub mod stacking;\npub mod surfaces;\npub mod tokens;\n\n/// The `@prismata/core` version these files were generated from.\npub const CORE_VERSION: &str = {version:?};\n/// The npm integrity of the `@prismata/core` package these files were generated from.\npub const CORE_INTEGRITY: &str = {integrity:?};\n/// Tokens generated from the DTCG file.\npub const TOKEN_COUNT: usize = {};\n/// Values of the flat file the generator could not type and left out.\npub const FLAT_SKIPPED: &[&str] = &{skipped:?};\n/// Data in the DTCG file that is not DTCG tokens, left to the flat file.\npub const DTCG_SKIPPED: &[&str] = &{dtcg_skipped:?};\n/// Motion recipes generated.\npub const RECIPE_COUNT: usize = {recipe_count};\n",
+        "//! Generated from `@prismata/core`. Never edited by hand.\n\npub mod data;\npub mod flat;\npub mod model;\npub mod motion;\npub mod stacking;\npub mod states;\npub mod surfaces;\npub mod tokens;\n\n/// The `@prismata/core` version these files were generated from.\npub const CORE_VERSION: &str = {version:?};\n/// The npm integrity of the `@prismata/core` package these files were generated from.\npub const CORE_INTEGRITY: &str = {integrity:?};\n/// Tokens generated from the DTCG file.\npub const TOKEN_COUNT: usize = {};\n/// Values of the flat file the generator could not type and left out.\npub const FLAT_SKIPPED: &[&str] = &{skipped:?};\n/// Data in the DTCG file that is not DTCG tokens, left to the flat file.\npub const DTCG_SKIPPED: &[&str] = &{dtcg_skipped:?};\n/// Motion recipes generated.\npub const RECIPE_COUNT: usize = {recipe_count};\n",
         dtcg_emitter.count
     );
     // Formatted here, so that `cargo fmt` over the workspace leaves generated
@@ -192,6 +242,8 @@ fn generate(core: &Path, integrity: &str) -> Result<Vec<(String, String)>> {
         ("motion.rs".to_owned(), rustfmt(&motion_out)?),
         ("surfaces.rs".to_owned(), rustfmt(&surfaces_out)?),
         ("stacking.rs".to_owned(), rustfmt(&stacking_out)?),
+        ("model.rs".to_owned(), rustfmt(&model_out)?),
+        ("states.rs".to_owned(), rustfmt(&states_out)?),
     ])
 }
 
@@ -1696,6 +1748,137 @@ fn emit_entries(out: &mut String, map: &Map<String, Value>, at: &str, depth: usi
 }
 
 /// A JSON value as a `crate::json::Json` constant expression.
+/// Fails on a field of the component model that `prismata_core::model` does
+/// not know, so a change in core's schema is seen, not dropped. The lists are
+/// `baseline/record/components/schema.json`'s, with what the published files
+/// add (`name`, `category`, `motion`, `availability`, each state's `family`).
+fn check_model(model: &Value) -> Result<()> {
+    const ENTRY: &[&str] = &[
+        "id",
+        "name",
+        "category",
+        "role",
+        "layout",
+        "parts",
+        "states",
+        "motion",
+        "availability",
+        "uses",
+    ];
+    const PART: &[&str] = &[
+        "name",
+        "kind",
+        "pattern",
+        "variant",
+        "with",
+        "drawnAs",
+        "drawnWithin",
+        "surface",
+        "form",
+        "level",
+        "geometry",
+        "layout",
+        "type",
+        "role",
+        "when",
+        "optional",
+        "repeats",
+        "content",
+        "component",
+        "parts",
+        "standIn",
+    ];
+    const CHANGE: &[&str] = &[
+        "family", "appears", "hidden", "tint", "signal", "at", "lift",
+    ];
+    fn object<'a>(value: &'a Value, what: &str) -> Result<&'a Map<String, Value>> {
+        value
+            .as_object()
+            .ok_or_else(|| format!("{what} is not an object"))
+    }
+    fn parts(list: Option<&Value>, at: &str) -> Result<()> {
+        for part in list.and_then(Value::as_array).into_iter().flatten() {
+            let part = object(part, at)?;
+            only_keys(part, PART, &format!("{at}: a part"))?;
+            parts(part.get("parts"), at)?;
+        }
+        Ok(())
+    }
+    for file in model
+        .get("files")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+    {
+        let entries = model
+            .get(file)
+            .and_then(|c| c.get("components"))
+            .and_then(Value::as_array)
+            .ok_or_else(|| format!("{file} has no components"))?;
+        for entry in entries {
+            let entry = object(entry, file)?;
+            let id = text_of(entry.get("id"), "a component's id")?;
+            only_keys(entry, ENTRY, id)?;
+            parts(entry.get("parts"), id)?;
+            for (name, state) in entry
+                .get("states")
+                .and_then(Value::as_object)
+                .into_iter()
+                .flatten()
+            {
+                let state = object(state, id)?;
+                only_keys(state, &["family", "parts"], &format!("{id}: state {name}"))?;
+                for change in state
+                    .get("parts")
+                    .and_then(Value::as_object)
+                    .into_iter()
+                    .flat_map(Map::values)
+                {
+                    only_keys(object(change, id)?, CHANGE, &format!("{id}: state {name}"))?;
+                }
+            }
+        }
+    }
+    let patterns = model
+        .pointer("/patterns/patterns")
+        .and_then(Value::as_object)
+        .ok_or("patterns.json has no patterns")?;
+    for (name, pattern) in patterns {
+        parts(pattern.get("parts"), name)?;
+    }
+    Ok(())
+}
+
+/// `json_expr`, one member or item per line, indented by depth: for trees
+/// too deep for `rustfmt` to lay out, so that a change to one value changes
+/// only its own lines.
+fn json_lines(value: &Value, depth: usize) -> Result<String> {
+    let pad = indent(depth.saturating_add(1));
+    let close = indent(depth);
+    Ok(match value {
+        Value::Array(items) if !items.is_empty() => format!(
+            "Json::Array(&[\n{}\n{close}])",
+            items
+                .iter()
+                .map(|v| Ok(format!("{pad}{},", json_lines(v, depth.saturating_add(1))?)))
+                .collect::<Result<Vec<_>>>()?
+                .join("\n")
+        ),
+        Value::Object(map) if !map.is_empty() => format!(
+            "Json::Object(&[\n{}\n{close}])",
+            map.iter()
+                .map(|(k, v)| Ok(format!(
+                    "{pad}({k:?}, {}),",
+                    json_lines(v, depth.saturating_add(1))?
+                )))
+                .collect::<Result<Vec<_>>>()?
+                .join("\n")
+        ),
+        other => json_expr(other)?,
+    })
+}
+
 fn json_expr(value: &Value) -> Result<String> {
     Ok(match value {
         Value::Null => "Json::Null".to_owned(),
