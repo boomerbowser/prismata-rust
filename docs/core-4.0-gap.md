@@ -1,9 +1,9 @@
 # What core 4.0 changes for Prismata Rust
 
 21 December 2026. A finding, read from core's repository at `v4.0.0`
-(`b058a7f`; `origin/main`'s `34ae453` adds only two CI workflow changes)
+(`4c3769c`; `origin/main`'s `99a2851` adds only two CI workflow changes)
 through git objects, and from the npm registry. This
-library read core 3.2.1 (`51e876c`) until now. The remade plan
+library read core 3.2.1 (`8f8dfe1`) until now. The remade plan
 ([`development-plan.md`](development-plan.md)) cites this file; its U entries
 close each item below. In the paths, `pkg/` is `packages/npm/` in core's
 repository; inside the npm tarball the same files sit at the package's root.

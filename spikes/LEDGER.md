@@ -179,7 +179,7 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
   - The glyph rule above is not amended. For the Vello family, (c) and (d) meet criterion 2; (a) and (b) are recorded as a known deviation (the 0.25 px tolerance).
   - Upstream: linebender/vello#2036 already asks for the setting (a maintainer agreed to a `RenderSettings` parameter on 3 November; no pull request on 3 December). A comment with these measurements is drafted in `docs/upstream/`, posted only on Meridian's word. Cost if wrong: none; the choice does not depend on it.
   - S-05 stays open on the Pixel's runs only; F-06 may build on the choice.
-- 2026-12-21 U-0 and U-1: core pinned to 4.0.0 (`b058a7f`, integrity read again from the registry); codegen, resolver and the changed ports on 4.0; 2,251 vector cases in 26 files pass.
+- 2026-12-21 U-0 and U-1: core pinned to 4.0.0 (`4c3769c`, integrity read again from the registry); codegen, resolver and the changed ports on 4.0; 2,251 vector cases in 26 files pass.
   - Ruling: U-0 and U-1 go in one pull request as two commits. `cargo xtask generate` writes the vectors with the code, so U-0 alone cannot be green. Cost if wrong: none; the commits stay apart.
   - Finding: `modality.modalityForKey`'s inputs changed though `modality.js` is byte-identical, because every vector file draws from one seeded stream. The port passes both 3.2.1's and 4.0.0's files. New files are appended after the old ones so this does not recur.
   - Finding: 4.0 makes `dialog` a Resin record that samples its backdrop, so the derived Resin planes gain `dialog` (for U-4's X-16 row and U-5).

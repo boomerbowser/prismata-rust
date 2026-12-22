@@ -5,7 +5,7 @@
 //! A port has to carry them to agree with core, and the library's rule is that
 //! no value is typed in (design 01 §1.5). Both cannot hold, so this file is the
 //! one place they live, each cited to the function it was read from in core
-//! 4.0.0 (`b058a7f`; line numbers before the 4.0 entries are 3.2.1's, `51e876c`), and `lint-tokens` counts it as an exemption it reports by name.
+//! 4.0.0 (`4c3769c`; line numbers before the 4.0 entries are 3.2.1's, `8f8dfe1`), and `lint-tokens` counts it as an exemption it reports by name.
 //! Finding S-06 / export need X-2: core should publish these as data, after
 //! which this file is generated like the rest.
 

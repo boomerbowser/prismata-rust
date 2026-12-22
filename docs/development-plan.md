@@ -38,7 +38,7 @@ wherever it disagrees with them. What changed is in
 can carry it out with the entry, the design and the sources it names in front
 of it and nothing else.
 
-**Core read:** `@prismata/core` 4.0.0, `v4.0.0` at `b058a7f` (20 December
+**Core read:** `@prismata/core` 4.0.0, `v4.0.0` at `4c3769c` (20 December
 2026).
 
 ## Global constraints

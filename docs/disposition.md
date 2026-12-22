@@ -4,7 +4,7 @@
 `tools/disposition.txt` and core's catalogue. Change the text file and run the
 script. It fails if core has an entry this file lacks, or the reverse.
 
-Core read: `@prismata/core` 3.2.1, `prismata-design-system` at `51e876c`.
+Core read: `@prismata/core` 3.2.1, `prismata-design-system` at `8f8dfe1`.
 
 | | Entries |
 |---|---|
