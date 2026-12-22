@@ -1,5 +1,11 @@
 # 04 · Platform integration
 
+> **Revised against core 4.0.0 (21 December 2026).** Core 4.0 gives each
+> system a register, `platforms/<os>.json` (B-8, B-9), where a library records
+> the platform technologies and native techniques it uses. This file's
+> services and materials are mapped to it below. Only what 4.0 made wrong was
+> changed.
+
 Requirements 3 and 10: design for native device integration, and use native
 device APIs wherever possible. This file names the devices, the inputs, and
 every operating-system facility the library calls, system by system.
@@ -100,9 +106,10 @@ On a television, focus is the pointer. Two things show it:
 
 The second is what every television platform's users expect, and it uses no
 value core has not published. It is still an appearance decision, so it was put
-to Meridian as D-9 and confirmed on 2 December 2026. The lift waits on core
-publishing `focus-move` (X-4); until then the room form plays the interim
-recipe of 03 §11.
+to Meridian as D-9 and confirmed on 2 December 2026. Since 4.0 an addition is
+drawn in the baseline first (R-28, B-10): the focus treatment and `focus-move`
+are drawn in plan entry U-8 (`export-needs.md` Q-7, X-4), approved, and then
+published by core. Until then the room form plays the interim recipe of 03 §11.
 
 Remote keys map to semantics, not to components: Select presses, Back pops or
 dismisses, Play/Pause reaches the nearest media scope, and the Menu or Home key
@@ -147,6 +154,16 @@ not Prismata tokens.
 `prismata-platform` exposes each service as a trait method that returns a
 `Result`. `Platform::capabilities()` reports what exists, so a component can
 choose a form before it tries.
+
+**In core's registers.** Since 4.0 each system Prismata Rust supports has a
+register in core (`windows`, `linux`, `macos`, `ios`, `android`, `tv`). Each
+has `materials` (every one `prismata` at 4.0), `components` and `technologies`
+(both empty at 4.0) and twelve accessibility `roles`, all `proposed`. Each
+service below is a `technologies` entry this library proposes for its system,
+and each native material of §4.8 a `materials` technique. P-3 proposes them
+from the evidence of S-01, S-02, S-09 and S-14, as one pull request to core
+that Meridian rules (plan §13.3, ruling 2). Until a register entry is ruled,
+what is built on it is labelled provisional.
 
 ### 4.1 Settings the person chose
 
@@ -264,20 +281,24 @@ floating over a film diffuses the film itself. This is the device-native form of
 
 The platform's own materials, used to render a Prismata material on the
 `Native` path of 02 §11. Each binding is **reported** from the vendor's
-documentation and confirmed by spikes S-09 and S-14. A system or version
+documentation and confirmed by spikes S-09 and S-14. A material's vendor name
+appears in code and in S-14's evidence only, never as a description of
+Prismata's materials (ruling N-1, 21 December 2026). A binding is used only
+once the system's register records it as a ruled technique (B-9). A system or version
 without one answers `Unsupported`, and the surface takes the Prismata path.
 
 | System | Facility | Prismata material it may render |
 |---|---|---|
-| iOS, iPadOS, tvOS 26 and later | Liquid Glass: SwiftUI's glass effect, UIKit's glass visual effect, with tint and the regular and clear variants | Frost, Resin |
-| macOS 26 and later | Liquid Glass through AppKit's glass effect view | Frost, Resin |
+| iOS, iPadOS, tvOS 26 and later | The system's glass material: SwiftUI's glass effect, UIKit's glass visual effect, with tint and the regular and clear variants | Frost, Resin |
+| macOS 26 and later | The system's glass material, through AppKit's glass effect view | Frost, Resin |
 | macOS before 26 | `NSVisualEffectView` materials (menu, popover, sidebar, window background) | Plastic (02 §7.1), Frost |
-| Windows 11 | Mica and Acrylic, through the system-backdrop controllers and their tint and luminosity parameters | Plastic (02 §7.1), Frost |
+| Windows 11 | The system's window backdrop and its translucent in-window material, through the system-backdrop controllers and their tint and luminosity parameters | Plastic (02 §7.1), Frost |
 | Android | None that renders an application's own surface; dynamic colour as a tint input only | Plastic's tint (02 §7.1) |
 | Linux | A Wayland compositor's blur behind a surface (02 §7.2) | Frost, outside the window only |
 
 `Capabilities` reports which materials have a native facility, the system's
-major version, and whether a reviewed mapping exists for it (02 §11.3).
+major version, and whether the register records a ruled technique for it
+(02 §11.3).
 
 ## 5. The shape of the trait
 

@@ -1,12 +1,21 @@
 # 05 · Components
 
+> **Revised against core 4.0.0 (21 December 2026).** Each component is now
+> specified by core's component model (`tokens/components/`): role, parts,
+> patterns, layout, the family of each state, motion and availability per
+> system. Controls keep 44pt (R-67), the spacing floors hold, icons come from
+> the record's set, and anything new is drawn in the baseline first (R-28).
+> Only what 4.0 made wrong was changed.
+
 Requirements 2 and 3: a comparable number of components to Prismata React, and
 components that are designed for devices, not copied from the web.
 
-- **The number.** Core's catalogue has 284 entries. Prismata React implements
-  282. Prismata Rust takes all 284 through the disposition in
-  [`../disposition.md`](../disposition.md), which is generated from core's
-  catalogue and fails if an entry is missing or unknown. It builds 270 as
+- **The number.** Core's component model has 284 entries. Prismata Rust takes
+  all 284 through the disposition in [`../disposition.md`](../disposition.md),
+  which is generated from the model and fails if an entry is missing or
+  unknown. Since 4.0 the model gives each entry's availability per system;
+  the disposition records the B-8 value S-12's ruling amounts to, and lists
+  any difference from the model as a register entry for P-3 (plan entry U-3). It builds 270 as
   components with device forms, re-expresses 7 as platform mechanics that keep
   a status, delegates 1 to the operating system's own control, and proposes 6
   as not applicable, each with its reason (2 of the 6 are already not
@@ -16,8 +25,9 @@ components that are designed for devices, not copied from the web.
 
 ## 1. A component is a role with forms
 
-Core's catalogue describes each entry by anatomy, states, material, geometry,
-semantics and motion. None of those says "a dropdown under a text field", which
+Core's component model describes each entry by role, parts (each with its
+surface, level and pattern), layout, the family of each state, motion and
+availability; the catalogue record adds anatomy and semantics. None of those says "a dropdown under a text field", which
 is one *presentation* of the role "choose one of several". On the web there is
 one presentation. On devices there are three, and people know them by touch:
 
@@ -39,7 +49,7 @@ An application writes `Select::new(...)` once.
 | Changes with the form | Never changes |
 |---|---|
 | Where a choice surface appears: at the control, as a sheet, or full-height | The material of each part, from the entry's `surface` |
-| How it is dismissed: click away, swipe down, Back | The states and their order (`state.js`) |
+| How it is dismissed: click away, swipe down, Back | The states and their order (`state.js`), each drawn by its family (`states.json`) |
 | Whether hover exists | Geometry tokens: pill actions, content radius, minimum target |
 | Which gestures drive it | Semantics: role, name, value, relations |
 | Which system surface is delegated to | The recipe bound to each state change |
@@ -52,8 +62,8 @@ compact presentation of `select`'s own popup: it wears the `frost` surface core
 already assigns to that entry, and plays the interim recipe named in 03 §11
 until core publishes the proposed one. The same holds for a list's swipe
 actions and pull to refresh, a time field's wheel, and a dialog's sheet. A form
-introduces no value and no catalogue entry, so it does not wait on core. Each
-form is put to Meridian with the disposition (plan entry S-12).
+introduces no value and no catalogue entry, so it does not wait on core. The
+forms were ruled with the disposition on 2 December 2026 (S-12).
 
 What does wait on core is the **standalone public component**: `Sheet`,
 `SwipeActions` or `WheelPicker` as something an application composes by
@@ -135,8 +145,9 @@ This extends the old plan's five to eight, because there are more devices.
    relations, actions.
 5. **Golden images** on the software renderer for every state, in both modes,
    both densities and both directions.
-6. **Device captures** compared with the approved baseline, across the matrix
-   of 09 §7.
+6. **Device captures** compared with the baseline's pictures (the entry's
+   conformance picture, or its board in the v49 exports), across the matrix of
+   09 §7, within the native tolerance once ruled (09 §5).
 7. **An input walk-through**: keyboard only, touch only, remote only where the
    form exists, and one screen reader per system.
 8. **The status record** set from the build that produced 1 to 7.
@@ -145,7 +156,9 @@ This extends the old plan's five to eight, because there are more devices.
 
 | Concern | Rule | Source |
 |---|---|---|
-| Target size | At least `component.action.minTarget`, at every scale factor and text size. The visual may be smaller; the target may not | CONTRACT §4, `DESIGN.md` |
+| Target size | Controls keep 44pt (`component.action.minTarget`, R-67), at every scale factor and text size. The visual may be smaller; the target may not | CONTRACT §4, R-67 |
+| Spacing floors | Text, icons and indicators keep the floors for the density (`floors`: text edge, text line, edge, corner, gap, nest, beside, mark; small controls their own), and a field's rim is `fieldRim` (R-41, R-46, R-50). A layout grows rather than crosses one; `verify-floors` checks it | `floors` in the token file |
+| Icons | From the record's set (`./icons`, IC-1), drawn at `component.icon.scale` (R-65); inside a control a glyph's floors are measured to its box (R-67) | `icons.json` |
 | Text scaling | Labels wrap or the layout reflows. Nothing clips, nothing shrinks | 04 §4.1 |
 | Direction | Layout, icons with direction, swipe actions and push direction mirror in right-to-left | Guide |
 | Density | Comfortable and compact change padding from the space tokens, never reading size or target | `DESIGN.md` |
@@ -170,22 +183,20 @@ to. Values are named tokens; nothing here is a number the library would type.
 | Reading pad | Haze layer, inset `component.haze.inset` | Padding `component.action.paddingBlock` / `paddingInline`; gap `component.action.gap` |
 | Label, icon | Crisp, above the pad | Icon `component.icon.action` |
 
-**Variants:** default, `primary`, `secondary`, `quiet` and `danger`. Core's
-catalogue entry describes default, primary, quiet and danger; `secondary` was
-restored in core 3.1 and is defined in `prismata.css` (`.pr-button.secondary`,
-from the palette's `secondary` and `onSecondary` roles). The `control` record
-in `surface-recipes.json` carries the shell and the pad; this pass did not find
-the variants or the per-state declarations in it as data, which is export need
-X-14. `quiet` has no pad and is refused over media by the rule the
-specification states.
+**Variants** are the model's (`patterns.json`, `button.variants`), which
+answers export need X-14. Each state is drawn by its family from
+`states.json`: hover `convex`, pressed `dipped`, focus `focus`, disabled
+`quiet`, loading `held`, with the shadows, the convex shell and the face that
+`stateTokens` resolves from the record's recipes. `quiet` has no pad and is
+refused over media by the rule the specification states.
 
 | State | Appearance | Motion | Feedback cue |
 |---|---|---|---|
-| Hover (fine pointer only) | As the stylesheet draws it (X-14) | `hover` | — |
-| Pressed | As the stylesheet draws it (X-14) | `press` | `tap` |
+| Hover (fine pointer only) | The `convex` family: lifted shell, convex face | `hover`; `hover-out` | — |
+| Pressed | The `dipped` family: the face pressed in | `press`; `release` | `tap` |
 | Focus (keyboard, remote, program) | The focus ring | None: immediate | `focus` at room distance |
 | Disabled | Disabled opacity | None | — |
-| Loading | Label kept, `Loader` leading, action ignored | `activity-turn` while pending | — |
+| Loading | The `held` family: label kept, the loading ring in its slot, action ignored | `loading-in`, `activity-turn` while pending, `loading-out` | — |
 
 | Form | Behaviour |
 |---|---|
@@ -209,7 +220,7 @@ button that opens a menu is `Menu`'s trigger.
 | compact | The trigger is a `field` surface showing the value. Pressing it raises a **sheet**: Frost, a grabber, a title from the label, Haze rows at target height, the chosen row in label weight. Above a set length the sheet opens at the full detent with a search field | Choosing a row, swiping down, Back, or the scrim | — |
 | regular | A **menu** at the trigger, at least as wide, on the overlay layer; it may leave the window (02 §7.2) | Choosing, Escape, a click outside, focus leaving | Arrows move, typing jumps to a match, Home and End, Enter chooses |
 | room | A **full-height focus list** at the trailing edge, the current value focused | Select chooses, Back cancels | The four directions |
-| system | Core's entry asks for the native select "wherever the option set allows it". For a short list of plain text options, `Form::Auto` therefore uses the system's own picker where the system has one. S-12 puts the threshold to Meridian. `native-select` always does | The system's | The system's |
+| system | Core's entry asks for the native select "wherever the option set allows it". Where the system has a picker, `Form::Auto` uses it for a short list of plain text options; the threshold is drawn in the baseline in U-8 and ruled with those boards (ruling I-2, 21 December 2026). Until then `select` uses Prismata's own forms. `native-select` always uses the system's picker | The system's | The system's |
 
 **States** (core's): idle, focus, open, filled, invalid, disabled. **Motion**
 (core's): `field-focus`, `field-invalid`, `field-valid`, `menu-in`, `menu-out`.
@@ -231,21 +242,22 @@ The value set by program plays `selection` once.
 
 | Part | Material |
 |---|---|
-| Scrim | Mirage, over everything in the window |
-| Decision surface | Surface `dialog`: Haze at the panel radius, the float shadow |
+| Overlay | The product's overlay (Glimmer by default; `overlay_for` keeps a Frost panel off Reverie), over everything in the window, while opening, open and closing |
+| Frame | Surface `dialog`: Resin at the Frost radius, the float level |
+| Decision surface | A Haze pad in the frame, holding the title and body |
 | Actions | `control` buttons in a footer, the primary last in reading order |
 
 | Form | Presentation |
 |---|---|
-| compact | An **alert** (a short question with at most three actions) stays centred. Any dialog with fields or scrolling content becomes a **sheet** from the bottom edge with a single full detent, keeping Mirage |
+| compact | An **alert** (a short question with at most three actions) stays centred. Any dialog with fields or scrolling content becomes a **sheet** from the bottom edge with a single full detent, keeping its overlay |
 | regular | Centred, at most `component.overlay.maxWidth` |
 | room | Centred, the safest action focused first |
 
 **Behaviour.** Modality and focus containment take effect in the frame it
 opens. The first focusable element, or the one marked, takes focus. Escape,
 Back and the scrim dismiss unless `.dismissible(false)`. Focus returns to the
-opener. **Motion:** Haze's in-place edge motion with the `mirage` reveal on
-entry; `dismiss` and `mirage-out` on exit, as the catalogue assigns. In the
+opener. **Motion:** `overlay` and `dialog-in` on entry; `dismiss`,
+`dialog-out` and `overlay-out` on exit, as the model assigns. In the
 sheet form the same recipes are finger-driven. **Feedback:** `present`.
 
 **Accessibility.** A named modal dialog; an alert dialog when it interrupts.
@@ -331,7 +343,9 @@ as description, and the invalid state with the error text related to it.
 The guide says desktop things outside the catalogue are proposed as catalogue
 entries "so every platform weighs them", never added in one library. The same
 rule now covers mobile and television. These 30 are designed here and carried
-in `export-needs.md` X-3. Each names the existing surface it wears, so none
+in `export-needs.md` X-3. Since 4.0 an addition is drawn in the Sketch
+baseline first, approved, then carried into the record and core (R-28,
+B-10): the agent draws them in plan entry U-8. Each names the existing surface it wears, so none
 needs a new material.
 
 | Proposed entry | Category | What it is | Surface | Classes |
