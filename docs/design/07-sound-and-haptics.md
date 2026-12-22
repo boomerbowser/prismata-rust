@@ -112,7 +112,7 @@ contains no audio code and opens no audio device.
 > **Rewritten 22 December 2026** on two rulings (`requirements.md`, U8-4 and
 > U8-5). The sounds imitate the materials' real ones, are soft, and tell the
 > person what they just did "as if it was an action they were performing in
-> real life". The third set is drawn and waits to be heard.
+> real life". The third set is approved (U8-6).
 
 **A cue is a small performance.** It is built the way film Foley is: in passes
 (the hand, the travel, the contact, the settling), on props chosen for their
@@ -166,7 +166,8 @@ A cue is data, in the shape motion recipes have. This design asks core to own
 | `props` | A material, its size across and thick, and how firmly felt or a hand holds it |
 | `id`, `voice` | The cue, and the material it speaks for |
 | `events` | The passes and when each starts: a strike (prop, strength, length of contact), a slide (its speed over time), rime crushed under a palm, or a surface peeling |
-| `held` | The two sounds a moving finger makes: their tone when slow and when fast |
+| `held` | The sounds a moving finger makes (a slider or a swiped row, a carried item, a sheet): their level, and their tone when slow and when fast |
+| `travel` | How far the travel noise is turned down (0.75, ruled), the cues it applies to, and where it does not |
 | `ms` | Its length |
 | `level` | A reference to a loudness token; the peak ceiling is one value for all |
 | `haptic` | The haptic pattern the same cue maps to, per platform |

@@ -594,3 +594,17 @@ not mentioned; and opening the pull request to core.
 | # | Ruled |
 |---|---|
 | U8-5 | The sounds keep U8-4's direction, are softer, and each says what the person did as a real action would. The third set follows Foley's method and waits to be heard |
+
+**On the third sound set and the motion, the same day.** Meridian, verbatim:
+
+> Make the wind-like sounds for dragging and transition states about 25% quieter without affecting any of the other sounds (exclude the "Pick it up and put it down" and "A sheet" examples from this entirely) and then it's perfect.
+>
+> Side note, we fully approve of your proposed animations, so you can consider the entire Motion section ruled and approved
+
+| # | Ruled |
+|---|---|
+| U8-6 | The third sound set is approved with one change, made: the travel noise in `select`, `toggle-on`, `toggle-off`, `detent`, `limit`, `focus`, `arrive`, `success` and `danger`, and under a slider or a swiped row, is at 75% of its level. Every contact, `lift`, `drop`, `present`, `dismiss`, and what a carried item or a sheet sounds like are unchanged |
+| U8-7 | The 11 motion recipes are approved, having been seen moving |
+
+**Still not ruled:** the haptic patterns, and the board of motion tiers and
+device profiles (X-5), which no question named.

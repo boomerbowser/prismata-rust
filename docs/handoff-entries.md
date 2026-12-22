@@ -329,15 +329,14 @@ none writes a component. U-0 and U-1 come first; nothing above
 ### U-8 · Baseline additions for native systems, television, sound and haptics
 
 - Status: drawn, and ruled in part on 22 December 2026 (`requirements.md`,
-  U8-1 to U8-5). The native entries, blocks and motion, the select's threshold
-  and the television are approved as drawn. The sounds were redone as the real
-  sounds of the materials, then again as soft, performed actions (U8-5), and
-  the third set waits to be heard; the haptic patterns are not
+  U8-1 to U8-7). The native entries, blocks and motion, the sounds, the select's threshold
+  and the television are approved as drawn. The third sound set is the
+  approved one (U8-6). The haptic patterns and the device profiles are not
   ruled. The five Sketch documents, the page that plays the cues, and the
   notes are in core's `baseline/proposals/native-additions/`, uncommitted. The
-  baseline's ten documents, builder and record are unchanged. Open: the sound
-  and haptic ruling, the record, and the pull request to core on Meridian's
-  yes. S-10 judges the sounds on real speakers and S-09 confirms the haptic
+  baseline's ten documents, builder and record are unchanged. Open: those two
+  rulings, the record, and the pull request to core on Meridian's
+  yes. S-10 hears the sounds on phones and televisions and S-09 confirms the haptic
   mappings.
 - Goal: what this library needs that the baseline lacks is designed and drawn
   in Sketch, approved by Meridian, and ready for the record and core.
