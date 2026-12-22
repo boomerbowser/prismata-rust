@@ -4016,7 +4016,7 @@ button that opens a menu is <code>Menu</code>'s trigger.</p>
 </tr>
 <tr>
 <td>system</td>
-<td>Core's entry asks for the native select &quot;wherever the option set allows it&quot;. Where the system has a picker, <code>Form::Auto</code> uses it for a short list of plain text options; the threshold is drawn in the baseline in U-8 and ruled with those boards (ruling I-2, 21 December 2026). Until then <code>select</code> uses Prismata's own forms. <code>native-select</code> always uses the system's picker</td>
+<td>Core's entry asks for the native select &quot;wherever the option set allows it&quot;. Where the system has a picker, <code>Form::Auto</code> uses it for 2 to 7 plain text options. From 8 to 12, or for anything with an icon, a note or a group, it uses Prismata's own forms, and past 12 a full-height list with a search (ruled 22 December 2026, U8-2). Until core publishes the threshold, <code>select</code> uses Prismata's own forms. <code>native-select</code> always uses the system's picker</td>
 <td>The system's</td>
 <td>The system's</td>
 </tr>
@@ -5040,40 +5040,51 @@ spacing allows (X-8), and never while the finger is still.</li>
 <p>All four must agree before a sound plays. With the feature off, the library
 contains no audio code and opens no audio device.</p>
 <h3 id="feedback--4-2-the-character">4.2 The character</h3>
-<p>The sound set is a design language in the way the materials are. Its premise:
-<strong>each material has a voice, and a cue is that material being touched.</strong></p>
+<blockquote>
+<p><strong>Rewritten 22 December 2026</strong> on Meridian's ruling: &quot;Entirely redo the
+sounds to imitate the real sounds emitted by our materials in real life&quot;
+(<code>requirements.md</code>, U8-4). The first set's voices, five-note scale and notes
+are withdrawn.</p>
+</blockquote>
+<p><strong>A cue is a real piece of the material being touched.</strong> Nothing is a note.</p>
 <div class="table"><table>
 <thead>
 <tr>
 <th>Material</th>
-<th>Voice</th>
+<th>The piece</th>
+<th>What is heard</th>
 <th>Used by</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Resin</td>
-<td>Struck glass: a clear, short tone with a quick fall. The brightest voice, because Resin is the surface nearest the hand</td>
+<td>A cast resin tile, and a smaller chip</td>
+<td>A dense, dry clack</td>
 <td><code>tap</code>, <code>select</code>, <code>toggle-*</code>, <code>lift</code>, <code>drop</code></td>
 </tr>
 <tr>
 <td>Stone</td>
-<td>A soft knock: almost unpitched, damped at once. A step you feel more than hear</td>
+<td>A pebble against a pebble or a slab</td>
+<td>A hard, high click with a short clink</td>
 <td><code>detent</code>, <code>limit</code></td>
 </tr>
 <tr>
 <td>Frost</td>
-<td>Air through a soft filter, opening for arrival and closing for departure. No attack to speak of</td>
+<td>A glass pane under rime, brushed by a palm</td>
+<td>Rime crackling, the pane faint beneath</td>
 <td><code>present</code>, <code>dismiss</code></td>
 </tr>
 <tr>
 <td>Haze</td>
-<td>A breath: the quietest voice, so that frequent cues stay beneath notice</td>
+<td>Mist moving past</td>
+<td>Air with no edge to it</td>
 <td><code>focus</code>, <code>arrive</code></td>
 </tr>
 <tr>
 <td>Plastic</td>
-<td>A warm, low body with a gentle rise: the foundation speaking</td>
+<td>A moulded shell, its lid, a full box</td>
+<td>A snap, a knock, a dull thud</td>
 <td><code>success</code>, <code>attention</code>, <code>danger</code></td>
 </tr>
 </tbody>
@@ -5081,24 +5092,24 @@ contains no audio code and opens no audio device.</p>
 <p>The overlays have no voice. A modal's arrival is Frost's <code>present</code>, and an
 overlay that made its own sound would be the kind of emphasis the comfort
 ruling warns against.</p>
-<p>Six rules hold the set together:</p>
+<p>Five rules hold the set together:</p>
 <ol>
-<li><strong>One scale.</strong> Every pitched cue takes its notes from one five-note scale,
-so two cues that overlap are consonant by construction.</li>
-<li><strong>Direction means direction.</strong> On, arriving and succeeding rise. Off and
-leaving fall. <code>toggle-off</code> is <code>toggle-on</code> reversed in pitch, not a different
-sound.</li>
-<li><strong>Status is never alarming.</strong> <code>danger</code> is two low notes close together. It
-is not a buzzer, and it is not louder than <code>success</code>. Meaning is carried by
-the words on screen (CONTRACT §4); the sound only reinforces.</li>
-<li><strong>Short.</strong> No interaction cue outlasts the motion it accompanies, and none
-is longer than core's state duration token. Status cues may run to the
-spatial duration token.</li>
-<li><strong>Quiet.</strong> Every cue is normalised to one loudness target well beneath
-speech and media, and the library lowers its own cues further while media is
-playing. It never lowers the media.</li>
-<li><strong>Palette-independent.</strong> Like status colours, the voices do not change with
-the brand palette. A switch sounds the same in every Meridian product.</li>
+<li><strong>The physics decides the pitch.</strong> A struck piece rings in the modes its
+size, stiffness and density give it, and dies as fast as its material
+swallows vibration. That loss is what the ear knows a material by.</li>
+<li><strong>The action carries the meaning.</strong> On is a piece seating, off is one
+letting go. Success is a lid closing, and danger is a thud on something
+that does not open. Meaning is still carried by the words on screen
+(CONTRACT §4); the sound only reinforces.</li>
+<li><strong>Status is never alarming.</strong> <code>danger</code> is not a buzzer, and it is not
+louder than <code>success</code>.</li>
+<li><strong>Short.</strong> No interaction cue is longer than core's state duration token.
+Status cues may run to the spatial duration token.</li>
+<li><strong>Quiet.</strong> Every cue meets one loudness target well beneath speech and
+media, and a peak ceiling, because a real click packs its energy into a few
+milliseconds. The library lowers its own cues further while media is
+playing. It never lowers the media. The sounds do not change with the
+palette.</li>
 </ol>
 <h3 id="feedback--4-3-sound-recipes">4.3 Sound recipes</h3>
 <p>A cue is data, in the shape motion recipes have. This design asks core to own
@@ -5112,32 +5123,28 @@ the brand palette. A switch sounds the same in every Meridian product.</li>
 </thead>
 <tbody>
 <tr>
-<td><code>id</code>, <code>material</code>, <code>signature</code></td>
-<td>The cue, the voice it uses, and the motion signature it accompanies</td>
+<td><code>materials</code></td>
+<td>Stiffness, density, Poisson's ratio and loss factor of each material</td>
 </tr>
 <tr>
-<td><code>voice.partials</code></td>
-<td>A few sine partials, each with a frequency ratio, a level and a decay</td>
+<td><code>pieces</code></td>
+<td>A material, its size across and thick, how firmly it is held, and how much of the touch itself is heard</td>
 </tr>
 <tr>
-<td><code>voice.noise</code></td>
-<td>An optional band of filtered noise, with a level and a decay</td>
+<td><code>id</code>, <code>voice</code></td>
+<td>The cue, and the material it speaks for</td>
 </tr>
 <tr>
-<td><code>pitch</code></td>
-<td>A degree of the scale, never a frequency</td>
+<td><code>events</code></td>
+<td>What happens and when: a strike (piece, strength, length of contact), rime breaking, or air moving</td>
 </tr>
 <tr>
-<td><code>envelope</code></td>
-<td>Attack and release</td>
-</tr>
-<tr>
-<td><code>duration</code></td>
-<td>A reference to a duration token</td>
+<td><code>ms</code></td>
+<td>Its length, within a duration token</td>
 </tr>
 <tr>
 <td><code>level</code></td>
-<td>A reference to a loudness token</td>
+<td>A reference to a loudness token; the peak ceiling is one value for all</td>
 </tr>
 <tr>
 <td><code>haptic</code></td>
@@ -5149,9 +5156,12 @@ the brand palette. A switch sounds the same in every Meridian product.</li>
 </tr>
 </tbody>
 </table></div>
-<p>The fitted numbers are core's, produced in S-10's listening sessions on real
-phone speakers, laptop speakers, television speakers and headphones, and
-reviewed by Meridian the way the visual baseline was.</p>
+<p>A struck piece is a free plate. Its modes are
+<code>m · h · sqrt(E / (ρ(1 − ν²))) / (2π · sqrt(12) · L²)</code>, and each fades by
+<code>π · f · η</code> plus its support. The constants are typical handbook values. The
+fitted numbers are core's, after S-10's listening sessions on real phone
+speakers, laptop speakers, television speakers and headphones, reviewed by
+Meridian the way the visual baseline was.</p>
 <h3 id="feedback--4-4-why-synthesised">4.4 Why synthesised</h3>
 <p>A cue is rendered from its recipe into a short buffer when the engine starts.
 Recordings were weighed and set aside (ADR 010):</p>
@@ -5263,7 +5273,8 @@ engine.play(Cue::Tap);
 <li>With the feature off, the binary links no audio library (a symbol check).</li>
 <li>With sound on and the system silenced, the output buffer is all zeros.</li>
 <li>No cue's rendered buffer exceeds the loudness target or its duration token.</li>
-<li>Every pair of pitched cues is consonant by the scale rule.</li>
+<li>One tap on each piece keeps the order of the real materials: stone is
+brighter than resin and resin than plastic; glass rings longest.</li>
 <li>The audio callback is run under a checker that fails on allocation or
 locking.</li>
 <li>Each cue fires in the same frame as its state change, for pointer, touch,
@@ -9858,7 +9869,7 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <td>Sound recipes</td>
 <td>Requirement 8. A sound is a value; a library that typed it in would be the only one that played it. <strong>At 4.0:</strong> not answered. Drawn in U-8 as specimen boards giving each cue's parameters</td>
 <td>design 07 §4</td>
-<td><code>tokens/sound-recipes.json</code> in the fields of design 07 §4.3; tokens for the scale's degrees and the loudness target</td>
+<td><code>tokens/sound-recipes.json</code> in the fields of design 07 §4.3; the materials' constants, the pieces, the loudness target and the peak ceiling</td>
 <td>Slice S</td>
 </tr>
 <tr>
@@ -10013,7 +10024,7 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <tr>
 <td>Q-7</td>
 <td>Does a television's focus treatment (the ring plus a rise) need its own baseline drawing?</td>
-<td>The treatment is confirmed (D-9). Under R-28 it is an addition to the baseline, drawn in U-8</td>
+<td><strong>Answered:</strong> drawn in U-8 and approved on 22 December 2026 (U8-3): the ring, a rise of 8 and the hover swell, with no enlargement</td>
 </tr>
 <tr>
 <td>Q-8</td>
@@ -11493,6 +11504,16 @@ repository.</li>
 </ul>
 <h3 id="entries--u-8-baseline-additions-for-native-systems-television-sound-and-haptics">U-8 · Baseline additions for native systems, television, sound and haptics</h3>
 <ul>
+<li>Status: drawn, and ruled in part on 22 December 2026 (<code>requirements.md</code>,
+U8-1 to U8-4). The native entries, blocks and motion, the select's threshold
+and the television are approved as drawn. The sounds were redone as the real
+sounds of the materials and wait to be heard; the haptic patterns are not
+ruled. The five Sketch documents, the page that plays the cues, and the
+notes are in core's <code>baseline/proposals/native-additions/</code>, uncommitted. The
+baseline's ten documents, builder and record are unchanged. Open: the sound
+and haptic ruling, the record, and the pull request to core on Meridian's
+yes. S-10 judges the sounds on real speakers and S-09 confirms the haptic
+mappings.</li>
 <li>Goal: what this library needs that the baseline lacks is designed and drawn
 in Sketch, approved by Meridian, and ready for the record and core.</li>
 <li>Ruled: plan §13.3, ruling 1 (21 December 2026): &quot;The agent designs and
@@ -12180,7 +12201,7 @@ Meridian's call.</strong></p>
 </tbody>
 </table></div>
 </section>
-<section id="brief" class="doc" hidden><h1 id="brief--the-brief">The brief</h1><nav class="on-page" aria-label="In this section"><span>In this section</span><button type="button" data-jump="brief--the-brief-of-2-december-2026">The brief of 2 December 2026</button><button type="button" data-jump="brief--go-ahead-to-begin-the-plan-2-december-2026">Go-ahead to begin the plan (2 December 2026)</button><button type="button" data-jump="brief--development-without-test-devices-2-december-2026">Development without test devices (2 December 2026)</button><button type="button" data-jump="brief--native-materials-2-december-2026">Native materials (2 December 2026)</button><button type="button" data-jump="brief--s-11-and-s-12-rulings-2-december-2026">S-11 and S-12 rulings (2 December 2026)</button><button type="button" data-jump="brief--working-while-ci-is-down-2-december-2026">Working while CI is down (2 December 2026)</button><button type="button" data-jump="brief--q-s05-1-ruling-3-december-2026">Q-S05-1 ruling (3 December 2026)</button><button type="button" data-jump="brief--revising-the-plan-for-core-4-0-21-december-2026">Revising the plan for core 4.0 (21 December 2026)</button><button type="button" data-jump="brief--rulings-on-the-implementation-agent-s-questions-21-december-2026">Rulings on the implementation agent's questions (21 December 2026)</button><button type="button" data-jump="brief--naming-outside-platform-materials-21-december-2026">Naming outside platform materials (21 December 2026)</button><button type="button" data-jump="brief--testing-on-this-mac-until-1-0-21-december-2026">Testing on this Mac until 1.0 (21 December 2026)</button><button type="button" data-jump="brief--native-tolerances-and-gstreamer-21-december-2026">Native tolerances and GStreamer (21 December 2026)</button></nav>
+<section id="brief" class="doc" hidden><h1 id="brief--the-brief">The brief</h1><nav class="on-page" aria-label="In this section"><span>In this section</span><button type="button" data-jump="brief--the-brief-of-2-december-2026">The brief of 2 December 2026</button><button type="button" data-jump="brief--go-ahead-to-begin-the-plan-2-december-2026">Go-ahead to begin the plan (2 December 2026)</button><button type="button" data-jump="brief--development-without-test-devices-2-december-2026">Development without test devices (2 December 2026)</button><button type="button" data-jump="brief--native-materials-2-december-2026">Native materials (2 December 2026)</button><button type="button" data-jump="brief--s-11-and-s-12-rulings-2-december-2026">S-11 and S-12 rulings (2 December 2026)</button><button type="button" data-jump="brief--working-while-ci-is-down-2-december-2026">Working while CI is down (2 December 2026)</button><button type="button" data-jump="brief--q-s05-1-ruling-3-december-2026">Q-S05-1 ruling (3 December 2026)</button><button type="button" data-jump="brief--revising-the-plan-for-core-4-0-21-december-2026">Revising the plan for core 4.0 (21 December 2026)</button><button type="button" data-jump="brief--rulings-on-the-implementation-agent-s-questions-21-december-2026">Rulings on the implementation agent's questions (21 December 2026)</button><button type="button" data-jump="brief--naming-outside-platform-materials-21-december-2026">Naming outside platform materials (21 December 2026)</button><button type="button" data-jump="brief--testing-on-this-mac-until-1-0-21-december-2026">Testing on this Mac until 1.0 (21 December 2026)</button><button type="button" data-jump="brief--native-tolerances-and-gstreamer-21-december-2026">Native tolerances and GStreamer (21 December 2026)</button><button type="button" data-jump="brief--u-8-s-boards-first-ruling-22-december-2026">U-8's boards, first ruling (22 December 2026)</button></nav>
 <h2 id="brief--the-brief-of-2-december-2026">The brief of 2 December 2026</h2>
 <p>Given by Meridian Digital, verbatim. It supersedes the scope above where the two
 differ; what it supersedes, item by item, is in
@@ -12907,6 +12928,44 @@ marked open in <code>dependencies.md</code> and F-00's Status. Answers, verbatim
 </table></div>
 <p><strong>Carried into:</strong> <code>conformance/native-tolerances.json</code> and <code>evidence-plan.md</code>
 (U-7); <code>dependencies.md</code>, F-00's Status, and design 01 and 04's media rows.</p>
+<h2 id="brief--u-8-s-boards-first-ruling-22-december-2026">U-8's boards, first ruling (22 December 2026)</h2>
+<p>The native, television, motion, sound and haptic boards were put to Meridian
+as one batch of four question cards. Answers, verbatim:</p>
+<blockquote>
+<p>Native entries, blocks and motion: &quot;Approve as drawn (Recommended)&quot;</p>
+<p>When select opens the system's own picker: &quot;Up to 7 plain options (Recommended)&quot;</p>
+<p>Television: &quot;Approve as drawn (Recommended)&quot;</p>
+<p>Sound and haptics: &quot;Entirely redo the sounds to imitate the real sounds emitted by our materials in real life&quot;</p>
+</blockquote>
+<div class="table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Ruled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U8-1</td>
+<td>The 29 native entries, 16 blocks and 11 recipes go into the baseline as drawn</td>
+</tr>
+<tr>
+<td>U8-2</td>
+<td><code>select</code> opens the system's picker for up to 7 plain options, Prismata's sheet or menu for 8 to 12 or for anything richer, and a full-height list with a search past 12. This settles I-2</td>
+</tr>
+<tr>
+<td>U8-3</td>
+<td>Room distance is one factor of two on a 1080-line television. Focus is the ring, a rise of 8 (4 in a panel, none in a bar) and the hover swell, with no enlargement. This settles Q-7</td>
+</tr>
+<tr>
+<td>U8-4</td>
+<td>The first sound set is withdrawn. Each cue is redone as the real sound of its material</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What these rulings do not cover:</strong> the second sound set, which Meridian has
+yet to hear; the haptic patterns, which shared the fourth question and were
+not mentioned; and opening the pull request to core.</p>
 </section>
   </main>
 </div>
