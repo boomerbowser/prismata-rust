@@ -53,9 +53,9 @@ on every commit.
 
 ## Findings
 
-- **Every candidate is permissive** (MIT, Apache-2.0, Zlib or Unicode-3.0), except
-  GStreamer's own library (LGPL-2.1), which is the platform's and is linked
-  dynamically. It is listed for Meridian's ruling before `prismata-media` is built.
+- **Every candidate in use is permissive** (MIT, Apache-2.0, Zlib or
+  Unicode-3.0). GStreamer's own library is LGPL-2.1, and Meridian ruled it out
+  on 21 December 2026 (N-3).
 - **No library's minimum Rust version exceeds 1.92**, so the MSRV of 1.98
   (S-06) holds for all of them.
 - **Two are slow-moving**: `ndk` (no release since April 2024) and `syntect`
