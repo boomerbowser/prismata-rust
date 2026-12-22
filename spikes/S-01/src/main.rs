@@ -17,7 +17,7 @@ pub fn say(kind: &str, fields: &[(&str, String)]) {
     println!("{{\"event\":{}{}}}", q(kind), fields.iter().map(|(k, v)| format!(",{}:{}", q(k), q(v))).collect::<String>());
 }
 
-pub enum User { Ax(AxEvent), Step(usize) }
+pub enum User { Ax(AxEvent), Step(usize), Walk(usize) }
 impl From<AxEvent> for User { fn from(e: AxEvent) -> Self { Self::Ax(e) } }
 
 struct Gpu { surface: wgpu::Surface<'static>, device: wgpu::Device, queue: wgpu::Queue, config: wgpu::SurfaceConfiguration }
@@ -45,7 +45,7 @@ impl Gpu {
     }
 }
 
-struct Args { script: bool, show: bool, scale: Option<f64>, seconds: u64, png: Option<String> }
+struct Args { script: bool, walk: bool, show: bool, scale: Option<f64>, seconds: u64, png: Option<String> }
 struct App { args: Args, proxy: EventLoopProxy<User>, window: Option<Arc<Window>>, adapter: Option<Adapter>, gpu: Option<Gpu>, screen: Screen, end: Option<Instant>, shift: bool, frames: u32, told: bool, caret: Option<[i64; 4]>, ime: Option<bool> }
 
 impl App {
@@ -63,6 +63,17 @@ impl App {
         if let Some(f) = &self.args.png { std::fs::write(format!("{f}.{}.rgba", self.frames), &p).ok(); if !self.told { say("size", &[("w", w.to_string()), ("h", h.to_string())]); } }
         if let Some(g) = &mut self.gpu { match g.show(w, h, &p) { Ok(()) if !self.told => say("presented", &[("w", w.to_string()), ("h", h.to_string())]), Ok(()) => {}, Err(e) if !self.told => say("not presented", &[("why", e)]), Err(_) => {} } }
         self.told = true;
+    }
+    /// Moves through the screen by itself, so that a screen reader speaks with no key pressed.
+    fn walk(&mut self, i: usize, el: &ActiveEventLoop) {
+        use accesskit::NodeId as N; let s = &mut self.screen;
+        let what = match i {
+            0 => { s.focus = screen::ADD; "focus Add" } 1 => { s.focus = FIELD; "focus the field" }
+            2 => { s.edit(|d| d.insert_or_replace_selection("a")); "type a" } 3 => { s.edit(|d| d.move_left()); "caret left" } 4 => { s.edit(|d| d.move_left()); "caret left" }
+            5 => { s.press(screen::ADD); "press Add" } 6 => { s.chosen = 0; s.focus = N(20); "focus Bread" } 7 => { s.chosen = 1; s.focus = N(21); "focus the Arabic item" } 8 => { s.chosen = 2; s.focus = N(22); "focus the Japanese item" }
+            9 => { s.press(N(22)); "choose it, which asks" } 10 => { s.focus = screen::REMOVE; "focus Remove" } 11 => { s.press(screen::KEEP); "press Keep" } 40 => { el.exit(); return; } _ => "wait",
+        };
+        say("walk", &[("doing", what.into())]); self.changed();
     }
     fn state(&self, why: &str) { say("state", &[("after", why.into()), ("text", self.screen.editor.raw_text().into()), ("composing", self.screen.editor.raw_compose().as_ref().map_or(String::new(), |r| self.screen.editor.raw_text()[r.clone()].into())), ("focus", format!("{:?}", self.screen.focus.0)), ("status", self.screen.status.clone()), ("dialog", self.screen.dialog.to_string())]); }
 }
@@ -82,6 +93,7 @@ impl ApplicationHandler<User> for App {
         self.window = Some(w); self.changed(); self.paint();
         self.end = (self.args.seconds > 0).then(|| Instant::now() + Duration::from_secs(self.args.seconds));
         if self.args.script { let p = self.proxy.clone(); std::thread::spawn(move || for i in 0.. { std::thread::sleep(Duration::from_millis(250)); if p.send_event(User::Step(i)).is_err() { break; } }); }
+        if self.args.walk { let p = self.proxy.clone(); std::thread::spawn(move || { std::thread::sleep(Duration::from_secs(6)); for i in 0.. { if p.send_event(User::Walk(i)).is_err() { break; } std::thread::sleep(Duration::from_millis(2600)); } }); }
         say("ready", &[]);
     }
     fn user_event(&mut self, el: &ActiveEventLoop, e: User) {
@@ -91,6 +103,7 @@ impl ApplicationHandler<User> for App {
                 Ax::ActionRequested(r) => { let ok = self.screen.act(&r); say("action", &[("asked", format!("{:?}", r.action)), ("of", r.target_node.0.to_string()), ("data", format!("{:?}", r.data)), ("understood", ok.to_string())]); self.changed(); self.state("action"); }
                 Ax::AccessibilityDeactivated => say("accessibility off", &[]),
             },
+            User::Walk(i) => self.walk(i, el),
             #[cfg(target_os = "macos")]
             User::Step(i) => { let w = self.window.clone().unwrap(); if mac::step(i, &w) { el.exit(); } self.state(&format!("step {i}")); }
             #[cfg(windows)]
@@ -135,7 +148,7 @@ impl ApplicationHandler<User> for App {
 
 fn main() {
     let v: Vec<String> = std::env::args().collect(); let has = |n: &str| v.iter().any(|a| a == n); let val = |n: &str| v.iter().position(|a| a == n).and_then(|i| v.get(i + 1)).cloned();
-    let args = Args { script: has("--script"), show: has("--show"), scale: val("--scale").and_then(|s| s.parse().ok()), seconds: val("--seconds").and_then(|s| s.parse().ok()).unwrap_or(20), png: val("--png") };
+    let args = Args { script: has("--script"), walk: has("--walk"), show: has("--show"), scale: val("--scale").and_then(|s| s.parse().ok()), seconds: val("--seconds").and_then(|s| s.parse().ok()).unwrap_or(20), png: val("--png") };
     let mut b = EventLoop::<User>::with_user_event();
     #[cfg(target_os = "macos")]
     { use winit::platform::macos::{ActivationPolicy, EventLoopBuilderExtMacOS}; if !args.show { b.with_activation_policy(ActivationPolicy::Prohibited).with_activate_ignoring_other_apps(false).with_default_menu(false); } }

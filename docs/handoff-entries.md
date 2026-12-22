@@ -394,12 +394,11 @@ says "beside the baseline", it means the baseline's pictures for the same board
 
 ### S-01 · The desktop host and its three answers
 
-- Status (22 December 2026): **run on macOS, Windows and Linux; open on
-  VoiceOver's speech only.** Findings in
+- Status: **Done, 22 December 2026.** Findings in
   [`spikes/S-01-desktop-host.md`](spikes/S-01-desktop-host.md). winit and AccessKit
-  stay for all three. Orca (GNOME and KDE) and NVDA read every control. Text entry
-  on macOS and Windows needs the library's own bridge (F-07, F-11). Listening to
-  VoiceOver on Meridian's Mac waits for their word.
+  stay for all three. NVDA, Orca (GNOME and KDE) and VoiceOver read every control.
+  On macOS a dialog announces its own question (F-11), and text entry on macOS and
+  Windows needs the library's own bridge (F-07, F-11).
 - Evidence: Windows and Linux at E2 on CI runners (the AccessKit tree, the
   adapters' tests, composition through scripted input-method events); macOS at
   E4. Narrator, NVDA and Orca walk-throughs, the WinUI and GTK embedding check

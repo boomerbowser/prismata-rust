@@ -99,7 +99,8 @@ does not speak Text Services. On Linux it uses the windowing crate's events, fro
 the release that passes surrounding text (winit 0.31). Phones are S-02's finding.
 The caret's place is sent only when it moved: on Wayland each call brings an event
 back. While a dialog is modal, the rest of the screen is left out of the tree, since
-the adapters do not hide it. `prismata-embed` always uses the
+the adapters do not hide it. On macOS a dialog's title and question are
+announced as it opens, because VoiceOver reads only the button that takes the focus. `prismata-embed` always uses the
 backend's bridge, on the native view the host supplied.
 
 ## 5. Text
