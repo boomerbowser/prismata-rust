@@ -3875,8 +3875,8 @@ form exists, and one screen reader per system.</li>
 </tr>
 <tr>
 <td>Room for sub-elements</td>
-<td>A component grows to hold a ring, tick, badge, clear button or error glyph as it appears, and shrinks as it leaves: 16 and a gap of 16 before a button's label (<code>loading-in</code>, <code>loading-out</code>). A label that changes takes the width it needs the same way. Nothing is laid over text, neighbours move with it, and reduced motion takes the end size at once. The view declares the sub-element; layout makes the room, so a component cannot forget to</td>
-<td>N-4, core R-7, R-50</td>
+<td>A component grows and shrinks with a sub-element exactly where core's component model says it does (<code>grows</code>), by the size, gap, side and recipes given there. Today that is the button's loading ring. A state core has not given a growth has none here. Reduced motion takes the end size at once</td>
+<td>N-4, core's component model</td>
 </tr>
 <tr>
 <td>Loading</td>
@@ -13173,6 +13173,14 @@ releases them, this library builds nothing on them.</p>
 <td>N-5</td>
 <td>Every change flows baseline first, then core as needed, then the library as needed</td>
 </tr>
+<tr>
+<td>N-6</td>
+<td>The baseline and core are deliberated by Meridian with the Core &amp; Baseline agent only. This library builds what core has released to it, and reports needs and defects</td>
+</tr>
+<tr>
+<td>N-7</td>
+<td>Neumorphism stays balanced with the glass, as the baseline draws it, and nothing regresses without Meridian's explicit approval</td>
+</tr>
 </tbody>
 </table></div>
 <p>On N-5, the same day, verbatim:</p>
@@ -13184,6 +13192,16 @@ frame for frame, and the loading recipes' own clocks. No component exists yet, s
 either effect. The design was silent on both: design 05 described loading as an indicator with no word
 on the room it needs. Design 03, 05 and 09 now state both rules, two gates are added, and a test pins
 the recipes whose edge core leaves still.</p>
+<p>On N-6 and N-7, the same day, verbatim:</p>
+<blockquote>
+<p>this proposed new Switch design is hideous (too much neumorphism, not balanced with glassmorphism and limited Material Design principles like the rest of the baseline)</p>
+</blockquote>
+<blockquote>
+<p>Prismata should never regress unless we (Meridian) explicitly approve it.</p>
+</blockquote>
+<blockquote>
+<p>You shouldnt even have material to present us with in this preview page until its been drawn in the baseline, accepted into core by us after deliberation with the Core &amp; Baseline agent (not you, you are the Rust agent), and then made available to you through core.</p>
+</blockquote>
 </section>
   </main>
 </div>
