@@ -482,3 +482,83 @@ answers, verbatim:
 
 **What these rulings do not cover:** the design of U-8's native select form,
 which Meridian rules on with the boards; any Linux or Windows runner.
+
+**I-3, followed up (21 December 2026).** The `main` ruleset requires every
+check, so a pull request whose hosted macOS job is still queued cannot merge.
+Meridian was asked: "May I merge such PRs with GitHub's administrator override
+(gh pr merge --admin)?" Answer, verbatim:
+
+> Yes, admin merge (Recommended)
+
+Ruled: when only the hosted macOS job is unfinished and the same gates passed
+on this Mac, the agent merges with `--admin` and lists the local runs in the
+pull request. Nothing else is bypassed: a failing Linux, Windows, MSRV, target
+or supply job still blocks.
+## Naming outside platform materials (21 December 2026)
+
+Meridian ruled that Prismata never names Microsoft Mica, Microsoft Acrylic or
+Apple Liquid Glass as inspiration, in docs, token data or code names
+(Continuity c52z8; core pull request boomerbowser/prismata#70). Two sessions
+relayed it here. This library's design and spike S-14 also name the systems'
+own material APIs as native rendering paths, so one question was put to
+Meridian: "May Prismata Rust name an operating system's API where the library
+calls it?" Answer, verbatim:
+
+> API name only (Recommended)
+
+| # | Ruled |
+|---|---|
+| N-1 | An operating system's material API may be named only as the API's name in code and in S-14's evidence, never to describe Prismata's materials. Prose says "the system's window backdrop" |
+
+**Carried into:** the hand-written docs in U-2. Generated code, the vectors and
+the ports keep core's names until a core release carries #70's renames
+(`frostBlur`, `frostSaturation`, `plasticInactive`, the removed `--pr-acrylic-*`
+and `--pr-mica-inactive`). They then move with the follow-core update.
+
+## Testing on this Mac until 1.0 (21 December 2026)
+
+Given by Meridian in the working session, verbatim:
+
+> We wont have many development devices to run tests and checks on, so work with this Mac for now and we'll spin up virtual environments for you to test with at a much later date after Prismata Rust 1.0 has been released. In the meantime, we will use beta testers post-release of the first alpha
+
+### What it rules
+
+| # | Ruled |
+|---|---|
+| T-1 | Until Prismata Rust 1.0, device testing and checks run on this Mac. That includes the iOS, iPadOS and tvOS simulators and the Android emulator, which run on it |
+| T-2 | Virtual environments for testing are set up by Meridian after 1.0, not before |
+| T-3 | Beta testers start after the first alpha is released (`0.1.0-alpha`, milestone M3), not with each slice before it |
+
+**Reading.** "Work with this Mac" is read as the device tier (E4 in plan
+§12). GitHub's hosted runners (E2) are CI, not test devices, and keep running.
+
+**Two follow-up questions, the same day.** Asked whether the Pixel 6 Pro of
+plan §12 stays in hand, Meridian answered "Yes, Pixel stays": Android device
+checks run on it, beside this Mac. Asked whether the hosted macOS job should
+stop blocking merges, since the admin override cannot pass a ruleset with no
+bypass list, Meridian answered "You drop it from required (Recommended)": Meridian
+removes `Gates (macos-latest)` from the `main` ruleset's required checks on
+GitHub. The job still runs when a runner is free, and the agent merges on this
+Mac's gates. This supersedes the `--admin` route of I-3's follow-up, which the
+ruleset does not allow.
+
+**What it replaces:** plan §12's assumption of a beta build at the end of
+every slice before M3, and any plan to set up virtual machines before 1.0.
+
+## Native tolerances and GStreamer (21 December 2026)
+
+Put in the working session as two multiple-choice questions, each with a
+recommendation. The agent had missed the second in its first batch; it was
+marked open in `dependencies.md` and F-00's Status. Answers, verbatim:
+
+> Native tolerances: "A: Use now, rule at M2 (Recommended)"
+>
+> GStreamer: "A: Keep Q-3 as it is (Recommended)"
+
+| # | Ruled |
+|---|---|
+| N-2 | `verify-appearance` uses the proposed native tolerances, marked `proposed`: values exact; depth within 1.0 L* in light and 1.5 in dark; glass and overlays within 0.5 of 255 levels. The agent brings measured numbers and side-by-sides at M2 (first light), and Meridian rules the values then |
+| N-3 | No GStreamer in Prismata's crates: Q-3 stands, without an exception for a copy installed on the system. On Linux, media components take a player the application supplies; other systems use their own engine |
+
+**Carried into:** `conformance/native-tolerances.json` and `evidence-plan.md`
+(U-7); `dependencies.md`, F-00's Status, and design 01 and 04's media rows.

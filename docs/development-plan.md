@@ -258,7 +258,7 @@ and lets `verify-catalogue` map files to entries mechanically.
 | **Nightly** | This Mac, the Pixel 6 Pro, the simulators and emulators (§12) | The catalogue application installed in release mode; captures; the soak run; long fuzzing; Miri and sanitizers on the unsafe crates |
 | **Release** | All | `verify-bundled` from the packaged crates for every target; the bill of materials; the status record generated from this build; publication |
 | **Follow core** | On core's release | Fetch the new release by version and integrity, regenerate, regenerate the vectors, open a pull request, run everything. Adopting a major version is a U phase of its own, planned before it is merged |
-| **Beta** | The release pipeline, at the end of every slice | Release binaries of the catalogue application for every system, to Meridian's beta testers (§12.3), each with its slice's checklist and the report bundle (§12.4) |
+| **Beta** | The release pipeline, at the end of every slice from the first alpha (M3) on | Release binaries of the catalogue application for every system, to Meridian's beta testers (§12.3), each with its slice's checklist and the report bundle (§12.4) |
 
 The conformance pictures are fetched at the pinned core tag from core's
 repository, checked against `baseline/record/reference-hashes.json`, and held
@@ -354,6 +354,13 @@ R-6 and R-10 were closed on 2 December 2026 and are in the superseded plan.
   Meridian asks for it ("Not now", 4 December 2026).
 
 ## 12. Evidence without devices (ruled 2 December 2026)
+
+**Narrowed by Meridian on 21 December 2026** (`requirements.md`, "Testing on
+this Mac until 1.0"). Until 1.0, checks run on this Mac, with the simulators
+and emulators on it, and on the Pixel 6 Pro. Beta testers start once the first
+alpha is released (M3), so no beta build goes out for a slice before then.
+Meridian sets up virtual test environments after 1.0. Where a passage below or
+in §6 says otherwise, this paragraph wins.
 
 Meridian does not have the hosts of the device matrix, and ruled that the
 library is developed for them anyway: beta testers of release binaries test
