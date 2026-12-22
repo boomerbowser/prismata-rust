@@ -502,3 +502,52 @@ pub fn less_or_equal(a: &JsValue, b: &JsValue) -> bool {
 pub fn greater_or_equal(a: &JsValue, b: &JsValue) -> bool {
     less_or_equal(b, a)
 }
+
+/// `parseFloat(text)`: the longest prefix, after leading white space, that is
+/// a decimal literal (sign, digits, a point, digits, an exponent) or
+/// `Infinity`; NaN if there is none.
+#[must_use]
+pub fn parse_float(text: &str) -> f64 {
+    let s = text.trim_start_matches(is_js_space);
+    let bytes = s.as_bytes();
+    let mut end = 0usize;
+    if matches!(bytes.first(), Some(b'+' | b'-')) {
+        end = 1;
+    }
+    let rest = s.get(end..).unwrap_or_default();
+    if rest.starts_with("Infinity") {
+        return if s.starts_with('-') {
+            f64::NEG_INFINITY
+        } else {
+            f64::INFINITY
+        };
+    }
+    let digits_from = |from: usize| {
+        bytes
+            .get(from..)
+            .map_or(0, |b| b.iter().take_while(|c| c.is_ascii_digit()).count())
+    };
+    let int_digits = digits_from(end);
+    end = end.saturating_add(int_digits);
+    let mut frac_digits = 0;
+    if bytes.get(end) == Some(&b'.') {
+        frac_digits = digits_from(end.saturating_add(1));
+        if int_digits > 0 || frac_digits > 0 {
+            end = end.saturating_add(1).saturating_add(frac_digits);
+        }
+    }
+    if int_digits == 0 && frac_digits == 0 {
+        return f64::NAN;
+    }
+    if matches!(bytes.get(end), Some(b'e' | b'E')) {
+        let mut at = end.saturating_add(1);
+        if matches!(bytes.get(at), Some(b'+' | b'-')) {
+            at = at.saturating_add(1);
+        }
+        let exp_digits = digits_from(at);
+        if exp_digits > 0 {
+            end = at.saturating_add(exp_digits);
+        }
+    }
+    s.get(..end).map_or(f64::NAN, string_to_number)
+}

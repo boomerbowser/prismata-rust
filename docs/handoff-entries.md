@@ -43,6 +43,22 @@ none writes a component. U-0 and U-1 come first; nothing above
 
 ### U-0 · Pin core 4.0.0 and regenerate
 
+- Status: **Done, 21 December 2026**, with U-1 in one pull request: pinning
+  4.0.0 regenerates the vectors in the same step (`cargo xtask generate`), so
+  U-0 cannot be green before U-1's ports. The integrity was read from the
+  registry again on the day and matches `core-4.0-gap.md` §3. The codegen reads
+  the DTCG `shadow` type and `rgba` colours, keeps the prose and plain values
+  4.0 puts inside groups, and lists the seed-shaped data it does not type
+  (`DTCG_SKIPPED`: `control`, `light`, `floors.rules`, `atmosphere.kinds`). It
+  types the motion fields `tracks`, `partWay`, `parts`, `timing`, `arrival` and
+  `added`, with an unknown key still failing. `prismata.json` and
+  `surfaces.json` are generated whole as static JSON trees (`data.rs`,
+  `stacking.rs`). Review against `baseline/handoff/01-changes.md`: 393 flat
+  values changed. 365 are palette values (handoff 07, R-33); `motion.spatial`
+  and `motion.exit` doubled (R-42); `status` follows the listed signal colours;
+  the four removed values are the old Mirage recipe (R-17 to R-20, R-61). No
+  changed value is outside the handoff. `verify-generated` passes on 4.0.0 and
+  fails on a planted stale byte; the one-colour check passes.
 - Goal: `prismata-core` is generated from the published 4.0.0, and builds.
 - Reads: `core-4.0-gap.md` §2 and §3; F-02's Status (superseded file);
   `pkg/tokens/prismata.tokens.json`, `prismata.json`, `motion-recipes.json`,
@@ -75,6 +91,21 @@ none writes a component. U-0 and U-1 come first; nothing above
 
 ### U-1 · Re-port the changed modules and regenerate the vectors
 
+- Status: **Done, 21 December 2026.** `resolve()` is ported again from
+  4.0's `prismata.js` (atmosphere drain in OKLab, floors, the five overlays and
+  their opaque forms, glass brightness, depth and distortion, resting shadows
+  from elevation data, and `stateTokens`). It reads `prismata.json` as data, as
+  the JavaScript does. Preferences gain `overlay`; presets gain `overlay` and
+  `overlay-out`; `state` gains `overlayFor`, `STATE_FAMILIES` and
+  `stateFamilyFor`; `presets` gains `materialFrames`, `partWayFrame` and the
+  shadow functions they use. `palette.js` and `fidelity.js` changed only in
+  comments and browser-only code, and their ports pass unchanged. Vectors per
+  file: fidelity 160, modality 14 + 90, palette 60 + 60, preferences 80 + 80,
+  presets 90 + 40 + 12 + 131 + 131 + 40 + 40 + 81 + 74, resolver 80 + 80,
+  spring 60 + 66, state 60 + 50 + 60 + 120 + 355 + 1: 2,251 cases in 26 files.
+  The new files are appended at the generator's end, so the shared seeded
+  stream leaves earlier files' inputs alone. A planted bug in each changed
+  port fails its file. `prismata-core` builds for `thumbv7em-none-eabihf`.
 - Goal: every port agrees with 4.0.0's JavaScript.
 - Waits on: U-0.
 - Reads: `core-4.0-gap.md` §3; F-03's Status (superseded file);

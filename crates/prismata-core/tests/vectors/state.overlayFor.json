@@ -1,0 +1,898 @@
+{
+ "function": "state.overlayFor",
+ "core": {
+  "package": "@prismata/core",
+  "version": "4.0.0",
+  "integrity": "sha512-bpj6TXhbvU+j8oWK9OfgiTdTmVWs3t0yPEly12hHpADU5l+GuAFzMPlwwqX2ZvnDWURr7HsGot5Mz5vD96MWCg=="
+ },
+ "engine": "node v24.22.2 darwin-arm64",
+ "generator": "crates/prismata-core/vectors/gen-core-vectors.mjs",
+ "seed": "0x5eed0006",
+ "encoding": "JSON; undefined, NaN, Infinity and -0 tagged as {\"$undefined\":true} and {\"$f64\":\"...\"}; throws as {\"$throws\":name,\"message\":...}",
+ "cases": [
+  {
+   "input": [
+    "glimmer",
+    "frost"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "glimmer",
+    "acrylic"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "glimmer",
+    "resin"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "glimmer",
+    "haze"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "glimmer",
+    "stone"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "glimmer",
+    "plastic"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "glimmer",
+    ""
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "glimmer",
+    null
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "glimmer",
+    {
+     "$undefined": true
+    }
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "glimmer",
+    "Frost"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "reverie",
+    "frost"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "reverie",
+    "acrylic"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "reverie",
+    "resin"
+   ],
+   "output": "reverie"
+  },
+  {
+   "input": [
+    "reverie",
+    "haze"
+   ],
+   "output": "reverie"
+  },
+  {
+   "input": [
+    "reverie",
+    "stone"
+   ],
+   "output": "reverie"
+  },
+  {
+   "input": [
+    "reverie",
+    "plastic"
+   ],
+   "output": "reverie"
+  },
+  {
+   "input": [
+    "reverie",
+    ""
+   ],
+   "output": "reverie"
+  },
+  {
+   "input": [
+    "reverie",
+    null
+   ],
+   "output": "reverie"
+  },
+  {
+   "input": [
+    "reverie",
+    {
+     "$undefined": true
+    }
+   ],
+   "output": "reverie"
+  },
+  {
+   "input": [
+    "reverie",
+    "Frost"
+   ],
+   "output": "reverie"
+  },
+  {
+   "input": [
+    "oasis",
+    "frost"
+   ],
+   "output": "oasis"
+  },
+  {
+   "input": [
+    "oasis",
+    "acrylic"
+   ],
+   "output": "oasis"
+  },
+  {
+   "input": [
+    "oasis",
+    "resin"
+   ],
+   "output": "oasis"
+  },
+  {
+   "input": [
+    "oasis",
+    "haze"
+   ],
+   "output": "oasis"
+  },
+  {
+   "input": [
+    "oasis",
+    "stone"
+   ],
+   "output": "oasis"
+  },
+  {
+   "input": [
+    "oasis",
+    "plastic"
+   ],
+   "output": "oasis"
+  },
+  {
+   "input": [
+    "oasis",
+    ""
+   ],
+   "output": "oasis"
+  },
+  {
+   "input": [
+    "oasis",
+    null
+   ],
+   "output": "oasis"
+  },
+  {
+   "input": [
+    "oasis",
+    {
+     "$undefined": true
+    }
+   ],
+   "output": "oasis"
+  },
+  {
+   "input": [
+    "oasis",
+    "Frost"
+   ],
+   "output": "oasis"
+  },
+  {
+   "input": [
+    "aura",
+    "frost"
+   ],
+   "output": "aura"
+  },
+  {
+   "input": [
+    "aura",
+    "acrylic"
+   ],
+   "output": "aura"
+  },
+  {
+   "input": [
+    "aura",
+    "resin"
+   ],
+   "output": "aura"
+  },
+  {
+   "input": [
+    "aura",
+    "haze"
+   ],
+   "output": "aura"
+  },
+  {
+   "input": [
+    "aura",
+    "stone"
+   ],
+   "output": "aura"
+  },
+  {
+   "input": [
+    "aura",
+    "plastic"
+   ],
+   "output": "aura"
+  },
+  {
+   "input": [
+    "aura",
+    ""
+   ],
+   "output": "aura"
+  },
+  {
+   "input": [
+    "aura",
+    null
+   ],
+   "output": "aura"
+  },
+  {
+   "input": [
+    "aura",
+    {
+     "$undefined": true
+    }
+   ],
+   "output": "aura"
+  },
+  {
+   "input": [
+    "aura",
+    "Frost"
+   ],
+   "output": "aura"
+  },
+  {
+   "input": [
+    "sky",
+    "frost"
+   ],
+   "output": "sky"
+  },
+  {
+   "input": [
+    "sky",
+    "acrylic"
+   ],
+   "output": "sky"
+  },
+  {
+   "input": [
+    "sky",
+    "resin"
+   ],
+   "output": "sky"
+  },
+  {
+   "input": [
+    "sky",
+    "haze"
+   ],
+   "output": "sky"
+  },
+  {
+   "input": [
+    "sky",
+    "stone"
+   ],
+   "output": "sky"
+  },
+  {
+   "input": [
+    "sky",
+    "plastic"
+   ],
+   "output": "sky"
+  },
+  {
+   "input": [
+    "sky",
+    ""
+   ],
+   "output": "sky"
+  },
+  {
+   "input": [
+    "sky",
+    null
+   ],
+   "output": "sky"
+  },
+  {
+   "input": [
+    "sky",
+    {
+     "$undefined": true
+    }
+   ],
+   "output": "sky"
+  },
+  {
+   "input": [
+    "sky",
+    "Frost"
+   ],
+   "output": "sky"
+  },
+  {
+   "input": [
+    "Glimmer",
+    "frost"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "Glimmer",
+    "acrylic"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "Glimmer",
+    "resin"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "Glimmer",
+    "haze"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "Glimmer",
+    "stone"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "Glimmer",
+    "plastic"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "Glimmer",
+    ""
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "Glimmer",
+    null
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "Glimmer",
+    {
+     "$undefined": true
+    }
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "Glimmer",
+    "Frost"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "mirage",
+    "frost"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "mirage",
+    "acrylic"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "mirage",
+    "resin"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "mirage",
+    "haze"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "mirage",
+    "stone"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "mirage",
+    "plastic"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "mirage",
+    ""
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "mirage",
+    null
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "mirage",
+    {
+     "$undefined": true
+    }
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "mirage",
+    "Frost"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "",
+    "frost"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "",
+    "acrylic"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "",
+    "resin"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "",
+    "haze"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "",
+    "stone"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "",
+    "plastic"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "",
+    ""
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "",
+    null
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "",
+    {
+     "$undefined": true
+    }
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    "",
+    "Frost"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    null,
+    "frost"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    null,
+    "acrylic"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    null,
+    "resin"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    null,
+    "haze"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    null,
+    "stone"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    null,
+    "plastic"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    null,
+    ""
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    null,
+    null
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    null,
+    {
+     "$undefined": true
+    }
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    null,
+    "Frost"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    {
+     "$undefined": true
+    },
+    "frost"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    {
+     "$undefined": true
+    },
+    "acrylic"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    {
+     "$undefined": true
+    },
+    "resin"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    {
+     "$undefined": true
+    },
+    "haze"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    {
+     "$undefined": true
+    },
+    "stone"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    {
+     "$undefined": true
+    },
+    "plastic"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    {
+     "$undefined": true
+    },
+    ""
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    {
+     "$undefined": true
+    },
+    null
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    {
+     "$undefined": true
+    },
+    {
+     "$undefined": true
+    }
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    {
+     "$undefined": true
+    },
+    "Frost"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    3,
+    "frost"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    3,
+    "acrylic"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    3,
+    "resin"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    3,
+    "haze"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    3,
+    "stone"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    3,
+    "plastic"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    3,
+    ""
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    3,
+    null
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    3,
+    {
+     "$undefined": true
+    }
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    3,
+    "Frost"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    {},
+    "frost"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    {},
+    "acrylic"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    {},
+    "resin"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    {},
+    "haze"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    {},
+    "stone"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    {},
+    "plastic"
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    {},
+    ""
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    {},
+    null
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    {},
+    {
+     "$undefined": true
+    }
+   ],
+   "output": "glimmer"
+  },
+  {
+   "input": [
+    {},
+    "Frost"
+   ],
+   "output": "glimmer"
+  }
+ ]
+}
