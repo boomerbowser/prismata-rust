@@ -2,7 +2,7 @@
 
 > **Revised against core 4.0.0 (21 December 2026).** Written on 2 December
 > 2026 against core 3.2.1; entry U-2 of the development plan changed only what
-> core 4.0.0 (`v4.0.0`, `b058a7f`) made wrong. The acceptance standard is now
+> core 4.0.0 (`v4.0.0`, `4c3769c`) made wrong. The acceptance standard is now
 > the Sketch baseline in core's `baseline/` (R-58), not the web's screenshots.
 > What changed is in [`../core-4.0-gap.md`](../core-4.0-gap.md), and the
 > register of §2 gains rows S-12 to S-17 for it. The repository now exists and
