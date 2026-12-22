@@ -94,3 +94,15 @@ F-11's gate on macOS lists the role as a known difference.
 There, a press, a release and the start of loading in the same frame skipped the
 button's growth. F-08 tests it: states reached within one frame still play
 the change from what was last drawn.
+
+### N-5 · winit has no scenes on iOS (S-02)
+
+iOS 27 stops an application built with its kit that has no scene, and neither winit
+0.30.13 nor 0.31.0-beta.5 has one. The library does not use winit on iOS, so nothing
+waits on it. Reporting it upstream needs Meridian's word.
+
+### N-6 · `accesskit_android` gives no headings and no list positions (S-02)
+
+`accesskit_android` 0.10.0 never calls `setHeading` or sets collection information.
+TalkBack cannot move between headings, and does not say "1 of 3". The library's view
+adds both to each node (F-11). A contribution upstream needs Meridian's word.

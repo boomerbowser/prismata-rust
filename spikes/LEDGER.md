@@ -198,3 +198,9 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
   - Found and corrected: Orca's first silence was the container's missing sound card, its second an unfocused window, and only the third (the status line) a fault of the tree. NVDA's "blank" was arrow keys that never reached the window.
   - Found and corrected: winit's source reads as if macOS always dropped text with nothing composed. It does so in a fresh field only; after one composition its flag is never cleared, and the text arrives.
 - 2026-12-22 S-01 closed: VoiceOver read twice, with Meridian's leave ("Yes, run VoiceOver now"). It says "Keep button" when the dialog opens and not the question. Ruling: the library announces it on macOS. Cost if wrong: it is said twice.
+- 2026-12-22 S-02: one screen in a hand-written view on iOS, iPadOS and Android, and through winit on iOS.
+  - Ruling: phones and tablets use the library's own view and not winit. Cost if wrong: small, since `prismata-embed` needs that view anyway.
+  - Android ran in the emulator without a window, because the Pixel was not attached. Its first run drew in software and stalled the system; with `-gpu host` it did not. Cost: no reading from a real phone.
+  - Found and corrected: a white first picture on iOS was the application still starting; a missing suggestion strip and menu on Android were the slow emulator; "teh" left uncorrected is that keyboard's own behaviour, seen in Settings too.
+  - Found and corrected: drawing on each keyboard call hung the Android application. It now draws once a frame.
+  - Swipes sent with `adb shell input` never reach TalkBack. The emulator's console does (`event mouse`).

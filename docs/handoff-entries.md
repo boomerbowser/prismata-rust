@@ -421,7 +421,13 @@ says "beside the baseline", it means the baseline's pictures for the same board
 
 ### S-02 · The phone and tablet host
 
-- Status: not started.
+- Status: **Done, 22 December 2026.** Findings in
+  [`spikes/S-02-mobile-host.md`](spikes/S-02-mobile-host.md). Phones and tablets use
+  a native view the library writes, and not winit: iOS 27 stops a winit application
+  as it opens. AccessKit's adapters are ready on both systems, so neither branch of
+  design 08 §3 is needed. TalkBack reads every control. F-07 draws Android's
+  selection handles; F-11 announces dialogs and adds headings and list positions there.
+  Not run: VoiceOver on a device, an older version of each system, and the Pixel.
 - Evidence: iOS and iPadOS in the simulator (E3); Android on the Pixel 6 Pro
   (E4) with TalkBack. VoiceOver speech on hardware, dictation and one-time codes
   are TestFlight checklist items.

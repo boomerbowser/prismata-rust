@@ -55,10 +55,11 @@ realise a row when assistive technology asks for it.
 | Windows | UI Automation | Narrator, NVDA | **Stated** (H-02) |
 | Linux | AT-SPI | Orca | **Stated** by AccessKit; Orca end to end **reported** untested (H-02); S-01 |
 | macOS | The accessibility protocol on the view | VoiceOver, keyboard, Switch Control | **Stated** |
-| Android, Android TV | The accessibility node provider | TalkBack, Switch Access | An adapter is published (**reported**); S-02 |
-| iOS, iPadOS, tvOS | UIAccessibility | VoiceOver, Switch Control, Voice Control | **Unknown.** An adapter is in funded development (**reported**) and text editing is said to be limited (**reported**); S-02 decides |
+| Android, Android TV | The accessibility node provider | TalkBack, Switch Access | **Stated** by S-02 on Android with TalkBack. It marks no headings and gives no list positions, so the view adds both. Television is S-03's |
+| iOS, iPadOS, tvOS | UIAccessibility | VoiceOver, Switch Control, Voice Control | **Stated** by S-02 for iOS and iPadOS, text editing included; VoiceOver's own speech waits for a device. tvOS is S-03's |
 
-**If S-02 finds the iOS or tvOS adapter is not ready,** the library does not
+**S-02 found the iOS adapter ready**, so the branch below is kept for tvOS (S-03).
+**If the tvOS adapter is not ready,** the library does not
 ship an inaccessible phone build and call it done. The plan's branch is fixed
 in advance:
 
@@ -96,11 +97,14 @@ On macOS and Windows `prismata-shell` uses the platform backend's own bridge
 (S-01 §4). The windowing crate composes correctly there, but it loses dictated text
 and inserted emoji on macOS, adds held accents beside the letter they replace, and
 does not speak Text Services. On Linux it uses the windowing crate's events, from
-the release that passes surrounding text (winit 0.31). Phones are S-02's finding.
+the release that passes surrounding text (winit 0.31). On phones and tablets winit is
+not used, and both hosts share the library's own view (S-02). On Android the library
+draws the selection handles and the magnifier, which the system gives only to its own
+text views. A call from the keyboard changes the text, and the drawing waits for the next frame.
 The caret's place is sent only when it moved: on Wayland each call brings an event
 back. While a dialog is modal, the rest of the screen is left out of the tree, since
-the adapters do not hide it. On macOS a dialog's title and question are
-announced as it opens, because VoiceOver reads only the button that takes the focus. `prismata-embed` always uses the
+the adapters do not hide it. On macOS and Android a dialog's title and question are
+announced as it opens, because VoiceOver and TalkBack read only the button that takes the focus. `prismata-embed` always uses the
 backend's bridge, on the native view the host supplied.
 
 ## 5. Text
