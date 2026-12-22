@@ -1,5 +1,11 @@
 # 08 · Accessibility, text and language
 
+> **Revised against core 4.0.0 (21 December 2026).** Each component's role is
+> now in core's component model, and each system's register maps the twelve
+> model roles to that system's semantics, every mapping `proposed`. P-3
+> proposes Rust's (plan §13.3, ruling 2). Only what 4.0 made wrong was
+> changed.
+
 The guide says the accessibility tree is where a Rust library is most likely to
 fall short, and that pixels alone do not count. A library that draws its own
 pixels has no accessibility unless it builds the tree itself, so this is
@@ -23,7 +29,7 @@ updates.
 
 | Property | Where it comes from |
 |---|---|
-| Role | The component. Checked against the catalogue's `semantics` and against what each screen reader announces (R-22) |
+| Role | The component's role in core's model (one of twelve), mapped to the system's semantics by its register (`platforms/<os>.json` `roles`). Every mapping is `proposed` at 4.0; P-3 proposes Rust's from S-01, S-02, S-09 and S-14, and until Meridian rules them the semantics built on them are labelled provisional. Checked against the catalogue's `semantics` and against what each screen reader announces (R-22) |
 | Name | The visible label, or the required `accessibility_label` |
 | Value, range, step | The component's value |
 | States | The interaction state machine: disabled, selected, checked, expanded, pressed, busy, invalid, required, read-only |
