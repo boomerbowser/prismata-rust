@@ -39,7 +39,7 @@ on every commit.
 | [`syntect`](https://github.com/trishume/syntect) | 5.3.0 | MIT | - | 2025-09-27 | 20,287,335 | `code-block` highlighting candidate | No release since September 2025; `tree-sitter` is the active alternative |
 | [`tree-sitter`](https://github.com/tree-sitter/tree-sitter) | 0.27.2 | MIT | 1.90 | 2026-11-07 | 26,276,111 | `code-block` highlighting candidate |  |
 | [`pulldown-cmark`](https://github.com/raphlinus/pulldown-cmark) | 0.13.6 | MIT | 1.71.1 | 2026-10-30 | 81,858,642 | Markdown in `prismata-editor` |  |
-| [`gstreamer`](https://gitlab.freedesktop.org/gstreamer/gstreamer-rs) | 0.25.4 | MIT OR Apache-2.0 | 1.92 | 2026-09-21 | 3,945,495 | `prismata-media` on Linux | The bindings are MIT or Apache-2.0, but GStreamer itself is LGPL-2.1, linked dynamically from the system. **Needs Meridian's ruling against Q-3 before slice M** |
+| [`gstreamer`](https://gitlab.freedesktop.org/gstreamer/gstreamer-rs) | 0.25.4 | MIT OR Apache-2.0 | 1.92 | 2026-09-21 | 3,945,495 | **Not used** | The bindings are MIT or Apache-2.0, but GStreamer itself is LGPL-2.1, linked dynamically from the system. **Ruled out, 21 December 2026 (N-3): Q-3 stands. On Linux the application supplies the player** |
 | [`libm`](https://github.com/rust-lang/compiler-builtins) | 0.2.16 | MIT | 1.63 | 2026-01-24 | 196,320,243 | `prismata-core` maths under `no_std` (S-06) |  |
 | [`serde`](https://github.com/serde-rs/serde) | 1.0.229 | MIT OR Apache-2.0 | 1.56 | 2026-07-18 | 478,614,374 | `prismata-core`, optional feature |  |
 | [`serde_json`](https://github.com/serde-rs/json) | 1.0.154 | MIT OR Apache-2.0 | 1.71 | 2026-10-11 | 482,277,523 | `prismata-codegen`; tests |  |

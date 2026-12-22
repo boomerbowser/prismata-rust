@@ -241,7 +241,7 @@ the system's sheet; the library never collects or stores card data.
 
 | Need | Windows | Apple | Android | Linux |
 |---|---|---|---|---|
-| Decode and play video and audio | Media Foundation | AVFoundation | Media3 | GStreamer |
+| Decode and play video and audio | Media Foundation | AVFoundation | Media3 | A player the application supplies (N-3) |
 | Lock-screen and system transport, remote commands | System media transport controls | Now Playing and remote commands | A media session | MPRIS |
 | Picture in picture | A compact overlay window | The picture-in-picture controller | Activity picture in picture | — |
 | Send to another device | — | The route picker | The media router, optional adapter | — |
