@@ -441,3 +441,120 @@ fn fidelity_resolve() {
         prismata_core::fidelity::resolve_fidelity(&decode(&case["input"])).map(|r| r.to_js())
     });
 }
+
+fn args(case: &Value) -> Vec<JsValue> {
+    let JsValue::Array(args) = decode(&case["input"]) else {
+        panic!("arguments")
+    };
+    args
+}
+
+fn layers_js(layers: &[prismata_core::presets::ShadowLayer]) -> JsValue {
+    JsValue::Array(
+        layers
+            .iter()
+            .map(prismata_core::presets::ShadowLayer::to_js)
+            .collect(),
+    )
+}
+
+#[test]
+fn state_overlay_for() {
+    check("state.overlayFor", |case| {
+        let a = args(case);
+        Ok(JsValue::String(
+            prismata_core::state::overlay_for(&a[0], &a[1]).to_owned(),
+        ))
+    });
+}
+
+#[test]
+fn state_family_for() {
+    check("state.stateFamilyFor", |case| {
+        let a = args(case);
+        Ok(JsValue::String(
+            prismata_core::state::state_family_for(
+                a[0].as_str().unwrap_or_default(),
+                a[1].as_str().unwrap_or_default(),
+            )
+            .as_str()
+            .to_owned(),
+        ))
+    });
+}
+
+#[test]
+fn state_families() {
+    check("state.STATE_FAMILIES", |_| {
+        Ok(JsValue::Array(
+            prismata_core::state::STATE_FAMILIES
+                .iter()
+                .map(|f| JsValue::String(f.as_str().to_owned()))
+                .collect(),
+        ))
+    });
+}
+
+#[test]
+fn presets_parse_shadow() {
+    check("presets.parseShadow", |case| {
+        Ok(layers_js(&prismata_core::presets::parse_shadow(&decode(
+            &case["input"],
+        ))))
+    });
+}
+
+#[test]
+fn presets_format_shadow() {
+    use prismata_core::presets::{format_shadow, parse_shadow};
+    check("presets.formatShadow", |case| {
+        Ok(JsValue::String(format_shadow(&parse_shadow(&decode(
+            &case["input"],
+        )))))
+    });
+}
+
+#[test]
+fn presets_align_shadows() {
+    use prismata_core::presets::{align_shadows, parse_shadow};
+    check("presets.alignShadows", |case| {
+        let lists: Vec<_> = args(case).iter().map(parse_shadow).collect();
+        Ok(JsValue::Array(
+            align_shadows(&lists).iter().map(|l| layers_js(l)).collect(),
+        ))
+    });
+}
+
+#[test]
+fn presets_mix_shadows() {
+    use prismata_core::presets::{align_shadows, mix_shadows, parse_shadow};
+    check("presets.mixShadows", |case| {
+        let a = args(case);
+        let JsValue::Array(lists) = &a[0] else {
+            panic!("lists")
+        };
+        let JsValue::Number(t) = a[1] else {
+            panic!("t")
+        };
+        let parsed: Vec<_> = lists.iter().map(parse_shadow).collect();
+        let aligned = align_shadows(&parsed);
+        mix_shadows(&aligned[0], &aligned[1], t).map(|l| layers_js(&l))
+    });
+}
+
+#[test]
+fn presets_material_frames() {
+    check("presets.materialFrames", |case| {
+        let a = args(case);
+        prismata_core::presets::material_frames(&a[0], &a[1])
+    });
+}
+
+#[test]
+fn presets_part_way_frame() {
+    check("presets.partWayFrame", |case| {
+        Ok(prismata_core::presets::part_way_frame(&decode(
+            &case["input"],
+        )))
+    });
+}

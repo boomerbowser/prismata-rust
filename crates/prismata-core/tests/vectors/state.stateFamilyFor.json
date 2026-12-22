@@ -1,0 +1,2499 @@
+{
+ "function": "state.stateFamilyFor",
+ "core": {
+  "package": "@prismata/core",
+  "version": "4.0.0",
+  "integrity": "sha512-bpj6TXhbvU+j8oWK9OfgiTdTmVWs3t0yPEly12hHpADU5l+GuAFzMPlwwqX2ZvnDWURr7HsGot5Mz5vD96MWCg=="
+ },
+ "engine": "node v24.22.2 darwin-arm64",
+ "generator": "crates/prismata-core/vectors/gen-core-vectors.mjs",
+ "seed": "0x5eed0006",
+ "encoding": "JSON; undefined, NaN, Infinity and -0 tagged as {\"$undefined\":true} and {\"$f64\":\"...\"}; throws as {\"$throws\":name,\"message\":...}",
+ "cases": [
+  {
+   "input": [
+    "slider",
+    "dragging"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "dragging"
+   ],
+   "output": "lift"
+  },
+  {
+   "input": [
+    "range-slider",
+    "dragging"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "dragging"
+   ],
+   "output": "lift"
+  },
+  {
+   "input": [
+    "angle-slider",
+    "dragging"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "dragging"
+   ],
+   "output": "lift"
+  },
+  {
+   "input": [
+    "knob",
+    "dragging"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "dragging"
+   ],
+   "output": "lift"
+  },
+  {
+   "input": [
+    "color-area",
+    "dragging"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "dragging"
+   ],
+   "output": "lift"
+  },
+  {
+   "input": [
+    "color-slider",
+    "dragging"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "dragging"
+   ],
+   "output": "lift"
+  },
+  {
+   "input": [
+    "color-wheel",
+    "dragging"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "dragging"
+   ],
+   "output": "lift"
+  },
+  {
+   "input": [
+    "image-compare",
+    "dragging"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "dragging"
+   ],
+   "output": "lift"
+  },
+  {
+   "input": [
+    "resizable",
+    "dragging"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "dragging"
+   ],
+   "output": "lift"
+  },
+  {
+   "input": [
+    "drawer",
+    "dragging"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "dragging"
+   ],
+   "output": "lift"
+  },
+  {
+   "input": [
+    "drawer",
+    "open"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "open"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "command-palette",
+    "open"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "open"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "popconfirm",
+    "open"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "open"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "dialog",
+    "open"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "open"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "menu",
+    "open"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "open"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "menu",
+    "checked-item"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "checked-item"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "context-menu",
+    "open"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "open"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "popover",
+    "open"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "open"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "hover-card",
+    "open"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "open"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "lightbox",
+    "open"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "open"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "cart-drawer",
+    "open"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "open"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "submenu",
+    "open"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "open"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "gallery",
+    "open"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "open"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "search-block",
+    "open"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "open"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "app-shell",
+    "expanded"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "expanded"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "nav-rail",
+    "expanded"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "expanded"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "truncate",
+    "expanded"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "expanded"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "review",
+    "expanded"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "expanded"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "spoiler",
+    "expanded"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "expanded"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "collapse",
+    "expanded"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "expanded"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "animate-on-scroll",
+    "pending"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "pending"
+   ],
+   "output": "held"
+  },
+  {
+   "input": [
+    "wishlist-button",
+    "saved"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "saved"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "filter-panel",
+    "applied"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "applied"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "action-bar",
+    "hidden"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "hidden"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "helper-text",
+    "hidden"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "hidden"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "loader",
+    "hidden"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "hidden"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "loading-overlay",
+    "hidden"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "hidden"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "tour",
+    "hidden"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "hidden"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "tour",
+    "active"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "active"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "banner",
+    "hidden"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "hidden"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "banner",
+    "dismissed"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "dismissed"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "tooltip",
+    "hidden"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "hidden"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "scrim",
+    "hidden"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "hidden"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "breadcrumbs",
+    "current"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "current"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "stepper",
+    "complete"
+   ],
+   "output": "raised"
+  },
+  {
+   "input": [
+    "button",
+    "complete"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "affix",
+    "pinned"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "pinned"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "text-input",
+    "read-only"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "read-only"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "textarea",
+    "read-only"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "read-only"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "rating",
+    "read-only"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "read-only"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "rating",
+    "partial"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "partial"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "rich-text-surface",
+    "read-only"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "read-only"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "rich-text-surface",
+    "selection-active"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "selection-active"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "rich-text-surface",
+    "selection-toolbar-open"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "selection-toolbar-open"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "combobox",
+    "filtering"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "filtering"
+   ],
+   "output": "held"
+  },
+  {
+   "input": [
+    "transfer",
+    "filtering"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "filtering"
+   ],
+   "output": "held"
+  },
+  {
+   "input": [
+    "mentions",
+    "filtering"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "filtering"
+   ],
+   "output": "held"
+  },
+  {
+   "input": [
+    "pin-input",
+    "partial"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "partial"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "pin-input",
+    "complete"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "complete"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "cascader",
+    "partial"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "partial"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "cascader",
+    "complete"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "complete"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "date-range-picker",
+    "complete"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "complete"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "file-input",
+    "selected"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "selected"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "dropzone",
+    "accepting"
+   ],
+   "output": "convex"
+  },
+  {
+   "input": [
+    "button",
+    "accepting"
+   ],
+   "output": "held"
+  },
+  {
+   "input": [
+    "upload",
+    "selecting"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "selecting"
+   ],
+   "output": "held"
+  },
+  {
+   "input": [
+    "notification",
+    "dismissed"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "dismissed"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "progress",
+    "indeterminate"
+   ],
+   "output": "held"
+  },
+  {
+   "input": [
+    "button",
+    "indeterminate"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "ring-progress",
+    "indeterminate"
+   ],
+   "output": "held"
+  },
+  {
+   "input": [
+    "button",
+    "indeterminate"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "semi-circle-progress",
+    "indeterminate"
+   ],
+   "output": "held"
+  },
+  {
+   "input": [
+    "button",
+    "indeterminate"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "portal",
+    "unmounted"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "unmounted"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "button",
+    "default"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "plain"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "labelled"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "at-rest"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "idle"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "unchecked"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "unselected"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "off"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "closed"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "collapsed"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "field-idle"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "loaded"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "read"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "toggled-off"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "mounted"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "visible"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "shown"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "persistent"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "interactive"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "button",
+    "hover"
+   ],
+   "output": "convex"
+  },
+  {
+   "input": [
+    "button",
+    "hover-preview"
+   ],
+   "output": "convex"
+  },
+  {
+   "input": [
+    "button",
+    "hover-row"
+   ],
+   "output": "convex"
+  },
+  {
+   "input": [
+    "button",
+    "highlighted"
+   ],
+   "output": "convex"
+  },
+  {
+   "input": [
+    "button",
+    "drag-over"
+   ],
+   "output": "convex"
+  },
+  {
+   "input": [
+    "button",
+    "drop-target"
+   ],
+   "output": "convex"
+  },
+  {
+   "input": [
+    "button",
+    "on-target"
+   ],
+   "output": "convex"
+  },
+  {
+   "input": [
+    "button",
+    "pressed"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "active"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "toggled"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "checked"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "checked-item"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "on"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "selected"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "selected-row"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "current"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "start-selected"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "in-range"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "selection-active"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "captions-on"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "playing"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "pinned"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "editing"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "field-focused"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "open"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "expanded"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "menu-open"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "settings-open"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "selection-toolbar-open"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "indeterminate"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "partial"
+   ],
+   "output": "dipped"
+  },
+  {
+   "input": [
+    "button",
+    "loading"
+   ],
+   "output": "held"
+  },
+  {
+   "input": [
+    "button",
+    "busy"
+   ],
+   "output": "held"
+  },
+  {
+   "input": [
+    "button",
+    "submitting"
+   ],
+   "output": "held"
+  },
+  {
+   "input": [
+    "button",
+    "saving"
+   ],
+   "output": "held"
+  },
+  {
+   "input": [
+    "button",
+    "uploading"
+   ],
+   "output": "held"
+  },
+  {
+   "input": [
+    "button",
+    "validating"
+   ],
+   "output": "held"
+  },
+  {
+   "input": [
+    "button",
+    "updating"
+   ],
+   "output": "held"
+  },
+  {
+   "input": [
+    "button",
+    "applying"
+   ],
+   "output": "held"
+  },
+  {
+   "input": [
+    "button",
+    "pending"
+   ],
+   "output": "held"
+  },
+  {
+   "input": [
+    "button",
+    "requesting"
+   ],
+   "output": "held"
+  },
+  {
+   "input": [
+    "button",
+    "reconnecting"
+   ],
+   "output": "held"
+  },
+  {
+   "input": [
+    "button",
+    "resolving"
+   ],
+   "output": "held"
+  },
+  {
+   "input": [
+    "button",
+    "buffering"
+   ],
+   "output": "held"
+  },
+  {
+   "input": [
+    "button",
+    "searching"
+   ],
+   "output": "held"
+  },
+  {
+   "input": [
+    "button",
+    "filtering"
+   ],
+   "output": "held"
+  },
+  {
+   "input": [
+    "button",
+    "adding"
+   ],
+   "output": "held"
+  },
+  {
+   "input": [
+    "button",
+    "accepting"
+   ],
+   "output": "held"
+  },
+  {
+   "input": [
+    "button",
+    "selecting"
+   ],
+   "output": "held"
+  },
+  {
+   "input": [
+    "button",
+    "disabled"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "button",
+    "disabled-item"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "button",
+    "read-only"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "button",
+    "unavailable"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "button",
+    "out-of-month"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "button",
+    "expired"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "button",
+    "denied"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "button",
+    "locked"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "button",
+    "muted"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "button",
+    "skipped"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "button",
+    "dismissed"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "button",
+    "removed"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "button",
+    "inactive"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "button",
+    "out-of-stock"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "button",
+    "cancelled"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "button",
+    "ended"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "button",
+    "paused"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "button",
+    "hidden"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "button",
+    "unmounted"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "button",
+    "exited"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "button",
+    "off-target"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "button",
+    "zero"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "button",
+    "empty-selection"
+   ],
+   "output": "quiet"
+  },
+  {
+   "input": [
+    "button",
+    "error"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "invalid"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "failed"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "rejected"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "rejecting"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "invalid-target"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "danger"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "success"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "succeeded"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "attention"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "warning"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "info"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "positive"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "negative"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "unauthorised"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "not-found"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "duplicate"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "at-limit"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "required"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "complete"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "applied"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "saved"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "copied"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "shipped"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "low"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "backorder"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "in-stock"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "up"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "down"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "flat"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "neutral"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "unread"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "recommended"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "live"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "dirty"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "today"
+   ],
+   "output": "signal"
+  },
+  {
+   "input": [
+    "button",
+    "focus"
+   ],
+   "output": "focus"
+  },
+  {
+   "input": [
+    "button",
+    "focus-visible"
+   ],
+   "output": "focus"
+  },
+  {
+   "input": [
+    "button",
+    "focused"
+   ],
+   "output": "focus"
+  },
+  {
+   "input": [
+    "button",
+    "focusable"
+   ],
+   "output": "focus"
+  },
+  {
+   "input": [
+    "button",
+    "dragging"
+   ],
+   "output": "lift"
+  },
+  {
+   "input": [
+    "button",
+    "narrow"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "wrapped"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "vertical"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "at-start"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "scrolling"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "at-end"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "scrolled"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "condensed"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "reflowing"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "all-visible"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "overflowing"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "visited"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "external"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "upcoming"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "empty"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "inline"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "extended"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "filled"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "at-min"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "at-max"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "revealed"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "removable"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "touch-keyboard-open"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "sorted"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "filtered"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "image"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "initials"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "icon"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "count"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "dot"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "overflow"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "selection"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "single-slide"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "block"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "with-copy"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "incoming"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "own"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "grouped"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "overlaid"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "dismissible"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "stacked"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "determinate"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "no-results"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "truncated"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "clamped"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "underlined"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "struck-through"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "attributed"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "entered"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "ltr"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "rtl"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "light"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "dark"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "system"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "full"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "reduced"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "forced-colors"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "played"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "server"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "client"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "picture-in-picture"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "full-screen"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "zoomed"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "focus-mode"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "transitioning"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "changing"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "pushing"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "popping"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "opening"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "closing"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "entering"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "leaving"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "exiting"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "listening"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "resizing"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "repositioned"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "triggered"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "button",
+    "no-such-state"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "",
+    ""
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "dialog",
+    "open"
+   ],
+   "output": "rest"
+  },
+  {
+   "input": [
+    "no-such-component",
+    "hover"
+   ],
+   "output": "convex"
+  },
+  {
+   "input": [
+    "button",
+    "constructor"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "constructor",
+    "hover"
+   ],
+   "output": "convex"
+  },
+  {
+   "input": [
+    "button",
+    "Hover"
+   ],
+   "output": "content"
+  },
+  {
+   "input": [
+    "dialog",
+    "toString"
+   ],
+   "output": "content"
+  }
+ ]
+}

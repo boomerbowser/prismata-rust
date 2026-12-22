@@ -313,6 +313,71 @@ files['fidelity.resolveFidelity'] = range(160, (i) => {
   return { input: enc(options), output: call(() => fidelity.resolveFidelity(options)) };
 });
 
+// ---------- added for core 4.0 (U-1) ----------
+// Appended after every earlier file, so the shared seeded stream gives those
+// files the same inputs it gave them before.
+const motionRecipes = require('./tokens/motion-recipes.json').recipes;
+
+// state.overlayFor: every overlay, against every panel and some hostile ones.
+const overlayChoices = [...state.OVERLAYS, 'Glimmer', 'mirage', '', null, undefined, 3, {}];
+const panels = ['frost', 'acrylic', 'resin', 'haze', 'stone', 'plastic', '', null, undefined, 'Frost'];
+files['state.overlayFor'] = overlayChoices.flatMap((o) => panels.map((p) => ({ input: enc([o, p]), output: call(() => state.overlayFor(o, p)) })));
+
+// state.stateFamilyFor: every override row, every name in the lists, unknown
+// names and components.
+const familyCases = [];
+for (const [id, own] of Object.entries(state.COMPONENT_STATE_OVERRIDES)) {
+  for (const name of Object.keys(own)) familyCases.push([id, name], ['button', name]);
+}
+for (const name of Object.keys(state.STATE_NAME_DEFAULTS)) familyCases.push(['button', name]);
+familyCases.push(['button', 'no-such-state'], ['', ''], ['dialog', 'open'], ['no-such-component', 'hover'],
+  ['button', 'constructor'], ['constructor', 'hover'], ['button', 'Hover'], ['dialog', 'toString']);
+files['state.stateFamilyFor'] = familyCases.map(([id, name]) => ({ input: enc([id, name]), output: call(() => state.stateFamilyFor(id, name)) }));
+files['state.STATE_FAMILIES'] = [{ input: enc(null), output: enc([...state.STATE_FAMILIES]) }];
+
+// presets.parseShadow and formatShadow: what resolve() writes, and hostile CSS.
+const shadowSamples = [];
+for (const palette of ['prism', 'graphite', 'ember']) {
+  for (const mode of ['light', 'dark']) {
+    const t = resolver.resolve({ palette, elevation: 60 + Math.floor(rand() * 90) }, mode);
+    for (const key of Object.keys(t)) if (/shadow|glass/.test(key) && !/contact|cast/.test(key)) shadowSamples.push(t[key]);
+  }
+}
+shadowSamples.push('none', '', null, undefined, 0, 'inset 0 1px 0 #fff', '0 0 4px #ABC8', '1px 2px 3px 4px #11223344',
+  'inset 2px 2px rgb(1 2 3 / 0.5)', '0 0 0 rgba(1, 2)', 'rgba(255,0,0,.5) 1px 1px', 'insetx 1px 2px #000', '0 0 calc(2px) red',
+  '1px 1px 1px rgb(0, 0, 0), , 2px 2px', '((,)) 1px', '1e1px -.5px 3.px #0000', 'x y z #12345678');
+files['presets.parseShadow'] = shadowSamples.map((css) => ({ input: enc(css), output: call(() => presets.parseShadow(css)) }));
+files['presets.formatShadow'] = shadowSamples.map((css) => ({ input: enc(css), output: call(() => presets.formatShadow(presets.parseShadow(css))) }));
+
+// presets.alignShadows and mixShadows: lists of resolved shadows.
+files['presets.alignShadows'] = range(40, () => {
+  const lists = range(1 + Math.floor(rand() * 4), () => pick(shadowSamples));
+  return { input: enc(lists), output: call(() => presets.alignShadows(lists)) };
+});
+files['presets.mixShadows'] = range(40, () => {
+  const lists = [pick(shadowSamples), pick(shadowSamples)];
+  const t = pick([0, 1, 0.5, between(-1, 2), NaN]);
+  return { input: enc([lists, t]), output: call(() => { const [a, b] = presets.alignShadows(lists); return presets.mixShadows(a, b, t); }) };
+});
+
+// presets.materialFrames: every recipe against resolved lists, as motion.js
+// reads them, in a few palettes, modes and elevations; then hostile ones.
+const shadowSets = [];
+for (const [palette, mode, elevation] of [['prism', 'light', 125], ['prism', 'dark', 125], ['graphite', 'dark', 60], ['fog', 'light', 150]]) {
+  const t = resolver.resolve({ palette, elevation }, mode);
+  shadowSets.push({ rest: t['--pr-button-default-shadow'] || t['--pr-shadow-float'], convex: t['--pr-button-hover-shadow'], dipped: t['--pr-button-pressed-shadow'], content: t['--pr-shadow-content'], panel: t['--pr-shadow-panel'], float: t['--pr-shadow-float'] });
+}
+const frameCases = [];
+motionRecipes.forEach((recipe, i) => frameCases.push([recipe, shadowSets[i % shadowSets.length]]));
+const pressRecipe = motionRecipes.find((r) => r.id === 'press');
+frameCases.push([null, shadowSets[0]], [undefined, shadowSets[0]], [{}, shadowSets[0]], [{ tracks: {} }, shadowSets[0]],
+  [pressRecipe, null], [pressRecipe, undefined], [pressRecipe, {}], [pressRecipe, 3],
+  [{ tracks: { depth: ['float', 'nowhere', 'flat'] }, keyframes: [{ offset: 0 }, {}, 5] }, shadowSets[1]],
+  [{ tracks: { bend: [{ state: 'convex' }, { state: 'dipped', amount: '0.5' }, null] }, keyframes: [{}, {}, {}] }, shadowSets[2]],
+  [{ tracks: { tint: 'abc' }, keyframes: [{}, {}] }, shadowSets[3]], [{ tracks: { tint: [1] } }, shadowSets[0]]);
+files['presets.materialFrames'] = frameCases.map(([recipe, shadows]) => ({ input: enc([recipe, shadows]), output: call(() => presets.materialFrames(recipe, shadows)) }));
+files['presets.partWayFrame'] = [...motionRecipes, null, undefined, {}, 'press', { partWay: 0 }].map((recipe) => ({ input: enc(recipe), output: call(() => presets.partWayFrame(recipe)) }));
+
 // ---------- write ----------
 mkdirSync(outDir, { recursive: true });
 for (const [name, cases] of Object.entries(files)) {
