@@ -192,6 +192,11 @@ none writes a component. U-0 and U-1 come first; nothing above
 
 ### U-4 · Export needs against core 4.0
 
+- Status: **Done, 21 December 2026.** `export-needs.md` reads 4.0.0: X-14,
+  Q-1, Q-6 and Q-9 answered with their evidence; X-9, X-10, X-13, X-15, X-16,
+  Q-5 and Q-8 restated by what is still missing; X-11 extended to every file
+  4.0 added; Q-4 rewritten for the five overlays; X-17 added; X-3 to X-8 and
+  Q-7 marked as additions to the baseline, drawn in U-8.
 - Goal: `export-needs.md` says what 4.0 answered and what is still owed.
 - Waits on: U-0. Takes S-13's goal for the rows 4.0 touched.
 - Reads: `core-4.0-gap.md` §4; `export-needs.md`.
