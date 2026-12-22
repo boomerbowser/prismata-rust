@@ -4,8 +4,8 @@
 //!
 //! A port has to carry them to agree with core, and the library's rule is that
 //! no value is typed in (design 01 §1.5). Both cannot hold, so this file is the
-//! one place they live, each cited to the line it was read from at core
-//! `51e876c`, and `lint-tokens` counts it as an exemption it reports by name.
+//! one place they live, each cited to the function it was read from in core
+//! 4.0.0 (`b058a7f`; line numbers before the 4.0 entries are 3.2.1's, `51e876c`), and `lint-tokens` counts it as an exemption it reports by name.
 //! Finding S-06 / export need X-2: core should publish these as data, after
 //! which this file is generated like the rest.
 
@@ -44,6 +44,34 @@ pub const FOCUS_FEATHERS: ([f64; 4], [f64; 4]) =
     ([46.0, 30.0, 17.0, 8.0], [56.0, 38.0, 22.0, 11.0]);
 /// `prismata.js` line 188: the focus lift's alpha.
 pub const FOCUS_SHADOW_ALPHA: f64 = 0.27;
+/// `prismata.js` 4.0 `resolve`: the control sheen's mix of `--pr-decorative`,
+/// percent, light then dark.
+pub const CONTROL_COLOR_MIX: (f64, f64) = (8.4, 7.0);
+/// `prismata.js` 4.0 `resolve`: the control light's mix of `--pr-glow`.
+pub const CONTROL_LIGHT_MIX: (f64, f64) = (12.6, 9.8);
+/// `prismata.js` 4.0 `resolve`: the focus core's width.
+pub const FOCUS_CORE_WIDTH: &str = "2px";
+/// `prismata.js` 4.0 `resolve`: the focus core's offset.
+pub const FOCUS_CORE_OFFSET: &str = "3px";
+/// `prismata.js` 4.0 `resolve`: the focus halo's layers as (blur, spread,
+/// feather number).
+pub const FOCUS_RING_HALO: [(f64, f64, f64); 4] = [
+    (6.0, 1.0, 1.0),
+    (16.0, 3.0, 2.0),
+    (30.0, 6.0, 3.0),
+    (54.0, 11.0, 4.0),
+];
+/// `prismata.js` 4.0 `resolve`: the lift beneath the focus halo.
+pub const FOCUS_RING_LIFT: [&str; 2] = [
+    "0 8px 18px var(--pr-focus-feather-2)",
+    "0 22px 40px var(--pr-focus-shadow)",
+];
+/// `prismata.js` 4.0 `resolve`: compact density tightens leading by this.
+pub const COMPACT_LEADING: f64 = 0.92;
+/// `prismata.js` 4.0 `resolve`: a symbol well's size before `icon.well` (R-66).
+pub const SYMBOL_WELL_BASE: f64 = 32.0;
+/// `prismata.js` 4.0 `resolve`: the dark dialog rim over an overlay (R-53).
+pub const DIALOG_RIM_DARK: &str = "rgba(255, 255, 255, 0.4)";
 /// `prismata.js` line 241: the edge's alpha, light then dark.
 pub const EDGE_ALPHA: (f64, f64) = (0.25, 0.34);
 

@@ -163,14 +163,16 @@ fn generate(core: &Path, integrity: &str) -> Result<Vec<(String, String)>> {
     let mut data_out = banner.clone();
     data_out.push_str("//! `tokens/prismata.json`, whole, as a static [`Json`] tree: the file\n//! `prismata.js` reads as `data`. The resolver reads the records whose shape\n//! `flat` does not type (the control recipes, the floors' rules) from here.\n\n");
     data_out.push_str("#![allow(clippy::unreadable_literal, clippy::excessive_precision, reason = \"generated: numbers are written exactly as core publishes them\")]\n\n");
-    data_out.push_str("use crate::json::Json;\n\n/// The flat token file.\npub static DATA: Json = ");
+    data_out
+        .push_str("use crate::json::Json;\n\n/// The flat token file.\npub static DATA: Json = ");
     data_out.push_str(&json_expr(&flat)?);
     data_out.push_str(";\n");
 
     let mut stacking_out = banner.clone();
     stacking_out.push_str("//! `tokens/surfaces.json`, whole, as a static [`Json`] tree: the surfaces\n//! and the stacking rules (`allowed`, `conditional`, `never`, `framing`).\n\n");
     stacking_out.push_str("#![allow(clippy::unreadable_literal, clippy::excessive_precision, reason = \"generated: numbers are written exactly as core publishes them\")]\n\n");
-    stacking_out.push_str("use crate::json::Json;\n\n/// The surfaces file.\npub static SURFACES: Json = ");
+    stacking_out
+        .push_str("use crate::json::Json;\n\n/// The surfaces file.\npub static SURFACES: Json = ");
     stacking_out.push_str(&json_expr(&surface_rules)?);
     stacking_out.push_str(";\n");
 
@@ -367,8 +369,16 @@ impl DtcgEmitter<'_> {
                 if !names.insert(name.clone()) {
                     return Err(format!("{}.{key}: two keys map to {name}", path.join(".")));
                 }
-                doc(&mut self.out, depth, &format!("`{}.{key}`, as core writes it.", path.join(".")));
-                let _ = writeln!(self.out, "{}pub const {name}: &str = {text:?};", indent(depth));
+                doc(
+                    &mut self.out,
+                    depth,
+                    &format!("`{}.{key}`, as core writes it.", path.join(".")),
+                );
+                let _ = writeln!(
+                    self.out,
+                    "{}pub const {name}: &str = {text:?};",
+                    indent(depth)
+                );
                 continue;
             }
             let at = if path.is_empty() {
@@ -377,7 +387,10 @@ impl DtcgEmitter<'_> {
                 format!("{}.{key}", path.join("."))
             };
             let plain = match child {
-                Value::Number(n) => n.as_f64().map(|v| float(v).map(|f| ("f64", f))).transpose()?,
+                Value::Number(n) => n
+                    .as_f64()
+                    .map(|v| float(v).map(|f| ("f64", f)))
+                    .transpose()?,
                 Value::Bool(b) => Some(("bool", b.to_string())),
                 Value::Array(items) => items
                     .iter()
@@ -392,7 +405,11 @@ impl DtcgEmitter<'_> {
                     return Err(format!("{at}: two keys map to {name}"));
                 }
                 doc(&mut self.out, depth, &format!("`{at}`, as core writes it."));
-                let _ = writeln!(self.out, "{}pub const {name}: {rust_type} = {expr};", indent(depth));
+                let _ = writeln!(
+                    self.out,
+                    "{}pub const {name}: {rust_type} = {expr};",
+                    indent(depth)
+                );
                 continue;
             }
             // Data with no token beneath it (4.0's `control` and `light`, the
@@ -519,9 +536,9 @@ impl DtcgEmitter<'_> {
                 .unwrap_or_default();
             if target_kind != kind
                 || (kind == "color"
-                    && target.get("$value").is_none_or(|v| {
-                        self.color_type(v, &at).ok() != Some(rust_type)
-                    }))
+                    && target
+                        .get("$value")
+                        .is_none_or(|v| self.color_type(v, &at).ok() != Some(rust_type)))
             {
                 return Err(format!(
                     "{at}: {kind} aliases {{{reference}}}, which is {target_kind}"
@@ -1328,8 +1345,8 @@ pub struct Recipe {
                     )?
                 ),
             };
-            let declarations = declarations_expr(frame, &["offset"])
-                .map_err(|e| format!("recipe {id}: {e}"))?;
+            let declarations =
+                declarations_expr(frame, &["offset"]).map_err(|e| format!("recipe {id}: {e}"))?;
             frames.push(format!(
                 "Keyframe {{ offset: {offset}, declarations: {declarations} }}"
             ));
@@ -1369,11 +1386,7 @@ pub struct Recipe {
             None => "None".to_owned(),
             Some(p) => parts_expr(p).map_err(|e| format!("recipe {id}: {e}"))?,
         };
-        let timing = type_ident(
-            r.get("timing")
-                .and_then(Value::as_str)
-                .unwrap_or_default(),
-        );
+        let timing = type_ident(r.get("timing").and_then(Value::as_str).unwrap_or_default());
         let name = const_ident(id);
         let _ = writeln!(
             out,
@@ -1435,12 +1448,18 @@ pub struct Recipe {
 /// A keyframe's declarations, leaving out the keys named.
 fn declarations_expr(frame: &Map<String, Value>, leave_out: &[&str]) -> Result<String> {
     let mut declarations = Vec::new();
-    for (property, value) in frame.iter().filter(|(k, _)| !leave_out.contains(&k.as_str())) {
+    for (property, value) in frame
+        .iter()
+        .filter(|(k, _)| !leave_out.contains(&k.as_str()))
+    {
         let value = match value {
             Value::String(text) => format!("KeyframeValue::Text({text:?})"),
             Value::Number(n) => format!(
                 "KeyframeValue::Number({})",
-                float(n.as_f64().ok_or_else(|| format!("{property} out of range"))?)?
+                float(
+                    n.as_f64()
+                        .ok_or_else(|| format!("{property} out of range"))?
+                )?
             ),
             other => return Err(format!("{property} is {other}, neither text nor a number")),
         };
@@ -1524,6 +1543,7 @@ fn tracks_expr(tracks: &Value) -> Result<String> {
 }
 
 /// A recipe's `partWay`.
+#[allow(clippy::many_single_char_names, reason = "named as core's fields are")]
 fn part_way_expr(part_way: &Value) -> Result<String> {
     let p = part_way.as_object().ok_or("partWay is not an object")?;
     only_keys(p, &["between", "t", "keyframe", "material"], "partWay")?;

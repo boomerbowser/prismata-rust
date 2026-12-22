@@ -468,11 +468,10 @@ fn one_change(package: &Path, integrity: &str, dir: &Path) -> Result<(Vec<String
         tokens.join("motion-recipes.json"),
     )
     .map_err(|e| e.to_string())?;
-    std::fs::copy(
-        package.join("tokens").join("surface-recipes.json"),
-        tokens.join("surface-recipes.json"),
-    )
-    .map_err(|e| e.to_string())?;
+    for file in ["surface-recipes.json", "surfaces.json"] {
+        std::fs::copy(package.join("tokens").join(file), tokens.join(file))
+            .map_err(|e| e.to_string())?;
+    }
     let flat_text = std::fs::read_to_string(package.join("tokens").join("prismata.json"))
         .map_err(|e| e.to_string())?;
     let flat: serde_json::Value = serde_json::from_str(&flat_text).map_err(|e| e.to_string())?;
@@ -499,7 +498,7 @@ fn one_change(package: &Path, integrity: &str, dir: &Path) -> Result<(Vec<String
     let out = dir.join("generated");
     codegen(&source, integrity, &out, false)?;
     let mut changed = Vec::new();
-    for name in ["mod.rs", "tokens.rs", "flat.rs"] {
+    for name in ["mod.rs", "tokens.rs", "flat.rs", "data.rs"] {
         let committed =
             std::fs::read_to_string(generated_dir().join(name)).map_err(|e| e.to_string())?;
         let regenerated = std::fs::read_to_string(out.join(name)).map_err(|e| e.to_string())?;

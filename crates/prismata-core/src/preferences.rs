@@ -47,6 +47,55 @@ pub enum Font {
     System,
 }
 
+/// The overlay a dialog arrives over (R-20): the five of the Mirage family.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Overlay {
+    /// Glimmer, from Resin: the default.
+    Glimmer,
+    /// Reverie, from Frost.
+    Reverie,
+    /// Oasis, from Haze.
+    Oasis,
+    /// Aura, from Stone.
+    Aura,
+    /// Sky, from Plastic.
+    Sky,
+}
+
+impl Overlay {
+    /// Parses core's name for it.
+    #[must_use]
+    pub fn parse(name: &str) -> Option<Self> {
+        match name {
+            "glimmer" => Some(Self::Glimmer),
+            "reverie" => Some(Self::Reverie),
+            "oasis" => Some(Self::Oasis),
+            "aura" => Some(Self::Aura),
+            "sky" => Some(Self::Sky),
+            _ => None,
+        }
+    }
+    /// Core's name for it.
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Glimmer => "glimmer",
+            Self::Reverie => "reverie",
+            Self::Oasis => "oasis",
+            Self::Aura => "aura",
+            Self::Sky => "sky",
+        }
+    }
+    /// All five, in core's order.
+    pub const ALL: [Self; 5] = [
+        Self::Glimmer,
+        Self::Reverie,
+        Self::Oasis,
+        Self::Aura,
+        Self::Sky,
+    ];
+}
+
 /// Plastic's atmosphere recipe.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AtmosphereStyle {
@@ -172,6 +221,8 @@ pub struct Preferences {
     pub palette: PaletteChoice,
     /// The colour scheme.
     pub mode: Mode,
+    /// The overlay.
+    pub overlay: Overlay,
     /// Plastic's atmosphere, percent.
     pub atmosphere: f64,
     /// Frost's translucency, percent.
@@ -203,6 +254,7 @@ impl Preferences {
         Self {
             palette: PaletteChoice::Named(flat::default::PALETTE.to_owned()),
             mode: Mode::parse(flat::default::MODE).unwrap_or(Mode::Light),
+            overlay: Overlay::parse(flat::default::OVERLAY).unwrap_or(Overlay::Glimmer),
             atmosphere: flat::default::ATMOSPHERE,
             translucency: flat::default::TRANSLUCENCY,
             elevation: flat::default::ELEVATION,
@@ -228,6 +280,10 @@ impl Preferences {
             (
                 "mode".to_owned(),
                 JsValue::String(self.mode.as_str().to_owned()),
+            ),
+            (
+                "overlay".to_owned(),
+                JsValue::String(self.overlay.as_str().to_owned()),
             ),
             ("atmosphere".to_owned(), JsValue::Number(self.atmosphere)),
             (
@@ -334,6 +390,9 @@ pub fn normalise_preferences(input: &JsValue, defaults: Defaults) -> Preferences
     if let Some(font) = source.get("font").as_str().and_then(Font::parse) {
         state.font = font;
     }
+    if let Some(overlay) = source.get("overlay").as_str().and_then(Overlay::parse) {
+        state.overlay = overlay;
+    }
     if let Some(style) = source
         .get("atmosphereStyle")
         .as_str()
@@ -393,5 +452,6 @@ mod tests {
         assert!(Mode::parse(flat::default::MODE).is_some());
         assert!(Density::parse(flat::default::DENSITY).is_some());
         assert!(Font::parse(flat::default::FONT).is_some());
+        assert!(Overlay::parse(flat::default::OVERLAY).is_some());
     }
 }

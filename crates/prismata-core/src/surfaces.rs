@@ -102,10 +102,16 @@ impl Branch {
     }
 
     /// Whether the branch turns the backdrop sample off
-    /// (`backdrop-filter: none`).
+    /// (`backdrop-filter: none`), on the surface itself or on a layer: since
+    /// 4.0 Resin samples its backdrop on `::before` and `::after`, and its
+    /// opaque fallback turns it off there.
     #[must_use]
     pub fn removes_backdrop(&self) -> bool {
         self.declarations().get("backdrop-filter") == Some("none")
+            || self
+                .layers()
+                .iter()
+                .any(|(_, d)| d.get("backdrop-filter") == Some("none"))
     }
 }
 
@@ -385,9 +391,9 @@ mod tests {
     use crate::preferences::AtmosphereStyle;
 
     #[test]
-    fn the_file_has_core_s_twenty_three_surfaces_each_named_once() {
+    fn the_file_has_core_s_twenty_five_surfaces_each_named_once() {
         let ids: alloc::vec::Vec<&str> = recipes().map(|r| r.id()).collect();
-        assert_eq!(ids.len(), 23);
+        assert_eq!(ids.len(), 25);
         for (i, id) in ids.iter().enumerate() {
             assert!(
                 !id.is_empty() && !ids.iter().skip(i + 1).any(|other| other == id),
