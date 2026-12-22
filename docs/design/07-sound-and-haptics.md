@@ -1,5 +1,11 @@
 # 07 · Sound and haptics
 
+> **Revised against core 4.0.0 (21 December 2026).** Core 4.0 publishes no
+> sound or haptic data. Under R-28 and B-10 they are drawn in the Sketch
+> baseline first, as specimen boards that give each cue's parameters, and the
+> agent draws them in plan entry U-8 (plan §13.3, ruling 1). Only what 4.0
+> made wrong was changed.
+
 Requirement 8: an optional sound library for developers and designers to use if
 needed. Haptics are designed with it, because on a device the two are the same
 event felt two ways.
@@ -12,9 +18,11 @@ Two standing rulings shape this file.
   gate it on that.
 - **Upstream first.** A sound or a haptic is a value. It belongs in core as a
   recipe, for every platform library to play the same way
-  (`export-needs.md` X-7, X-8). Nothing in this file is a value the library
-  would type in, and no recording exists: the sound set is a design to be
-  fitted by ear in spike S-10 and ruled by Meridian.
+  (`export-needs.md` X-7, X-8). Since 4.0 "upstream" means into the baseline
+  first: each cue and pattern is drawn as a specimen board in U-8, approved by
+  Meridian, then carried into the record and core. Nothing in this file is a
+  value the library would type in, and no recording exists: the sound set is a
+  design to be fitted by ear in spike S-10 and ruled by Meridian.
 
 ## 1. Feedback is one event
 
@@ -112,9 +120,9 @@ The sound set is a design language in the way the materials are. Its premise:
 | Haze | A breath: the quietest voice, so that frequent cues stay beneath notice | `focus`, `arrive` |
 | Plastic | A warm, low body with a gentle rise: the foundation speaking | `success`, `attention`, `danger` |
 
-Mirage has no voice. A modal's arrival is Frost's `present`, and a scrim that
-made its own sound would be the kind of emphasis the comfort ruling warns
-against.
+The overlays have no voice. A modal's arrival is Frost's `present`, and an
+overlay that made its own sound would be the kind of emphasis the comfort
+ruling warns against.
 
 Six rules hold the set together:
 

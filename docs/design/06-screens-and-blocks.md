@@ -1,9 +1,16 @@
 # 06 · Screens and blocks
 
+> **Revised against core 4.0.0 (21 December 2026).** Screens and blocks now
+> come from core's component model (`screens.json`, `blocks.json`), each with
+> its parts, layout and availability per system; native blocks are drawn in
+> the baseline first (R-28). Only what 4.0 made wrong was changed.
+
 Requirement 7: when designing blocks and screens, heavily consider layouts and
 formats that are unfamiliar to the web and deeply familiar to device users.
 
-Core's catalogue has 15 screens and 20 blocks. All 35 are in
+Core's component model has 15 screens and 20 blocks (`tokens/components/`
+`screens.json` and `blocks.json`), each a composition of the model's own
+entries with its layout and availability. All 35 are in
 [`../disposition.md`](../disposition.md), each with a compact, a regular and,
 where it makes sense, a room form. This file designs the formats those forms
 are made of, and then 16 blocks that have no web counterpart, to propose to
@@ -235,7 +242,9 @@ each one native, beyond its layout.
 ## 3. Native blocks to propose to core
 
 Sixteen blocks with no web counterpart. Each is designed from the formats above
-and built only from catalogue entries and the proposed entries of 05 §5.
+and built only from catalogue entries and the proposed entries of 05 §5. Each
+is drawn in the Sketch baseline first, approved, then carried into the record
+and core (R-28, B-10); the agent draws them in plan entry U-8.
 
 | Proposed block | Format | Classes |
 |---|---|---|
