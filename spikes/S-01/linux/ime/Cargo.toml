@@ -1,0 +1,10 @@
+# A scripted input method for S-01: it composes and commits through Wayland's input-method protocol, as Fcitx does.
+[package]
+name = "s01-ime"
+version = "0.0.0"
+edition = "2024"
+publish = false
+[workspace]
+[dependencies]
+wayland-client = "0.31"
+wayland-protocols-misc = { version = "0.3", features = ["client"] }
