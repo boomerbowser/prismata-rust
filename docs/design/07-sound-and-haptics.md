@@ -44,12 +44,12 @@ visible change and a change in the accessibility tree.
 
 ## 2. The cue vocabulary
 
-Fifteen cues. A component binds its own; an application may fire one
+Sixteen cues. A component binds its own; an application may fire one
 (`cx.feedback(Cue::Success)`) or silence one (`.feedback(Feedback::None)`).
 
 | Cue | Fired when | Material it speaks for |
 |---|---|---|
-| `tap` | A control is pressed | Resin |
+| `tap`, `release` | A control is pressed, and the finger comes up. Two cues, each at its own moment | Resin |
 | `select` | A choice changes: a tab, a row, a segment, a radio | Resin |
 | `toggle-on`, `toggle-off` | A switch or checkbox changes | Resin |
 | `detent` | A value crosses a step: a slider tick, a sheet detent, a swipe's commit point, a picker row | Stone |
@@ -60,7 +60,7 @@ Fifteen cues. A component binds its own; an application may fire one
 | `arrive` | A message, a toast or a list item arrives while the person is looking | Haze |
 | `success` | An operation the person started has succeeded | Plastic |
 | `attention` | Something needs review | Plastic |
-| `danger` | An action was refused, or a destructive one committed | Plastic |
+| `danger` | An action was refused | Plastic |
 | `lift`, `drop` | A dragged item is picked up and set down | Resin |
 
 Deliberately absent: typing, scrolling, hovering, loading, and anything that
@@ -109,43 +109,51 @@ contains no audio code and opens no audio device.
 
 ### 4.2 The character
 
-> **Rewritten 22 December 2026** on Meridian's ruling: "Entirely redo the
-> sounds to imitate the real sounds emitted by our materials in real life"
-> (`requirements.md`, U8-4). The first set's voices, five-note scale and notes
-> are withdrawn.
+> **Rewritten 22 December 2026** on two rulings (`requirements.md`, U8-4 and
+> U8-5). The sounds imitate the materials' real ones, are soft, and tell the
+> person what they just did "as if it was an action they were performing in
+> real life". The third set is drawn and waits to be heard.
 
-**A cue is a real piece of the material being touched.** Nothing is a note.
+**A cue is a small performance.** It is built the way film Foley is: in passes
+(the hand, the travel, the contact, the settling), on props chosen for their
+attack, weight, texture and decay. The ear identifies an action far more
+surely than a material (Lemaitre and Heller, 2012), so the action leads and
+the material colours it.
 
-| Material | The piece | What is heard | Used by |
-|---|---|---|---|
-| Resin | A cast resin tile, and a smaller chip | A dense, dry clack | `tap`, `select`, `toggle-*`, `lift`, `drop` |
-| Stone | A pebble against a pebble or a slab | A hard, high click with a short clink | `detent`, `limit` |
-| Frost | A glass pane under rime, brushed by a palm | Rime crackling, the pane faint beneath | `present`, `dismiss` |
-| Haze | Mist moving past | Air with no edge to it | `focus`, `arrive` |
-| Plastic | A moulded shell, its lid, a full box | A snap, a knock, a dull thud | `success`, `attention`, `danger` |
+| Material | Props | What the person did |
+|---|---|---|
+| Resin | A cast key, bedded on felt | `tap`: pressed it and it gave. `release`: it came back up. `select`: slid a piece into place. `toggle-on`: pushed it across and it caught. `toggle-off`: the catch let go. `lift`: peeled it off the table. `drop`: set it down |
+| Stone | A smooth dial with worn notches | `detent`: turned it over one notch. `limit`: leaned on its stop |
+| Frost | A rimed pane on soft runners | `present`: drew a panel up and it came to rest. `dismiss`: pushed it away |
+| Haze | A sleeve, a page | `focus`: their hand passed on. `arrive`: someone laid a page down beside them |
+| Plastic | A box, its lid, a drawer | `success`: closed a well-made box. `attention`: someone knocked gently. `danger`: pulled a drawer and it was locked |
 
 The overlays have no voice. A modal's arrival is Frost's `present`, and an
 overlay that made its own sound would be the kind of emphasis the comfort
 ruling warns against.
 
-Five rules hold the set together:
+Seven rules hold the set together:
 
-1. **The physics decides the pitch.** A struck piece rings in the modes its
-   size, stiffness and density give it, and dies as fast as its material
-   swallows vibration. That loss is what the ear knows a material by.
-2. **The action carries the meaning.** On is a piece seating, off is one
-   letting go. Success is a lid closing, and danger is a thud on something
-   that does not open. Meaning is still carried by the words on screen
-   (CONTRACT §4); the sound only reinforces.
-3. **Status is never alarming.** `danger` is not a buzzer, and it is not
-   louder than `success`.
-4. **Short.** No interaction cue is longer than core's state duration token.
-   Status cues may run to the spatial duration token.
-5. **Quiet.** Every cue meets one loudness target well beneath speech and
-   media, and a peak ceiling, because a real click packs its energy into a few
-   milliseconds. The library lowers its own cues further while media is
-   playing. It never lowers the media. The sounds do not change with the
-   palette.
+1. **Order carries the meaning.** On ends on its catch and off begins with one
+   letting go. An arrival comes to rest and a departure does not. The contact
+   that says what happened stands above the travel before it.
+2. **The sound happens when the hand does.** A press and its release play at
+   pointer down and pointer up, with silence while it is held.
+3. **A drag sounds while it moves.** One soft slide follows the finger's speed
+   in loudness and brightness and stops when the finger stops. This is the one
+   continuous sound, and a person is always making it.
+4. **Soft.** Every cue takes at least 2ms to swell, keeps under 6% of its
+   energy above 4 kHz, and meets one loudness target and one peak ceiling well
+   beneath speech and media. `focus` and `arrive` are quieter still. The
+   library lowers its own cues further while media is playing. It never lowers
+   the media.
+5. **Never the same twice.** Each play varies a little in timing, pitch and
+   strength, because identical repeats are what gives a machine away.
+6. **Short.** A cue under a finger is no longer than core's state duration
+   token. Arrivals, departures and outcomes may last 450ms.
+7. **Status is never alarming.** `danger` is not a buzzer, and it is not
+   louder than `success`. Meaning is still carried by the words on screen
+   (CONTRACT §4). The sounds do not change with the palette.
 
 ### 4.3 Sound recipes
 
@@ -155,20 +163,22 @@ A cue is data, in the shape motion recipes have. This design asks core to own
 | Field | Meaning |
 |---|---|
 | `materials` | Stiffness, density, Poisson's ratio and loss factor of each material |
-| `pieces` | A material, its size across and thick, how firmly it is held, and how much of the touch itself is heard |
+| `props` | A material, its size across and thick, and how firmly felt or a hand holds it |
 | `id`, `voice` | The cue, and the material it speaks for |
-| `events` | What happens and when: a strike (piece, strength, length of contact), rime breaking, or air moving |
-| `ms` | Its length, within a duration token |
+| `events` | The passes and when each starts: a strike (prop, strength, length of contact), a slide (its speed over time), rime crushed under a palm, or a surface peeling |
+| `held` | The two sounds a moving finger makes: their tone when slow and when fast |
+| `ms` | Its length |
 | `level` | A reference to a loudness token; the peak ceiling is one value for all |
 | `haptic` | The haptic pattern the same cue maps to, per platform |
 | `reduced` | What plays under the product's quiet setting: usually nothing |
 
-A struck piece is a free plate. Its modes are
+A struck prop is a free plate. Its modes are
 `m · h · sqrt(E / (ρ(1 − ν²))) / (2π · sqrt(12) · L²)`, and each fades by
-`π · f · η` plus its support. The constants are typical handbook values. The
-fitted numbers are core's, after S-10's listening sessions on real phone
-speakers, laptop speakers, television speakers and headphones, reviewed by
-Meridian the way the visual baseline was.
+`π · f · η` plus its support. A long contact, such as skin or felt, leaves the
+high modes asleep, which is most of what makes a sound soft. The fitted numbers
+are core's, after S-10's listening sessions on real phone speakers, laptop
+speakers, television speakers and headphones, reviewed by Meridian the way the
+visual baseline was.
 
 ### 4.4 Why synthesised
 
@@ -241,8 +251,10 @@ engine.play(Cue::Tap);
 - With the feature off, the binary links no audio library (a symbol check).
 - With sound on and the system silenced, the output buffer is all zeros.
 - No cue's rendered buffer exceeds the loudness target or its duration token.
-- One tap on each piece keeps the order of the real materials: stone is
-  brighter than resin and resin than plastic; glass rings longest.
+- Every cue meets §4.2's softness limits, and its loudness over time has the
+  shape of its action: on peaks at its catch, off at its unlatching, an
+  arrival ends on its cushion, a refusal stops short.
+- A cue that would land more than 50ms after its input is not played.
 - The audio callback is run under a checker that fails on allocation or
   locking.
 - Each cue fires in the same frame as its state change, for pointer, touch,
