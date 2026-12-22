@@ -329,9 +329,10 @@ none writes a component. U-0 and U-1 come first; nothing above
 ### U-8 · Baseline additions for native systems, television, sound and haptics
 
 - Status: drawn, and ruled in part on 22 December 2026 (`requirements.md`,
-  U8-1 to U8-4). The native entries, blocks and motion, the select's threshold
+  U8-1 to U8-5). The native entries, blocks and motion, the select's threshold
   and the television are approved as drawn. The sounds were redone as the real
-  sounds of the materials and wait to be heard; the haptic patterns are not
+  sounds of the materials, then again as soft, performed actions (U8-5), and
+  the third set waits to be heard; the haptic patterns are not
   ruled. The five Sketch documents, the page that plays the cues, and the
   notes are in core's `baseline/proposals/native-additions/`, uncommitted. The
   baseline's ten documents, builder and record are unchanged. Open: the sound

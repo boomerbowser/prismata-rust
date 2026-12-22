@@ -4877,7 +4877,7 @@ the reason motion is bound to state.</p>
 <p>Feedback is <strong>never the only carrier</strong> of a state. Every cue accompanies a
 visible change and a change in the accessibility tree.</p>
 <h2 id="feedback--2-the-cue-vocabulary">2. The cue vocabulary</h2>
-<p>Fifteen cues. A component binds its own; an application may fire one
+<p>Sixteen cues. A component binds its own; an application may fire one
 (<code>cx.feedback(Cue::Success)</code>) or silence one (<code>.feedback(Feedback::None)</code>).</p>
 <div class="table"><table>
 <thead>
@@ -4889,8 +4889,8 @@ visible change and a change in the accessibility tree.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>tap</code></td>
-<td>A control is pressed</td>
+<td><code>tap</code>, <code>release</code></td>
+<td>A control is pressed, and the finger comes up. Two cues, each at its own moment</td>
 <td>Resin</td>
 </tr>
 <tr>
@@ -4945,7 +4945,7 @@ visible change and a change in the accessibility tree.</p>
 </tr>
 <tr>
 <td><code>danger</code></td>
-<td>An action was refused, or a destructive one committed</td>
+<td>An action was refused</td>
 <td>Plastic</td>
 </tr>
 <tr>
@@ -5041,75 +5041,77 @@ spacing allows (X-8), and never while the finger is still.</li>
 contains no audio code and opens no audio device.</p>
 <h3 id="feedback--4-2-the-character">4.2 The character</h3>
 <blockquote>
-<p><strong>Rewritten 22 December 2026</strong> on Meridian's ruling: &quot;Entirely redo the
-sounds to imitate the real sounds emitted by our materials in real life&quot;
-(<code>requirements.md</code>, U8-4). The first set's voices, five-note scale and notes
-are withdrawn.</p>
+<p><strong>Rewritten 22 December 2026</strong> on two rulings (<code>requirements.md</code>, U8-4 and
+U8-5). The sounds imitate the materials' real ones, are soft, and tell the
+person what they just did &quot;as if it was an action they were performing in
+real life&quot;. The third set is drawn and waits to be heard.</p>
 </blockquote>
-<p><strong>A cue is a real piece of the material being touched.</strong> Nothing is a note.</p>
+<p><strong>A cue is a small performance.</strong> It is built the way film Foley is: in passes
+(the hand, the travel, the contact, the settling), on props chosen for their
+attack, weight, texture and decay. The ear identifies an action far more
+surely than a material (Lemaitre and Heller, 2012), so the action leads and
+the material colours it.</p>
 <div class="table"><table>
 <thead>
 <tr>
 <th>Material</th>
-<th>The piece</th>
-<th>What is heard</th>
-<th>Used by</th>
+<th>Props</th>
+<th>What the person did</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Resin</td>
-<td>A cast resin tile, and a smaller chip</td>
-<td>A dense, dry clack</td>
-<td><code>tap</code>, <code>select</code>, <code>toggle-*</code>, <code>lift</code>, <code>drop</code></td>
+<td>A cast key, bedded on felt</td>
+<td><code>tap</code>: pressed it and it gave. <code>release</code>: it came back up. <code>select</code>: slid a piece into place. <code>toggle-on</code>: pushed it across and it caught. <code>toggle-off</code>: the catch let go. <code>lift</code>: peeled it off the table. <code>drop</code>: set it down</td>
 </tr>
 <tr>
 <td>Stone</td>
-<td>A pebble against a pebble or a slab</td>
-<td>A hard, high click with a short clink</td>
-<td><code>detent</code>, <code>limit</code></td>
+<td>A smooth dial with worn notches</td>
+<td><code>detent</code>: turned it over one notch. <code>limit</code>: leaned on its stop</td>
 </tr>
 <tr>
 <td>Frost</td>
-<td>A glass pane under rime, brushed by a palm</td>
-<td>Rime crackling, the pane faint beneath</td>
-<td><code>present</code>, <code>dismiss</code></td>
+<td>A rimed pane on soft runners</td>
+<td><code>present</code>: drew a panel up and it came to rest. <code>dismiss</code>: pushed it away</td>
 </tr>
 <tr>
 <td>Haze</td>
-<td>Mist moving past</td>
-<td>Air with no edge to it</td>
-<td><code>focus</code>, <code>arrive</code></td>
+<td>A sleeve, a page</td>
+<td><code>focus</code>: their hand passed on. <code>arrive</code>: someone laid a page down beside them</td>
 </tr>
 <tr>
 <td>Plastic</td>
-<td>A moulded shell, its lid, a full box</td>
-<td>A snap, a knock, a dull thud</td>
-<td><code>success</code>, <code>attention</code>, <code>danger</code></td>
+<td>A box, its lid, a drawer</td>
+<td><code>success</code>: closed a well-made box. <code>attention</code>: someone knocked gently. <code>danger</code>: pulled a drawer and it was locked</td>
 </tr>
 </tbody>
 </table></div>
 <p>The overlays have no voice. A modal's arrival is Frost's <code>present</code>, and an
 overlay that made its own sound would be the kind of emphasis the comfort
 ruling warns against.</p>
-<p>Five rules hold the set together:</p>
+<p>Seven rules hold the set together:</p>
 <ol>
-<li><strong>The physics decides the pitch.</strong> A struck piece rings in the modes its
-size, stiffness and density give it, and dies as fast as its material
-swallows vibration. That loss is what the ear knows a material by.</li>
-<li><strong>The action carries the meaning.</strong> On is a piece seating, off is one
-letting go. Success is a lid closing, and danger is a thud on something
-that does not open. Meaning is still carried by the words on screen
-(CONTRACT §4); the sound only reinforces.</li>
+<li><strong>Order carries the meaning.</strong> On ends on its catch and off begins with one
+letting go. An arrival comes to rest and a departure does not. The contact
+that says what happened stands above the travel before it.</li>
+<li><strong>The sound happens when the hand does.</strong> A press and its release play at
+pointer down and pointer up, with silence while it is held.</li>
+<li><strong>A drag sounds while it moves.</strong> One soft slide follows the finger's speed
+in loudness and brightness and stops when the finger stops. This is the one
+continuous sound, and a person is always making it.</li>
+<li><strong>Soft.</strong> Every cue takes at least 2ms to swell, keeps under 6% of its
+energy above 4 kHz, and meets one loudness target and one peak ceiling well
+beneath speech and media. <code>focus</code> and <code>arrive</code> are quieter still. The
+library lowers its own cues further while media is playing. It never lowers
+the media.</li>
+<li><strong>Never the same twice.</strong> Each play varies a little in timing, pitch and
+strength, because identical repeats are what gives a machine away.</li>
+<li><strong>Short.</strong> A cue under a finger is no longer than core's state duration
+token. Arrivals, departures and outcomes may last 450ms.</li>
 <li><strong>Status is never alarming.</strong> <code>danger</code> is not a buzzer, and it is not
-louder than <code>success</code>.</li>
-<li><strong>Short.</strong> No interaction cue is longer than core's state duration token.
-Status cues may run to the spatial duration token.</li>
-<li><strong>Quiet.</strong> Every cue meets one loudness target well beneath speech and
-media, and a peak ceiling, because a real click packs its energy into a few
-milliseconds. The library lowers its own cues further while media is
-playing. It never lowers the media. The sounds do not change with the
-palette.</li>
+louder than <code>success</code>. Meaning is still carried by the words on screen
+(CONTRACT §4). The sounds do not change with the palette.</li>
 </ol>
 <h3 id="feedback--4-3-sound-recipes">4.3 Sound recipes</h3>
 <p>A cue is data, in the shape motion recipes have. This design asks core to own
@@ -5127,8 +5129,8 @@ palette.</li>
 <td>Stiffness, density, Poisson's ratio and loss factor of each material</td>
 </tr>
 <tr>
-<td><code>pieces</code></td>
-<td>A material, its size across and thick, how firmly it is held, and how much of the touch itself is heard</td>
+<td><code>props</code></td>
+<td>A material, its size across and thick, and how firmly felt or a hand holds it</td>
 </tr>
 <tr>
 <td><code>id</code>, <code>voice</code></td>
@@ -5136,11 +5138,15 @@ palette.</li>
 </tr>
 <tr>
 <td><code>events</code></td>
-<td>What happens and when: a strike (piece, strength, length of contact), rime breaking, or air moving</td>
+<td>The passes and when each starts: a strike (prop, strength, length of contact), a slide (its speed over time), rime crushed under a palm, or a surface peeling</td>
+</tr>
+<tr>
+<td><code>held</code></td>
+<td>The two sounds a moving finger makes: their tone when slow and when fast</td>
 </tr>
 <tr>
 <td><code>ms</code></td>
-<td>Its length, within a duration token</td>
+<td>Its length</td>
 </tr>
 <tr>
 <td><code>level</code></td>
@@ -5156,12 +5162,13 @@ palette.</li>
 </tr>
 </tbody>
 </table></div>
-<p>A struck piece is a free plate. Its modes are
+<p>A struck prop is a free plate. Its modes are
 <code>m · h · sqrt(E / (ρ(1 − ν²))) / (2π · sqrt(12) · L²)</code>, and each fades by
-<code>π · f · η</code> plus its support. The constants are typical handbook values. The
-fitted numbers are core's, after S-10's listening sessions on real phone
-speakers, laptop speakers, television speakers and headphones, reviewed by
-Meridian the way the visual baseline was.</p>
+<code>π · f · η</code> plus its support. A long contact, such as skin or felt, leaves the
+high modes asleep, which is most of what makes a sound soft. The fitted numbers
+are core's, after S-10's listening sessions on real phone speakers, laptop
+speakers, television speakers and headphones, reviewed by Meridian the way the
+visual baseline was.</p>
 <h3 id="feedback--4-4-why-synthesised">4.4 Why synthesised</h3>
 <p>A cue is rendered from its recipe into a short buffer when the engine starts.
 Recordings were weighed and set aside (ADR 010):</p>
@@ -5273,8 +5280,10 @@ engine.play(Cue::Tap);
 <li>With the feature off, the binary links no audio library (a symbol check).</li>
 <li>With sound on and the system silenced, the output buffer is all zeros.</li>
 <li>No cue's rendered buffer exceeds the loudness target or its duration token.</li>
-<li>One tap on each piece keeps the order of the real materials: stone is
-brighter than resin and resin than plastic; glass rings longest.</li>
+<li>Every cue meets §4.2's softness limits, and its loudness over time has the
+shape of its action: on peaks at its catch, off at its unlatching, an
+arrival ends on its cushion, a refusal stops short.</li>
+<li>A cue that would land more than 50ms after its input is not played.</li>
 <li>The audio callback is run under a checker that fails on allocation or
 locking.</li>
 <li>Each cue fires in the same frame as its state change, for pointer, touch,
@@ -11505,9 +11514,10 @@ repository.</li>
 <h3 id="entries--u-8-baseline-additions-for-native-systems-television-sound-and-haptics">U-8 · Baseline additions for native systems, television, sound and haptics</h3>
 <ul>
 <li>Status: drawn, and ruled in part on 22 December 2026 (<code>requirements.md</code>,
-U8-1 to U8-4). The native entries, blocks and motion, the select's threshold
+U8-1 to U8-5). The native entries, blocks and motion, the select's threshold
 and the television are approved as drawn. The sounds were redone as the real
-sounds of the materials and wait to be heard; the haptic patterns are not
+sounds of the materials, then again as soft, performed actions (U8-5), and
+the third set waits to be heard; the haptic patterns are not
 ruled. The five Sketch documents, the page that plays the cues, and the
 notes are in core's <code>baseline/proposals/native-additions/</code>, uncommitted. The
 baseline's ten documents, builder and record are unchanged. Open: the sound
@@ -12966,6 +12976,24 @@ as one batch of four question cards. Answers, verbatim:</p>
 <p><strong>What these rulings do not cover:</strong> the second sound set, which Meridian has
 yet to hear; the haptic patterns, which shared the fourth question and were
 not mentioned; and opening the pull request to core.</p>
+<p><strong>On the second sound set, the same day.</strong> Meridian, verbatim:</p>
+<blockquote>
+<p>Your proposed sounds have the right idea, but need to be softer and MUST communicate in an auditory manner the intent of any given action to the user as if it was an action they were performing in real life (research Foley Sounds in movies to get a better understanding of how one sound can trick the brain into hearing another, and how sound can trick the brain into perceiving an experience)</p>
+</blockquote>
+<div class="table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Ruled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U8-5</td>
+<td>The sounds keep U8-4's direction, are softer, and each says what the person did as a real action would. The third set follows Foley's method and waits to be heard</td>
+</tr>
+</tbody>
+</table></div>
 </section>
   </main>
 </div>

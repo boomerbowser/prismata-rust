@@ -586,3 +586,11 @@ as one batch of four question cards. Answers, verbatim:
 **What these rulings do not cover:** the second sound set, which Meridian has
 yet to hear; the haptic patterns, which shared the fourth question and were
 not mentioned; and opening the pull request to core.
+
+**On the second sound set, the same day.** Meridian, verbatim:
+
+> Your proposed sounds have the right idea, but need to be softer and MUST communicate in an auditory manner the intent of any given action to the user as if it was an action they were performing in real life (research Foley Sounds in movies to get a better understanding of how one sound can trick the brain into hearing another, and how sound can trick the brain into perceiving an experience)
+
+| # | Ruled |
+|---|---|
+| U8-5 | The sounds keep U8-4's direction, are softer, and each says what the person did as a real action would. The third set follows Foley's method and waits to be heard |
