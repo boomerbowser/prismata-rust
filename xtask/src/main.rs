@@ -40,6 +40,7 @@ fn main() -> ExitCode {
         "generate" => generate(),
         "verify-generated" => verify_generated(),
         "verify-conformance" => verify_conformance(),
+        "verify-timing" => verify_timing(),
         "ci" => ci(),
         other => Err(format!("unknown gate {other}")),
     };
@@ -410,6 +411,28 @@ fn verify_conformance() -> Result<()> {
     outcome
 }
 
+/// U-5: every recipe meets the timing rules T-1 to T-5 as core publishes
+/// them, and a planted violation of each rule is found.
+fn verify_timing() -> Result<()> {
+    let mut test = cargo();
+    test.args([
+        "test",
+        "--locked",
+        "--package",
+        "prismata-motion",
+        "--test",
+        "timing",
+    ]);
+    let outcome = run(test, "the timing-rule tests");
+    stamp::write("verify-timing", outcome.is_ok(), "E2", &[])?;
+    if outcome.is_ok() {
+        println!(
+            "verify-timing: every recipe meets T-1 to T-5, and a planted violation of each rule is found"
+        );
+    }
+    outcome
+}
+
 /// F-02's done-when, every run: regenerating from the pinned release changes
 /// nothing, and changing one palette colour in a copy of it changes exactly
 /// the two lines that carry that colour and nothing else.
@@ -543,6 +566,7 @@ fn ci() -> Result<()> {
     let mut test = cargo();
     test.args(["test", "--workspace", "--locked"]);
     run(test, "cargo test")?;
+    verify_timing()?;
     lint_tokens_gate(&[])?;
     verify_gates()
 }

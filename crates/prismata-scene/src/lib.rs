@@ -9,6 +9,8 @@
 //! - [`node`]: surfaces, groups, shapes, shaped text runs, images, external
 //!   textures and hit regions. "Resin never contains Resin" (CONTRACT §2) is
 //!   enforced when a surface is built, so no scene that breaks it exists.
+//! - [`overlay`]: the overlay a dialog arrives over, and its paint.
+//! - [`stacking`]: which material may sit on which (`surfaces.json`).
 //! - [`scene`]: the [`Scene`], its strata and its hit test.
 //! - [`debug`]: the scene as text, read back to an equal scene.
 //!
@@ -22,8 +24,10 @@ extern crate alloc;
 pub mod debug;
 pub mod geometry;
 pub mod node;
+pub mod overlay;
 pub mod paint;
 pub mod scene;
+pub mod stacking;
 pub mod surface;
 
 pub use scene::Scene;
