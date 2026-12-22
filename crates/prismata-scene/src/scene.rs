@@ -39,8 +39,8 @@ pub struct Item<'a> {
     pub samples: bool,
 }
 
-/// A stratum: what is composited between two blurred pyramids. In stratum
-/// `n`, a surface that samples reads the pyramid of strata `0..n`.
+/// A stratum: what is composited before the next panes blur. In stratum
+/// `n`, a surface that samples blurs its own part of strata `0..n`.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Stratum<'a> {
     /// Its items, in paint order.
@@ -89,11 +89,11 @@ impl Scene {
     /// far comes within `reach` of the surface. `reach` is the renderer's to
     /// give, once it has resolved the tokens: the farthest a blur reads
     /// beyond a surface's edge or a shadow falls beyond its shape, in logical
-    /// pixels. Two Frost panels side by side therefore share a stratum and a
-    /// pyramid; a Resin control on a Frost panel starts the next.
+    /// pixels. Two Frost panels side by side therefore share a stratum and
+    /// blur before one paint pass; a Resin control on a Frost panel starts the
+    /// next. A pane's blur is its own and is never shared (S-04).
     ///
-    /// The frame budget's three pyramids are the renderer's to keep
-    /// (F-06): a deeper level reuses the pyramid beneath it there, not here.
+    /// The frame budget's three levels are the renderer's to keep (F-06).
     #[must_use]
     pub fn strata(&self, reach: f32) -> Vec<Stratum<'_>> {
         let reach = length(reach);

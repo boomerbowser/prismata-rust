@@ -221,7 +221,7 @@ prismata-rust/
     prismata-text/            shaping, editing, fonts
     prismata-render/
       src/content/            the ContentRasterizer trait and its vello backends
-      src/compositor/         strata, pyramid, surface pass, shadows, focus, fade
+      src/compositor/         strata, pane blurs, surface pass, shadows, focus, fade
       src/shaders/*.wgsl      materials, refraction, the optical shaders
       src/software/           the CPU path
     prismata-a11y/

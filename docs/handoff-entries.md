@@ -444,8 +444,12 @@ says "beside the baseline", it means the baseline's pictures for the same board
 
 ### S-04 · The materials, against the baseline
 
-- Status: not started. **Re-based on 4.0:** the standard is the baseline's
-  pictures, not the web's.
+- Status (21 December 2026): **run on Metal, open on the Pixel.** Findings in
+  [`spikes/S-04-materials.md`](spikes/S-04-materials.md). All five materials and
+  five overlays are drawn, 254 of 256 regions within 1.5 levels of 255. Design 02
+  is corrected: each pane blurs its own pixels. **Open:** the Pixel's Vulkan and
+  OpenGL ES runs, and with them the fidelity rule of each device class. The
+  single-pane fallbacks have no board and go to F-06.
 - Evidence: E4 on this Mac (Metal) and the Pixel 6 Pro (Vulkan, OpenGL ES);
   E2 through WARP and lavapipe.
 - Goal: prove the strata compositor draws the five materials, the five
@@ -685,6 +689,10 @@ remaining work is what is listed.
   depth; all four fallbacks; the fidelity tiers; the optical layer in WGSL; the
   software path; device-loss recovery; the frame split and `MaterialSource`
   for native techniques, with the Prismata path always built.
+- From S-04: a pane blurs its own part of the scene, reduced first; outer shadows
+  are cached; a pane's plain middle takes a shader with no edge in it; a group
+  with an opacity is faded as one picture; the single-pane fallbacks are drawn
+  here, from the scene's branch.
 - Done when: `verify-materials` and `verify-appearance` are green on Metal
   (E4), and on Direct3D 12 through WARP and Vulkan through lavapipe (E2); the
   Pixel's Vulkan and OpenGL ES at E4; M2's captures are taken beside the
