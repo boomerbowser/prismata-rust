@@ -13,8 +13,11 @@ starting with `core/` or `libraries/` are in `core/`.
 "The guide" is `libraries/rust/PARITY.md` in core, on `main` since `d35b7ea`.
 
 Before any entry, read `libraries/CONTRACT.md` and the guide in full, and look
-at the four approved baseline screenshots
-(`sites/design-system/website/reference/approved-crystal/`).
+at the Sketch baseline in core's repository, which is the acceptance standard
+(R-58): the ten documents in `baseline/Prismata Baseline/`, and the conformance
+pictures exported from them in `baseline/record/reference/`, hashed in
+`baseline/record/reference-hashes.json`. The September screenshots this file
+once named show Prismata 3 and are not a reference.
 
 **The order differs from the other three libraries.** H-02, the toolkit, comes
 first in practice, because H-00's material spike has to be drawn in some
