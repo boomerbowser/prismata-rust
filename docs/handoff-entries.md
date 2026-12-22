@@ -129,6 +129,11 @@ none writes a component. U-0 and U-1 come first; nothing above
 
 ### U-2 · Revise the design against core 4.0
 
+- Status: **Done, 21 December 2026.** All ten design files carry the banner,
+  in five pull requests (#22 to #26), and the reading page is rebuilt. The old
+  names (`approved-crystal`, `prismata-preview`, `3.2.1`) appear in
+  `docs/design` as history only, and `surface-recipes.json` only as the web's
+  register or the adapter's input. No ruling was changed.
 - Goal: the design files describe 4.0 and the Sketch baseline, so later
   entries can be built from them.
 - Waits on: U-0 (so the design cites names that exist).
