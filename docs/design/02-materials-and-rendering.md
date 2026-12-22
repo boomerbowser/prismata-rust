@@ -5,6 +5,10 @@
 > five overlays, glass brightness and the measured bend (B-4); blending is
 > encoded sRGB (B-6); the register of each system records a native technique
 > (B-9). Only what 4.0 made wrong was changed.
+>
+> **Corrected by S-04 the same day:** each pane blurs its own pixels (§3), an
+> inner layer's sigma is half its blur (§4.3), and `lite` is not the main
+> saving (§8). Evidence: [`../spikes/S-04-materials.md`](../spikes/S-04-materials.md).
 
 Requirement 4 asks the library to take full advantage of native capability for
 Prismata's materials. This file says what a native GPU can do that a browser
@@ -24,7 +28,7 @@ material stays available on every device.
 |---|---|---|
 | A shader cannot sample the page behind it, so refraction is faked as a lighting response | The compositor owns the frame, so a surface samples the real pixels beneath it and refracts them | `shaders/manifest.json`, "compositing" note |
 | Resin and Frost bend what is behind them only in Chromium, through an SVG displacement filter; Safari and Firefox keep blur and colour | The bend is built from `fidelity.baseline.bend` in the compositor and runs on every GPU the fidelity rules admit, on every tier but `lite` | `surface-recipes.json`, `fidelity.baseline`; handoff `02-mechanisms.md` §1 |
-| Each `backdrop-filter` is its own blur; nested ones multiply cost, and a blur inside a blurred overlay samples only the overlay (R-37) | One blurred pyramid per stratum, shared by every surface in it; a surface above an overlay samples the scene the overlay produced | 02 §3 |
+| Each `backdrop-filter` is its own blur; nested ones multiply cost, and a blur inside a blurred overlay samples only the overlay (R-37) | Each pane blurs a reduced copy of its own pixels once, and panes that do not touch blur in one go; a surface above an overlay samples the scene the overlay produced | 02 §3 |
 | Haze and Stone feather by blurring a pseudo-element | The feather is evaluated analytically from the shape; no blur pass, exact at any scale factor | 02 §4.3 |
 | On the `full` tier the specular highlight follows the pointer; the baseline draws none (B-4) | On `full`, it follows the pointer on a desktop, the direction of travel on a television, and the device's attitude on a handset, which the manifest names as the reference | `opticalModel.specular`; `fidelity.full` |
 | Plastic uses "a preselected product color impression" and cannot see the wallpaper | Plastic may take the wallpaper's influence through the operating system (§7.1) | `materials.md`, "Plastic" |
@@ -65,25 +69,26 @@ stack is the one below.
 
 ```
 stratum 0   Plastic ground and everything painted directly on it
-   ▼  one blurred pyramid of stratum 0
+   ▼  each Frost pane blurs its own part of stratum 0
 stratum 1   Frost panels sample it; then their Haze wells, text, content
-   ▼  one blurred pyramid of strata 0–1
+   ▼  each Resin pane blurs its own part of strata 0–1
 stratum 2   Resin controls and docks sample it; then Haze and Stone, labels
-   ▼  one blurred pyramid of strata 0–2   (only while a modal is open)
+   ▼  the overlay blurs strata 0–2   (only while a modal is open)
 stratum 3   the overlay samples it; then the dialog and its content
 ```
 
-**The pyramid.** When a stratum is complete, the renderer downsamples its colour
-target into a short mip chain with a dual-filter kernel. A surface samples the
-mip level whose footprint matches its blur token, interpolating between two
-levels, so Frost (`--pr-frost-blur`), Resin (`--pr-resin-blur`) and an
-overlay drawn from either read the same chain at different depths. The cost is
-one chain per stratum per frame that changes, whatever the number of surfaces.
-The web pays per element.
+**The blur is the pane's own.** The baseline's glass reads only the pixels
+beneath its pane and repeats the pane's edge outward. When a stratum is
+complete, each pane of the next one takes its own part of the picture, reduced
+until its blur token is 6 to 12 pixels wide, and blurs that across and down.
+One blurred picture shared by a stratum, which this section first proposed, is
+up to 8 levels of 255 off beside a pane's edge (S-04 §3). The cost grows with the
+panes' area, and the reduction keeps it small: 0.8 to 2.4 ms a frame on an
+M2 Pro.
 
 **Then, per surface**, in one fragment pass over the surface's rounded shape:
 
-1. sample the pyramid, bent at the rim by the measured field (§6), with rim
+1. sample the pane's blurred picture, bent at the rim by the measured field (§6), with rim
    dispersion on the `full` tier;
 2. apply `saturation`, and for Resin and Frost the glass brightness
    (`--pr-glass-brightness`, per mode);
@@ -110,17 +115,17 @@ whatever it covers and samples all of it, the Resin included. The order
 Plastic → Frost → Resin describes the resting scene, not a limit on what may
 sit above what.
 
-**Strata are bounded.** The frame budget allows three pyramids. A further
-diffusing level (a popover above a dialog above a panel) reuses the pyramid
-beneath it. Spike S-04 photographs both cases against the web.
+**Strata are bounded** at three diffusing levels. What a further one (a popover
+above a dialog above a panel) samples is F-06's to settle: with no shared picture
+to reuse, it blurs its own part like any other pane. S-04 did not draw that case.
 
 **The overlays.** A dialog arrives over one of five overlays, Glimmer by
 default (R-17 to R-20; Mirage is the family's name, R-61): Glimmer is a Resin
 fill over half of the dim, Reverie Frost with its grain, Oasis Haze, Aura
 Stone and Sky the Plastic atmosphere. `state::overlay_for` picks it: an
 unknown choice is Glimmer, and a Frost panel never sits on Reverie (R-21). A
-surface above an overlay samples strata 0–3 as composited. S-04 compares that
-with the baseline's overlay boards; `export-needs.md` Q-4 carries what core
+surface above an overlay samples strata 0–3 as composited. S-04 compared that
+with the baseline's overlay boards, and the dialog is within 1.5 levels on all five; `export-needs.md` Q-4 carries what core
 has not settled.
 
 ## 4. Who draws what
@@ -142,7 +147,7 @@ candidates of 01 §7 on five measurements, on real devices:
 ### 4.2 Materials: Prismata's compositor
 
 The compositor is the part of the renderer the library writes. It owns the
-strata, the pyramids, the surface pass above, shadows, the focus ring, the
+strata, the panes' blurs, the surface pass above, shadows, the focus ring, the
 scroll edge fade and the optical layer. It is a few WGSL programs and the
 orchestration between them, and it is the only place a material is implemented
 (R-28).
@@ -154,13 +159,16 @@ surface's rounded rectangle, in the surface pass, with no extra render target:
 
 - **The Haze and Stone feather.** Coverage falls off across
   `--pr-haze-feather` or `--pr-stone-feather` from the layer's edge, inset by
-  `haze.inset`. Text above is drawn afterwards and is untouched.
+  `haze.inset`. Haze is feathered together with its shadow, after the shadow is
+  cut out from under it, so the two coverages are taken jointly (S-04 §4). Text
+  above is drawn afterwards and is untouched.
 - **Shadows.** The elevation levels are data (`elevation` in the token file,
   DTCG type `shadow`): `content`, `panel`, `float`, `raised` and `dipped`,
   each a list of layers per mode. Each layer is a rounded-rectangle Gaussian
   in closed form; the elevation setting scales the outer layers, an inner
-  layer is an edge line and stays. A Sketch blur radius R is a Gaussian of
-  sigma 0.435R, as the resolver's inner layers record. A control's states
+  layer is an edge line and stays. A layer's sigma is half its published blur,
+  inner and outer alike (S-04 §4; Prismata SwiftUI's S-05). Sketch's 0.435 is the
+  builder's own conversion and is not applied here. A control's states
   draw the shadows `stateTokens` resolves from the record's recipes. Alpha is
   the authored alpha, never more.
 - **The scroll edge fade.** A mask over `--pr-scroll-fade` on the scrolling
@@ -205,7 +213,7 @@ core's shape, first match wins.
 | Tier | What this renderer does |
 |---|---|
 | `baseline` | §3 as written, the bend included |
-| `lite` | No pyramids and no bend. Frost and free-standing Resin paint a frozen copy of Plastic's atmosphere under their fill, positioned from the four `--pr-lite-*` measurements, which layout supplies when it changes and never per frame. Controls drop their sample. Glimmer and Reverie take their accessible paints (`--pr-overlay-<name>-accessible`). Shaders do not run |
+| `lite` | No blur and no bend. Frost and free-standing Resin paint a frozen copy of Plastic's atmosphere under their fill, positioned from the four `--pr-lite-*` measurements, which layout supplies when it changes and never per frame. Controls drop their sample. Glimmer and Reverie take their accessible paints (`--pr-overlay-<name>-accessible`). Shaders do not run |
 | `full` | Baseline, plus rim dispersion on the bend and the specular highlight on Resin surfaces and controls |
 
 **The bend** is built from `fidelity.baseline.bend`, fitted to the Glass
@@ -294,8 +302,9 @@ this is their shape.
 |---|---|
 | Frame time | Within the display's interval on the matrix's older device at `baseline`; if it is not, that device's rule is `lite` |
 | At rest | Zero frames, zero GPU work, the display link stopped |
-| Pyramids | At most three per frame, rebuilt only over damaged regions |
-| Scrolling under Frost | The pyramid of the stratum that scrolled is rebuilt; strata above it are recomposited, not re-rasterised |
+| Blurs | One set of textures reused from pane to pane; a pane is blurred again only when what is beneath it changed |
+| Shadows | An outer shadow is drawn once and reused while its shape stands: it is more than half the cost of a list of Resin cards (S-04 §5) |
+| Scrolling under Frost | Panes above the stratum that scrolled are blurred again; strata above it are recomposited, not re-rasterised |
 | Memory | Pyramids, the glyph atlas and decoded images are caches with a ceiling, emptied on the platform's memory warning |
 | Text entry | No optical effect on a field being typed into |
 
@@ -303,7 +312,8 @@ this is their shape.
 silently substituting flat styling. The order of retreat is fixed: drop the
 optical layer, then `full` to `baseline`, then `baseline` to `lite` on
 supporting surfaces first, keeping palette, silhouette, contour, readable text
-and depth. Each step is a fidelity rule a reviewer can read, and the catalogue
+and depth. `lite` drops the blur, which S-04 found to be the smaller part of a
+frame, so the shadow cache comes before any retreat. Each step is a fidelity rule a reviewer can read, and the catalogue
 application shows which rule a device matched.
 
 ## 9. The software path

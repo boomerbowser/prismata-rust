@@ -5,6 +5,8 @@
 import { execFileSync } from 'node:child_process';
 import { writeFileSync, mkdtempSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 const [core, ref, out] = process.argv.slice(2);
 const show = (p) => execFileSync('git', ['-C', core, 'show', `${ref}:${p}`], { maxBuffer: 1 << 28 });
@@ -14,12 +16,13 @@ const bends = JSON.parse(show('packages/npm/tokens/surface-recipes.json')).fidel
 
 // Text widths as Sketch measured them, from the committed document.
 const dir = mkdtempSync(`${tmpdir()}/s04-`);
-const unzip = (...a) => execFileSync('unzip', [...a], { maxBuffer: 1 << 29 });
 const widths = {};
 const walk = (l) => { if (l._class === 'text') { const s = l.attributedString; const f = s.attributes?.[0]?.attributes?.MSAttributedStringFontAttribute?.attributes; (widths[s.string] ??= {})[f?.size ?? 0] = l.frame.width; } (l.layers || []).forEach(walk); };
+// core's own reader of the documents, which needs neither Sketch nor unzip
+const { readSketch } = await import(pathToFileURL(resolve(core, 'baseline/tools/extract-record.mjs')));
 for (const doc of ['01 Foundations', '04 Actions and inputs']) {
   writeFileSync(`${dir}/b.sketch`, show(`baseline/Prismata Baseline/${doc}.sketch`));
-  String(unzip('-Z1', `${dir}/b.sketch`)).split('\n').filter((n) => n.startsWith('pages/')).forEach((n) => walk(JSON.parse(unzip('-p', `${dir}/b.sketch`, n))));
+  readSketch(`${dir}/b.sketch`).pages.forEach(walk);
 }
 rmSync(dir, { recursive: true });
 

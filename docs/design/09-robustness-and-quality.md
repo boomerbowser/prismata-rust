@@ -64,7 +64,7 @@ by intention.
 | The surface is outdated or zero-sized (resize, minimise, rotation) | Acquire error; size check | Reconfigure and skip the frame; never draw to a zero surface | Nothing |
 | A shader fails to compile on a driver | Pipeline creation error | That effect takes its declared `degradesTo`; the material itself never depends on it | No optical layer |
 | Texture or buffer allocation fails | Allocation error | Empty caches, step fidelity down one tier at the next rest, retry | A simpler tier |
-| The system warns of low memory | The platform's notice | Empty pyramids, the glyph atlas beyond the visible set, decoded images off screen | Nothing |
+| The system warns of low memory | The platform's notice | Empty the blur textures, the glyph atlas beyond the visible set, decoded images off screen | Nothing |
 | A font is missing or corrupt | Load error | The system face; never an empty label | A different typeface |
 | An image fails to decode | Decode error | The component's error slot with its accessible name | A placeholder |
 | A platform service is absent or refuses | `Err(Unsupported)` or the service's own error | The component's documented alternative form, or the action is not offered | The control is absent, not dead |
@@ -224,7 +224,7 @@ connect to its own logging:
 |---|---|
 | `on_error` | Contained panics, device loss, adapter failures |
 | `on_fallback` | Each fidelity or motion-tier step taken, and why |
-| `on_frame` | Frame time, dropped frames, strata and pyramids drawn |
+| `on_frame` | Frame time, dropped frames, strata and blurs drawn |
 | `on_unsupported` | A platform service asked for and absent, once per service |
 
 The catalogue application's device panel (05 §6) shows the same information

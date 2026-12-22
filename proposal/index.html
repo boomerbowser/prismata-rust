@@ -1537,6 +1537,9 @@ Sketch baseline (R-58); materials are drawn to the record's values, with the
 five overlays, glass brightness and the measured bend (B-4); blending is
 encoded sRGB (B-6); the register of each system records a native technique
 (B-9). Only what 4.0 made wrong was changed.</p>
+<p><strong>Corrected by S-04 the same day:</strong> each pane blurs its own pixels (§3), an
+inner layer's sigma is half its blur (§4.3), and <code>lite</code> is not the main
+saving (§8). Evidence: <span class="path"><code>../spikes/S-04-materials.md</code></span>.</p>
 </blockquote>
 <p>Requirement 4 asks the library to take full advantage of native capability for
 Prismata's materials. This file says what a native GPU can do that a browser
@@ -1570,7 +1573,7 @@ material stays available on every device.</p>
 </tr>
 <tr>
 <td>Each <code>backdrop-filter</code> is its own blur; nested ones multiply cost, and a blur inside a blurred overlay samples only the overlay (R-37)</td>
-<td>One blurred pyramid per stratum, shared by every surface in it; a surface above an overlay samples the scene the overlay produced</td>
+<td>Each pane blurs a reduced copy of its own pixels once, and panes that do not touch blur in one go; a surface above an overlay samples the scene the overlay produced</td>
 <td>02 §3</td>
 </tr>
 <tr>
@@ -1632,23 +1635,24 @@ diffuses is the boundary between two of them. Strata follow the z-order of the
 diffusing surfaces actually on screen, whatever their material. The usual
 stack is the one below.</p>
 <pre><code>stratum 0   Plastic ground and everything painted directly on it
-   ▼  one blurred pyramid of stratum 0
+   ▼  each Frost pane blurs its own part of stratum 0
 stratum 1   Frost panels sample it; then their Haze wells, text, content
-   ▼  one blurred pyramid of strata 0–1
+   ▼  each Resin pane blurs its own part of strata 0–1
 stratum 2   Resin controls and docks sample it; then Haze and Stone, labels
-   ▼  one blurred pyramid of strata 0–2   (only while a modal is open)
+   ▼  the overlay blurs strata 0–2   (only while a modal is open)
 stratum 3   the overlay samples it; then the dialog and its content
 </code></pre>
-<p><strong>The pyramid.</strong> When a stratum is complete, the renderer downsamples its colour
-target into a short mip chain with a dual-filter kernel. A surface samples the
-mip level whose footprint matches its blur token, interpolating between two
-levels, so Frost (<code>--pr-frost-blur</code>), Resin (<code>--pr-resin-blur</code>) and an
-overlay drawn from either read the same chain at different depths. The cost is
-one chain per stratum per frame that changes, whatever the number of surfaces.
-The web pays per element.</p>
+<p><strong>The blur is the pane's own.</strong> The baseline's glass reads only the pixels
+beneath its pane and repeats the pane's edge outward. When a stratum is
+complete, each pane of the next one takes its own part of the picture, reduced
+until its blur token is 6 to 12 pixels wide, and blurs that across and down.
+One blurred picture shared by a stratum, which this section first proposed, is
+up to 8 levels of 255 off beside a pane's edge (S-04 §3). The cost grows with the
+panes' area, and the reduction keeps it small: 0.8 to 2.4 ms a frame on an
+M2 Pro.</p>
 <p><strong>Then, per surface</strong>, in one fragment pass over the surface's rounded shape:</p>
 <ol>
-<li>sample the pyramid, bent at the rim by the measured field (§6), with rim
+<li>sample the pane's blurred picture, bent at the rim by the measured field (§6), with rim
 dispersion on the <code>full</code> tier;</li>
 <li>apply <code>saturation</code>, and for Resin and Frost the glass brightness
 (<code>--pr-glass-brightness</code>, per mode);</li>
@@ -1672,16 +1676,16 @@ controls: a menu over a toolbar, a toast over the dock. Such a surface opens the
 whatever it covers and samples all of it, the Resin included. The order
 Plastic → Frost → Resin describes the resting scene, not a limit on what may
 sit above what.</p>
-<p><strong>Strata are bounded.</strong> The frame budget allows three pyramids. A further
-diffusing level (a popover above a dialog above a panel) reuses the pyramid
-beneath it. Spike S-04 photographs both cases against the web.</p>
+<p><strong>Strata are bounded</strong> at three diffusing levels. What a further one (a popover
+above a dialog above a panel) samples is F-06's to settle: with no shared picture
+to reuse, it blurs its own part like any other pane. S-04 did not draw that case.</p>
 <p><strong>The overlays.</strong> A dialog arrives over one of five overlays, Glimmer by
 default (R-17 to R-20; Mirage is the family's name, R-61): Glimmer is a Resin
 fill over half of the dim, Reverie Frost with its grain, Oasis Haze, Aura
 Stone and Sky the Plastic atmosphere. <code>state::overlay_for</code> picks it: an
 unknown choice is Glimmer, and a Frost panel never sits on Reverie (R-21). A
-surface above an overlay samples strata 0–3 as composited. S-04 compares that
-with the baseline's overlay boards; <code>export-needs.md</code> Q-4 carries what core
+surface above an overlay samples strata 0–3 as composited. S-04 compared that
+with the baseline's overlay boards, and the dialog is within 1.5 levels on all five; <code>export-needs.md</code> Q-4 carries what core
 has not settled.</p>
 <h2 id="materials--4-who-draws-what">4. Who draws what</h2>
 <h3 id="materials--4-1-content-a-maintained-2d-renderer">4.1 Content: a maintained 2D renderer</h3>
@@ -1720,7 +1724,7 @@ candidates of 01 §7 on five measurements, on real devices:</p>
 </table></div>
 <h3 id="materials--4-2-materials-prismata-s-compositor">4.2 Materials: Prismata's compositor</h3>
 <p>The compositor is the part of the renderer the library writes. It owns the
-strata, the pyramids, the surface pass above, shadows, the focus ring, the
+strata, the panes' blurs, the surface pass above, shadows, the focus ring, the
 scroll edge fade and the optical layer. It is a few WGSL programs and the
 orchestration between them, and it is the only place a material is implemented
 (R-28).</p>
@@ -1730,13 +1734,16 @@ surface's rounded rectangle, in the surface pass, with no extra render target:</
 <ul>
 <li><strong>The Haze and Stone feather.</strong> Coverage falls off across
 <code>--pr-haze-feather</code> or <code>--pr-stone-feather</code> from the layer's edge, inset by
-<code>haze.inset</code>. Text above is drawn afterwards and is untouched.</li>
+<code>haze.inset</code>. Haze is feathered together with its shadow, after the shadow is
+cut out from under it, so the two coverages are taken jointly (S-04 §4). Text
+above is drawn afterwards and is untouched.</li>
 <li><strong>Shadows.</strong> The elevation levels are data (<code>elevation</code> in the token file,
 DTCG type <code>shadow</code>): <code>content</code>, <code>panel</code>, <code>float</code>, <code>raised</code> and <code>dipped</code>,
 each a list of layers per mode. Each layer is a rounded-rectangle Gaussian
 in closed form; the elevation setting scales the outer layers, an inner
-layer is an edge line and stays. A Sketch blur radius R is a Gaussian of
-sigma 0.435R, as the resolver's inner layers record. A control's states
+layer is an edge line and stays. A layer's sigma is half its published blur,
+inner and outer alike (S-04 §4; Prismata SwiftUI's S-05). Sketch's 0.435 is the
+builder's own conversion and is not applied here. A control's states
 draw the shadows <code>stateTokens</code> resolves from the record's recipes. Alpha is
 the authored alpha, never more.</li>
 <li><strong>The scroll edge fade.</strong> A mask over <code>--pr-scroll-fade</code> on the scrolling
@@ -1787,7 +1794,7 @@ core's shape, first match wins.</p>
 </tr>
 <tr>
 <td><code>lite</code></td>
-<td>No pyramids and no bend. Frost and free-standing Resin paint a frozen copy of Plastic's atmosphere under their fill, positioned from the four <code>--pr-lite-*</code> measurements, which layout supplies when it changes and never per frame. Controls drop their sample. Glimmer and Reverie take their accessible paints (<code>--pr-overlay-&lt;name&gt;-accessible</code>). Shaders do not run</td>
+<td>No blur and no bend. Frost and free-standing Resin paint a frozen copy of Plastic's atmosphere under their fill, positioned from the four <code>--pr-lite-*</code> measurements, which layout supplies when it changes and never per frame. Controls drop their sample. Glimmer and Reverie take their accessible paints (<code>--pr-overlay-&lt;name&gt;-accessible</code>). Shaders do not run</td>
 </tr>
 <tr>
 <td><code>full</code></td>
@@ -1904,12 +1911,16 @@ this is their shape.</p>
 <td>Zero frames, zero GPU work, the display link stopped</td>
 </tr>
 <tr>
-<td>Pyramids</td>
-<td>At most three per frame, rebuilt only over damaged regions</td>
+<td>Blurs</td>
+<td>One set of textures reused from pane to pane; a pane is blurred again only when what is beneath it changed</td>
+</tr>
+<tr>
+<td>Shadows</td>
+<td>An outer shadow is drawn once and reused while its shape stands: it is more than half the cost of a list of Resin cards (S-04 §5)</td>
 </tr>
 <tr>
 <td>Scrolling under Frost</td>
-<td>The pyramid of the stratum that scrolled is rebuilt; strata above it are recomposited, not re-rasterised</td>
+<td>Panes above the stratum that scrolled are blurred again; strata above it are recomposited, not re-rasterised</td>
 </tr>
 <tr>
 <td>Memory</td>
@@ -1925,7 +1936,8 @@ this is their shape.</p>
 silently substituting flat styling. The order of retreat is fixed: drop the
 optical layer, then <code>full</code> to <code>baseline</code>, then <code>baseline</code> to <code>lite</code> on
 supporting surfaces first, keeping palette, silhouette, contour, readable text
-and depth. Each step is a fidelity rule a reviewer can read, and the catalogue
+and depth. <code>lite</code> drops the blur, which S-04 found to be the smaller part of a
+frame, so the shadow cache comes before any retreat. Each step is a fidelity rule a reviewer can read, and the catalogue
 application shows which rule a device matched.</p>
 <h2 id="materials--9-the-software-path">9. The software path</h2>
 <p><code>prismata-render</code> with the feature <code>software</code> draws with no GPU: content through
@@ -5730,7 +5742,7 @@ state, not the tree; it cannot mutate the tree it is being called from.</li>
 <tr>
 <td>The system warns of low memory</td>
 <td>The platform's notice</td>
-<td>Empty pyramids, the glyph atlas beyond the visible set, decoded images off screen</td>
+<td>Empty the blur textures, the glyph atlas beyond the visible set, decoded images off screen</td>
 <td>Nothing</td>
 </tr>
 <tr>
@@ -6139,7 +6151,7 @@ connect to its own logging:</p>
 </tr>
 <tr>
 <td><code>on_frame</code></td>
-<td>Frame time, dropped frames, strata and pyramids drawn</td>
+<td>Frame time, dropped frames, strata and blurs drawn</td>
 </tr>
 <tr>
 <td><code>on_unsupported</code></td>
@@ -9986,7 +9998,7 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <tr>
 <td>Q-4</td>
 <td>A dialog above an overlay, on a renderer that samples the true scene: should a surface above the overlay diffuse the scene the overlay produced?</td>
-<td>Rewritten for 4.0's five overlays (R-17 to R-20). Design 02 §3 samples the composited scene; S-04 compares it with the baseline's overlay boards</td>
+<td>Rewritten for 4.0's five overlays (R-17 to R-20). Design 02 §3 samples the composited scene; S-04 compared it with the baseline's overlay boards: the dialog is within 1.5 levels of 255 on all five, so the composited scene is what the baseline draws</td>
 </tr>
 <tr>
 <td>Q-5</td>
@@ -10264,7 +10276,7 @@ entry that builds each crate.</p>
     prismata-text/            shaping, editing, fonts
     prismata-render/
       src/content/            the ContentRasterizer trait and its vello backends
-      src/compositor/         strata, pyramid, surface pass, shadows, focus, fade
+      src/compositor/         strata, pane blurs, surface pass, shadows, focus, fade
       src/shaders/*.wgsl      materials, refraction, the optical shaders
       src/software/           the CPU path
     prismata-a11y/
@@ -11594,8 +11606,12 @@ stick-class device cannot do.</li>
 </ul>
 <h3 id="entries--s-04-the-materials-against-the-baseline">S-04 · The materials, against the baseline</h3>
 <ul>
-<li>Status: not started. <strong>Re-based on 4.0:</strong> the standard is the baseline's
-pictures, not the web's.</li>
+<li>Status (21 December 2026): <strong>run on Metal, open on the Pixel.</strong> Findings in
+<span class="path"><code>spikes/S-04-materials.md</code></span>. All five materials and
+five overlays are drawn, 254 of 256 regions within 1.5 levels of 255. Design 02
+is corrected: each pane blurs its own pixels. <strong>Open:</strong> the Pixel's Vulkan and
+OpenGL ES runs, and with them the fidelity rule of each device class. The
+single-pane fallbacks have no board and go to F-06.</li>
 <li>Evidence: E4 on this Mac (Metal) and the Pixel 6 Pro (Vulkan, OpenGL ES);
 E2 through WARP and lavapipe.</li>
 <li>Goal: prove the strata compositor draws the five materials, the five
@@ -11828,6 +11844,10 @@ materials and five overlays to the baseline; glass brightness and refraction;
 depth; all four fallbacks; the fidelity tiers; the optical layer in WGSL; the
 software path; device-loss recovery; the frame split and <code>MaterialSource</code>
 for native techniques, with the Prismata path always built.</li>
+<li>From S-04: a pane blurs its own part of the scene, reduced first; outer shadows
+are cached; a pane's plain middle takes a shader with no edge in it; a group
+with an opacity is faded as one picture; the single-pane fallbacks are drawn
+here, from the scene's branch.</li>
 <li>Done when: <code>verify-materials</code> and <code>verify-appearance</code> are green on Metal
 (E4), and on Direct3D 12 through WARP and Vulkan through lavapipe (E2); the
 Pixel's Vulkan and OpenGL ES at E4; M2's captures are taken beside the

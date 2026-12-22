@@ -123,7 +123,7 @@ pub enum Form {
     /// an opening surface's stratum holds its descendants up to the next
     /// opening surface. [`Scene::strata`](crate::Scene::strata) reads it from
     /// geometry and paint order: an opening surface that comes within reach
-    /// of nothing earlier may share the current stratum and its pyramid. The
+    /// of nothing earlier may share the current stratum. The
     /// first is what the contract forbids; the second is what the renderer
     /// composites.
     Opening,

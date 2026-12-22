@@ -185,3 +185,9 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
   - Finding: 4.0 makes `dialog` a Resin record that samples its backdrop, so the derived Resin planes gain `dialog` (for U-4's X-16 row and U-5).
   - Finding: since 4.0 Resin samples its backdrop on `::before` and `::after`; `Branch::removes_backdrop` reads the layers too.
   - Ruling (Meridian, I-3, "No CI runner"): the macOS gates ran on this Mac; the pull request does not wait on a hosted macOS runner.
+- 2026-12-21 S-04 run on Metal; findings in `docs/spikes/S-04-materials.md`.
+  - The boards are drawn from the baseline builder's own functions, with Sketch replaced by plain objects (Prismata SwiftUI's method). Cost if wrong: a board could be misread, but it is compared with its own exported picture.
+  - Found: one blur shared by a stratum cannot draw the baseline (up to 8 levels off). Ruling: each pane blurs its own pixels, reduced first. Design 02 §3 corrected. Cost if wrong: a few small passes a pane.
+  - Found: an inner layer's sigma is half its blur, not 0.435 of it. Design 02 §4.3 corrected.
+  - Found: outer shadows, not blurs, are most of a heavy frame, so `lite` saves little here. F-06 caches them.
+  - Ruling: S-04 stays open on the Pixel's runs, as S-05 does. F-06 may build on what is stated. Cost if wrong: a phone or television needs another rule or a cheaper path.
