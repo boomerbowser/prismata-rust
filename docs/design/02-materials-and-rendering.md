@@ -313,7 +313,7 @@ silently substituting flat styling. The order of retreat is fixed: drop the
 optical layer, then `full` to `baseline`, then `baseline` to `lite` on
 supporting surfaces first, keeping palette, silhouette, contour, readable text
 and depth. `lite` drops the blur, which S-04 found to be the smaller part of a
-frame, so the shadow cache comes before any retreat. Each step is a fidelity rule a reviewer can read, and the catalogue
+frame on a real GPU, so the shadow cache comes before any retreat. Each step is a fidelity rule a reviewer can read, and the catalogue
 application shows which rule a device matched.
 
 ## 9. The software path
