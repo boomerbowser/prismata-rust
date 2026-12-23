@@ -1,0 +1,15 @@
+# Spike S-09 (platform services), iOS: each service of design 04 §4 asked once, and each setting changed under a running
+# application to see whether it is told. Throwaway and standalone, like the others.
+[package]
+name = "s09"
+version = "0.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace]
+
+[dependencies]
+objc2 = "0.5.2"
+objc2-foundation = { version = "0.2.2", features = ["all"] }
+objc2-ui-kit = { version = "0.2.2", features = ["all"] }
