@@ -546,7 +546,11 @@ fn presets_mix_shadows() {
 fn presets_material_frames() {
     check("presets.materialFrames", |case| {
         let a = args(case);
-        prismata_core::presets::material_frames(&a[0], &a[1])
+        prismata_core::presets::material_frames(
+            &a[0],
+            &a[1],
+            a.get(2).unwrap_or(&JsValue::Undefined),
+        )
     });
 }
 

@@ -375,7 +375,12 @@ frameCases.push([null, shadowSets[0]], [undefined, shadowSets[0]], [{}, shadowSe
   [{ tracks: { depth: ['float', 'nowhere', 'flat'] }, keyframes: [{ offset: 0 }, {}, 5] }, shadowSets[1]],
   [{ tracks: { bend: [{ state: 'convex' }, { state: 'dipped', amount: '0.5' }, null] }, keyframes: [{}, {}, {}] }, shadowSets[2]],
   [{ tracks: { tint: 'abc' }, keyframes: [{}, {}] }, shadowSets[3]], [{ tracks: { tint: [1] } }, shadowSets[0]]);
-files['presets.materialFrames'] = frameCases.map(([recipe, shadows]) => ({ input: enc([recipe, shadows]), output: call(() => presets.materialFrames(recipe, shadows)) }));
+// The element's own shading, where a movement rests (core 5.5): a surface's own list, none, an empty one, and one that is no list.
+const own = [shadowSets[1].panel, 'none', '', shadowSets[2].dipped, 5];
+motionRecipes.forEach((recipe, i) => frameCases.push([recipe, shadowSets[i % shadowSets.length], own[i % own.length]]));
+frameCases.push([pressRecipe, shadowSets[0], null], [pressRecipe, shadowSets[0], undefined], [{ tracks: { tint: [1] } }, shadowSets[0], own[0]],
+  [{ tracks: { depth: ['flat', 'float', 'flat'] }, keyframes: [{}, {}, {}] }, shadowSets[1], own[0]], [{ tracks: { depth: ['float'] }, keyframes: [{}] }, shadowSets[1], own[0]], [{ tracks: { depth: ['flat', 'nowhere', 'float'] }, keyframes: [{}, {}, {}] }, shadowSets[1], own[0]]);
+files['presets.materialFrames'] = frameCases.map((c) => ({ input: enc(c), output: call(() => presets.materialFrames(...c)) }));
 files['presets.partWayFrame'] = [...motionRecipes, null, undefined, {}, 'press', { partWay: 0 }].map((recipe) => ({ input: enc(recipe), output: call(() => presets.partWayFrame(recipe)) }));
 
 // ---------- write ----------

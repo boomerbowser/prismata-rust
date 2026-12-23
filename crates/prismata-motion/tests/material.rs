@@ -107,9 +107,11 @@ fn typed_frames_equal_presets_material_frames() {
             ("panel", JsValue::String(shadows.panel.clone())),
             ("float", JsValue::String(shadows.float.clone())),
         ]);
-        for recipe in RECIPES {
-            let want = material_frames(&as_js(recipe), &js_shadows).unwrap();
-            let got = frames(recipe, &shadows);
+        let owns = [None, Some(shadows.panel.as_str()), Some("none")];
+        for (recipe, own) in RECIPES.iter().flat_map(|r| owns.map(|own| (r, own))) {
+            let js_own = own.map_or(JsValue::Undefined, |own| JsValue::String(own.into()));
+            let want = material_frames(&as_js(recipe), &js_shadows, &js_own).unwrap();
+            let got = frames(recipe, &shadows, own);
             match (got, want) {
                 (None, JsValue::Null) => {}
                 (Some(got), JsValue::Array(want)) => {
@@ -143,6 +145,25 @@ fn typed_frames_equal_presets_material_frames() {
         }
     }
     assert!(compared > 100, "{compared}");
+}
+
+#[test]
+fn a_toast_comes_to_rest_on_its_own_shading() {
+    let tokens = resolve(&obj(vec![]), &JsValue::String("light".into())).unwrap();
+    let shadows = Shadows::from_resolved(&tokens);
+    let own = shadows.convex.as_str();
+    let recipe = RECIPES.iter().find(|r| r.id == "toast-in").unwrap();
+    let with = frames(recipe, &shadows, Some(own)).unwrap();
+    // Geometry is shared by every frame, so the last one is compared by its paint.
+    let paint = |css: &str| -> Vec<_> {
+        prismata_core::presets::parse_shadow(&JsValue::String(css.into()))
+            .into_iter()
+            .map(|l| l.rgba)
+            .filter(|c| c[3] != Some(0.0))
+            .collect()
+    };
+    assert_eq!(paint(&with.last().unwrap().box_shadow), paint(own));
+    assert_ne!(paint(&with[0].box_shadow), paint(own));
 }
 
 #[test]

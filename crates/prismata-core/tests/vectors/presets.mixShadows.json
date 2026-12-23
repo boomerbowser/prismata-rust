@@ -2,8 +2,8 @@
  "function": "presets.mixShadows",
  "core": {
   "package": "@prismata/core",
-  "version": "5.4.0",
-  "integrity": "sha512-oGk442XAquEWZhGuyhJQyPt7mr9IWy+wScnV6ZJmK2c8mpyfWQK4z0Y5YlBKN8rtUxtKbgXnR1NL7ruDu3KsVg=="
+  "version": "5.5.0",
+  "integrity": "sha512-Jq8TffJKzkYpObDi79eTbChkC97A3ZHnLFkqGGlVnm2ZhgV9HizZDv/sWTkuoQpCNs7J0Sp0HRV6Asu5EyqA0A=="
  },
  "engine": "node v24.22.2 darwin-arm64",
  "generator": "crates/prismata-core/vectors/gen-core-vectors.mjs",
