@@ -2,7 +2,9 @@
 # The services of design 04 §4 on Linux: what each desktop's portal offers, and whether a setting's change is told.
 # `run.sh gnome|kde`, in a session bus of its own, on a CI machine. Everything it changes is the machine's own.
 D=$1; O=out/linux-$D.txt; mkdir -p out; exec > "$O" 2>&1
-export XDG_CURRENT_DESKTOP=$([ "$D" = gnome ] && echo GNOME || echo KDE) XDG_SESSION_TYPE=wayland QT_QPA_PLATFORM=offscreen
+export XDG_CURRENT_DESKTOP=$([ "$D" = gnome ] && echo GNOME || echo KDE) XDG_SESSION_TYPE=wayland LC_ALL=C.UTF-8
+# KDE's half of the portal stops without a compositor, so it is given one with no screen.
+if [ "$D" = kde ]; then export KDE_FULL_SESSION=true KDE_SESSION_VERSION=6; kwin_wayland --virtual --width 1280 --height 800 --socket wl-s09 > out/compositor.log 2>&1 & sleep 5; export WAYLAND_DISPLAY=wl-s09 QT_QPA_PLATFORM=wayland; dbus-update-activation-environment WAYLAND_DISPLAY QT_QPA_PLATFORM XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_RUNTIME_DIR LC_ALL KDE_FULL_SESSION KDE_SESSION_VERSION; fi
 P="--session --dest org.freedesktop.portal.Desktop --object-path /org/freedesktop/portal/desktop"
 echo "== versions"; for p in xdg-desktop-portal xdg-desktop-portal-gnome xdg-desktop-portal-gtk xdg-desktop-portal-kde gnome-shell plasma-workspace at-spi2-core; do dpkg-query -W -f '${Package} ${Version}\n' $p 2>/dev/null; done
 gsettings set org.gnome.desktop.interface color-scheme default
