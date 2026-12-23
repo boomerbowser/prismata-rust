@@ -172,15 +172,19 @@ Read at start and observed for change. These feed the theme scope (01 §5.3).
 | Setting | Windows | macOS | iOS, iPadOS, tvOS | Android | Linux |
 |---|---|---|---|---|---|
 | Light or dark | The app theme setting | The effective appearance | The trait collection's interface style | The configuration's night mode | The portal's `color-scheme` |
-| Reduced motion | "Animation effects" (`SPI_GETCLIENTAREAANIMATION`) | The workspace's reduce-motion flag | `UIAccessibility` reduce motion | The animator duration scale at zero | The portal's reduced-motion setting where present (**reported**); else GNOME's `enable-animations`, KDE's animation speed at its slowest |
+| Reduced motion | "Animation effects" (`SPI_GETCLIENTAREAANIMATION`) | The workspace's reduce-motion flag | `UIAccessibility` reduce motion | The animator duration scale at zero | The portal's reduced-motion setting where present; neither desktop had it at 1.20.3 (S-09). GNOME's `enable-animations` and KDE's `AnimationDurationFactor` at 0, both read through the portal |
 | Reduced transparency | "Transparency effects" | The workspace's reduce-transparency flag | `UIAccessibility` reduce transparency | None; the product's `effects` setting | None portable; the product's setting (guide) |
-| Forced colours | Contrast themes: system colours, no shadow, no blur | Not a forced palette. Increase Contrast maps to `reducedTransparency` plus `--pr-outline` boundaries (O-6) | As macOS | High-contrast text maps as macOS (O-6) | The portal's `contrast` |
+| Forced colours | Contrast themes: system colours, no shadow, no blur | Not a forced palette. Increase Contrast maps to `reducedTransparency` plus `--pr-outline` boundaries (O-6) | As macOS | High-contrast text, and the contrast level from 0 to 1, map as macOS (O-6) | The portal's `contrast`; "not found", as on KDE, means normal |
 | Text size | The text scale factor | None system-wide; the product's setting | Dynamic Type's content size category | The configuration's font scale | GNOME's text scaling factor |
-| Screen reader running | UI Automation clients present | VoiceOver | VoiceOver, Switch Control | TalkBack, Switch Access | The AT-SPI bus's status |
+| Screen reader running | `SPI_GETSCREENREADER`. UI Automation reports clients with no screen reader running (S-09) | VoiceOver | VoiceOver, Switch Control | TalkBack, Switch Access | The AT-SPI bus's status |
 | Locale, calendar, first weekday, 12 or 24 hours, direction | The user's locale settings on each system, passed to ICU4X | | | | |
-| Power saving, thermal state | Energy saver status | Low Power Mode, thermal state | Low Power Mode, thermal state | Power-save mode, thermal status | The power-profiles service |
+| Power saving, thermal state | Energy saver status | Low Power Mode, thermal state | Low Power Mode, thermal state | Power-save mode, thermal status | The portal's power-profile monitor |
 | Refresh rate | The monitor's | The screen's maximum | The display link's range | The display's rate | The compositor's presentation feedback |
 | Accent colour | The system accent | The control accent | The tint | Dynamic colour | The portal's `accent-color` |
+
+S-09 asked for each of these on a running system. **On any notice the library reads
+every setting again and compares**: iOS sends two of its notices before the new value
+can be read, and Windows sends one for a setting that did not change.
 
 Three rules on these:
 
@@ -232,6 +236,10 @@ Where the operating system provides the whole interaction, the component is a
 Prismata trigger and a typed result, and the system draws the rest. Users know
 these surfaces, they carry the system's privacy guarantees, and imitating them
 would be worse on every count.
+
+The library opens a panel and handles a refusal. It does not ask first whether the
+panel exists, because Android answers "nobody" until the manifest declares the question
+(S-09 §3). The trigger shows that it is working until the panel appears.
 
 | Component or behaviour | Windows | macOS | iOS, iPadOS | Android | Linux |
 |---|---|---|---|---|---|
