@@ -156,7 +156,7 @@ This extends the old plan's five to eight, because there are more devices.
 
 | Concern | Rule | Source |
 |---|---|---|
-| Target size | Controls keep 44pt (`component.action.minTarget`, R-67), at every scale factor and text size. The visual may be smaller; the target may not | CONTRACT §4, R-67 |
+| Target size | Controls keep 44pt (`target.min`, R-67), at every scale factor and text size. The visual may be smaller; the target may not | CONTRACT §4, R-67 |
 | Spacing floors | Text, icons and indicators keep the floors for the density (`floors`: text edge, text line, edge, corner, gap, nest, beside, mark; small controls their own), and a field's rim is `fieldRim` (R-41, R-46, R-50). A layout grows rather than crosses one; `verify-floors` checks it | `floors` in the token file |
 | Icons | From the record's set (`./icons`, IC-1), drawn at `component.icon.scale` (R-65); inside a control a glyph's floors are measured to its box (R-67) | `icons.json` |
 | Text scaling | Labels wrap or the layout reflows. Nothing clips, nothing shrinks | 04 §4.1 |

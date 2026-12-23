@@ -13,7 +13,7 @@ an addition is drawn in the Sketch baseline first, approved, then carried into
 the record and core (R-28, B-10): rows X-3 to X-8 and Q-7 are such additions,
 drawn by the agent in plan entry U-8 (plan §13.3, ruling 1).
 
-**At 5.4.0** (22 December 2026; the library is generated from 5.7.0 since 23 December, and 5.6 answered X-6): each row
+**At 5.4.0** (22 December 2026; the library is generated from 5.8.0 since 23 December, and 5.6 answered X-6): each row
 below that says "**At 5.4:**" was read again in the published package. A row that is
 answered stays in the table with its answer, and blocks nothing.
 
