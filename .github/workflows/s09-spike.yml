@@ -44,7 +44,7 @@ jobs:
           - desktop: gnome
             packages: xdg-desktop-portal-gnome xdg-desktop-portal-gtk gnome-session-bin
           - desktop: kde
-            packages: xdg-desktop-portal-kde plasma-workspace libkf6config-bin kwin-wayland qt6-wayland breeze
+            packages: xdg-desktop-portal-kde plasma-workspace libkf6config-bin kwin-wayland qt6-wayland breeze pipewire
     container:
       image: debian:trixie
       options: --cap-add SYS_NICE # KDE's compositor will not start without it
@@ -54,7 +54,7 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v7
-      - run: apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends dbus dbus-user-session libglib2.0-bin gsettings-desktop-schemas dconf-gsettings-backend at-spi2-core xdg-desktop-portal power-profiles-daemon ${{ matrix.packages }}
+      - run: apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends dbus dbus-user-session procps libglib2.0-bin gsettings-desktop-schemas dconf-gsettings-backend at-spi2-core xdg-desktop-portal power-profiles-daemon ${{ matrix.packages }}
       - run: export XDG_RUNTIME_DIR=$(mktemp -d); dbus-run-session -- ./run.sh ${{ matrix.desktop }}; cat out/linux-${{ matrix.desktop }}.txt
       - uses: actions/upload-artifact@v7
         if: always()
