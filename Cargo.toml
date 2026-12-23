@@ -34,14 +34,14 @@ regex-automata = { version = "0.4.19", default-features = false, features = ["al
 # it is a pull request of its own: bump both, run `cargo xtask generate`, and
 # review the generated diff with the core release's notes.
 [workspace.metadata.prismata.core]
-version = "5.5.0"
-integrity = "sha512-Jq8TffJKzkYpObDi79eTbChkC97A3ZHnLFkqGGlVnm2ZhgV9HizZDv/sWTkuoQpCNs7J0Sp0HRV6Asu5EyqA0A=="
+version = "5.7.0"
+integrity = "sha512-IVNeya/CRRhBP/ocvVFnnn6q3uIu5Qyq8j50EHHOOCBSZONe54dCwJfgK3liAl0n2WGNNgI3nw3LCX727s9l3Q=="
 
 # The Sketch baseline's conformance pictures (plan entry U-7), read from core's
 # repository at this tag. The hash is of `reference-hashes.json`, which holds
 # every picture's own, so a tag that moves cannot change what is compared.
 [workspace.metadata.prismata.baseline]
-tag = "v5.5.0"
+tag = "v5.7.0"
 manifest = "bb1cfe988f4610323240f1d6e46fba125f9e48853f6fc353653bc14e66350db3"
 
 # Design 09 §2: these are errors in every crate. `unsafe_code` is denied, not

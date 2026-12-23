@@ -752,6 +752,10 @@ remaining work is what is listed.
 - Does: input routing; the modality tracker; the focus engine; gesture
   recognisers; scroll physics per system and CONTRACT §9; `Form::Auto`; the
   `PrismataForm` model; states drawn by family (`states.json`) on the material.
+- Reads: `Component::keyboard` and `composite_rule` (core 5.7, CONTRACT §16): how
+  14 composite components answer the keyboard, what a disabled item does, and when
+  a floating part closes. The 14 are ruled for the web libraries. The desktop forms
+  here follow them too, unless the system's own habit differs; then ask.
 - Done when: `verify-focus`, `verify-keyboard`, `verify-touch` and
   `verify-remote` run on a test component, and Review-focus test 2 passes.
 
