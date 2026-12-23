@@ -79,9 +79,15 @@ fn ids_are_unique_and_every_reference_exists() {
             assert!(component(u).is_some(), "{}: uses {u}", c.id());
         }
         for system in ["windows", "linux", "macos", "ios", "android", "tv", "web"] {
+            // Ruled for the web in core 5.5; everything else is everywhere.
+            let ruled_out = system == "web" && ["terminal", "border-beam"].contains(&c.id());
             assert_eq!(
                 c.availability(system),
-                Some(Availability::Prismata),
+                Some(if ruled_out {
+                    Availability::NotApplicable
+                } else {
+                    Availability::Prismata
+                }),
                 "{}",
                 c.id()
             );
@@ -171,6 +177,9 @@ fn every_growth_names_a_state_a_pattern_and_recipes_that_exist() {
             assert!(g.axis().is_some(), "{at}: axis");
             for recipe in g.enter().into_iter().chain(g.exit()) {
                 assert!(RECIPES.iter().any(|r| r.id == recipe), "{at}: {recipe}");
+            }
+            for path in g.size().into_iter().chain(g.gap()) {
+                assert!(geometry(path).is_some(), "{at}: {path}");
             }
             // What makes the component larger says where the room opens.
             if g.axis() != Some(GrowthAxis::None) {

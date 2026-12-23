@@ -749,9 +749,13 @@ const FRAME_LISTS: [&str; 7] = [
     "rest", "convex", "dipped", "flat", "content", "panel", "float",
 ];
 
-/// `materialFrames(recipe, shadows)`: a recipe's tracks as a box-shadow (and
+/// `materialFrames(recipe, shadows, own)`: a recipe's tracks as a box-shadow (and
 /// a tint) at each keyframe, from the resolved lists (NM-2, P-44 A). `null`
 /// for a recipe with no bend, depth or tint track.
+///
+/// `own` is the element's own shading. Where the movement rests (an arrival's
+/// end, an exit's start, both for one that returns) the frame is that, and
+/// not the level's token, which does not match every surface.
 ///
 /// # Errors
 /// As core: a `shadows` that is not an object, or keyframes that are not a
@@ -760,7 +764,11 @@ const FRAME_LISTS: [&str; 7] = [
     clippy::too_many_lines,
     reason = "one pass over the keyframes, kept in one piece to read beside presets.js"
 )]
-pub fn material_frames(recipe: &JsValue, shadows: &JsValue) -> Result<JsValue, JsError> {
+pub fn material_frames(
+    recipe: &JsValue,
+    shadows: &JsValue,
+    own: &JsValue,
+) -> Result<JsValue, JsError> {
     let tracks = if recipe.truthy() {
         recipe.get("tracks")
     } else {
@@ -787,6 +795,14 @@ pub fn material_frames(recipe: &JsValue, shadows: &JsValue) -> Result<JsValue, J
         }
         parsed.push(parse_shadow(shadows.get(name)));
     }
+    let given = !matches!(own, JsValue::Undefined | JsValue::Null);
+    if given {
+        parsed.push(if own.truthy() {
+            parse_shadow(own)
+        } else {
+            Vec::new()
+        });
+    }
     let aligned = align_shadows(&parsed);
     let list = |name: &str| {
         FRAME_LISTS
@@ -795,10 +811,13 @@ pub fn material_frames(recipe: &JsValue, shadows: &JsValue) -> Result<JsValue, J
             .and_then(|i| aligned.get(i))
     };
     let rest = list("rest").cloned().unwrap_or_default();
+    let mine = given.then(|| aligned.last().cloned().unwrap_or_default());
     let JsValue::Array(frames) = recipe.get("keyframes") else {
-        return Err(JsError::type_error(
-            "Cannot read properties of undefined (reading 'map')",
-        ));
+        return Err(JsError::type_error(if given {
+            "Cannot read properties of undefined (reading 'length')"
+        } else {
+            "Cannot read properties of undefined (reading 'map')"
+        }));
     };
     let index = |track: &JsValue, i: usize| -> JsValue {
         // `track[i]`: an item of a list, a character of a string.
@@ -814,15 +833,22 @@ pub fn material_frames(recipe: &JsValue, shadows: &JsValue) -> Result<JsValue, J
     let depth = tracks.get("depth");
     let bend_track = tracks.get("bend");
     let tint = tracks.get("tint");
+    let end = frames.len().saturating_sub(1);
+    let flat = |i: usize| depth.truthy() && index(depth, i).as_str() == Some("flat");
+    let (arrives, leaves) = (flat(0) && !flat(end), flat(end) && !flat(0));
     let mut out = Vec::new();
     for (i, frame) in frames.iter().enumerate() {
+        // An arrival rests at its end, an exit at its start, the others at both.
+        let rests = (i == 0 && !arrives) || (i == end && !leaves);
         let level = if depth.truthy() {
             index(depth, i)
         } else {
             depth.clone()
         };
-        let mut layers = match level.as_str().and_then(list) {
-            Some(found) if level.truthy() => found.clone(),
+        let mut layers = match (&mine, level.as_str().and_then(list)) {
+            (Some(own), _) if rests => own.clone(),
+            (_, Some(found)) if level.truthy() => found.clone(),
+            (Some(own), _) => own.clone(),
             _ => rest.clone(),
         };
         let bend = if bend_track.truthy() {

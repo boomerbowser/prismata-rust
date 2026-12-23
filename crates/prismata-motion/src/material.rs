@@ -79,8 +79,12 @@ const NAMES: [&str; 7] = [
 
 /// The recipe's tracks as a shadow (and a tint) at each keyframe; `None` for
 /// a recipe with no bend, depth or tint track.
+///
+/// `own` is the element's own shadow, as CSS text. Where the movement rests (an
+/// arrival's end, an exit's start, both for one that returns) the frame is
+/// exactly that, so nothing steps when the motion hands the element back.
 #[must_use]
-pub fn frames(recipe: &Recipe, shadows: &Shadows) -> Option<Vec<MaterialFrame>> {
+pub fn frames(recipe: &Recipe, shadows: &Shadows, own: Option<&str>) -> Option<Vec<MaterialFrame>> {
     let tracks = recipe.tracks?;
     if tracks.bend.is_none() && tracks.depth.is_none() && tracks.tint.is_none() {
         return None;
@@ -96,7 +100,9 @@ pub fn frames(recipe: &Recipe, shadows: &Shadows) -> Option<Vec<MaterialFrame>> 
     };
     let parsed: Vec<Vec<ShadowLayer>> = NAMES
         .iter()
-        .map(|n| parse_shadow(&JsValue::String(css(n).into())))
+        .map(|n| css(n))
+        .chain(own)
+        .map(|css| parse_shadow(&JsValue::String(css.into())))
         .collect();
     let aligned = align_shadows(&parsed);
     let list = |name: &str| {
@@ -106,14 +112,21 @@ pub fn frames(recipe: &Recipe, shadows: &Shadows) -> Option<Vec<MaterialFrame>> 
             .and_then(|i| aligned.get(i))
     };
     let rest = list("rest").cloned().unwrap_or_default();
+    let mine = own.map(|_| aligned.last().cloned().unwrap_or_default());
+    let end = recipe.keyframes.len().saturating_sub(1);
+    let flat = |i: usize| tracks.depth.and_then(|d| d.get(i)) == Some(&"flat");
+    let (arrives, leaves) = (flat(0) && !flat(end), flat(end) && !flat(0));
     let mut out = Vec::new();
     for (i, frame) in recipe.keyframes.iter().enumerate() {
+        let rests = (i == 0 && !arrives) || (i == end && !leaves);
         let level = tracks.depth.and_then(|d| d.get(i).copied());
-        let mut layers = level
-            .filter(|l| !l.is_empty())
-            .and_then(list)
-            .cloned()
-            .unwrap_or_else(|| rest.clone());
+        let mut layers = mine
+            .as_ref()
+            .filter(|_| rests)
+            .or_else(|| level.filter(|l| !l.is_empty()).and_then(list))
+            .or(mine.as_ref())
+            .unwrap_or(&rest)
+            .clone();
         if let Some(bend) = tracks.bend.and_then(|b| b.get(i))
             && bend.state != "rest"
             && let Some(target) = list(bend.state)
