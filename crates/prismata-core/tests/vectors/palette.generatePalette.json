@@ -2,8 +2,8 @@
  "function": "palette.generatePalette",
  "core": {
   "package": "@prismata/core",
-  "version": "5.7.0",
-  "integrity": "sha512-IVNeya/CRRhBP/ocvVFnnn6q3uIu5Qyq8j50EHHOOCBSZONe54dCwJfgK3liAl0n2WGNNgI3nw3LCX727s9l3Q=="
+  "version": "5.8.0",
+  "integrity": "sha512-8ZRS2ugE7C6auqLaaaZCjgcSye+Jk/2OoiHoAgYt3in0FeVXYGJjh5UGvSif2JXC3hpB97VSXKg4WGXGTXF8UA=="
  },
  "engine": "node v24.22.2 darwin-arm64",
  "generator": "crates/prismata-core/vectors/gen-core-vectors.mjs",

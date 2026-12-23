@@ -757,6 +757,7 @@ pub fn resolve(value: &JsValue, mode: &JsValue) -> Result<Vec<(String, JsValue)>
         );
     }
     t.text("--pr-field-rim", dpx(&["floors", "fieldRim", density]));
+    t.text("--pr-target-min", px(num_of(data(&["target", "min"]))));
     // The sizing contract (CONTRACT §10): each minimum and maximum for the
     // density. The bubble's maximum is a share of its thread.
     for side in ["min", "max"] {
