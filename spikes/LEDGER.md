@@ -204,3 +204,7 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
   - Found and corrected: a white first picture on iOS was the application still starting; a missing suggestion strip and menu on Android were the slow emulator; "teh" left uncorrected is that keyboard's own behaviour, seen in Settings too.
   - Found and corrected: drawing on each keyboard call hung the Android application. It now draws once a frame.
   - Swipes sent with `adb shell input` never reach TalkBack. The emulator's console does (`event mouse`).
+- 2026-12-22 S-03, first half: the S-02 view moved through with a remote on Android; the tvOS host compiles.
+  - Ruling: televisions use the library's own view. Cost if wrong: small, for S-02's reason.
+  - The Apple TV simulator and the Android TV image wait on Meridian's access and download. The phone emulator stands in for the remote, and proves nothing about a television's own system.
+  - Found and corrected: keys sent faster than a loaded emulator answers ran together. Each step now waits for the last one.
