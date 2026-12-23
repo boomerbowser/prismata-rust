@@ -49,6 +49,23 @@ public final class Main extends Activity {
     private void told(String how) { say("told", how, settings()); }
     @Override public void onConfigurationChanged(Configuration c) { super.onConfigurationChanged(c); told("onConfigurationChanged"); }
     @Override public void onTrimMemory(int level) { super.onTrimMemory(level); say("told", "onTrimMemory", level); }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); String which = i.getStringExtra("open"); if (which != null) open(which); }
+    /** Opens one of the system's own panels. Nothing asks beforehand whether it exists: it is tried, and a refusal is an answer. */
+    private void open(String which) {
+        try { switch (which) {
+            case "file" -> startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE), 1);
+            case "save" -> startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("text/plain").putExtra(Intent.EXTRA_TITLE, "s09.txt"), 2);
+            case "folder" -> startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), 3);
+            case "photos" -> startActivityForResult(new Intent(MediaStore.ACTION_PICK_IMAGES), 4);
+            case "share" -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "S-09"), null));
+            case "print" -> { android.webkit.WebView w = new android.webkit.WebView(this); w.loadData("S-09", "text/plain", null); getSystemService(android.print.PrintManager.class).print("S-09", w.createPrintDocumentAdapter("S-09"), null); }
+            case "notify" -> requestPermissions(new String[] {"android.permission.POST_NOTIFICATIONS"}, 5);
+            case "biometric" -> new android.hardware.biometrics.BiometricPrompt.Builder(this).setTitle("S-09").setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG | BiometricManager.Authenticators.DEVICE_CREDENTIAL).build().authenticate(new android.os.CancellationSignal(), getMainExecutor(), new android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() { @Override public void onAuthenticationError(int c, CharSequence t) { say("came back", "biometric", c + " " + t); } });
+            default -> say("opened", which, "unknown"); }
+            say("opened", which, "asked"); } catch (Throwable t) { say("opened", which, "failed: " + t); }
+    }
+    @Override protected void onActivityResult(int r, int c, Intent d) { super.onActivityResult(r, c, d); say("came back", "" + r, (c == RESULT_OK ? "chosen" : "cancelled") + ", data " + (d != null)); }
+    @Override public void onRequestPermissionsResult(int r, String[] p, int[] g) { say("came back", "" + r, g.length > 0 && g[0] == 0 ? "allowed" : "refused"); }
     @Override protected void onStop() { super.onStop(); say("told", "onStop", ""); }
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state); View v = new View(this); setContentView(v); say("settings", "Configuration, UiModeManager, AccessibilityManager, ValueAnimator, PowerManager", settings());

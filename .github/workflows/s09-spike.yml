@@ -44,7 +44,7 @@ jobs:
           - desktop: gnome
             packages: xdg-desktop-portal-gnome xdg-desktop-portal-gtk gnome-session-bin
           - desktop: kde
-            packages: xdg-desktop-portal-kde plasma-workspace libkf6config-bin
+            packages: xdg-desktop-portal-kde plasma-workspace libkf6config-bin kwin-wayland qt6-wayland breeze
     container: debian:trixie
     defaults:
       run:
