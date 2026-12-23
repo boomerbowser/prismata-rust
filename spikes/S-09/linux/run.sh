@@ -9,7 +9,7 @@ if [ "$D" = kde ]; then export KDE_FULL_SESSION=true KDE_SESSION_VERSION=6; kwin
 P="--session --dest org.freedesktop.portal.Desktop --object-path /org/freedesktop/portal/desktop"
 echo "== versions"; for p in xdg-desktop-portal xdg-desktop-portal-gnome xdg-desktop-portal-gtk xdg-desktop-portal-kde gnome-shell plasma-workspace at-spi2-core; do dpkg-query -W -f '${Package} ${Version}\n' $p 2>/dev/null; done
 gsettings set org.gnome.desktop.interface color-scheme default
-$(ls /usr/libexec/xdg-desktop-portal /usr/lib/*/libexec/xdg-desktop-portal 2>/dev/null | head -1) -v > "out/portal-$D.log" 2>&1 & sleep 6
+$(ls /usr/libexec/xdg-desktop-portal /usr/lib/*/libexec/xdg-desktop-portal 2>/dev/null | head -1) -r -v > "out/portal-$D.log" 2>&1 & sleep 8
 echo "== interfaces and versions"; gdbus introspect $P | grep "interface org.freedesktop.portal" | sed 's/.*portal\.//; s/ {//' | sort | while read -r i; do echo "$i $(gdbus call $P --method org.freedesktop.DBus.Properties.Get org.freedesktop.portal.$i version 2>&1 | head -1 | cut -c1-90)"; done
 echo "== settings"; gdbus call $P --method org.freedesktop.portal.Settings.ReadAll '["org.freedesktop.appearance"]'
 for k in color-scheme accent-color contrast reduced-motion; do echo "$k: $(gdbus call $P --method org.freedesktop.portal.Settings.ReadOne org.freedesktop.appearance $k 2>&1 | cut -c1-140)"; done
