@@ -208,3 +208,8 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
   - Ruling: televisions use the library's own view. Cost if wrong: small, for S-02's reason.
   - The Apple TV simulator and the Android TV image wait on Meridian's access and download. The phone emulator stands in for the remote, and proves nothing about a television's own system.
   - Found and corrected: keys sent faster than a loaded emulator answers ran together. Each step now waits for the last one.
+- 2026-12-22 S-08: one screen from core's component model in three styles, a 10,000-row list, and components nested 12 to 96 deep.
+  - Ruling: closures as the base, erased at each component. Cost if wrong: a tenth more code on wide screens.
+  - Ruling: the state is handed to `build` and `rebuild`. Cost if wrong: one unused argument.
+  - Build times are the least processor time of several rounds, because other sessions kept the Mac busy (loads of 40 to 200).
+  - Found and corrected: the first screen was only wide, and said erasure was pointless. Depth showed why it is there.
