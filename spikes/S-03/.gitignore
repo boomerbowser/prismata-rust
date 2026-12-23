@@ -1,0 +1,5 @@
+target/
+out/
+build/
+.gradle/
+__pycache__/

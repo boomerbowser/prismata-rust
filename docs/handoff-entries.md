@@ -447,8 +447,11 @@ says "beside the baseline", it means the baseline's pictures for the same board
 
 ### S-03 · The television host
 
-- Status: partly stated (2 December 2026): the tvOS target and its
-  simulator build. The rest not started.
+- Status: **partial, 22 December 2026.** Findings in
+  [`spikes/S-03-television-host.md`](spikes/S-03-television-host.md). On Android a
+  remote operates the S-02 view and TalkBack follows it, in the phone emulator. The
+  tvOS host is built. **Open:** running it in the Apple TV simulator, and Android
+  TV's own system image.
 - Evidence: tvOS in its simulator, Android TV in the emulator (E3), remote
   keys included. Stick-class limits and overscan from beta testers.
 - Goal: prove the library runs and can be operated by a remote on tvOS and
