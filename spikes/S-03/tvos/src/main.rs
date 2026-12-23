@@ -55,8 +55,8 @@ impl App {
             let item = self.items.iter().find(|i| i.ivars().id.get() == id.0).cloned().unwrap_or_else(|| Item::new(m, &self.view, id.0));
             let b = n.bounds().unwrap(); item.ivars().frame.set(CGRect::new(CGPoint::new(b.x0, b.y0), CGSize::new(b.x1 - b.x0, b.y1 - b.y0)));
             item.ivars().takes.set(row || matches!(*id, FIELD | ADD | KEEP | REMOVE));
-            // UIAccessibilityTraits: button 1, selected 4 (1<<2), static text 1<<6, header 1<<16, updates 1<<9.
-            let traits: u64 = match *id { ADD | KEEP | REMOVE => 1, STATUS => 1 << 9, QUESTION => 1 << 6, screen::HEADING => 1 << 16, _ if row => 1 | if n.is_selected() == Some(true) { 4 } else { 0 }, _ => 0 };
+            // UIAccessibilityTraits: button 1, selected 8 (1<<3), static text 1<<6, header 1<<16, updates 1<<9.
+            let traits: u64 = match *id { ADD | KEEP | REMOVE => 1, STATUS => 1 << 9, QUESTION => 1 << 6, screen::HEADING => 1 << 16, _ if row => 1 | if n.is_selected() == Some(true) { 8 } else { 0 }, _ => 0 };
             let label = NSString::from_str(n.label().or(n.value()).unwrap_or_default());
             unsafe { let _: () = msg_send![&item, setAccessibilityLabel: &*label]; let _: () = msg_send![&item, setAccessibilityTraits: traits]; let _: () = msg_send![&item, setAccessibilityFrameInContainerSpace: item.ivars().frame.get()];
                 if *id == FIELD { let v = NSString::from_str(self.screen.editor.raw_text()); let _: () = msg_send![&item, setAccessibilityValue: &*v]; } }

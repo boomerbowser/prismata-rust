@@ -26,7 +26,7 @@ is never emulated with something that looks similar and behaves differently.
 | macOS | Desktop | AppKit | Metal | Was "tolerated" (guide, decision 5); now a target (S-1) |
 | iOS | Phone | UIKit | Metal | |
 | iPadOS | Tablet | UIKit, resizable windows | Metal | Pointer, keyboard and Pencil are first-class |
-| tvOS | Television | UIKit | Metal | The Rust target's support level is to be confirmed by S-03 |
+| tvOS | Television | UIKit | Metal | Builds on stable Rust and runs in the simulator (S-03) |
 | Android | Phone, tablet, foldable | Activity with a native surface | Vulkan; OpenGL ES fallback | |
 | Android TV, Google TV, Fire TV | Television | Activity | OpenGL ES 3 class on most sticks | The weakest GPUs in the matrix |
 

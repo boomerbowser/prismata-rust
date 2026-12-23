@@ -106,3 +106,10 @@ waits on it. Reporting it upstream needs Meridian's word.
 `accesskit_android` 0.10.0 never calls `setHeading` or sets collection information.
 TalkBack cannot move between headings, and does not say "1 of 3". The library's view
 adds both to each node (F-11). A contribution upstream needs Meridian's word.
+
+### N-7 · Debug names crash the Android TV image's Vulkan driver (S-03)
+
+In a debug build wgpu names its objects, and the driver in Google's Android 16
+television image (`vulkan.ranchu`) crashes on the call. F-06 asks for no names unless
+the application does. It is an emulator's driver; whether any device has the fault is
+unknown.

@@ -145,7 +145,14 @@ public final class Host extends SurfaceView implements SurfaceHolder.Callback {
         @Override public boolean sendKeyEvent(KeyEvent e) { if (e.getAction() == KeyEvent.ACTION_DOWN) onKeyDown(e.getKeyCode(), e); return true; }
     }
     /** A keyboard with keys, and the few keys an on-screen one still sends. */
+    /** Android TV 16 still sends Back as a key. It counts when it is let go: acting on the press leaves the release to close the application. */
+    private boolean backDown;
+    @Override public boolean onKeyUp(int code, KeyEvent e) {
+        if (code == KeyEvent.KEYCODE_BACK && backDown) { backDown = false; say("remote", "back, let go"); remote(this, 4); return true; }
+        return super.onKeyUp(code, e);
+    }
     @Override public boolean onKeyDown(int code, KeyEvent e) {
+        if (code == KeyEvent.KEYCODE_BACK) { backDown = listening; return backDown || super.onKeyDown(code, e); }
         int button = switch (code) { case KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> 0; case KeyEvent.KEYCODE_DPAD_UP -> 1; case KeyEvent.KEYCODE_DPAD_DOWN -> 2; case KeyEvent.KEYCODE_BACK -> 4; case KeyEvent.KEYCODE_DPAD_LEFT -> 5; case KeyEvent.KEYCODE_DPAD_RIGHT -> 6; default -> -1; };
         // Left and right belong to the text while it is being typed, and to the focus otherwise.
         if (button >= 0 && !(shown && button > 4)) {

@@ -55,13 +55,13 @@ realise a row when assistive technology asks for it.
 | Windows | UI Automation | Narrator, NVDA | **Stated** (H-02) |
 | Linux | AT-SPI | Orca | **Stated** by AccessKit; Orca end to end **reported** untested (H-02); S-01 |
 | macOS | The accessibility protocol on the view | VoiceOver, keyboard, Switch Control | **Stated** |
-| Android, Android TV | The accessibility node provider | TalkBack, Switch Access | **Stated** by S-02 on Android with TalkBack. It marks no headings and gives no list positions, so the view adds both. Television is S-03's |
-| iOS, iPadOS, tvOS | UIAccessibility | VoiceOver, Switch Control, Voice Control | **Stated** by S-02 for iOS and iPadOS, text editing included; VoiceOver's own speech waits for a device. tvOS is S-03's |
+| Android, Android TV | The accessibility node provider | TalkBack, Switch Access | **Stated** by S-02 on Android with TalkBack. It marks no headings and gives no list positions, so the view adds both. Android TV: **stated** by S-03, with TalkBack's television edition |
+| iOS, iPadOS, tvOS | UIAccessibility | VoiceOver, Switch Control, Voice Control | **Stated** by S-02 for iOS and iPadOS, text editing included; VoiceOver's own speech waits for a device. tvOS: **stated** by S-03 with the library's own elements, since the adapter's do not follow the focus |
 
-**S-02 found the iOS adapter ready**, so the branch below is kept for tvOS (S-03).
-**If the tvOS adapter is not ready,** the library does not
-ship an inaccessible phone build and call it done. The plan's branch is fixed
-in advance:
+**S-02 found the iOS adapter ready. S-03 found it unusable on tvOS**, where branch 2
+below is taken: each control is one object, both a focus item and an accessibility
+element. The library never ships an inaccessible build and calls it done, so the
+plan fixed its branches in advance:
 
 1. contribute to the adapter upstream, under Q-5's rule; or
 2. implement `AccessibilitySink` for UIKit inside `prismata-platform::apple`,
