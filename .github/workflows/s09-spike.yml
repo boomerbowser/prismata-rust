@@ -1,0 +1,61 @@
+# Spike S-09 (platform services) on Windows and Linux, at E2. Throwaway, like the spike: it runs only when the spike
+# changes, is not a required check, and goes when S-09 is closed.
+name: Spike S-09
+
+on:
+  pull_request:
+    paths:
+      - "spikes/S-09/windows/**"
+      - "spikes/S-09/linux/**"
+      - ".github/workflows/s09-spike.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows services
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: spikes/S-09/windows
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install
+      - run: cargo build
+      - run: mkdir -p out && (timeout 120 ./target/debug/s09-windows.exe | tee out/windows.jsonl)
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: s09-windows
+          path: spikes/S-09/windows/out/
+
+  linux:
+    name: Linux portals
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - desktop: gnome
+            packages: xdg-desktop-portal-gnome xdg-desktop-portal-gtk gnome-session-bin
+          - desktop: kde
+            packages: xdg-desktop-portal-kde plasma-workspace libkf6config-bin
+    container: debian:trixie
+    defaults:
+      run:
+        working-directory: spikes/S-09/linux
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - run: apt-get update -q && DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends dbus dbus-user-session libglib2.0-bin gsettings-desktop-schemas dconf-gsettings-backend at-spi2-core xdg-desktop-portal power-profiles-daemon ${{ matrix.packages }}
+      - run: export XDG_RUNTIME_DIR=$(mktemp -d); dbus-run-session -- ./run.sh ${{ matrix.desktop }}; cat out/linux-${{ matrix.desktop }}.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: s09-linux-${{ matrix.desktop }}
+          path: spikes/S-09/linux/out/
