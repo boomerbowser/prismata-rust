@@ -216,3 +216,8 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
 - 2026-12-23 S-03 closed: tvOS in its simulator and Android TV 16 in its own image, with Meridian's leave to download it.
   - Ruling: on tvOS the library writes its own accessibility elements. Cost if wrong: about 40 lines in the spike, more when finished.
   - Found and corrected: the application crashed on Android TV, and the remote's keys then went to the television's home screen and opened a film's page. No account was signed in and nothing was bought. A key is now sent only while the test application is in front.
+- 2026-12-23 S-09, the services: macOS, iOS, Android, Windows, GNOME and KDE, with settings changed under a running program.
+  - Ruling: on any notice every setting is read again. Cost if wrong: a dozen cheap reads.
+  - macOS was asked and never changed or opened, because Meridian was using it. Cost: its notices are read, not seen.
+  - Found and corrected: Android's "nobody" for the file picker was the test's missing declaration. KDE's portal needed a compositor, a capability, PipeWire and a restart before it answered.
+  - A key the test wrote itself (`reduce_transparency`) was told to it, which proves nothing. SDK 37 has no such setting.

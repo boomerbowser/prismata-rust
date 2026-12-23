@@ -1,0 +1,106 @@
+# S-09 · Platform services
+
+**Entry:** `handoff-entries.md` S-09. **Run:** 22 and 23 December 2026.
+**Spike code** (throwaway): [`../../spikes/S-09/`](../../spikes/S-09/).
+
+| System | Where | What was done |
+|---|---|---|
+| macOS 27.3 | This Mac | Asked once, from a process with no window. Nothing was opened or changed, because the Mac was in use |
+| iOS 27.2 | iPhone 17 simulator | Asked, five settings changed under the running application, five panels opened |
+| Android 17 | Phone emulator | Asked, nine settings and states changed, eight panels opened |
+| Windows Server | GitHub's `windows-latest` | Asked, four settings changed. No panel was opened |
+| Debian trixie, GNOME 48 and KDE 6.3 portals | GitHub's `ubuntu-latest`, in a container | Asked, settings changed. No panel was opened |
+
+## Verdict
+
+Every service in design 04 §4 that was asked for exists where the design says, with the
+corrections in §1. **Open:** the scroll-physics comparison, which this run did not
+make, and the rows of §5.
+
+## 1. What the design had wrong
+
+| Design 04 §4.1 said | What the system does | Now |
+|---|---|---|
+| Windows: a screen reader is running when UI Automation has clients | `UiaClientsAreListening` said **yes** with no screen reader running | `SPI_GETSCREENREADER` |
+| Android: contrast is high-contrast text | There is also a contrast level from 0 to 1 (`UiModeManager.getContrast`), with its own notice | Both are read |
+| Linux: reduced motion from the portal where present | Neither desktop's portal has it (version 1.20.3) | GNOME's `enable-animations` and KDE's `AnimationDurationFactor`, both read **through the portal** |
+| Linux: `contrast` from the portal | GNOME has it. KDE answers "not found" | "Not found" means normal |
+| Linux: power saving from the power-profiles service | The portal has its own `PowerProfileMonitor` on both desktops, so a sandboxed application can read it | The portal |
+
+As the design said, Android has nothing for reduced transparency: SDK 37 has no such setting.
+
+## 2. Settings, and being told of a change
+
+| Setting | macOS | iOS | Android | Windows | GNOME | KDE |
+|---|---|---|---|---|---|---|
+| Light or dark | Read | Told | Told | Told | Told | Read |
+| Reduced motion | Read | Told | Told | Told | Told | Read |
+| Reduced transparency | Read | Told | None | Told | None | None |
+| Contrast | Read | Told | Told | Read | Told | None |
+| Text size | Not asked | Told | Told | Told | Told | Not asked |
+| Accent colour | Read | Read | Read | Read | Told | Read |
+| Screen reader | Read | Read | Read | Read | Changed, and read again | Changed, and read again |
+| Power saving | Read | Read | Told | Read | Offered | Offered |
+| Heat | Read | Read | Told | Not asked | Not asked | Not asked |
+| Language and direction | Read | Read | Told | Read | Not asked | Not asked |
+
+**Told** means the setting was changed while the program ran, and it was told and read
+the new value. **Read** means it was asked once.
+
+How each system tells is untidy, and one rule covers all of it: **on any notice, read
+every setting again and compare.**
+
+- iOS sends the text-size and contrast notices *before* the new value can be read. It
+  can be read when the traits change, a moment later. The transparency notice came twice.
+- Windows sent `AdvancedEffectsEnabledChanged` when that setting had not changed.
+  `TextScaleFactorChanged` and `AnimationsEnabledChanged` never came, and
+  `WM_SETTINGCHANGE` did each time. The test wrote the text size to the registry itself.
+- Android closed the activity and made a new one while battery saver was coming on, so
+  an application's state has to outlive its view.
+
+## 3. The system's own panels
+
+| Panel | iOS | Android |
+|---|---|---|
+| Open a file | Opened | Opened. Back gives "cancelled" |
+| Save a file | Not opened | Opened, the same |
+| Choose a folder | Not opened | Opened, the same |
+| Choose photos | Opened, after more than 11 seconds the first time | Opened, the same |
+| Share | Opened | Opened |
+| Print | Opened | Opened, with a preview |
+| Leave to notify | Asked | Asked. Back gives "refused" |
+| Confirm it is you | Not opened: no face is enrolled | Refused at once: nothing is enrolled |
+
+On macOS the panels' classes and methods are there. On Windows the file dialogs, the
+share and print contracts and the media controls were made for a hidden window. The
+portals offer the file chooser, printing, notifications and opening an address.
+
+Three rules:
+
+1. **Try, and handle a refusal.** On Android, asking whether a panel exists answered
+   "nobody" for the file picker until the manifest declared the question. It was
+   there all along.
+2. **A panel may take seconds to appear.** The trigger shows that it is working until then.
+3. **What a system says in its refusal is in the application's own language.** The library
+   passes on the reason as a kind, and never shows the system's sentence as its own.
+
+## 4. What an application has to declare
+
+The library declares no permission itself. Its documentation lists these for the
+components that need them:
+
+| Need | iOS | Android |
+|---|---|---|
+| Notifications | The person is asked | `POST_NOTIFICATIONS`, and the person is asked |
+| Confirming it is you | A usage sentence in the property list (**reported**) | `USE_BIOMETRIC`. Without it even asking whether it is possible fails |
+| Choosing photos or files | Nothing | Nothing |
+
+## 5. Not known yet
+
+- **KDE's notice of a change.** The values could be read. No notice came in a
+  container without a whole Plasma session.
+- **Haptics, attitude and Face ID on iOS.** The simulator has none of them.
+- **Refresh rates above 60 Hz** outside this Mac, which reported 120.
+- **Payment on Android.** The emulator has no wallet application.
+- **Panels on macOS and Windows, opened.** Beta testers' checklist.
+- **Each system's scroll view against our model of it.** Still to run.

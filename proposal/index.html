@@ -3101,7 +3101,7 @@ what is built on it is labelled provisional.</p>
 <td>The workspace's reduce-motion flag</td>
 <td><code>UIAccessibility</code> reduce motion</td>
 <td>The animator duration scale at zero</td>
-<td>The portal's reduced-motion setting where present (<strong>reported</strong>); else GNOME's <code>enable-animations</code>, KDE's animation speed at its slowest</td>
+<td>The portal's reduced-motion setting where present; neither desktop had it at 1.20.3 (S-09). GNOME's <code>enable-animations</code> and KDE's <code>AnimationDurationFactor</code> at 0, both read through the portal</td>
 </tr>
 <tr>
 <td>Reduced transparency</td>
@@ -3116,8 +3116,8 @@ what is built on it is labelled provisional.</p>
 <td>Contrast themes: system colours, no shadow, no blur</td>
 <td>Not a forced palette. Increase Contrast maps to <code>reducedTransparency</code> plus <code>--pr-outline</code> boundaries (O-6)</td>
 <td>As macOS</td>
-<td>High-contrast text maps as macOS (O-6)</td>
-<td>The portal's <code>contrast</code></td>
+<td>High-contrast text, and the contrast level from 0 to 1, map as macOS (O-6)</td>
+<td>The portal's <code>contrast</code>; &quot;not found&quot;, as on KDE, means normal</td>
 </tr>
 <tr>
 <td>Text size</td>
@@ -3129,7 +3129,7 @@ what is built on it is labelled provisional.</p>
 </tr>
 <tr>
 <td>Screen reader running</td>
-<td>UI Automation clients present</td>
+<td><code>SPI_GETSCREENREADER</code>. UI Automation reports clients with no screen reader running (S-09)</td>
 <td>VoiceOver</td>
 <td>VoiceOver, Switch Control</td>
 <td>TalkBack, Switch Access</td>
@@ -3149,7 +3149,7 @@ what is built on it is labelled provisional.</p>
 <td>Low Power Mode, thermal state</td>
 <td>Low Power Mode, thermal state</td>
 <td>Power-save mode, thermal status</td>
-<td>The power-profiles service</td>
+<td>The portal's power-profile monitor</td>
 </tr>
 <tr>
 <td>Refresh rate</td>
@@ -3169,6 +3169,9 @@ what is built on it is labelled provisional.</p>
 </tr>
 </tbody>
 </table></div>
+<p>S-09 asked for each of these on a running system. <strong>On any notice the library reads
+every setting again and compares</strong>: iOS sends two of its notices before the new value
+can be read, and Windows sends one for a setting that did not change.</p>
 <p>Three rules on these:</p>
 <ul>
 <li><strong>The accent colour is an input a product may opt in to</strong>, as a seed for
@@ -3287,6 +3290,9 @@ product's result.</p>
 Prismata trigger and a typed result, and the system draws the rest. Users know
 these surfaces, they carry the system's privacy guarantees, and imitating them
 would be worse on every count.</p>
+<p>The library opens a panel and handles a refusal. It does not ask first whether the
+panel exists, because Android answers &quot;nobody&quot; until the manifest declares the question
+(S-09 §3). The trigger shows that it is working until the panel appears.</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -11809,7 +11815,10 @@ trait's final shape is in the design.</li>
 </ul>
 <h3 id="entries--s-09-platform-services">S-09 · Platform services</h3>
 <ul>
-<li>Status: not started.</li>
+<li>Status: <strong>the services are done, 23 December 2026; the scroll comparison is open.</strong>
+Findings in <span class="path"><code>spikes/S-09-platform-services.md</code></span>.
+Every service asked for exists where design 04 §4 says, with five corrections made
+there. Opened panels on macOS and Windows are on the beta checklist.</li>
 <li>Evidence: macOS and Android at E4; iOS, iPadOS, tvOS and Android TV at
 E3; Windows and Linux at E2 where a runner has the service.</li>
 <li>Goal: confirm every binding in design 04, or replace it, as the
