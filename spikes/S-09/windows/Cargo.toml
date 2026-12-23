@@ -1,0 +1,13 @@
+# Spike S-09 (platform services), Windows: each service of design 04 §4 asked once, and the settings changed under a
+# running process to see whether it is told. Runs on a CI machine. Throwaway and standalone, like the others.
+[package]
+name = "s09-windows"
+version = "0.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace]
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.101.0", features = ["UI_ViewManagement", "System_Power", "UI_Notifications", "Media", "Security_Credentials_UI", "ApplicationModel_DataTransfer", "Graphics_Printing", "Foundation", "Win32_Foundation", "Win32_UI_Accessibility", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_UI_TextServices", "Win32_Graphics_Dwm", "Win32_System_WinRT", "Win32_System_WinRT_Printing", "Win32_Media_MediaFoundation", "Win32_Graphics_Imaging", "Win32_Networking_WindowsWebServices", "Win32_Globalization", "Win32_UI_WindowsAndMessaging", "Win32_System_Power", "Win32_Graphics_Gdi", "Win32_System_Registry", "Win32_System_Com", "Win32_System_LibraryLoader", "Win32_UI_HiDpi", "Win32_Storage_FileSystem", "Win32_UI_Controls"] }

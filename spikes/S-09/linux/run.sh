@@ -1,0 +1,21 @@
+#!/bin/bash
+# The services of design 04 §4 on Linux: what each desktop's portal offers, and whether a setting's change is told.
+# `run.sh gnome|kde`, in a session bus of its own, on a CI machine. Everything it changes is the machine's own.
+D=$1; O=out/linux-$D.txt; mkdir -p out; exec > "$O" 2>&1
+export XDG_CURRENT_DESKTOP=$([ "$D" = gnome ] && echo GNOME || echo KDE) XDG_SESSION_TYPE=wayland QT_QPA_PLATFORM=offscreen
+P="--session --dest org.freedesktop.portal.Desktop --object-path /org/freedesktop/portal/desktop"
+echo "== versions"; for p in xdg-desktop-portal xdg-desktop-portal-gnome xdg-desktop-portal-gtk xdg-desktop-portal-kde gnome-shell plasma-workspace at-spi2-core; do dpkg-query -W -f '${Package} ${Version}\n' $p 2>/dev/null; done
+gsettings set org.gnome.desktop.interface color-scheme default
+$(ls /usr/libexec/xdg-desktop-portal /usr/lib/*/libexec/xdg-desktop-portal 2>/dev/null | head -1) -v > "out/portal-$D.log" 2>&1 & sleep 6
+echo "== interfaces and versions"; gdbus introspect $P | grep "interface org.freedesktop.portal" | sed 's/.*portal\.//; s/ {//' | sort | while read -r i; do echo "$i $(gdbus call $P --method org.freedesktop.DBus.Properties.Get org.freedesktop.portal.$i version 2>&1 | head -1 | cut -c1-90)"; done
+echo "== settings"; gdbus call $P --method org.freedesktop.portal.Settings.ReadAll '["org.freedesktop.appearance"]'
+for k in color-scheme accent-color contrast reduced-motion; do echo "$k: $(gdbus call $P --method org.freedesktop.portal.Settings.ReadOne org.freedesktop.appearance $k 2>&1 | cut -c1-140)"; done
+echo "== changes"; gdbus monitor $P > "out/changes-$D.txt" 2>&1 & sleep 1
+c() { echo ">> $*"; "$@" 2>&1 | head -2; sleep 1.5; }
+if [ "$D" = gnome ]; then c gsettings set org.gnome.desktop.interface color-scheme prefer-dark; c gsettings set org.gnome.desktop.interface enable-animations false; c gsettings set org.gnome.desktop.a11y.interface high-contrast true; c gsettings set org.gnome.desktop.interface text-scaling-factor 1.5; c gsettings set org.gnome.desktop.interface accent-color green
+else c kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFactor 0; c kwriteconfig6 --notify --file kdeglobals --group General --key ColorScheme BreezeDark; c plasma-apply-colorscheme BreezeDark; c kwriteconfig6 --notify --file kdeglobals --group General --key AccentColor 0,128,0; fi
+sleep 1; grep -i "SettingChanged" "out/changes-$D.txt"; echo "after:"; gdbus call $P --method org.freedesktop.portal.Settings.ReadAll '["org.freedesktop.appearance"]'
+echo "== other services"; for n in org.freedesktop.UPower.PowerProfiles net.hadess.PowerProfiles org.freedesktop.UPower org.freedesktop.login1; do echo "$n: $(gdbus call --system --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.ListActivatableNames 2>/dev/null | grep -c "'$n'") activatable"; done
+for n in org.freedesktop.Notifications org.a11y.Bus org.kde.StatusNotifierWatcher; do echo "$n: $(gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.ListActivatableNames | grep -c "'$n'") activatable"; done
+echo "a11y: $(gdbus call --session --dest org.a11y.Bus --object-path /org/a11y/bus --method org.freedesktop.DBus.Properties.GetAll org.a11y.Status 2>&1 | cut -c1-200)"; c gsettings set org.gnome.desktop.a11y.applications screen-reader-enabled true; echo "a11y: $(gdbus call --session --dest org.a11y.Bus --object-path /org/a11y/bus --method org.freedesktop.DBus.Properties.GetAll org.a11y.Status 2>&1 | cut -c1-200)"
+echo "== done"
