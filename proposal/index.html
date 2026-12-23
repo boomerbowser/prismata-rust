@@ -591,7 +591,7 @@ not claim more.</p>
 <td><strong>1</strong></td>
 <td><code>prismata-shell</code>: Prismata owns the window</td>
 <td>Prismata. It drew them, in its own frame graph (02 §3)</td>
-<td>Prismata, through AccessKit's window adapters. Windows, macOS and Linux: <strong>stated</strong> (H-02). iOS, iPadOS and Android: <strong>stated</strong> (S-02), through the library's own view. tvOS: <strong>unknown</strong>, S-03</td>
+<td>Prismata, through AccessKit's window adapters. Windows, macOS and Linux: <strong>stated</strong> (H-02). iOS, iPadOS and Android: <strong>stated</strong> (S-02), through the library's own view. tvOS and Android TV: <strong>stated</strong> (S-03)</td>
 <td>Prismata, through the platform backend's input-method bridge (08 §4). Desktop composition through winit: <strong>stated</strong> by S-01, with the library's own bridge on macOS and Windows for what winit drops. Soft keyboards: <strong>stated</strong> by S-02, through the library's own view</td>
 </tr>
 <tr>
@@ -2871,7 +2871,7 @@ is never emulated with something that looks similar and behaves differently.</p>
 <td>Television</td>
 <td>UIKit</td>
 <td>Metal</td>
-<td>The Rust target's support level is to be confirmed by S-03</td>
+<td>Builds on stable Rust and runs in the simulator (S-03)</td>
 </tr>
 <tr>
 <td>Android</td>
@@ -5466,20 +5466,20 @@ realise a row when assistive technology asks for it.</p>
 <td>Android, Android TV</td>
 <td>The accessibility node provider</td>
 <td>TalkBack, Switch Access</td>
-<td><strong>Stated</strong> by S-02 on Android with TalkBack. It marks no headings and gives no list positions, so the view adds both. Television is S-03's</td>
+<td><strong>Stated</strong> by S-02 on Android with TalkBack. It marks no headings and gives no list positions, so the view adds both. Android TV: <strong>stated</strong> by S-03, with TalkBack's television edition</td>
 </tr>
 <tr>
 <td>iOS, iPadOS, tvOS</td>
 <td>UIAccessibility</td>
 <td>VoiceOver, Switch Control, Voice Control</td>
-<td><strong>Stated</strong> by S-02 for iOS and iPadOS, text editing included; VoiceOver's own speech waits for a device. tvOS is S-03's</td>
+<td><strong>Stated</strong> by S-02 for iOS and iPadOS, text editing included; VoiceOver's own speech waits for a device. tvOS: <strong>stated</strong> by S-03 with the library's own elements, since the adapter's do not follow the focus</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>S-02 found the iOS adapter ready</strong>, so the branch below is kept for tvOS (S-03).
-<strong>If the tvOS adapter is not ready,</strong> the library does not
-ship an inaccessible phone build and call it done. The plan's branch is fixed
-in advance:</p>
+<p><strong>S-02 found the iOS adapter ready. S-03 found it unusable on tvOS</strong>, where branch 2
+below is taken: each control is one object, both a focus item and an accessibility
+element. The library never ships an inaccessible build and calls it done, so the
+plan fixed its branches in advance:</p>
 <ol>
 <li>contribute to the adapter upstream, under Q-5's rule; or</li>
 <li>implement <code>AccessibilitySink</code> for UIKit inside <code>prismata-platform::apple</code>,
@@ -10505,7 +10505,7 @@ owns every risk.</p>
 <tbody>
 <tr>
 <td>R-1</td>
-<td>The accessibility adapter for tvOS is not ready when the television slices need it. iOS is <strong>closed</strong>: S-02 found it ready</td>
+<td><strong>Closed.</strong> The accessibility adapter is ready for iOS (S-02) and does not serve tvOS, where the library writes its own elements (S-03)</td>
 <td>Medium</td>
 <td>Phone and television builds cannot be called accessible</td>
 <td>S-02 decides early; the fallback is designed (design 08 §3) and sized into F-11</td>
@@ -11716,11 +11716,12 @@ systems with its cost.</li>
 </ul>
 <h3 id="entries--s-03-the-television-host">S-03 · The television host</h3>
 <ul>
-<li>Status: <strong>partial, 22 December 2026.</strong> Findings in
-<span class="path"><code>spikes/S-03-television-host.md</code></span>. On Android a
-remote operates the S-02 view and TalkBack follows it, in the phone emulator. The
-tvOS host is built. <strong>Open:</strong> running it in the Apple TV simulator, and Android
-TV's own system image.</li>
+<li>Status: <strong>Done, 23 December 2026.</strong> Findings in
+<span class="path"><code>spikes/S-03-television-host.md</code></span>. Both systems are a
+go, on the library's own view. On tvOS each control is one object that takes the
+focus and speaks (design 08 §3, branch 2); AccessKit's adapter cannot follow the
+focus there. On Android TV the remote, the keyboard and TalkBack all work. Not
+run: stick-class devices, VoiceOver on a television.</li>
 <li>Evidence: tvOS in its simulator, Android TV in the emulator (E3), remote
 keys included. Stick-class limits and overscan from beta testers.</li>
 <li>Goal: prove the library runs and can be operated by a remote on tvOS and

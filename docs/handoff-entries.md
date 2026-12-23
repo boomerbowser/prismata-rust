@@ -447,11 +447,12 @@ says "beside the baseline", it means the baseline's pictures for the same board
 
 ### S-03 · The television host
 
-- Status: **partial, 22 December 2026.** Findings in
-  [`spikes/S-03-television-host.md`](spikes/S-03-television-host.md). On Android a
-  remote operates the S-02 view and TalkBack follows it, in the phone emulator. The
-  tvOS host is built. **Open:** running it in the Apple TV simulator, and Android
-  TV's own system image.
+- Status: **Done, 23 December 2026.** Findings in
+  [`spikes/S-03-television-host.md`](spikes/S-03-television-host.md). Both systems are a
+  go, on the library's own view. On tvOS each control is one object that takes the
+  focus and speaks (design 08 §3, branch 2); AccessKit's adapter cannot follow the
+  focus there. On Android TV the remote, the keyboard and TalkBack all work. Not
+  run: stick-class devices, VoiceOver on a television.
 - Evidence: tvOS in its simulator, Android TV in the emulator (E3), remote
   keys included. Stick-class limits and overscan from beta testers.
 - Goal: prove the library runs and can be operated by a remote on tvOS and

@@ -307,7 +307,7 @@ owns every risk.
 
 | # | Risk | Likelihood | Impact | Mitigation | Owner |
 |---|---|---|---|---|---|
-| R-1 | The accessibility adapter for tvOS is not ready when the television slices need it. iOS is **closed**: S-02 found it ready | Medium | Phone and television builds cannot be called accessible | S-02 decides early; the fallback is designed (design 08 §3) and sized into F-11 | Platform |
+| R-1 | **Closed.** The accessibility adapter is ready for iOS (S-02) and does not serve tvOS, where the library writes its own elements (S-03) | Medium | Phone and television builds cannot be called accessible | S-02 decides early; the fallback is designed (design 08 §3) and sized into F-11 | Platform |
 | R-2 | **Closed by S-02.** Soft-keyboard text input through the windowing crate is insufficient, and phones use the library's own view | Medium | Text fields on phones | The platform backend's own bridge is the designed path for `prismata-embed`; S-02 measures the shell | Platform |
 | R-3 | ~~No single content renderer meets all five criteria~~ Settled by S-05 (`vello_gpu` + `vello_cpu`, Q-S05-1) except the Pixel's runs | Low | Text quality | `ContentRasterizer` stays a trait | Engine |
 | R-4 | The material stack, now with glass refraction and depth, is too slow on stick-class televisions and low-end phones | High | Those devices | They resolve to `lite` by rule; S-04 confirms `lite` holds the frame rate | Engine |

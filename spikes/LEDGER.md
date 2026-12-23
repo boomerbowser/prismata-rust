@@ -213,3 +213,6 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
   - Ruling: the state is handed to `build` and `rebuild`. Cost if wrong: one unused argument.
   - Build times are the least processor time of several rounds, because other sessions kept the Mac busy (loads of 40 to 200).
   - Found and corrected: the first screen was only wide, and said erasure was pointless. Depth showed why it is there.
+- 2026-12-23 S-03 closed: tvOS in its simulator and Android TV 16 in its own image, with Meridian's leave to download it.
+  - Ruling: on tvOS the library writes its own accessibility elements. Cost if wrong: about 40 lines in the spike, more when finished.
+  - Found and corrected: the application crashed on Android TV, and the remote's keys then went to the television's home screen and opened a film's page. No account was signed in and nothing was bought. A key is now sent only while the test application is in front.
