@@ -11,8 +11,8 @@
 use prismata_core::generated::motion::RECIPES;
 use prismata_core::generated::motion::Transform;
 use prismata_core::model::{
-    Availability, Below, GrowthAxis, GrowthSide, Part, SizingKind, component, components, geometry,
-    pattern, recorded_families, resolved, state_recipe,
+    Availability, Below, GrowthAxis, GrowthSide, KeyboardPattern, Part, SizingKind, component,
+    components, composite_rule, geometry, pattern, recorded_families, resolved, state_recipe,
 };
 use prismata_core::presets::Preset;
 use prismata_core::state::{StateFamily, state_family_for};
@@ -236,4 +236,38 @@ fn the_numeric_frames_are_the_keyframes() {
             }
         }
     }
+}
+
+#[test]
+fn composite_components_say_how_they_answer_the_keyboard() {
+    let mut count = 0;
+    for c in components() {
+        if let Some(k) = c.keyboard() {
+            count += 1;
+            assert!(k.pattern().is_some(), "{}: pattern", c.id());
+            assert!(!k.says().is_empty(), "{}: says", c.id());
+        }
+    }
+    assert_eq!(count, 14);
+    let segmented = component("segmented-control").and_then(|c| c.keyboard());
+    assert_eq!(
+        segmented.and_then(|k| k.pattern()),
+        Some(KeyboardPattern::RadioGroup)
+    );
+    for rule in ["disabledItems", "floating"] {
+        assert!(
+            composite_rule(rule).is_some_and(|r| !r.is_empty()),
+            "{rule}"
+        );
+    }
+}
+
+#[test]
+fn the_room_keeps_a_television_s_edge_and_target() {
+    use prismata_core::generated::flat::room;
+    // The grid is drawn at half the size it is shown at.
+    assert_eq!(room::grid::WIDTH * room::FACTOR, room::shown::WIDTH);
+    assert_eq!(room::grid::HEIGHT * room::FACTOR, room::shown::HEIGHT);
+    // S-03: tvOS keeps 80 by 60 of the shown points, and core's inset is no less.
+    assert!(room::safe::X * room::FACTOR >= 80.0 && room::safe::Y * room::FACTOR >= 60.0);
 }

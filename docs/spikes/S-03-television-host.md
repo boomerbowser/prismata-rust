@@ -77,8 +77,8 @@ Three rules for the library, each from something that went wrong:
 ## 4. The edge of the screen
 
 tvOS reports a safe area of 80 points at the sides and 60 above and below. Android TV
-reports none, so the library has to keep its own margin there. Its size is core's to
-give, with the other television numbers (export need X-6).
+reports none, so the library has to keep its own margin there. Core 5.6 gives its size
+(`room.safe`): 96 by 60 points as shown, no less than what tvOS keeps.
 
 ## 5. Not run
 

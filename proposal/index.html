@@ -6312,7 +6312,7 @@ releases through the same automation Prismata React uses.</p>
 <p><strong>Generated. Do not edit.</strong> Written by <code>tools/build-disposition.mjs</code> from
 <code>tools/disposition.txt</code> and core's catalogue. Change the text file and run the
 script. It fails if core has an entry this file lacks, or the reverse.</p>
-<p>Core read: <code>@prismata/core</code> 5.5.0, the npm tarball the workspace pins (integrity <code>sha512-Jq8TffJKzkYpObDi79eTbChkC97A3ZHnLFkqGGlVnm2ZhgV9HizZDv/sWTkuoQpCNs7J0Sp0HRV6Asu5EyqA0A==</code>).</p>
+<p>Core read: <code>@prismata/core</code> 5.7.0, the npm tarball the workspace pins (integrity <code>sha512-IVNeya/CRRhBP/ocvVFnnn6q3uIu5Qyq8j50EHHOOCBSZONe54dCwJfgK3liAl0n2WGNNgI3nw3LCX727s9l3Q==</code>).</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -9759,7 +9759,7 @@ the first table, with its evidence; what it left is restated below. Since 4.0
 an addition is drawn in the Sketch baseline first, approved, then carried into
 the record and core (R-28, B-10): rows X-3 to X-8 and Q-7 are such additions,
 drawn by the agent in plan entry U-8 (plan §13.3, ruling 1).</p>
-<p><strong>At 5.4.0</strong> (22 December 2026; the library is generated from 5.5.0, which changes no row): each row
+<p><strong>At 5.4.0</strong> (22 December 2026; the library is generated from 5.7.0 since 23 December, and 5.6 answered X-6): each row
 below that says &quot;<strong>At 5.4:</strong>&quot; was read again in the published package. A row that is
 answered stays in the table with its answer, and blocks nothing.</p>
 <p><strong>Ruling:</strong> on 2 December 2026 Meridian accepted the native entries and blocks
@@ -9955,7 +9955,7 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <tr>
 <td>X-6</td>
 <td>A room-distance scale</td>
-<td>Core's type, spacing, target and travel tokens are authored for desk distance. A television needs larger ones, and a library may not invent them. <strong>At 4.0:</strong> not answered. Drawn in U-8 <strong>At 5.4:</strong> drawn and approved, and not published yet.</td>
+<td>Core's type, spacing, target and travel tokens are authored for desk distance. A television needs larger ones, and a library may not invent them. <strong>At 4.0:</strong> not answered. Drawn in U-8 <strong>At 5.4:</strong> drawn and approved. <strong>At 5.6: answered</strong> by <code>room</code> in <code>prismata.json</code>: the grid, the safe inset, the target, the focus rise and each type role's size. S-03 compared the inset with what tvOS keeps, and it is no less.</td>
 <td>design 04 §2</td>
 <td>Tokens under <code>semantic.scale.room</code> for type, spacing, minimum target and travel, and an overscan-safe inset</td>
 <td>Slice T</td>
@@ -10170,7 +10170,7 @@ wherever it disagrees with them. What changed is in
 can carry it out with the entry, the design and the sources it names in front
 of it and nothing else.</p>
 <p><strong>Core read:</strong> <code>@prismata/core</code> 4.0.0, <code>v4.0.0</code> at <code>4c3769c</code> (20 December
-2026). The library is generated from 5.5.0 since 22 December 2026, and was from
+2026). The library is generated from 5.7.0 since 23 December 2026, and was from
 5.0.1 (<code>v5.0.1</code> at <code>52818ff</code>) since entry U-9: 5.0 only renames, so what this plan says of 4.0 holds.</p>
 <h2 id="plan--global-constraints">Global constraints</h2>
 <p>Every entry's requirements include these.</p>
@@ -12014,6 +12014,10 @@ virtualisation, the callback guard.</li>
 <li>Does: input routing; the modality tracker; the focus engine; gesture
 recognisers; scroll physics per system and CONTRACT §9; <code>Form::Auto</code>; the
 <code>PrismataForm</code> model; states drawn by family (<code>states.json</code>) on the material.</li>
+<li>Reads: <code>Component::keyboard</code> and <code>composite_rule</code> (core 5.7, CONTRACT §16): how
+14 composite components answer the keyboard, what a disabled item does, and when
+a floating part closes. The 14 are ruled for the web libraries. The desktop forms
+here follow them too, unless the system's own habit differs; then ask.</li>
 <li>Done when: <code>verify-focus</code>, <code>verify-keyboard</code>, <code>verify-touch</code> and
 <code>verify-remote</code> run on a test component, and Review-focus test 2 passes.</li>
 </ul>

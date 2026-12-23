@@ -2003,7 +2003,7 @@ fn emit_entries(out: &mut String, map: &Map<String, Value>, at: &str, depth: usi
 }
 
 /// A JSON value as a `crate::json::Json` constant expression.
-/// Fails on a field of a component's `sizing` or `grows` that
+/// Fails on a field of a component's `sizing`, `grows` or `keyboard` that
 /// `prismata_core::model` does not know.
 fn check_sizing(entry: &Map<String, Value>, id: &str) -> Result<()> {
     const SIZING: &[&str] = &["kind", "below", "min", "max", "exception"];
@@ -2034,6 +2034,9 @@ fn check_sizing(entry: &Map<String, Value>, id: &str) -> Result<()> {
             .ok_or_else(|| format!("{id}: a growth is not an object"))?;
         only_keys(growth, GROWTH, &format!("{id}: grows"))?;
     }
+    if let Some(keyboard) = entry.get("keyboard").and_then(Value::as_object) {
+        only_keys(keyboard, &["pattern", "says"], &format!("{id}: keyboard"))?;
+    }
     Ok(())
 }
 
@@ -2055,6 +2058,7 @@ fn check_model(model: &Value) -> Result<()> {
         "uses",
         "sizing",
         "grows",
+        "keyboard",
     ];
     const PART: &[&str] = &[
         "name",

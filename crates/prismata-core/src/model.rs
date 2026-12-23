@@ -353,6 +353,53 @@ impl Growth {
     }
 }
 
+words! {
+    /// The keyboard pattern a composite component is built to (CONTRACT §16).
+    KeyboardPattern {
+        /// Cells in rows, one tab stop.
+        Grid = "grid",
+        /// Plain buttons, each a tab stop.
+        Buttons = "buttons",
+        /// Items that open and close.
+        Tree = "tree",
+        /// A divider that moves.
+        Separator = "separator",
+        /// Options in one list.
+        Listbox = "listbox",
+        /// A field with a list.
+        Combobox = "combobox",
+        /// One choice of several.
+        RadioGroup = "radiogroup",
+        /// Commands.
+        Menu = "menu",
+    }
+}
+
+/// How a composite component answers the keyboard, where the common patterns
+/// leave it open. Ruled for every web library (CONTRACT §16).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Keyboard(&'static Json);
+
+impl Keyboard {
+    /// The pattern to build.
+    #[must_use]
+    pub fn pattern(&self) -> Option<KeyboardPattern> {
+        text(self.0, "pattern").and_then(KeyboardPattern::parse)
+    }
+    /// The rule, in core's words.
+    #[must_use]
+    pub fn says(&self) -> &'static str {
+        text(self.0, "says").unwrap_or_default()
+    }
+}
+
+/// A rule that holds for every composite component: `disabledItems` or
+/// `floating`, in core's words.
+#[must_use]
+pub fn composite_rule(name: &str) -> Option<&'static str> {
+    text(MODEL.get("index")?, name)
+}
+
 /// The record's value at a `path` the model's geometry names: a length in
 /// points unless its unit says otherwise, or a word of Prismata's own.
 #[must_use]
@@ -417,6 +464,11 @@ impl Component {
     #[must_use]
     pub fn sizing(&self) -> Option<Sizing> {
         self.0.get("sizing").map(Sizing)
+    }
+    /// How it answers the keyboard, where core rules it.
+    #[must_use]
+    pub fn keyboard(&self) -> Option<Keyboard> {
+        self.0.get("keyboard").map(Keyboard)
     }
     /// How it makes room for what each state brings.
     pub fn grows(&self) -> impl Iterator<Item = Growth> {

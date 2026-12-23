@@ -2,8 +2,8 @@
  "function": "spring.recipes",
  "core": {
   "package": "@prismata/core",
-  "version": "5.5.0",
-  "integrity": "sha512-Jq8TffJKzkYpObDi79eTbChkC97A3ZHnLFkqGGlVnm2ZhgV9HizZDv/sWTkuoQpCNs7J0Sp0HRV6Asu5EyqA0A=="
+  "version": "5.7.0",
+  "integrity": "sha512-IVNeya/CRRhBP/ocvVFnnn6q3uIu5Qyq8j50EHHOOCBSZONe54dCwJfgK3liAl0n2WGNNgI3nw3LCX727s9l3Q=="
  },
  "engine": "node v24.22.2 darwin-arm64",
  "generator": "crates/prismata-core/vectors/gen-spring-vectors.mjs",

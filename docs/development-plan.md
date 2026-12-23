@@ -39,7 +39,7 @@ can carry it out with the entry, the design and the sources it names in front
 of it and nothing else.
 
 **Core read:** `@prismata/core` 4.0.0, `v4.0.0` at `4c3769c` (20 December
-2026). The library is generated from 5.5.0 since 22 December 2026, and was from
+2026). The library is generated from 5.7.0 since 23 December 2026, and was from
 5.0.1 (`v5.0.1` at `52818ff`) since entry U-9: 5.0 only renames, so what this plan says of 4.0 holds.
 
 ## Global constraints
