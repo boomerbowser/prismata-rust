@@ -1,0 +1,15 @@
+# Spike S-08 (the view model): one screen in three styles over one retained tree. Throwaway and standalone, like the
+# others. `gen.py` writes `screens/` from core's component model; `measure.py` builds and times it.
+[workspace]
+resolver = "3"
+members = ["views", "bench", "screens/*"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[profile.release]
+lto = "thin"
+strip = true

@@ -311,7 +311,7 @@ owns every risk.
 | R-2 | **Closed by S-02.** Soft-keyboard text input through the windowing crate is insufficient, and phones use the library's own view | Medium | Text fields on phones | The platform backend's own bridge is the designed path for `prismata-embed`; S-02 measures the shell | Platform |
 | R-3 | ~~No single content renderer meets all five criteria~~ Settled by S-05 (`vello_gpu` + `vello_cpu`, Q-S05-1) except the Pixel's runs | Low | Text quality | `ContentRasterizer` stays a trait | Engine |
 | R-4 | The material stack, now with glass refraction and depth, is too slow on stick-class televisions and low-end phones | High | Those devices | They resolve to `lite` by rule; S-04 confirms `lite` holds the frame rate | Engine |
-| R-5 | The view model's generics make builds slow | Medium | Developer experience | S-08 measures; type erasure at component boundaries | Components |
+| R-5 | **Closed by S-08.** The view model's generics make builds slow; deep screens did not compile without erasure at each component | Medium | Developer experience | S-08 measures; type erasure at component boundaries | Components |
 | R-7 | P-1 is slow, or core declines a row | Medium | The final form of F-02 to F-04 | The adapter (B-13) carries F; a declined row's dependants take the recorded interim | Lead |
 | R-8 | A dependency's licence or maintenance changes | Medium | One crate | Every dependency is behind one wrapping crate; `verify-supply` on every commit | Quality |
 | R-9 | Parity drifts from the baseline while everything stays green | Medium | The product's identity | `verify-appearance` compares with the baseline's pictures, never with tokens; every slice's captures are put beside them | Design |

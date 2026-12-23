@@ -522,7 +522,11 @@ says "beside the baseline", it means the baseline's pictures for the same board
 
 ### S-08 · The view model
 
-- Status: not started. Unchanged by 4.0, except that the 200-view screen is
+- Status: **Done, 22 December 2026.** Findings in
+  [`spikes/S-08-view-model.md`](spikes/S-08-view-model.md). Closures stay the base;
+  components are erased so that deep screens compile; `build` and `rebuild` are
+  handed the state so that a list describes only the rows in view. F-08 builds it.
+- Unchanged by 4.0, except that the 200-view screen is
   built from component-model entries (U-6) so the measurement covers the
   model's shape.
 - Goal: settle the `View` trait's shape and its compile cost.

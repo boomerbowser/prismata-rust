@@ -255,13 +255,17 @@ fn inbox(state: &mut Inbox) -> impl View<Inbox> {
     Screen::new("Inbox")
         .toolbar(Button::primary("Compose").on_press(|s: &mut Inbox| s.compose()))
         .content(
-            List::new(&state.messages, |m| {
+            // Called for the rows in view, with the state as it is then.
+            List::new(state.messages.len(), |s: &Inbox, i| {
+                let m = &s.messages[i];
+                let id = m.id;
                 ListRow::new(&m.subject)
                     .supporting(&m.sender)
-                    .selected(state.selected == Some(m.id))
-                    .on_press(move |s: &mut Inbox| s.selected = Some(m.id))
-                    .swipe_actions(|a| a.trailing(Action::danger("Delete", move |s: &mut Inbox| s.delete(m.id))))
+                    .selected(s.selected == Some(id))
+                    .on_press(move |s: &mut Inbox| s.selected = Some(id))
+                    .swipe_actions(|a| a.trailing(Action::danger("Delete", move |s: &mut Inbox| s.delete(id))))
             })
+            .key(|s: &Inbox, i| s.messages[i].id)
             .on_refresh(|s: &mut Inbox| s.reload()),
         )
 }
@@ -282,22 +286,27 @@ selectable list with a context menu holding "Delete" (05 §2).
 /// Implemented by every component. Applications compose views; they rarely
 /// implement this.
 pub trait View<S: 'static>: 'static {
-    type Element: Element;
-    type Memo;
-    fn build(&self, cx: &mut BuildCx<'_>) -> (Self::Element, Self::Memo);
-    fn rebuild(&self, prev: &Self, memo: &mut Self::Memo,
-               cx: &mut BuildCx<'_>, element: ElementMut<'_, Self::Element>);
+    type Memo: 'static;
+    fn build(&self, state: &S, cx: &mut BuildCx<'_>) -> (ElementId, Self::Memo);
+    /// Returns the element: another one where the view had to be replaced.
+    fn rebuild(&self, prev: &Self, state: &S, memo: &mut Self::Memo,
+               cx: &mut BuildCx<'_>, element: ElementId) -> ElementId;
     fn teardown(&self, memo: &mut Self::Memo,
-                cx: &mut BuildCx<'_>, element: ElementMut<'_, Self::Element>);
+                cx: &mut BuildCx<'_>, element: ElementId);
     fn event(&self, memo: &mut Self::Memo, path: &[ViewId],
              event: ViewEvent, state: &mut S) -> EventOutcome;
 }
 ```
 
-Deeply nested generic views are known to slow Rust compilation. Every component
-therefore returns a type-erased `AnyView<S>` at its own boundary, and the
-retained tree is not generic at all. Spike S-08 measures a 200-view screen's
-clean and incremental build before the shape is frozen.
+Every component returns a type-erased `AnyView<S>` at its own boundary, and the
+retained tree is not generic at all. Without that a screen is one nested type: at 48
+components deep its release build took 2.6 times as long, and at 96 it did not compile
+(S-08 §3). On a wide, shallow screen erasure saves no time and adds about a tenth to
+the size.
+
+The state is handed to `build` and `rebuild` because a list learns which rows are in
+view after it is described. One changed row of 10,000 then costs 3 microseconds,
+whichever style the application uses (S-08 §4). S-08 settled this shape.
 
 ### 5.2 The adapters
 
@@ -459,7 +468,7 @@ X-1 lands.
 | ADR | Decision | Alternatives weighed | Consequence |
 |---|---|---|---|
 | 001 | A hosted library that owns its components | One toolkit; an adapter per toolkit (00 §3) | A larger foundation; one implementation of everything above it |
-| 002 | Closures over application state as the base view model | Messages; signals; immediate mode | No runtime imposed; the other styles are adapters; compile time needs S-08 |
+| 002 | Closures over application state as the base view model | Messages; signals; immediate mode | No runtime imposed; the other styles are adapters. S-08: the three build and run alike, and components are erased so that deep screens compile |
 | 003 | A scene of strata, with content rasterisation delegated and the material compositor owned | Extending one 2D renderer; drawing everything ourselves | The backdrop is always readable; the 2D renderer stays replaceable |
 | 004 | Blend in encoded sRGB | Linear-light blending | Ruled for every platform (B-6, 4 December 2026): the baseline is drawn that way (02 §5) |
 | 005 | Springs evaluated in closed form | Numerical integration | Frame-rate independent at 60, 90 and 120 Hz; matches `spring.js` exactly |

@@ -1129,13 +1129,17 @@ fn inbox(state: &amp;mut Inbox) -&gt; impl View&lt;Inbox&gt; {
     Screen::new(&quot;Inbox&quot;)
         .toolbar(Button::primary(&quot;Compose&quot;).on_press(|s: &amp;mut Inbox| s.compose()))
         .content(
-            List::new(&amp;state.messages, |m| {
+            // Called for the rows in view, with the state as it is then.
+            List::new(state.messages.len(), |s: &amp;Inbox, i| {
+                let m = &amp;s.messages[i];
+                let id = m.id;
                 ListRow::new(&amp;m.subject)
                     .supporting(&amp;m.sender)
-                    .selected(state.selected == Some(m.id))
-                    .on_press(move |s: &amp;mut Inbox| s.selected = Some(m.id))
-                    .swipe_actions(|a| a.trailing(Action::danger(&quot;Delete&quot;, move |s: &amp;mut Inbox| s.delete(m.id))))
+                    .selected(s.selected == Some(id))
+                    .on_press(move |s: &amp;mut Inbox| s.selected = Some(id))
+                    .swipe_actions(|a| a.trailing(Action::danger(&quot;Delete&quot;, move |s: &amp;mut Inbox| s.delete(id))))
             })
+            .key(|s: &amp;Inbox, i| s.messages[i].id)
             .on_refresh(|s: &amp;mut Inbox| s.reload()),
         )
 }
@@ -1153,21 +1157,25 @@ selectable list with a context menu holding &quot;Delete&quot; (05 §2).</p>
 <pre><code class="language-rust">/// Implemented by every component. Applications compose views; they rarely
 /// implement this.
 pub trait View&lt;S: 'static&gt;: 'static {
-    type Element: Element;
-    type Memo;
-    fn build(&amp;self, cx: &amp;mut BuildCx&lt;'_&gt;) -&gt; (Self::Element, Self::Memo);
-    fn rebuild(&amp;self, prev: &amp;Self, memo: &amp;mut Self::Memo,
-               cx: &amp;mut BuildCx&lt;'_&gt;, element: ElementMut&lt;'_, Self::Element&gt;);
+    type Memo: 'static;
+    fn build(&amp;self, state: &amp;S, cx: &amp;mut BuildCx&lt;'_&gt;) -&gt; (ElementId, Self::Memo);
+    /// Returns the element: another one where the view had to be replaced.
+    fn rebuild(&amp;self, prev: &amp;Self, state: &amp;S, memo: &amp;mut Self::Memo,
+               cx: &amp;mut BuildCx&lt;'_&gt;, element: ElementId) -&gt; ElementId;
     fn teardown(&amp;self, memo: &amp;mut Self::Memo,
-                cx: &amp;mut BuildCx&lt;'_&gt;, element: ElementMut&lt;'_, Self::Element&gt;);
+                cx: &amp;mut BuildCx&lt;'_&gt;, element: ElementId);
     fn event(&amp;self, memo: &amp;mut Self::Memo, path: &amp;[ViewId],
              event: ViewEvent, state: &amp;mut S) -&gt; EventOutcome;
 }
 </code></pre>
-<p>Deeply nested generic views are known to slow Rust compilation. Every component
-therefore returns a type-erased <code>AnyView&lt;S&gt;</code> at its own boundary, and the
-retained tree is not generic at all. Spike S-08 measures a 200-view screen's
-clean and incremental build before the shape is frozen.</p>
+<p>Every component returns a type-erased <code>AnyView&lt;S&gt;</code> at its own boundary, and the
+retained tree is not generic at all. Without that a screen is one nested type: at 48
+components deep its release build took 2.6 times as long, and at 96 it did not compile
+(S-08 §3). On a wide, shallow screen erasure saves no time and adds about a tenth to
+the size.</p>
+<p>The state is handed to <code>build</code> and <code>rebuild</code> because a list learns which rows are in
+view after it is described. One changed row of 10,000 then costs 3 microseconds,
+whichever style the application uses (S-08 §4). S-08 settled this shape.</p>
 <h3 id="architecture--5-2-the-adapters">5.2 The adapters</h3>
 <div class="table"><table>
 <thead>
@@ -1477,7 +1485,7 @@ sanitizers where the tools reach (09 §4).</li>
 <td>002</td>
 <td>Closures over application state as the base view model</td>
 <td>Messages; signals; immediate mode</td>
-<td>No runtime imposed; the other styles are adapters; compile time needs S-08</td>
+<td>No runtime imposed; the other styles are adapters. S-08: the three build and run alike, and components are erased so that deep screens compile</td>
 </tr>
 <tr>
 <td>003</td>
@@ -10529,7 +10537,7 @@ owns every risk.</p>
 </tr>
 <tr>
 <td>R-5</td>
-<td>The view model's generics make builds slow</td>
+<td><strong>Closed by S-08.</strong> The view model's generics make builds slow; deep screens did not compile without erasure at each component</td>
 <td>Medium</td>
 <td>Developer experience</td>
 <td>S-08 measures; type erasure at component boundaries</td>
@@ -11783,7 +11791,11 @@ takes.</li>
 </ul>
 <h3 id="entries--s-08-the-view-model">S-08 · The view model</h3>
 <ul>
-<li>Status: not started. Unchanged by 4.0, except that the 200-view screen is
+<li>Status: <strong>Done, 22 December 2026.</strong> Findings in
+<span class="path"><code>spikes/S-08-view-model.md</code></span>. Closures stay the base;
+components are erased so that deep screens compile; <code>build</code> and <code>rebuild</code> are
+handed the state so that a list describes only the rows in view. F-08 builds it.</li>
+<li>Unchanged by 4.0, except that the 200-view screen is
 built from component-model entries (U-6) so the measurement covers the
 model's shape.</li>
 <li>Goal: settle the <code>View</code> trait's shape and its compile cost.</li>
