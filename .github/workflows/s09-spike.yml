@@ -45,7 +45,9 @@ jobs:
             packages: xdg-desktop-portal-gnome xdg-desktop-portal-gtk gnome-session-bin
           - desktop: kde
             packages: xdg-desktop-portal-kde plasma-workspace libkf6config-bin kwin-wayland qt6-wayland breeze
-    container: debian:trixie
+    container:
+      image: debian:trixie
+      options: --cap-add SYS_NICE # KDE's compositor will not start without it
     defaults:
       run:
         working-directory: spikes/S-09/linux
