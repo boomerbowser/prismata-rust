@@ -25,10 +25,24 @@ declare_class!(
         #[method(noted:)] fn noted(&self, n: &NSNotification) { let name = unsafe { n.name() }; say("told", &name.to_string(), &settings(self)); }
         #[method(traitCollectionDidChange:)] fn changed(&self, _: Option<&AnyObject>) { say("told", "traitCollectionDidChange", &settings(self)); }
         #[method(safeAreaInsetsDidChange)] fn insets(&self) { let i = self.safeAreaInsets(); say("insets", "safeAreaInsets", &format!("{} {} {} {}", i.top, i.left, i.bottom, i.right)); }
+        #[method(open:)] fn open(&self, which: &NSString) { let which = which.to_string(); say("opened", &which, "asked"); unsafe { open(self, &which) }; }
         #[method(tick:)] fn tick(&self, link: &AnyObject) { let from: f64 = unsafe { msg_send![link, timestamp] }; let to: f64 = unsafe { msg_send![link, targetTimestamp] }; say("refresh rate", "CADisplayLink", &format!("{:.0} Hz now", 1.0 / (to - from))); let () = unsafe { msg_send![link, invalidate] }; }
     }
 );
 unsafe impl NSObjectProtocol for Host {}
+/// Opens one of the system's own panels over the view.
+unsafe fn open(view: &Host, which: &str) { unsafe {
+    let window: Retained<AnyObject> = msg_send_id![view, window]; let root: Retained<AnyObject> = msg_send_id![&window, rootViewController]; let none: *const AnyObject = std::ptr::null(); let text = |t: &str| NSString::from_str(t); let list = |o: &AnyObject| -> Retained<AnyObject> { msg_send_id![class("NSArray").unwrap(), arrayWithObject: o] };
+    let panel: Retained<AnyObject> = match which {
+        "file" => { let t: Retained<AnyObject> = msg_send_id![class("UTType").unwrap(), typeWithIdentifier: &*text("public.item")]; let l = list(&t); msg_send_id![msg_send_id![class("UIDocumentPickerViewController").unwrap(), alloc], initForOpeningContentTypes: &*l, asCopy: true] }
+        "photos" => { let c: Retained<AnyObject> = msg_send_id![class("PHPickerConfiguration").unwrap(), new]; msg_send_id![msg_send_id![class("PHPickerViewController").unwrap(), alloc], initWithConfiguration: &*c] }
+        "share" => { let t = text("S-09"); let l = list((&*t).as_ref()); msg_send_id![msg_send_id![class("UIActivityViewController").unwrap(), alloc], initWithActivityItems: &*l, applicationActivities: none] }
+        "print" => { let p: Retained<AnyObject> = msg_send_id![class("UIPrintInteractionController").unwrap(), sharedPrintController]; let f: Retained<AnyObject> = msg_send_id![msg_send_id![class("UISimpleTextPrintFormatter").unwrap(), alloc], initWithText: &*text("S-09")]; let () = msg_send![&p, setPrintFormatter: &*f]; let ok: bool = msg_send![&p, presentAnimated: true, completionHandler: none]; say("opened", "print", &format!("shown {ok}")); return; }
+        "notify" => { let c: Retained<AnyObject> = msg_send_id![class("UNUserNotificationCenter").unwrap(), currentNotificationCenter]; let done = block2::RcBlock::new(|ok: objc2::runtime::Bool, _: *mut AnyObject| say("came back", "notify", &ok.as_bool().to_string())); let () = msg_send![&c, requestAuthorizationWithOptions: 7usize, completionHandler: &*done]; return; }
+        _ => return say("opened", which, "unknown"),
+    };
+    let () = msg_send![&root, presentViewController: &*panel, animated: true, completion: none];
+} }
 fn ask(view: &Host) { unsafe {
     say("settings", "traitCollection, UIAccessibility", &settings(view));
     let s: Retained<AnyObject> = msg_send_id![class("UIScreen").unwrap(), mainScreen]; let hz: isize = msg_send![&s, maximumFramesPerSecond]; let k: f64 = msg_send![&s, nativeScale]; let head: f64 = msg_send![&s, potentialEDRHeadroom]; say("screen", "UIScreen", &format!("up to {hz} Hz, {k}x, headroom {head:.1}"));
@@ -62,14 +76,15 @@ declare_class!(
         fn connect(&self, scene: &UIScene, _: &UISceneSession, _: &UISceneConnectionOptions) {
             let m = MainThreadMarker::from(self); let scene: &UIWindowScene = unsafe { &*std::ptr::from_ref(scene).cast() }; let w = unsafe { UIWindow::initWithWindowScene(m.alloc(), scene) }; let c = unsafe { UIViewController::new(m) }; let view: Retained<Host> = unsafe { msg_send_id![m.alloc::<Host>(), initWithFrame: CGRect::ZERO] }; let white = unsafe { UIColor::whiteColor() }; view.setBackgroundColor(Some(&white));
             for n in NOTICES { let p = symbol(n) as *const *const NSString; if !p.is_null() { unsafe { NSNotificationCenter::defaultCenter().addObserver_selector_name_object(&view, objc2::sel!(noted:), Some(&**p), None) }; } }
-            c.setView(Some(&view)); w.setRootViewController(Some(&c)); w.makeKeyAndVisible(); *self.ivars().borrow_mut() = Some(w); ask(&view);
+            c.setView(Some(&view)); w.setRootViewController(Some(&c)); w.makeKeyAndVisible(); *self.ivars().borrow_mut() = Some(w);
+            if let Some(which) = std::env::args().skip_while(|a| a != "--open").nth(1) { let w = NSString::from_str(&which); unsafe { let () = msg_send![&view, performSelector: objc2::sel!(open:), withObject: &*w, afterDelay: 1.5f64]; } } else { ask(&view); }
         }
         #[method(sceneDidEnterBackground:)] fn background(&self, _: &UIScene) { say("told", "sceneDidEnterBackground", ""); }
         #[method(sceneDidBecomeActive:)] fn active(&self, _: &UIScene) { say("told", "sceneDidBecomeActive", ""); }
     }
 );
 fn main() {
-    for f in ["LocalAuthentication", "CoreHaptics", "CoreMotion", "AVKit", "AVFoundation", "PassKit", "PhotosUI", "UserNotifications", "AuthenticationServices", "MediaPlayer", "QuartzCore"] { let p = CString::new(format!("/System/Library/Frameworks/{f}.framework/{f}")).unwrap(); if unsafe { dlopen(p.as_ptr(), 1) }.is_null() { say("framework", f, "absent"); } }
+    for f in ["LocalAuthentication", "CoreHaptics", "CoreMotion", "AVKit", "AVFoundation", "PassKit", "PhotosUI", "UserNotifications", "AuthenticationServices", "MediaPlayer", "QuartzCore", "UniformTypeIdentifiers"] { let p = CString::new(format!("/System/Library/Frameworks/{f}.framework/{f}")).unwrap(); if unsafe { dlopen(p.as_ptr(), 1) }.is_null() { say("framework", f, "absent"); } }
     let _ = (Delegate::class(), Scene::class()); let name = NSString::from_str(Delegate::NAME); let args = Vec::<*mut c_char>::from([std::ptr::null_mut()]);
     #[link(name = "UIKit", kind = "framework")] unsafe extern "C" { fn UIApplicationMain(argc: i32, argv: *const *mut c_char, principal: *const NSString, delegate: *const NSString) -> i32; }
     unsafe { UIApplicationMain(0, args.as_ptr(), std::ptr::null(), &raw const *name) };
