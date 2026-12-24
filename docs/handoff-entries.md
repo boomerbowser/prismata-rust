@@ -540,10 +540,11 @@ says "beside the baseline", it means the baseline's pictures for the same board
 
 ### S-09 · Platform services
 
-- Status: **the services are done, 23 December 2026; the scroll comparison is open.**
+- Status: **Done (23 December 2026).**
   Findings in [`spikes/S-09-platform-services.md`](spikes/S-09-platform-services.md).
   Every service asked for exists where design 04 §4 says, with five corrections made
-  there. Opened panels on macOS and Windows are on the beta checklist.
+  there. Opened panels on macOS and Windows are on the beta checklist. Scrolling on
+  macOS, iOS and Android has formulas that match each system's own view.
 - Evidence: macOS and Android at E4; iOS, iPadOS, tvOS and Android TV at
   E3; Windows and Linux at E2 where a runner has the service.
 - Goal: confirm every binding in design 04, or replace it, as the

@@ -140,14 +140,18 @@ platform's:
 
 | System | Deceleration | At the limit |
 |---|---|---|
-| iOS, iPadOS, macOS trackpads | The system's inertial curve | Rubber-band |
-| Android | The system's fling curve | Stretch over-scroll |
+| iOS, iPadOS | The system's inertial curve: 0.998 of the speed kept each millisecond | Rubber-band, then a critically damped spring at 10.9 |
+| macOS trackpads | The system's own events, which carry the inertia | A stiffer rubber-band, then the same spring at 12.5 |
+| Android | The system's fling spline | Stretch over-scroll: a map over the drawn scroll area, and a spring at 24.657 |
 | Windows, Linux | Wheel and precision-touchpad deltas as delivered | No over-scroll with a wheel; the touchpad's own inertia where the system supplies it |
 | Television | Focus-driven: the list scrolls to keep the focused row inside the safe area | None |
 
-The curves are the platforms' constants, implemented as named physics models
-and compared with the native scroll view on a device (S-09). They are behaviour,
-not Prismata tokens.
+The curves are the platforms' constants, implemented as named physics models.
+S-09 §6 has each formula, and how far it is from the system's own view: under
+2 points on iOS and macOS and under 3 pixels on Android, but for one case of 4.8
+points. They are behaviour, not Prismata tokens. On Linux a compositor says when
+the fingers left the touchpad and sends no inertia (**reported**), so what the
+library does there is open until a desktop with a touchpad is in reach.
 
 ## 4. Platform services
 

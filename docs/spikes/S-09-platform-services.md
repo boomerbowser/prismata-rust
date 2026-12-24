@@ -14,8 +14,8 @@
 ## Verdict
 
 Every service in design 04 §4 that was asked for exists where the design says, with the
-corrections in §1. **Open:** the scroll-physics comparison, which this run did not
-make, and the rows of §5.
+corrections in §1. Scrolling on macOS, iOS and Android can be drawn to match the system's
+own, frame by frame (§6). **Open:** the rows of §5.
 
 ## 1. What the design had wrong
 
@@ -103,4 +103,39 @@ components that need them:
 - **Refresh rates above 60 Hz** outside this Mac, which reported 120.
 - **Payment on Android.** The emulator has no wallet application.
 - **Panels on macOS and Windows, opened.** Beta testers' checklist.
-- **Each system's scroll view against our model of it.** Still to run.
+- **Inertia after two fingers leave a touchpad on Linux.** No desktop with a touchpad was
+  in reach.
+
+## 6. Scrolling, against each system's own view
+
+Each system's scroll view was moved and every frame written down. A formula was then
+held against the recording (`spikes/S-09/scroll/`). On iOS the fingers were the
+simulator's and on Android the emulator's own scroller and edge effect were called
+directly. On macOS the events were handed to a view in a window that was never shown.
+
+| System | Movement | Formula | Furthest from the system's own |
+|---|---|---|---|
+| iOS 27.2 | A fling | Speed keeps 0.998 of itself each millisecond (0.99 for the fast rate), and stops below 10 points a second | 2.0 points over 1,800, thrown at 3,613 a second; under 1 point at 1,400 |
+| iOS 27.2 | Pulled past the edge | `H · (1 − 1 / (0.55·x/H + 1))`, for a finger that moved `x` in a view `H` tall | A third of a point, the size of a pixel |
+| iOS 27.2 | Coming back, or a fling into the edge | `(x₀ + v·t) · e^(−10.9·t)`, with `x₀` the offset and `v` the speed at that moment | 0.4 to 1.7 points in four of five; 4.8 of 243 in the fifth |
+| macOS 27.3 | A fling | None. The system sends the inertia as events that get smaller | |
+| macOS 27.3 | Pulled past the edge | The iPhone's, with 0.075 in place of 0.55, after the first 28 points | 0.6 points of 151 |
+| macOS 27.3 | Coming back, or a glide into the edge | The iPhone's, at 12.5 in place of 10.9 | 1.2 points |
+| Android 17 | A fling | The platform's spline: its length and time come from the speed, a friction of 0.015 and the screen's density | 0.9 pixels up to 8,000 a second; 2.7 of 17,331 at 20,000 |
+| Android 17 | Coming back, or a fling into the edge | A spring at 24.657 with damping 0.98. A fling enters it at 13 times its speed over the view's height, and at full stretch the speed is dropped | 0.009 of the full stretch; 0.1 for one frame at 15,000 a second |
+| Android 17 | The stretched picture | Each row reads from `1/(1+o) − (1−p)/(1+o·(0.3 + 0.7·(1−p)))`, `p` being its place in the view and `o` at most 0.032 | 0.02 pixels, on 22 bars |
+
+What follows for the library:
+
+1. **The end of a fling is known when the finger leaves.** On iOS it is
+   `y + (10 − v)/(1000·ln 0.998)` for a downward speed `v` in points a second, and on
+   Android the spline's length. That is what decides which stop a sheet or a carousel goes to (S-07 left it open).
+2. **On macOS a fling that reaches the edge keeps receiving events.** The library has to
+   stop reading them at the edge and play the spring, as the system's view does.
+3. **Android's stretch is a map over the finished picture.** The scroll area is drawn
+   into a texture and read back through it, so nothing inside is laid out again.
+4. **The constants are the systems' own.** They go into `prismata-ui` as named physics
+   and never into Prismata's tokens.
+
+Not seen: the finger's speed on a real phone, which the simulator estimates from a
+few points. The third row's fifth case is the one where that estimate was least steady.

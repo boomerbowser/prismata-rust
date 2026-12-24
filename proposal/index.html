@@ -3036,14 +3036,19 @@ platform's:</p>
 </thead>
 <tbody>
 <tr>
-<td>iOS, iPadOS, macOS trackpads</td>
-<td>The system's inertial curve</td>
-<td>Rubber-band</td>
+<td>iOS, iPadOS</td>
+<td>The system's inertial curve: 0.998 of the speed kept each millisecond</td>
+<td>Rubber-band, then a critically damped spring at 10.9</td>
+</tr>
+<tr>
+<td>macOS trackpads</td>
+<td>The system's own events, which carry the inertia</td>
+<td>A stiffer rubber-band, then the same spring at 12.5</td>
 </tr>
 <tr>
 <td>Android</td>
-<td>The system's fling curve</td>
-<td>Stretch over-scroll</td>
+<td>The system's fling spline</td>
+<td>Stretch over-scroll: a map over the drawn scroll area, and a spring at 24.657</td>
 </tr>
 <tr>
 <td>Windows, Linux</td>
@@ -3057,9 +3062,12 @@ platform's:</p>
 </tr>
 </tbody>
 </table></div>
-<p>The curves are the platforms' constants, implemented as named physics models
-and compared with the native scroll view on a device (S-09). They are behaviour,
-not Prismata tokens.</p>
+<p>The curves are the platforms' constants, implemented as named physics models.
+S-09 §6 has each formula, and how far it is from the system's own view: under
+2 points on iOS and macOS and under 3 pixels on Android, but for one case of 4.8
+points. They are behaviour, not Prismata tokens. On Linux a compositor says when
+the fingers left the touchpad and sends no inertia (<strong>reported</strong>), so what the
+library does there is open until a desktop with a touchpad is in reach.</p>
 <h2 id="platform--4-platform-services">4. Platform services</h2>
 <p><code>prismata-platform</code> exposes each service as a trait method that returns a
 <code>Result</code>. <code>Platform::capabilities()</code> reports what exists, so a component can
@@ -11815,10 +11823,11 @@ trait's final shape is in the design.</li>
 </ul>
 <h3 id="entries--s-09-platform-services">S-09 · Platform services</h3>
 <ul>
-<li>Status: <strong>the services are done, 23 December 2026; the scroll comparison is open.</strong>
+<li>Status: <strong>Done (23 December 2026).</strong>
 Findings in <span class="path"><code>spikes/S-09-platform-services.md</code></span>.
 Every service asked for exists where design 04 §4 says, with five corrections made
-there. Opened panels on macOS and Windows are on the beta checklist.</li>
+there. Opened panels on macOS and Windows are on the beta checklist. Scrolling on
+macOS, iOS and Android has formulas that match each system's own view.</li>
 <li>Evidence: macOS and Android at E4; iOS, iPadOS, tvOS and Android TV at
 E3; Windows and Linux at E2 where a runner has the service.</li>
 <li>Goal: confirm every binding in design 04, or replace it, as the
