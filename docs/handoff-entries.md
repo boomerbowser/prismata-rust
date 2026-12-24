@@ -185,7 +185,8 @@ none writes a component. U-0 and U-1 come first; nothing above
   "not offered" → `not-applicable` on `tv`). The model says `prismata` for all
   284 on every system, so 87 differences are listed for P-3, each with its
   ruling: 36 for the six not-applicable entries, 6 for `native-select`, 45
-  for the television forms (S12-3). No ruled disposition was changed.
+  for the television forms (S12-3). No ruled disposition was changed. Since P3-3 (23
+  December) 16 television forms are left out, so 58 differ.
 - Goal: every model entry has its availability on each of Rust's systems
   in the contract's terms (B-8), with S-12's rulings carried over.
 - Waits on: U-0.
@@ -650,8 +651,8 @@ Same rules for opening it as P-1.
 
 ### P-3 · Register entries for Rust's systems
 
-- Status: **drafted (23 December 2026)**, and with Meridian:
-  [`register-proposal.md`](register-proposal.md).
+- Status: **ruled (23 December 2026, P3-1 to P3-3)** and handed to the Core & Baseline
+  session: [`register-proposal.md`](register-proposal.md). Done when core has it.
 - Waits on: S-01, S-02, S-03, S-09, S-14, U-3. Ruled (plan §13.3, ruling 2):
   this entry proposes them.
 - Does: proposes, for `windows`, `linux`, `macos`, `ios`, `android` and
@@ -766,6 +767,8 @@ remaining work is what is listed.
 - Does: input routing; the modality tracker; the focus engine; gesture
   recognisers; scroll physics per system and CONTRACT §9; `Form::Auto`; the
   `PrismataForm` model; states drawn by family (`states.json`) on the material.
+- From P3-3: a remote's hold. Select takes hold of an edge, a divider, a handle or a dragged row, the
+  arrows step it, Select lets go, Back undoes. Six television forms and every reorder use it.
 - Reads: `Component::keyboard` and `composite_rule` (core 5.7, CONTRACT §16): how
   14 composite components answer the keyboard, what a disabled item does, and when
   a floating part closes. The 14 are ruled for the web libraries. The desktop forms

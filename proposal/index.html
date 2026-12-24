@@ -5421,7 +5421,7 @@ updates.</p>
 <tbody>
 <tr>
 <td>Role</td>
-<td>The component's role in core's model (one of twelve), mapped to the system's semantics by its register (<code>platforms/&lt;os&gt;.json</code> <code>roles</code>). Every mapping is <code>proposed</code> at 4.0; P-3 proposes Rust's from S-01, S-02, S-09 and S-14, and until Meridian rules them the semantics built on them are labelled provisional. Checked against the catalogue's <code>semantics</code> and against what each screen reader announces (R-22)</td>
+<td>The component's role in core's model (one of twelve), mapped to the system's semantics by its register (<code>platforms/&lt;os&gt;.json</code> <code>roles</code>). Apple's were ruled on 21 December 2026 and the other systems' on 23 December (P3-1); core's files still say <code>proposed</code> until it takes them. Checked against the catalogue's <code>semantics</code> and against what each screen reader announces (R-22)</td>
 </tr>
 <tr>
 <td>Name</td>
@@ -6335,7 +6335,7 @@ required privacy declarations for the APIs the library calls.</li>
 each operating system and the Rust versions of 01 §11, and follows core's
 releases through the same automation Prismata React uses.</p>
 </section>
-<section id="disposition" class="doc" hidden><h1 id="disposition--disposition-every-catalogue-entry-in-prismata-rust">Disposition: every catalogue entry in Prismata Rust</h1><nav class="on-page" aria-label="In this section"><span>In this section</span><button type="button" data-jump="disposition--layout-and-structure-14">Layout and structure (14)</button><button type="button" data-jump="disposition--navigation-17">Navigation (17)</button><button type="button" data-jump="disposition--actions-9">Actions (9)</button><button type="button" data-jump="disposition--inputs-and-forms-52">Inputs and forms (52)</button><button type="button" data-jump="disposition--data-display-36">Data display (36)</button><button type="button" data-jump="disposition--feedback-and-status-15">Feedback and status (15)</button><button type="button" data-jump="disposition--overlays-11">Overlays (11)</button><button type="button" data-jump="disposition--typography-17">Typography (17)</button><button type="button" data-jump="disposition--utility-and-behaviour-25">Utility and behaviour (25)</button><button type="button" data-jump="disposition--charts-24">Charts (24)</button><button type="button" data-jump="disposition--media-5">Media (5)</button><button type="button" data-jump="disposition--commerce-24">Commerce (24)</button><button type="button" data-jump="disposition--screens-15">Screens (15)</button><button type="button" data-jump="disposition--blocks-20">Blocks (20)</button><button type="button" data-jump="disposition--register-entries-to-propose-p-3">Register entries to propose (P-3)</button></nav>
+<section id="disposition" class="doc" hidden><h1 id="disposition--disposition-every-catalogue-entry-in-prismata-rust">Disposition: every catalogue entry in Prismata Rust</h1><nav class="on-page" aria-label="In this section"><span>In this section</span><button type="button" data-jump="disposition--layout-and-structure-14">Layout and structure (14)</button><button type="button" data-jump="disposition--navigation-17">Navigation (17)</button><button type="button" data-jump="disposition--actions-9">Actions (9)</button><button type="button" data-jump="disposition--inputs-and-forms-52">Inputs and forms (52)</button><button type="button" data-jump="disposition--data-display-36">Data display (36)</button><button type="button" data-jump="disposition--feedback-and-status-15">Feedback and status (15)</button><button type="button" data-jump="disposition--overlays-11">Overlays (11)</button><button type="button" data-jump="disposition--typography-17">Typography (17)</button><button type="button" data-jump="disposition--utility-and-behaviour-25">Utility and behaviour (25)</button><button type="button" data-jump="disposition--charts-24">Charts (24)</button><button type="button" data-jump="disposition--media-5">Media (5)</button><button type="button" data-jump="disposition--commerce-24">Commerce (24)</button><button type="button" data-jump="disposition--screens-15">Screens (15)</button><button type="button" data-jump="disposition--blocks-20">Blocks (20)</button><button type="button" data-jump="disposition--exceptions-on-a-television-7">Exceptions on a television (7)</button><button type="button" data-jump="disposition--register-entries-to-propose-p-3">Register entries to propose (P-3)</button></nav>
 <p><strong>Generated. Do not edit.</strong> Written by <code>tools/build-disposition.mjs</code> from
 <code>tools/disposition.txt</code> and core's catalogue. Change the text file and run the
 script. It fails if core has an entry this file lacks, or the reverse.</p>
@@ -6375,7 +6375,8 @@ compact touch screen, <strong>regular</strong> a pointer or hardware keyboard, <
 television. Surface and motion are core's own assignments for the entry,
 copied from the catalogue so the two can be read together. Meridian ruled
 every disposition and every form as written on 2 December 2026 (plan entry
-S-12; <code>applicability.md</code>).</p>
+S-12; <code>applicability.md</code>), and on 23 December 2026 put 29 television forms back
+that had been left out (P3-3).</p>
 <p><strong>Availability (B-8).</strong> Since 4.0 the component model gives each entry an
 availability per system. The last section lists every place where what S-12
 ruled amounts to something other than the model's value: each is a register
@@ -6614,7 +6615,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>Burger</code> · ui · navigation</td>
 <td>Opens the drawer</td>
 <td>Toggles the sidebar</td>
-<td>Not offered</td>
+<td>Select opens the sidebar from the leading edge and moves the focus into it; Back closes it</td>
 <td>—</td>
 <td>control · icon-turn</td>
 </tr>
@@ -6650,7 +6651,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>BottomNavigation</code> · ui · navigation</td>
 <td>A Resin plane of destinations with Haze label fills, above the home indicator</td>
 <td>Not shown: the rail takes its place</td>
-<td>Not offered</td>
+<td>The same plane at the bottom of the safe area; left and right move, Select opens</td>
 <td>Safe-area insets</td>
 <td>dock, control, haze · selection-travel</td>
 </tr>
@@ -6677,7 +6678,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>Menubar</code> · ui · navigation</td>
 <td>Not shown; its commands stay in the command palette</td>
 <td>In-window bar on Windows and Linux; the system menu bar on macOS</td>
-<td>Not offered</td>
+<td>A row at the top of the safe area; Select opens a menu, left and right move between menus, Back closes</td>
 <td>macOS global menu; iPad keyboard menu</td>
 <td>none, frost · menu-in, menu-out</td>
 </tr>
@@ -6747,7 +6748,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>FloatingAction</code> · ui · action</td>
 <td>Above the dock, inside the safe area, clear of the keyboard</td>
 <td>Rarely used; bottom trailing of its pane</td>
-<td>Not offered</td>
+<td>Bottom trailing inside the safe area, the last stop of its region</td>
 <td>Safe-area and keyboard insets</td>
 <td>control · press</td>
 </tr>
@@ -6756,7 +6757,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>CopyButton</code> · ui · action</td>
 <td>As regular</td>
 <td>Writes to the system clipboard, then confirms</td>
-<td>Not offered</td>
+<td>Copies inside the application, then confirms. Exception: tvOS has no clipboard to share with others</td>
 <td>System clipboard</td>
 <td>control · copy-confirm</td>
 </tr>
@@ -6783,7 +6784,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>SpeedDial</code> · ui · action</td>
 <td>Fans upward from the floating action</td>
 <td>Hover or click opens</td>
-<td>Not offered</td>
+<td>Select fans it upward; up and down move through the actions, Back closes</td>
 <td>—</td>
 <td>control · press, menu-in, menu-out</td>
 </tr>
@@ -6970,7 +6971,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>TagsInput</code> · ui · text-entry</td>
 <td>Return adds; backspace removes</td>
 <td>Comma or Enter adds</td>
-<td>Not offered</td>
+<td>Select opens the system's text entry and each entry adds a tag; Select on a tag offers to remove it</td>
 <td>Input method</td>
 <td>field, compact, haze, control · field-focus, field-invalid, field-valid, list-in, list-out</td>
 </tr>
@@ -7033,7 +7034,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>FileInput</code> · ui · action</td>
 <td>Opens the document or photo picker</td>
 <td>Opens the file dialog; accepts a drop</td>
-<td>Not offered</td>
+<td>Select opens a list of the files the application supplies. Exception: a television has no file panel to browse</td>
 <td>System pickers</td>
 <td>control, haze, resin · list-in, list-out, progress-change</td>
 </tr>
@@ -7042,7 +7043,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>Dropzone</code> · ui · action</td>
 <td>A button that opens the picker; accepts a drop from another app on a tablet</td>
 <td>Drop target for files from the desktop</td>
-<td>Not offered</td>
+<td>A button that opens the list of files the application supplies. Exception: nothing can be dropped on a television</td>
 <td>Drag and drop; system pickers</td>
 <td>compact, haze, control · drag-pickup, drag-settle</td>
 </tr>
@@ -7087,7 +7088,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>Mentions</code> · ui · text-entry</td>
 <td>Suggestions in a bar above the keyboard</td>
 <td>Suggestions at the caret</td>
-<td>Not offered</td>
+<td>A list of people beside the field adds one at the end. Exception: no suggestions while typing, because the system's text entry covers the screen</td>
 <td>Input method</td>
 <td>frost, haze, control · menu-in, menu-out</td>
 </tr>
@@ -7096,7 +7097,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>RichTextSurface</code> · editor · text-entry</td>
 <td>Formatting in a keyboard accessory bar; selection uses the system edit menu</td>
 <td>Toolbar, shortcuts and the slash menu</td>
-<td>Not offered</td>
+<td>Focus moves by paragraph; Select opens the system's text entry, and a row of formats applies to the whole paragraph. Exception: no formatting of part of a paragraph</td>
 <td>Input method; system edit menu</td>
 <td>field, frost, haze, control · field-focus, field-invalid, field-valid, menu-in, menu-out</td>
 </tr>
@@ -7168,7 +7169,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>AngleSlider</code> · ui · range</td>
 <td>Drag around the dial</td>
 <td>Arrow keys step</td>
-<td>Not offered</td>
+<td>Select takes hold; left and right step, holding goes faster; Select lets go and Back undoes</td>
 <td>Haptic at detents</td>
 <td>resin, haze, control · slider-step</td>
 </tr>
@@ -7186,7 +7187,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>MaskInput</code> · ui · text-entry</td>
 <td>Keyboard chosen from the mask</td>
 <td>Typing fills the mask; paste is reformatted</td>
-<td>Not offered</td>
+<td>The system's text entry, then the mask is applied</td>
 <td>Input method</td>
 <td>field, haze, control · field-focus, field-invalid, field-valid</td>
 </tr>
@@ -7195,7 +7196,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>JsonInput</code> · ui · text-entry</td>
 <td>Monospace editor with a validation bar</td>
 <td>Editor with formatting on a shortcut</td>
-<td>Not offered</td>
+<td>The system's text entry, then the validation bar says what is wrong and where</td>
 <td>—</td>
 <td>field, haze, control · field-focus, field-invalid, field-valid</td>
 </tr>
@@ -7204,7 +7205,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>ColorArea</code> · ui · range</td>
 <td>Drag; a loupe above the finger</td>
 <td>Arrow keys in two axes</td>
-<td>Not offered</td>
+<td>Select takes hold; the arrows step in two axes; Select lets go and Back undoes</td>
 <td>—</td>
 <td>resin · —</td>
 </tr>
@@ -7222,7 +7223,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>ColorWheel</code> · ui · range</td>
 <td>Drag around the ring</td>
 <td>Arrow keys step</td>
-<td>Not offered</td>
+<td>Select takes hold; left and right step around the ring; Select lets go and Back undoes</td>
 <td>—</td>
 <td>resin · —</td>
 </tr>
@@ -7249,7 +7250,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>TokenField</code> · ui · text-entry</td>
 <td>As tags-input, with suggestions above the keyboard</td>
 <td>Tokens edit in place</td>
-<td>Not offered</td>
+<td>As tags-input, with the suggestions as a list under the field once the text entry closes</td>
 <td>Input method</td>
 <td>field, compact, haze, control · field-focus, field-invalid, field-valid, list-in, list-out</td>
 </tr>
@@ -7258,7 +7259,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>Upload</code> · ui · action</td>
 <td>Picker, then rows with progress; continues in the background where the system allows</td>
 <td>File dialog or drop; progress rows</td>
-<td>Not offered</td>
+<td>As file-input, then rows with progress; Select on a row offers to stop or retry it</td>
 <td>System pickers; background transfer</td>
 <td>control, haze, resin · list-in, list-out, progress-change</td>
 </tr>
@@ -7267,7 +7268,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>UploadZone</code> · ui · action</td>
 <td>A button with the accepted kinds stated</td>
 <td>Large drop target</td>
-<td>Not offered</td>
+<td>As dropzone, with the accepted kinds stated. Exception: nothing can be dropped on a television</td>
 <td>Drag and drop</td>
 <td>compact, haze, control · drag-pickup, drag-settle</td>
 </tr>
@@ -7571,7 +7572,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>ResizableTable</code> · ui · display</td>
 <td>Columns fit the width; no resize handles</td>
 <td>Drag column edges; double-click fits content</td>
-<td>Not offered</td>
+<td>Select on a column's edge takes hold; left and right step its width; Select lets go and Back undoes</td>
 <td>—</td>
 <td>table, resin, haze · list-in, highlight, resize-settle</td>
 </tr>
@@ -7864,7 +7865,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>FloatingWindow</code> · ui · overlay</td>
 <td>Becomes a sheet</td>
 <td>A draggable, resizable panel that stays inside the window; a product may promote it to a system utility window</td>
-<td>Not offered</td>
+<td>A panel inside the safe area; the options key offers Move and Resize, and then the arrows step</td>
 <td>System windows</td>
 <td>resin-panel, haze · drawer-in, drawer-out, window-resize</td>
 </tr>
@@ -8024,7 +8025,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>Abbreviation</code> · ui · display</td>
 <td>Tap shows the expansion</td>
 <td>Hover shows the expansion</td>
-<td>Not offered</td>
+<td>Its paragraph takes the focus, and Select shows the expansions in it</td>
 <td>—</td>
 <td>none · —</td>
 </tr>
@@ -8130,7 +8131,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>Resizable</code> · ui · range</td>
 <td>Not offered: panes are fixed or full-screen</td>
 <td>Drag a divider; arrow keys resize; double-click resets</td>
-<td>Not offered</td>
+<td>The divider is a stop; Select takes hold, left and right step, Select lets go and Back undoes</td>
 <td>Resize cursors</td>
 <td>resin, haze, control · resize-settle</td>
 </tr>
@@ -8202,7 +8203,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>DropIndicator</code> · ui · status</td>
 <td>As regular</td>
 <td>Shows where a dragged item will land</td>
-<td>Not offered</td>
+<td>Shows where the held item will land as the arrows move it</td>
 <td>—</td>
 <td>resin, haze · —</td>
 </tr>
@@ -8673,7 +8674,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>AddressForm</code> · commerce · text-entry</td>
 <td>The system offers saved addresses</td>
 <td>Fields ordered by the country's format</td>
-<td>Not offered</td>
+<td>One field a row, each through the system's text entry; the country comes from a list and reorders the rest</td>
 <td>Address autofill</td>
 <td>field, control, haze · field-focus, field-invalid, field-valid</td>
 </tr>
@@ -8824,7 +8825,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>SplitView</code> · blocks · container</td>
 <td>One region at a time</td>
 <td>Two resizable regions; a fold is a divider</td>
-<td>Not offered</td>
+<td>Two regions side by side; the focus moves between them, and the divider works as resizable</td>
 <td>Fold posture</td>
 <td>plastic, resin, haze, control · resize-settle</td>
 </tr>
@@ -8851,7 +8852,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>Workspace</code> · blocks · container</td>
 <td>One document at a time, switched from a sheet</td>
 <td>Tabs in the title bar, panes, inspector</td>
-<td>Not offered</td>
+<td>Tabs in the top row and up to two panes; the options key opens the inspector</td>
 <td>Multiple windows</td>
 <td>plastic, frost, haze · —</td>
 </tr>
@@ -8975,7 +8976,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>CrudFormBlock</code> · blocks · container</td>
 <td>Full-screen sheet with Cancel and Save in the bar</td>
 <td>Dialog or pane with a footer</td>
-<td>Not offered</td>
+<td>A dialog of fields, one a row, with Cancel and Save below</td>
 <td>—</td>
 <td>frost, haze, control · —</td>
 </tr>
@@ -9110,9 +9111,50 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td><code>EditorBlock</code> · blocks · text-entry</td>
 <td>Document with a keyboard accessory bar</td>
 <td>Toolbar, document and outline</td>
-<td>Not offered</td>
+<td>The outline at the leading edge moves the document; the document edits as rich-text-surface. Exception: no formatting of part of a paragraph</td>
 <td>Input method; system edit menu</td>
 <td>frost, haze · —</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="disposition--exceptions-on-a-television-7">Exceptions on a television (7)</h2>
+<p>What a remote or a television cannot do, listed as Meridian asked (P3-3). Everything
+else these entries do has a form above.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>What a person cannot do there</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>copy-button</code></td>
+<td>tvOS has no clipboard to share with others</td>
+</tr>
+<tr>
+<td><code>file-input</code></td>
+<td>a television has no file panel to browse</td>
+</tr>
+<tr>
+<td><code>dropzone</code></td>
+<td>nothing can be dropped on a television</td>
+</tr>
+<tr>
+<td><code>mentions</code></td>
+<td>no suggestions while typing, because the system's text entry covers the screen</td>
+</tr>
+<tr>
+<td><code>rich-text-surface</code></td>
+<td>no formatting of part of a paragraph</td>
+</tr>
+<tr>
+<td><code>upload-zone</code></td>
+<td>nothing can be dropped on a television</td>
+</tr>
+<tr>
+<td><code>editor-block</code></td>
+<td>no formatting of part of a paragraph</td>
 </tr>
 </tbody>
 </table></div>
@@ -9147,7 +9189,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 </tr>
 <tr>
 <td><code>tv</code></td>
-<td>52</td>
+<td>23</td>
 </tr>
 </tbody>
 </table></div>
@@ -9177,21 +9219,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td>S12-3</td>
 </tr>
 <tr>
-<td><code>burger</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
-</tr>
-<tr>
 <td><code>affix</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
-</tr>
-<tr>
-<td><code>bottom-navigation</code></td>
 <td>tv</td>
 <td>prismata</td>
 <td>not-applicable</td>
@@ -9205,70 +9233,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td>S12-3</td>
 </tr>
 <tr>
-<td><code>menubar</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
-</tr>
-<tr>
-<td><code>floating-action</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
-</tr>
-<tr>
-<td><code>copy-button</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
-</tr>
-<tr>
-<td><code>speed-dial</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
-</tr>
-<tr>
-<td><code>tags-input</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
-</tr>
-<tr>
-<td><code>file-input</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
-</tr>
-<tr>
-<td><code>dropzone</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
-</tr>
-<tr>
 <td><code>transfer</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
-</tr>
-<tr>
-<td><code>mentions</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
-</tr>
-<tr>
-<td><code>rich-text-surface</code></td>
 <td>tv</td>
 <td>prismata</td>
 <td>not-applicable</td>
@@ -9315,76 +9280,6 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td>prismata</td>
 <td>native-substitute</td>
 <td>S12-2</td>
-</tr>
-<tr>
-<td><code>angle-slider</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
-</tr>
-<tr>
-<td><code>mask-input</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
-</tr>
-<tr>
-<td><code>json-input</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
-</tr>
-<tr>
-<td><code>color-area</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
-</tr>
-<tr>
-<td><code>color-wheel</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
-</tr>
-<tr>
-<td><code>token-field</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
-</tr>
-<tr>
-<td><code>upload</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
-</tr>
-<tr>
-<td><code>upload-zone</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
-</tr>
-<tr>
-<td><code>resizable-table</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
-</tr>
-<tr>
-<td><code>floating-window</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
 </tr>
 <tr>
 <td><code>overlay-arrow</code></td>
@@ -9401,20 +9296,6 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td>S12-3</td>
 </tr>
 <tr>
-<td><code>abbreviation</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
-</tr>
-<tr>
-<td><code>resizable</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
-</tr>
-<tr>
 <td><code>no-ssr</code></td>
 <td>windows</td>
 <td>prismata</td>
@@ -9581,13 +9462,6 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td>prismata</td>
 <td>not-applicable</td>
 <td>S12-1</td>
-</tr>
-<tr>
-<td><code>drop-indicator</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
 </tr>
 <tr>
 <td><code>router-provider</code></td>
@@ -9681,13 +9555,6 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td>S12-3</td>
 </tr>
 <tr>
-<td><code>address-form</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
-</tr>
-<tr>
 <td><code>compare-table</code></td>
 <td>tv</td>
 <td>prismata</td>
@@ -9695,21 +9562,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td>S12-3</td>
 </tr>
 <tr>
-<td><code>split-view</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
-</tr>
-<tr>
 <td><code>status-bar</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
-</tr>
-<tr>
-<td><code>workspace</code></td>
 <td>tv</td>
 <td>prismata</td>
 <td>not-applicable</td>
@@ -9724,13 +9577,6 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 </tr>
 <tr>
 <td><code>data-table-block</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
-</tr>
-<tr>
-<td><code>crud-form-block</code></td>
 <td>tv</td>
 <td>prismata</td>
 <td>not-applicable</td>
@@ -9759,13 +9605,6 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 </tr>
 <tr>
 <td><code>cart-drawer</code></td>
-<td>tv</td>
-<td>prismata</td>
-<td>not-applicable</td>
-<td>S12-3</td>
-</tr>
-<tr>
-<td><code>editor-block</code></td>
 <td>tv</td>
 <td>prismata</td>
 <td>not-applicable</td>
@@ -11490,7 +11329,8 @@ ruled disposition is mapped into B-8 terms per system (<code>build</code> and
 &quot;not offered&quot; → <code>not-applicable</code> on <code>tv</code>). The model says <code>prismata</code> for all
 284 on every system, so 87 differences are listed for P-3, each with its
 ruling: 36 for the six not-applicable entries, 6 for <code>native-select</code>, 45
-for the television forms (S12-3). No ruled disposition was changed.</li>
+for the television forms (S12-3). No ruled disposition was changed. Since P3-3 (23
+December) 16 television forms are left out, so 58 differ.</li>
 <li>Goal: every model entry has its availability on each of Rust's systems
 in the contract's terms (B-8), with S-12's rulings carried over.</li>
 <li>Waits on: U-0.</li>
@@ -11947,8 +11787,8 @@ from a build, with availability as the registers rule it. <strong>Done when</str
 Same rules for opening it as P-1.</p>
 <h3 id="entries--p-3-register-entries-for-rust-s-systems">P-3 · Register entries for Rust's systems</h3>
 <ul>
-<li>Status: <strong>drafted (23 December 2026)</strong>, and with Meridian:
-<span class="path"><code>register-proposal.md</code></span>.</li>
+<li>Status: <strong>ruled (23 December 2026, P3-1 to P3-3)</strong> and handed to the Core &amp; Baseline
+session: <span class="path"><code>register-proposal.md</code></span>. Done when core has it.</li>
 <li>Waits on: S-01, S-02, S-03, S-09, S-14, U-3. Ruled (plan §13.3, ruling 2):
 this entry proposes them.</li>
 <li>Does: proposes, for <code>windows</code>, <code>linux</code>, <code>macos</code>, <code>ios</code>, <code>android</code> and
@@ -12060,6 +11900,8 @@ virtualisation, the callback guard.</li>
 <li>Does: input routing; the modality tracker; the focus engine; gesture
 recognisers; scroll physics per system and CONTRACT §9; <code>Form::Auto</code>; the
 <code>PrismataForm</code> model; states drawn by family (<code>states.json</code>) on the material.</li>
+<li>From P3-3: a remote's hold. Select takes hold of an edge, a divider, a handle or a dragged row, the
+arrows step it, Select lets go, Back undoes. Six television forms and every reorder use it.</li>
 <li>Reads: <code>Component::keyboard</code> and <code>composite_rule</code> (core 5.7, CONTRACT §16): how
 14 composite components answer the keyboard, what a disabled item does, and when
 a floating part closes. The 14 are ruled for the web libraries. The desktop forms
@@ -12365,7 +12207,7 @@ Meridian's call.</strong></p>
 </tbody>
 </table></div>
 </section>
-<section id="brief" class="doc" hidden><h1 id="brief--the-brief">The brief</h1><nav class="on-page" aria-label="In this section"><span>In this section</span><button type="button" data-jump="brief--the-brief-of-2-december-2026">The brief of 2 December 2026</button><button type="button" data-jump="brief--go-ahead-to-begin-the-plan-2-december-2026">Go-ahead to begin the plan (2 December 2026)</button><button type="button" data-jump="brief--development-without-test-devices-2-december-2026">Development without test devices (2 December 2026)</button><button type="button" data-jump="brief--native-materials-2-december-2026">Native materials (2 December 2026)</button><button type="button" data-jump="brief--s-11-and-s-12-rulings-2-december-2026">S-11 and S-12 rulings (2 December 2026)</button><button type="button" data-jump="brief--working-while-ci-is-down-2-december-2026">Working while CI is down (2 December 2026)</button><button type="button" data-jump="brief--q-s05-1-ruling-3-december-2026">Q-S05-1 ruling (3 December 2026)</button><button type="button" data-jump="brief--revising-the-plan-for-core-4-0-21-december-2026">Revising the plan for core 4.0 (21 December 2026)</button><button type="button" data-jump="brief--rulings-on-the-implementation-agent-s-questions-21-december-2026">Rulings on the implementation agent's questions (21 December 2026)</button><button type="button" data-jump="brief--naming-outside-platform-materials-21-december-2026">Naming outside platform materials (21 December 2026)</button><button type="button" data-jump="brief--testing-on-this-mac-until-1-0-21-december-2026">Testing on this Mac until 1.0 (21 December 2026)</button><button type="button" data-jump="brief--native-tolerances-and-gstreamer-21-december-2026">Native tolerances and GStreamer (21 December 2026)</button><button type="button" data-jump="brief--u-8-s-boards-first-ruling-22-december-2026">U-8's boards, first ruling (22 December 2026)</button><button type="button" data-jump="brief--neumorphism-and-growing-components-22-december-2026">Neumorphism and growing components (22 December 2026)</button></nav>
+<section id="brief" class="doc" hidden><h1 id="brief--the-brief">The brief</h1><nav class="on-page" aria-label="In this section"><span>In this section</span><button type="button" data-jump="brief--the-brief-of-2-december-2026">The brief of 2 December 2026</button><button type="button" data-jump="brief--go-ahead-to-begin-the-plan-2-december-2026">Go-ahead to begin the plan (2 December 2026)</button><button type="button" data-jump="brief--development-without-test-devices-2-december-2026">Development without test devices (2 December 2026)</button><button type="button" data-jump="brief--native-materials-2-december-2026">Native materials (2 December 2026)</button><button type="button" data-jump="brief--s-11-and-s-12-rulings-2-december-2026">S-11 and S-12 rulings (2 December 2026)</button><button type="button" data-jump="brief--working-while-ci-is-down-2-december-2026">Working while CI is down (2 December 2026)</button><button type="button" data-jump="brief--q-s05-1-ruling-3-december-2026">Q-S05-1 ruling (3 December 2026)</button><button type="button" data-jump="brief--revising-the-plan-for-core-4-0-21-december-2026">Revising the plan for core 4.0 (21 December 2026)</button><button type="button" data-jump="brief--rulings-on-the-implementation-agent-s-questions-21-december-2026">Rulings on the implementation agent's questions (21 December 2026)</button><button type="button" data-jump="brief--naming-outside-platform-materials-21-december-2026">Naming outside platform materials (21 December 2026)</button><button type="button" data-jump="brief--testing-on-this-mac-until-1-0-21-december-2026">Testing on this Mac until 1.0 (21 December 2026)</button><button type="button" data-jump="brief--native-tolerances-and-gstreamer-21-december-2026">Native tolerances and GStreamer (21 December 2026)</button><button type="button" data-jump="brief--u-8-s-boards-first-ruling-22-december-2026">U-8's boards, first ruling (22 December 2026)</button><button type="button" data-jump="brief--neumorphism-and-growing-components-22-december-2026">Neumorphism and growing components (22 December 2026)</button><button type="button" data-jump="brief--the-registers-and-television-23-december-2026">The registers, and television (23 December 2026)</button></nav>
 <h2 id="brief--the-brief-of-2-december-2026">The brief of 2 December 2026</h2>
 <p>Given by Meridian Digital, verbatim. It supersedes the scope above where the two
 differ; what it supersedes, item by item, is in
@@ -13291,6 +13133,42 @@ the recipes whose edge core leaves still.</p>
 <blockquote>
 <p>You shouldnt even have material to present us with in this preview page until its been drawn in the baseline, accepted into core by us after deliberation with the Core &amp; Baseline agent (not you, you are the Rust agent), and then made available to you through core.</p>
 </blockquote>
+<h2 id="brief--the-registers-and-television-23-december-2026">The registers, and television (23 December 2026)</h2>
+<p>P-3 was put to Meridian as one batch of three question cards, from
+<code>register-proposal.md</code>. Answers, verbatim:</p>
+<blockquote>
+<p>Screen-reader roles for Windows, Linux, Android and television: &quot;Rule them as proposed (Recommended)&quot;</p>
+<p>System blur for Frost and Resin over content an application cannot read: &quot;Yes, the same as SwiftUI (Recommended)&quot;</p>
+<p>Television entries, where Prismata Rust and Prismata SwiftUI both leave out 29 and differ on 26: &quot;They should both include the 29 entries, as they wouldn't be present in any component libraries otherwise. If this is about the earlier accessibility ruling, we figured you'd either write their extended functionality by-hand or list them as exceptions to our accessibility rules&quot;</p>
+</blockquote>
+<div class="table"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Ruled</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P3-1</td>
+<td>The roles for Windows, Linux, Android and television are ruled as proposed: what a component reports, whatever draws it</td>
+</tr>
+<tr>
+<td>P3-2</td>
+<td>Frost and Resin are Prismata's own over what the library draws, and <code>native-adjusted</code> over content an application cannot read, on macOS, iOS and tvOS</td>
+</tr>
+<tr>
+<td>P3-3</td>
+<td>The 29 entries that both libraries left out of television are included in both. What a remote cannot do in the usual way is written by hand, or listed as an exception to the accessibility rules</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>What this ruling replaces.</strong> S12-3, for those 29 of its 45 television forms.</p>
+<p><strong>What this ruling does not cover.</strong> The 26 entries that only one of the two libraries
+leaves out. The answer's reason, that an entry would be in no library otherwise, does not
+apply to them, so each library keeps its own ruling.</p>
+<p><strong>Carried into:</strong> <code>tools/disposition.txt</code> (29 forms and their exceptions),
+<code>register-proposal.md</code>, and design 08 §2.</p>
 </section>
   </main>
 </div>

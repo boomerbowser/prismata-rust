@@ -32,24 +32,24 @@ core 3.2.1 at `8f8dfe1`. Kept until plan entry P-2 creates core's status record
 | `tabs` | 02 navigation | build | offered | offered | offered | S12-4 |
 | `pagination` | 02 navigation | build | offered | offered | offered | S12-4 |
 | `stepper` | 02 navigation | build | offered | offered | offered | S12-4 |
-| `burger` | 02 navigation | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
+| `burger` | 02 navigation | build | offered | offered | offered (P3-3) | S12-4, P3-3 |
 | `command-palette` | 02 navigation | build | offered | offered | offered | S12-4 |
 | `tree-view` | 02 navigation | build | offered | offered | offered | S12-4 |
 | `affix` | 02 navigation | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
-| `bottom-navigation` | 02 navigation | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
+| `bottom-navigation` | 02 navigation | build | offered | offered | offered (P3-3) | S12-4, P3-3 |
 | `navigation-menu` | 02 navigation | build | offered | offered | offered | S12-4 |
 | `table-of-contents` | 02 navigation | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
-| `menubar` | 02 navigation | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
+| `menubar` | 02 navigation | build | offered | offered | offered (P3-3) | S12-4, P3-3 |
 | `submenu` | 02 navigation | build | offered | offered | offered | S12-4 |
 | `button` | 03 actions | build | offered | offered | offered | S12-4 |
 | `icon-button` | 03 actions | build | offered | offered | offered | S12-4 |
 | `button-group` | 03 actions | build | offered | offered | as regular | S12-4 |
 | `split-button` | 03 actions | build | offered | offered | offered | S12-4 |
-| `floating-action` | 03 actions | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
-| `copy-button` | 03 actions | build | as regular | offered | not offered (S12-3) | S12-4, S12-3 |
+| `floating-action` | 03 actions | build | offered | offered | offered (P3-3) | S12-4, P3-3 |
+| `copy-button` | 03 actions | build | as regular | offered | offered (P3-3) | S12-4, P3-3 |
 | `close-button` | 03 actions | build | as regular | offered | offered | S12-4 |
 | `action-bar` | 03 actions | build | offered | offered | offered | S12-4 |
-| `speed-dial` | 03 actions | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
+| `speed-dial` | 03 actions | build | offered | offered | offered (P3-3) | S12-4, P3-3 |
 | `text-input` | 04 inputs | build | offered | offered | offered | S12-4 |
 | `textarea` | 04 inputs | build | offered | offered | offered | S12-4 |
 | `number-input` | 04 inputs | build | offered | offered | offered | S12-4 |
@@ -68,21 +68,21 @@ core 3.2.1 at `8f8dfe1`. Kept until plan entry P-2 creates core's status record
 | `segmented-control` | 04 inputs | build | offered | offered | offered | S12-4 |
 | `rating` | 04 inputs | build | offered | offered | offered | S12-4 |
 | `pin-input` | 04 inputs | build | offered | offered | offered | S12-4 |
-| `tags-input` | 04 inputs | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
+| `tags-input` | 04 inputs | build | offered | offered | offered (P3-3) | S12-4, P3-3 |
 | `chip` | 04 inputs | build | as regular | offered | as regular | S12-4 |
 | `color-input` | 04 inputs | build | offered | offered | offered | S12-4 |
 | `date-input` | 04 inputs | build | offered | offered | offered | S12-4 |
 | `date-picker` | 04 inputs | build | offered | offered | offered | S12-4 |
 | `date-range-picker` | 04 inputs | build | offered | offered | offered | S12-4 |
 | `time-input` | 04 inputs | build | offered | offered | offered | S12-4 |
-| `file-input` | 04 inputs | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
-| `dropzone` | 04 inputs | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
+| `file-input` | 04 inputs | build | offered | offered | offered (P3-3) | S12-4, P3-3 |
+| `dropzone` | 04 inputs | build | offered | offered | offered (P3-3) | S12-4, P3-3 |
 | `form-field` | 04 inputs | build | offered | offered | as regular | S12-4 |
 | `fieldset` | 04 inputs | build | offered | offered | as regular | S12-4 |
 | `transfer` | 04 inputs | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
 | `cascader` | 04 inputs | build | offered | offered | offered | S12-4 |
-| `mentions` | 04 inputs | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
-| `rich-text-surface` | 04 inputs | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
+| `mentions` | 04 inputs | build | offered | offered | offered (P3-3) | S12-4, P3-3 |
+| `rich-text-surface` | 04 inputs | build | offered | offered | offered (P3-3) | S12-4, P3-3 |
 | `helper-text` | 04 inputs | build | as regular | offered | as regular | S12-4 |
 | `autocomplete` | 04 inputs | build | offered | offered | offered | S12-4 |
 | `native-select` | 04 inputs | delegated | offered | offered | offered | S12-2 |
@@ -90,18 +90,18 @@ core 3.2.1 at `8f8dfe1`. Kept until plan entry P-2 creates core's status record
 | `month-picker` | 04 inputs | build | offered | offered | offered | S12-4 |
 | `year-picker` | 04 inputs | build | offered | offered | offered | S12-4 |
 | `digital-clock` | 04 inputs | build | as regular | offered | offered | S12-4 |
-| `angle-slider` | 04 inputs | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
+| `angle-slider` | 04 inputs | build | offered | offered | offered (P3-3) | S12-4, P3-3 |
 | `knob` | 04 inputs | build | offered | offered | offered | S12-4 |
-| `mask-input` | 04 inputs | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
-| `json-input` | 04 inputs | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
-| `color-area` | 04 inputs | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
+| `mask-input` | 04 inputs | build | offered | offered | offered (P3-3) | S12-4, P3-3 |
+| `json-input` | 04 inputs | build | offered | offered | offered (P3-3) | S12-4, P3-3 |
+| `color-area` | 04 inputs | build | offered | offered | offered (P3-3) | S12-4, P3-3 |
 | `color-slider` | 04 inputs | build | as regular | offered | offered | S12-4 |
-| `color-wheel` | 04 inputs | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
+| `color-wheel` | 04 inputs | build | offered | offered | offered (P3-3) | S12-4, P3-3 |
 | `color-swatch` | 04 inputs | build | as regular | offered | as regular | S12-4 |
 | `color-swatch-picker` | 04 inputs | build | offered | offered | offered | S12-4 |
-| `token-field` | 04 inputs | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
-| `upload` | 04 inputs | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
-| `upload-zone` | 04 inputs | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
+| `token-field` | 04 inputs | build | offered | offered | offered (P3-3) | S12-4, P3-3 |
+| `upload` | 04 inputs | build | offered | offered | offered (P3-3) | S12-4, P3-3 |
+| `upload-zone` | 04 inputs | build | offered | offered | offered (P3-3) | S12-4, P3-3 |
 | `card` | 05 data display | build | offered | offered | offered | S12-4 |
 | `table` | 05 data display | build | offered | offered | offered | S12-4 |
 | `data-table` | 05 data display | build | offered | offered | offered | S12-4 |
@@ -133,7 +133,7 @@ core 3.2.1 at `8f8dfe1`. Kept until plan entry P-2 creates core's status record
 | `marquee` | 05 data display | build | offered | offered | offered | S12-4 |
 | `overlay-badge` | 05 data display | build | as regular | offered | as regular | S12-4 |
 | `navigation-tree` | 05 data display | build | offered | offered | offered | S12-4 |
-| `resizable-table` | 05 data display | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
+| `resizable-table` | 05 data display | build | offered | offered | offered (P3-3) | S12-4, P3-3 |
 | `stat-card` | 05 data display | build | offered | offered | offered | S12-4 |
 | `kpi-tile` | 05 data display | build | offered | offered | offered | S12-4 |
 | `trend-indicator` | 05 data display | build | as regular | offered | as regular | S12-4 |
@@ -162,7 +162,7 @@ core 3.2.1 at `8f8dfe1`. Kept until plan entry P-2 creates core's status record
 | `tooltip` | 07 overlays | build | offered | offered | offered | S12-4 |
 | `scrim` | 07 overlays | build | as regular | offered | as regular | S12-4 |
 | `portal` | 07 overlays | re-expressed | offered | offered | offered | S12-2 |
-| `floating-window` | 07 overlays | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
+| `floating-window` | 07 overlays | build | offered | offered | offered (P3-3) | S12-4, P3-3 |
 | `overlay-arrow` | 07 overlays | build | as regular | offered | not offered (S12-3) | S12-4, S12-3 |
 | `title` | 08 typography | build | as regular | offered | as regular | S12-4 |
 | `text` | 08 typography | build | as regular | offered | as regular | S12-4 |
@@ -178,7 +178,7 @@ core 3.2.1 at `8f8dfe1`. Kept until plan entry P-2 creates core's status record
 | `code-block` | 08 typography | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
 | `truncate` | 08 typography | build | offered | offered | offered | S12-4 |
 | `cite` | 08 typography | build | as regular | offered | as regular | S12-4 |
-| `abbreviation` | 08 typography | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
+| `abbreviation` | 08 typography | build | offered | offered | offered (P3-3) | S12-4, P3-3 |
 | `text-balance` | 08 typography | build | as regular | offered | as regular | S12-4 |
 | `gradient-text` | 08 typography | build | as regular | offered | as regular | S12-4 |
 | `visually-hidden` | 09 utility | re-expressed | as regular | offered | as regular | S12-2 |
@@ -188,7 +188,7 @@ core 3.2.1 at `8f8dfe1`. Kept until plan entry P-2 creates core's status record
 | `direction-provider` | 09 utility | build | as regular | offered | as regular | S12-4 |
 | `theme-provider` | 09 utility | build | as regular | offered | as regular | S12-4 |
 | `reduced-effects` | 09 utility | build | as regular | offered | as regular | S12-4 |
-| `resizable` | 09 utility | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
+| `resizable` | 09 utility | build | offered | offered | offered (P3-3) | S12-4, P3-3 |
 | `watermark` | 09 utility | build | as regular | offered | as regular | S12-4 |
 | `qr-code` | 09 utility | build | offered | offered | offered | S12-4 |
 | `click-away` | 09 utility | re-expressed | offered | offered | offered | S12-2 |
@@ -200,7 +200,7 @@ core 3.2.1 at `8f8dfe1`. Kept until plan entry P-2 creates core's status record
 | `pressable` | 09 utility | build | offered | offered | offered | S12-4 |
 | `focusable` | 09 utility | build | as regular | offered | offered | S12-4 |
 | `drag-handle` | 09 utility | build | offered | offered | offered | S12-4 |
-| `drop-indicator` | 09 utility | build | as regular | offered | not offered (S12-3) | S12-4, S12-3 |
+| `drop-indicator` | 09 utility | build | as regular | offered | offered (P3-3) | S12-4, P3-3 |
 | `virtualizer` | 09 utility | build | as regular | offered | as regular | S12-4 |
 | `shared-element-transition` | 09 utility | build | offered | offered | as regular | S12-4 |
 | `toolbar` | 09 utility | build | offered | offered | offered | S12-4 |
@@ -248,7 +248,7 @@ core 3.2.1 at `8f8dfe1`. Kept until plan entry P-2 creates core's status record
 | `coupon-input` | 12 commerce | build | as regular | offered | not offered (S12-3) | S12-4, S12-3 |
 | `checkout-steps` | 12 commerce | build | offered | offered | offered | S12-4 |
 | `payment-method` | 12 commerce | build | offered | offered | offered | S12-4 |
-| `address-form` | 12 commerce | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
+| `address-form` | 12 commerce | build | offered | offered | offered (P3-3) | S12-4, P3-3 |
 | `order-summary` | 12 commerce | build | offered | offered | offered | S12-4 |
 | `shipping-selector` | 12 commerce | build | as regular | offered | as regular | S12-4 |
 | `delivery-estimate` | 12 commerce | build | as regular | offered | as regular | S12-4 |
@@ -263,10 +263,10 @@ core 3.2.1 at `8f8dfe1`. Kept until plan entry P-2 creates core's status record
 | `page-header` | 13 screens | build | offered | offered | offered | S12-4 |
 | `view-stack` | 13 screens | build | offered | offered | offered | S12-4 |
 | `master-detail` | 13 screens | build | offered | offered | offered | S12-4 |
-| `split-view` | 13 screens | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
+| `split-view` | 13 screens | build | offered | offered | offered (P3-3) | S12-4, P3-3 |
 | `command-bar` | 13 screens | build | offered | offered | offered | S12-4 |
 | `status-bar` | 13 screens | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
-| `workspace` | 13 screens | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
+| `workspace` | 13 screens | build | offered | offered | offered (P3-3) | S12-4, P3-3 |
 | `focus-mode` | 13 screens | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
 | `empty-screen` | 13 screens | build | as regular | offered | as regular | S12-4 |
 | `error-screen` | 13 screens | build | as regular | offered | as regular | S12-4 |
@@ -278,7 +278,7 @@ core 3.2.1 at `8f8dfe1`. Kept until plan entry P-2 creates core's status record
 | `metrics-row` | 14 blocks | build | offered | offered | offered | S12-4 |
 | `analytics-panel` | 14 blocks | build | offered | offered | offered | S12-4 |
 | `data-table-block` | 14 blocks | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
-| `crud-form-block` | 14 blocks | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
+| `crud-form-block` | 14 blocks | build | offered | offered | offered (P3-3) | S12-4, P3-3 |
 | `settings-block` | 14 blocks | build | offered | offered | offered | S12-4 |
 | `auth-block` | 14 blocks | build | offered | offered | offered | S12-4 |
 | `profile-block` | 14 blocks | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
@@ -293,4 +293,4 @@ core 3.2.1 at `8f8dfe1`. Kept until plan entry P-2 creates core's status record
 | `pricing-block` | 14 blocks | build | offered | offered | offered | S12-4 |
 | `onboarding-block` | 14 blocks | build | offered | offered | offered | S12-4 |
 | `search-block` | 14 blocks | build | offered | offered | offered | S12-4 |
-| `editor-block` | 14 blocks | build | offered | offered | not offered (S12-3) | S12-4, S12-3 |
+| `editor-block` | 14 blocks | build | offered | offered | offered (P3-3) | S12-4, P3-3 |

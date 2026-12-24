@@ -677,3 +677,29 @@ On N-6 and N-7, the same day, verbatim:
 > Prismata should never regress unless we (Meridian) explicitly approve it.
 
 > You shouldnt even have material to present us with in this preview page until its been drawn in the baseline, accepted into core by us after deliberation with the Core & Baseline agent (not you, you are the Rust agent), and then made available to you through core.
+
+## The registers, and television (23 December 2026)
+
+P-3 was put to Meridian as one batch of three question cards, from
+`register-proposal.md`. Answers, verbatim:
+
+> Screen-reader roles for Windows, Linux, Android and television: "Rule them as proposed (Recommended)"
+>
+> System blur for Frost and Resin over content an application cannot read: "Yes, the same as SwiftUI (Recommended)"
+>
+> Television entries, where Prismata Rust and Prismata SwiftUI both leave out 29 and differ on 26: "They should both include the 29 entries, as they wouldn't be present in any component libraries otherwise. If this is about the earlier accessibility ruling, we figured you'd either write their extended functionality by-hand or list them as exceptions to our accessibility rules"
+
+| # | Ruled |
+|---|---|
+| P3-1 | The roles for Windows, Linux, Android and television are ruled as proposed: what a component reports, whatever draws it |
+| P3-2 | Frost and Resin are Prismata's own over what the library draws, and `native-adjusted` over content an application cannot read, on macOS, iOS and tvOS |
+| P3-3 | The 29 entries that both libraries left out of television are included in both. What a remote cannot do in the usual way is written by hand, or listed as an exception to the accessibility rules |
+
+**What this ruling replaces.** S12-3, for those 29 of its 45 television forms.
+
+**What this ruling does not cover.** The 26 entries that only one of the two libraries
+leaves out. The answer's reason, that an entry would be in no library otherwise, does not
+apply to them, so each library keeps its own ruling.
+
+**Carried into:** `tools/disposition.txt` (29 forms and their exceptions),
+`register-proposal.md`, and design 08 §2.
