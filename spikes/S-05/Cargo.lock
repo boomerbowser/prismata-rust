@@ -1778,6 +1778,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "s05-probe"
+version = "0.0.0"
+dependencies = [
+ "pollster",
+ "wgpu",
+]
+
+[[package]]
 name = "s05-run"
 version = "0.0.0"
 dependencies = [
