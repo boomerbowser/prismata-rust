@@ -375,6 +375,13 @@ is created and when a signal changes, like the fidelity tier (§6):
 | `Prismata` | Prismata's compositor (§3–§4) | Prismata | Always available. The fallback for every case below, and the product's choice wherever it wants the baseline's look exactly |
 | `Native` | The platform's material, through the platform backend (04 §4.8) | Prismata, drawn over the native layer, plus whatever adjustment §11.4 applies | The system's register records a ruled technique for this material and major system version (§11.3), and no fallback condition holds |
 
+**What S-14 found (23 December 2026).** Over what the library draws, no system
+material fits on iOS, iPadOS, tvOS or macOS, at any adjustment, so none is proposed
+there. Over content the application cannot read (a web page, a map, video, another
+toolkit's view), the system's thin blur under Prismata's whole paint is proposed for
+Frost and Resin. It is what Meridian ruled for Prismata SwiftUI. Windows waits for a
+tester.
+
 `MaterialSource::Auto`, the default, takes `Native` where a reviewed mapping
 exists and `Prismata` everywhere else. A product may pin either path, per
 theme scope or per material. The Prismata path is never compiled out:
@@ -383,7 +390,8 @@ fallback cannot rot unseen.
 
 ### 11.2 The candidate mappings
 
-None of these is assumed to fit. Each is a candidate for spike S-14 to measure
+These were the candidates. The columns for Apple's systems are answered: see
+[S-14](../spikes/S-14-native-materials.md). None was assumed to fit. Each was a candidate for spike S-14 to measure
 and for Meridian's designers to review. The vendors' API names are given in
 S-14's evidence and in code only, never as a description of Prismata's
 materials (ruling N-1, 21 December 2026); they are confirmed by S-09 and S-14.
@@ -457,7 +465,9 @@ strata above go to a second GPU layer. Each needs:
 
 - the native layer's geometry, corner radius and transform updated in the same
   frame as the GPU layers, through the platform's transaction mechanism, so a
-  moving sheet and its glass never separate;
+  moving sheet and its glass never separate. On Apple's systems the upper layer is
+  presented inside the pane's transaction: 0 of 270 moving frames came apart, against
+  39 of 185 without it (S-14 §5);
 - a limit on how many native surfaces one window holds. Past it, the newest
   take the Prismata path, as the motion budgets do (03 §4.1);
 - Resin never containing Resin, and text, icons, targets and focus rings never

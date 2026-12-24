@@ -2016,13 +2016,20 @@ is created and when a signal changes, like the fidelity tier (§6):</p>
 </tr>
 </tbody>
 </table></div>
+<p><strong>What S-14 found (23 December 2026).</strong> Over what the library draws, no system
+material fits on iOS, iPadOS, tvOS or macOS, at any adjustment, so none is proposed
+there. Over content the application cannot read (a web page, a map, video, another
+toolkit's view), the system's thin blur under Prismata's whole paint is proposed for
+Frost and Resin. It is what Meridian ruled for Prismata SwiftUI. Windows waits for a
+tester.</p>
 <p><code>MaterialSource::Auto</code>, the default, takes <code>Native</code> where a reviewed mapping
 exists and <code>Prismata</code> everywhere else. A product may pin either path, per
 theme scope or per material. The Prismata path is never compiled out:
 <code>verify-materials</code> draws every material through it on every system, so the
 fallback cannot rot unseen.</p>
 <h3 id="materials--11-2-the-candidate-mappings">11.2 The candidate mappings</h3>
-<p>None of these is assumed to fit. Each is a candidate for spike S-14 to measure
+<p>These were the candidates. The columns for Apple's systems are answered: see
+<span class="path">S-14</span>. None was assumed to fit. Each was a candidate for spike S-14 to measure
 and for Meridian's designers to review. The vendors' API names are given in
 S-14's evidence and in code only, never as a description of Prismata's
 materials (ruling N-1, 21 December 2026); they are confirmed by S-09 and S-14.</p>
@@ -2133,7 +2140,9 @@ strata above go to a second GPU layer. Each needs:</p>
 <ul>
 <li>the native layer's geometry, corner radius and transform updated in the same
 frame as the GPU layers, through the platform's transaction mechanism, so a
-moving sheet and its glass never separate;</li>
+moving sheet and its glass never separate. On Apple's systems the upper layer is
+presented inside the pane's transaction: 0 of 270 moving frames came apart, against
+39 of 185 without it (S-14 §5);</li>
 <li>a limit on how many native surfaces one window holds. Past it, the newest
 take the Prismata path, as the motion budgets do (03 §4.1);</li>
 <li>Resin never containing Resin, and text, icons, targets and focus rings never
@@ -3565,6 +3574,10 @@ without one answers <code>Unsupported</code>, and the surface takes the Prismata
 </tr>
 </tbody>
 </table></div>
+<p>On Apple's systems S-14 measured all of these and proposes one use: the thin blur
+under Prismata's paint, for Frost and Resin over content the application cannot read
+(02 §11.1). Text on Resin there needs a Haze or label fill beneath it in dark, and
+muted text in light.</p>
 <p><code>Capabilities</code> reports which materials have a native facility, the system's
 major version, and whether the register records a ruled technique for it
 (02 §11.3).</p>
@@ -11881,7 +11894,11 @@ to put to Meridian.</li>
 </ul>
 <h3 id="entries--s-14-native-materials">S-14 · Native materials</h3>
 <ul>
-<li>Status: not started. <strong>Re-based on 4.0:</strong> the result is a register
+<li>Status: <strong>Done for Apple's systems (23 December 2026).</strong>
+Findings in <span class="path"><code>spikes/S-14-native-materials.md</code></span>.
+Nothing fits over the library's own drawing. Over content it cannot read, the thin
+blur under Prismata's paint is proposed. Windows waits for a tester's pictures and
+the second layer's cost for a phone. <strong>Re-based on 4.0:</strong> the result is a register
 <code>technique</code> per material per system (B-9), judged against the baseline.</li>
 <li>Reads: design 02 §11 (revised by U-2), 04 §4.8, CONTRACT §2, the
 registers' <code>materials</code>, the baseline's material boards.</li>

@@ -308,6 +308,11 @@ without one answers `Unsupported`, and the surface takes the Prismata path.
 | Android | None that renders an application's own surface; dynamic colour as a tint input only | Plastic's tint (02 §7.1) |
 | Linux | A Wayland compositor's blur behind a surface (02 §7.2) | Frost, outside the window only |
 
+On Apple's systems S-14 measured all of these and proposes one use: the thin blur
+under Prismata's paint, for Frost and Resin over content the application cannot read
+(02 §11.1). Text on Resin there needs a Haze or label fill beneath it in dark, and
+muted text in light.
+
 `Capabilities` reports which materials have a native facility, the system's
 major version, and whether the register records a ruled technique for it
 (02 §11.3).
