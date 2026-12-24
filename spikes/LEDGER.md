@@ -229,3 +229,6 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
   - Ruling: every material is proposed as `prismata`, with the thin blur under Prismata's paint over content the application cannot read, as Meridian ruled for Prismata SwiftUI. Cost if wrong: P-3 is where Meridian rules it.
   - macOS ran in a window behind every other one, never active. Cost: an active window's glass is not seen.
   - The scene is Prismata SwiftUI's spike, read from its git history and not changed. Its own path is within 2.5 levels here, which is this rig's floor.
+- 2026-12-24 F-07 started: the platform crate's types, its test platform and macOS's settings.
+  - Ruling: one `Panel` for every panel the system draws, in place of a trait for each, because S-09 found that they behave alike. Cost if wrong: a panel that needs more splits off.
+  - macOS's test compares with `defaults` and changes nothing. Three planted faults were caught. Cost: a setting that was never touched on this Mac compares "off" with "no key".

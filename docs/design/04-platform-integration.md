@@ -323,20 +323,26 @@ major version, and whether the register records a ruled technique for it
 pub trait Platform {
     fn capabilities(&self) -> Capabilities;
     fn settings(&self) -> &dyn Settings;                 // §4.1, observable
-    fn text_input(&self) -> &dyn TextInput;              // 08 §4
     fn haptics(&self) -> &dyn Haptics;                   // 07 §3
-    fn pickers(&self) -> &dyn Pickers;                   // §4.5
-    fn share(&self, items: &[ShareItem], anchor: Rect) -> Result<()>;
-    fn notifications(&self) -> &dyn Notifications;
-    fn menus(&self) -> &dyn SystemMenus;
-    fn authentication(&self) -> &dyn Authentication;
+    fn open(&self, panel: Panel, answer: Answer);        // §4.5: every panel the system draws
+    // to come, each with the entry that builds it:
+    fn text_input(&self) -> &dyn TextInput;              // 08 §4, F-11
+    fn menus(&self) -> &dyn SystemMenus;                 // F-07
     fn media(&self) -> &dyn MediaServices;               // §4.6
-    fn window(&self, id: WindowId) -> &dyn WindowServices; // §4.2
-    fn sensors(&self) -> &dyn Sensors;                   // §4.3
-    fn materials(&self) -> &dyn NativeMaterials;         // §4.8
+    fn window(&self, id: WindowId) -> &dyn WindowServices; // §4.2, F-12
+    fn sensors(&self) -> &dyn Sensors;                   // §4.3, F-07
+    fn materials(&self) -> &dyn NativeMaterials;         // §4.8, F-06
 }
 ```
 
+- **One way to open a panel.** Files, photos, sharing, printing, leave to notify and
+  confirming the person are all a `Panel`, tried and answered once with an `Outcome` or
+  a `Refusal`. S-09 found that they behave alike: each may take seconds, be cancelled,
+  or be refused, and none can be trusted to say beforehand whether it exists.
+- **A setting the system lacks is `None`**, and never "off". `SystemSettings::over` puts what
+  the person asked for on top of the product's preferences, and can only take movement or
+  transparency away.
+- **`Watcher` tells a change from a notice** by reading everything again.
 - **`NullPlatform`** implements every method with fixed, scriptable answers.
   Every component test runs against it, so no test needs a device to check
   that a `Select` becomes a sheet when the size class is compact and the
