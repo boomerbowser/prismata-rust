@@ -9958,7 +9958,7 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <tr>
 <td>X-3</td>
 <td>30 native catalogue entries and 16 native blocks</td>
-<td>The guide says device things outside the catalogue are proposed upstream so every platform weighs them. <strong>At 4.0:</strong> not answered (still 284 entries). An addition to the baseline, drawn in U-8 <strong>At 5.4:</strong> drawn and approved, and not in the catalogue yet. Each entry now carries <code>classes</code>.</td>
+<td>The guide says device things outside the catalogue are proposed upstream so every platform weighs them. <strong>At 4.0:</strong> not answered (still 284 entries). An addition to the baseline, drawn in U-8 <strong>At 5.4:</strong> drawn and approved, and not in the catalogue yet. Each entry now carries <code>classes</code>. <strong>At 5.8:</strong> still so.</td>
 <td>design 05 §5, 06 §3</td>
 <td>Entries in <code>tokens/catalogue/</code>, each with anatomy, states, an existing surface, geometry, semantics and motion; a <code>classes</code> field saying which device classes an entry applies to</td>
 <td>Slices NA, NB</td>
@@ -9966,7 +9966,7 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <tr>
 <td>X-4</td>
 <td>11 motion recipes for native interactions</td>
-<td>No existing recipe is authored for a sheet's detents, a swipe's reveal and commit, a pull to refresh, a focus move at room distance, a preview lift, an expanding detail or keyboard tracking. Using a neighbour is the interim, and is recorded as such. <strong>At 4.0:</strong> not answered; <code>window-resize</code> and <code>popover-reposition</code> may serve in part. Drawn in <code>03 Motion</code> in U-8, each meeting T-1 to T-5 <strong>At 5.4:</strong> drawn and approved, and not in <code>motion-recipes.json</code> yet.</td>
+<td>No existing recipe is authored for a sheet's detents, a swipe's reveal and commit, a pull to refresh, a focus move at room distance, a preview lift, an expanding detail or keyboard tracking. Using a neighbour is the interim, and is recorded as such. <strong>At 4.0:</strong> not answered; <code>window-resize</code> and <code>popover-reposition</code> may serve in part. Drawn in <code>03 Motion</code> in U-8, each meeting T-1 to T-5 <strong>At 5.4:</strong> drawn and approved, and not in <code>motion-recipes.json</code> yet. <strong>At 5.8:</strong> still so.</td>
 <td>design 03 §11</td>
 <td>Recipes in <code>motion-recipes.json</code> with fitted springs, using existing signatures and materials</td>
 <td>Slices NA, T</td>
@@ -9974,7 +9974,7 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <tr>
 <td>X-5</td>
 <td>Motion tiers and device profiles as data</td>
-<td>The tiers, the channel of each track, the budgets and the per-class defaults are values a designer must be able to change, so they are core's. <strong>At 4.0:</strong> not answered. Drawn in U-8 <strong>At 5.4:</strong> drawn and approved, and not published yet.</td>
+<td>The tiers, the channel of each track, the budgets and the per-class defaults are values a designer must be able to change, so they are core's. <strong>At 4.0:</strong> not answered. Drawn in U-8 <strong>At 5.4:</strong> drawn and approved, and not published yet. <strong>At 5.8:</strong> still so.</td>
 <td>design 03 §3–§5</td>
 <td><code>tokens/motion-profiles.json</code>: the four tiers and their channel masks; a <code>channel</code> on each recipe track; per-class defaults, rules and budgets; the per-class feedback profile</td>
 <td>F-04</td>
@@ -10022,7 +10022,7 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <tr>
 <td>X-11</td>
 <td>The specification bundle carries what CONTRACT tells native libraries to read</td>
-<td>O-1. <strong>At 4.0:</strong> not answered. <code>prismata-spec-4.0.0.zip</code> carries the DTCG and flat tokens, the catalogue, motion recipes, the three exports, <code>parity.json</code>, <code>libraries.json</code> and CONTRACT. It omits the component model, <code>states.json</code>, <code>surfaces.json</code>, <code>surface-recipes.json</code>, the shader manifest and sources, the icons, Manrope, the record and the conformance pictures</td>
+<td>O-1. <strong>At 4.0:</strong> not answered. <code>prismata-spec-4.0.0.zip</code> carries the DTCG and flat tokens, the catalogue, motion recipes, the three exports, <code>parity.json</code>, <code>libraries.json</code> and CONTRACT. It omits the component model, <code>states.json</code>, <code>surfaces.json</code>, <code>surface-recipes.json</code>, the shader manifest and sources, the icons, Manrope, the record and the conformance pictures <strong>At 5.8, partly:</strong> the bundle has gained the Rust export, the icons, the sounds and the haptics. It still omits the component model, <code>states.json</code>, <code>surfaces.json</code>, <code>surface-recipes.json</code>, the presets, the registers, the shaders, Manrope and the conformance vectors. This library reads the npm tarball, so nothing waits on it.</td>
 <td><code>publish.yml</code> at <code>v4.0.0</code>, &quot;Build the specification bundle&quot;</td>
 <td>Add them</td>
 <td>F-02</td>
@@ -10030,7 +10030,7 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <tr>
 <td>X-12</td>
 <td>Native fidelity signals</td>
-<td>O-5: <code>collectSignals()</code> reads browser signals. Native rules need native ones. <strong>At 4.0:</strong> not answered</td>
+<td>O-5: <code>collectSignals()</code> reads browser signals. Native rules need native ones. <strong>At 4.0:</strong> not answered <strong>At 5.8:</strong> not answered. This library adds native signals of its own in the same shape (F-05).</td>
 <td><code>core/fidelity.js</code></td>
 <td>The rule vocabulary extended with adapter type, device class, power saving and thermal state, with vectors (X-2). Also: rules' regular expressions should be limited to a stated dialect (no look-arounds or back-references) so that every platform's engine agrees; F-03 found Rust's accepts the patterns core's rules use but not those</td>
 <td>F-05</td>
@@ -10038,7 +10038,7 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <tr>
 <td>X-13</td>
 <td>Contract and registry text</td>
-<td>The scope changed (design 00 §2). <strong>At 4.0, partly:</strong> CONTRACT §6 and §7 name Rust on every system; §1 still says Windows and Linux; <code>rust/PARITY.md</code> still says planned and says nothing of the model, the registers, the overlays or the timing rules</td>
+<td>The scope changed (design 00 §2). <strong>At 4.0, partly:</strong> CONTRACT §6 and §7 name Rust on every system; §1 still says Windows and Linux; <code>rust/PARITY.md</code> still says planned and says nothing of the model, the registers, the overlays or the timing rules <strong>At 5.8, partly:</strong> CONTRACT §1 still names three exports and not Rust's. The guide still says planned, with no repository.</td>
 <td><code>CONTRACT.md</code> §1, §2, §5, §6, §7; <code>rust/PARITY.md</code>; <code>libraries.json</code>; <code>parity.json</code></td>
 <td>§1 names the Rust export; §2 maps <code>forcedColors</code> per platform (O-6); §5's matrix names forms, fidelity and motion tiers; §6 and §7's Rust rows name all eight systems; a new section on feedback; the guide rewritten for the new scope; the registry's name set to &quot;Prismata Rust&quot; (D-4, confirmed 2 December 2026). <strong>Part opened</strong> as <a href="https://github.com/boomerbowser/prismata/pull/16" target="_blank" rel="noopener">prismata#16</a> on 2 December 2026: the guide, the registry name and the §6 and §7 row labels. The rest of this row is still owed</td>
 <td>M-0, P-2</td>
@@ -10046,7 +10046,7 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <tr>
 <td>X-15</td>
 <td>Material conformance tolerances</td>
-<td>Meridian ruled on 2 December 2026 that a native material is used unless it falls &quot;too far outside&quot; Prismata's material specification. How far is too far is a value per quality, and a library that typed one in would be the only one judging that way. <strong>At 4.0, partly:</strong> the web's were ruled (P-51 A); none for native (B-7). Ruled 21 December 2026 (plan §13.3, ruling 3): native values are proposed first, from measurement, by U-7, and go to core on Meridian's yes</td>
+<td>Meridian ruled on 2 December 2026 that a native material is used unless it falls &quot;too far outside&quot; Prismata's material specification. How far is too far is a value per quality, and a library that typed one in would be the only one judging that way. <strong>At 4.0, partly:</strong> the web's were ruled (P-51 A); none for native (B-7). Ruled 21 December 2026 (plan §13.3, ruling 3): native values are proposed first, from measurement, by U-7, and go to core on Meridian's yes <strong>At 5.8:</strong> still waits on M2, where Meridian rules the values on measured renders.</td>
 <td><code>requirements.md</code>, &quot;Native materials&quot;; design 02 §11.3</td>
 <td>Per material, a tolerance for each CONTRACT §2 quality a capture can measure (diffusion, colour transmission, perimeter definition, elevation, tint), in <code>surface-recipes.json</code> beside the fallbacks, with the measuring method named</td>
 <td>Turns 02 §11.3's capture review into a gate</td>
@@ -10054,7 +10054,7 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <tr>
 <td>X-16</td>
 <td>Which surfaces are Resin planes, as data</td>
-<td><strong>At 4.0, partly:</strong> <code>surfaces.json</code> gains <code>stacking</code>; no record carries a plane field. &quot;Resin never contains Resin&quot; is enforced structurally here (F-05): no Resin plane may open inside the stratum another opened. The library derives the planes from the data (a record made of Resin whose recipe names a backdrop blur): <code>resin</code>, <code>resin-panel</code>, <code>field</code>, <code>compact</code>, <code>dialog</code> (since 4.0), <code>status</code>, <code>table</code>, <code>dock</code>, <code>group</code>. The stylesheet drops a nested control's backdrop filter inside <code>.pr-resin</code>, <code>.pr-glass</code>, <code>.pr-resin-haze</code>, <code>.pr-dock</code> and <code>.pr-group</code> only, so <code>field</code>, <code>status</code> and <code>table</code> are Resin planes by the data that the stylesheet does not treat as one. This comes from reading <code>prismata.css</code> for the rules that set <code>backdrop-filter: none</code>. No browser check was made, and core says controls inside such surfaces wear <code>.pr-bare</code>, so in practice a sampling control there may never occur</td>
+<td><strong>At 4.0, partly:</strong> <code>surfaces.json</code> gains <code>stacking</code>; no record carries a plane field. &quot;Resin never contains Resin&quot; is enforced structurally here (F-05): no Resin plane may open inside the stratum another opened. The library derives the planes from the data (a record made of Resin whose recipe names a backdrop blur): <code>resin</code>, <code>resin-panel</code>, <code>field</code>, <code>compact</code>, <code>dialog</code> (since 4.0), <code>status</code>, <code>table</code>, <code>dock</code>, <code>group</code>. The stylesheet drops a nested control's backdrop filter inside <code>.pr-resin</code>, <code>.pr-glass</code>, <code>.pr-resin-haze</code>, <code>.pr-dock</code> and <code>.pr-group</code> only, so <code>field</code>, <code>status</code> and <code>table</code> are Resin planes by the data that the stylesheet does not treat as one. This comes from reading <code>prismata.css</code> for the rules that set <code>backdrop-filter: none</code>. No browser check was made, and core says controls inside such surfaces wear <code>.pr-bare</code>, so in practice a sampling control there may never occur <strong>At 5.8:</strong> not answered. The planes derived here are the same.</td>
 <td><code>surface-recipes.json</code>; <code>prismata.css</code>, <code>:is(.pr-resin,.pr-glass,.pr-resin-haze) :is(button,…)</code>; <code>crates/prismata-scene/tests/resin.rs</code>, <code>the_resin_planes_are_those_core_s_data_describes</code></td>
 <td>A <code>plane: true</code> (or a <code>contains</code> rule) per record, and the stylesheet's nested-control rule generated from it, so the two cannot drift</td>
 <td>F-05 (derived meanwhile; a core release that changes the set fails the test, as 4.0's <code>dialog</code> did)</td>
@@ -10062,13 +10062,18 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <tr>
 <td>X-17</td>
 <td>Conformance pictures covering every model entry</td>
-<td>The baseline is the standard, and only 34 conformance pictures are in core's git; the board exports in <code>baseline/exports/v49/</code> are not in git or any release (core ignores <code>exports/</code>). An entry with no picture can only be reviewed on Meridian's Mac</td>
+<td>The baseline is the standard, and only 34 conformance pictures are in core's git; the board exports in <code>baseline/exports/v49/</code> are not in git or any release (core ignores <code>exports/</code>). An entry with no picture can only be reviewed on Meridian's Mac <strong>At 5.8:</strong> still 34.</td>
 <td><code>baseline/record/reference/</code>, <code>reference-hashes.json</code>; <code>baseline/.gitignore</code></td>
 <td>A conformance picture, hashed, for every model entry in each palette and mode the boards draw, in the release bundle (X-11)</td>
 <td><code>verify-appearance</code> for most entries (U-7)</td>
 </tr>
 </tbody>
 </table></div>
+<p><strong>What is left, 23 December 2026 (S-13).</strong> X-1, X-2 and X-6 to X-10 are answered. X-3, X-4 and
+X-5 are drawn and approved, and wait for a core release: slices NA, NB and T need them, and
+nothing before those does, except that X-5 also holds the motion tiers of F-04. X-15 waits on this library's own measurements at M2. X-11,
+X-12, X-13, X-16 and X-17 block nothing here. They are handed to the Core &amp; Baseline session as
+needs, which is how P-1 is carried since 22 December (c75t3).</p>
 <h2 id="exports--observations-confirmed-or-dropped">Observations confirmed or dropped</h2>
 <div class="table"><table>
 <thead>
@@ -11885,7 +11890,8 @@ mapped into the model's availability terms by U-3.</li>
 </ul>
 <h3 id="entries--s-13-export-needs">S-13 · Export needs</h3>
 <ul>
-<li>Status: re-based by U-4 for the rows 4.0 touched.</li>
+<li>Status: <strong>Done (23 December 2026)</strong>, read again at core 5.8.0. Five rows are left that
+block nothing, and three wait for a core release.</li>
 <li>Goal: <code>export-needs.md</code> made final.</li>
 <li>Does: confirms or drops the remaining rows with evidence from S-01 to
 S-14; hands the file to P-1.</li>
@@ -11920,6 +11926,9 @@ hand, or waits for a tester's captures.</li>
 <h2 id="entries--p-shared-entries">P · Shared entries</h2>
 <h3 id="entries--p-1-the-core-export-request">P-1 · The core export request</h3>
 <ul>
+<li>Status: <strong>handed over (23 December 2026).</strong> Most of it was answered in core 5.1 to 5.6
+through the native libraries' joint request. What is left went to the Core &amp; Baseline
+session as needs: X-11, X-12, X-13, X-16 and X-17.</li>
 <li>Waits on: S-13; Meridian's yes to the pull request (plan §14).</li>
 <li>Does: one proposal to core for what is not an addition to the baseline:
 X-1 (the typed Rust export, which the baseline's own sequence names), X-2
@@ -11938,6 +11947,8 @@ from a build, with availability as the registers rule it. <strong>Done when</str
 Same rules for opening it as P-1.</p>
 <h3 id="entries--p-3-register-entries-for-rust-s-systems">P-3 · Register entries for Rust's systems</h3>
 <ul>
+<li>Status: <strong>drafted (23 December 2026)</strong>, and with Meridian:
+<span class="path"><code>register-proposal.md</code></span>.</li>
 <li>Waits on: S-01, S-02, S-03, S-09, S-14, U-3. Ruled (plan §13.3, ruling 2):
 this entry proposes them.</li>
 <li>Does: proposes, for <code>windows</code>, <code>linux</code>, <code>macos</code>, <code>ios</code>, <code>android</code> and
