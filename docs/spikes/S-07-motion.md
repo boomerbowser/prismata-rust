@@ -123,7 +123,7 @@ time the caller supplies, which is design 03 §10's `Player` for tier-3 hosts.
   snap the value, so `position` stays the pure curve.
 - **The release projection is still open.** Which target a release chooses
   (the nearest detent, commit or cancel) depends on the platform's
-  deceleration, which design 04 §3.6 leaves to S-09. The spike released to a
+  deceleration, which S-09 §6 has since measured. The spike released to a
   fixed target.
 
 ## 4. Engine cost

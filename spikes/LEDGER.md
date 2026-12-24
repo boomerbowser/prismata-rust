@@ -221,3 +221,7 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
   - macOS was asked and never changed or opened, because Meridian was using it. Cost: its notices are read, not seen.
   - Found and corrected: Android's "nobody" for the file picker was the test's missing declaration. KDE's portal needed a compositor, a capability, PipeWire and a restart before it answered.
   - A key the test wrote itself (`reduce_transparency`) was told to it, which proves nothing. SDK 37 has no such setting.
+- 2026-12-23 S-09 closed, scrolling: the system's own scroll view on macOS, iOS and Android, recorded and fitted.
+  - Ruling: the formulas live in `prismata-ui` as each system's, never as tokens. Cost if wrong: none, they are the systems' constants.
+  - macOS ran in a window that was never shown, with events handed to the view. Its newer path reads the Mac's real event queue, so the test asks for the older one. Cost: the newer path is not measured.
+  - Found and corrected: a "66 point" difference on iOS was the simulator skipping 0.7 seconds of frames. Android's distance was read a frame late. A full-screen notice covered the first pictures of the stretch.
