@@ -3,11 +3,11 @@
 # with each run. Runner tiers: E1 (built) and E2 (headless), plan §12.
 name: Commit
 
+# Jobs are shared with every other Prismata repository, so this runs once for a
+# pull request and not again on main, and macOS's gates run on Meridian's Mac
+# (24 December 2026). Ask for another run by hand.
 on:
   pull_request:
-  push:
-    branches: [main]
-  # A run on demand: after an outage cancels queued runs, or to re-check main.
   workflow_dispatch:
 
 permissions:
@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -66,7 +66,7 @@ jobs:
   targets:
     name: Every system's target (E1)
     # `cargo check` compiles without linking, so Linux can check every
-    # system's target, and macOS runners stay free for the gates.
+    # system's target.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
