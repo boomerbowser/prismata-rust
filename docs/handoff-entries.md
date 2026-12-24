@@ -743,6 +743,11 @@ remaining work is what is listed.
 
 ### F-07 · `prismata-platform`
 
+- Status: **started (24 December 2026).** Built: `SystemSettings` and how it lies over the
+  product's preferences, `Watcher`, `Panel` with its answers and refusals, `Capabilities`,
+  `NullPlatform`, and macOS's settings with their notices, compared with what the Mac's own
+  `defaults` says. Left: macOS's haptics, panels and menu bar; iOS, Android, Windows and
+  Linux; sensors; the Kotlin shim.
 - Waits on: S-09.
 - Does: the traits of design 04 §5; `NullPlatform`; the five backends for
   settings, window services, haptics, pickers, sharing, notifications, menus,

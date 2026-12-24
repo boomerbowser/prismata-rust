@@ -3585,20 +3585,26 @@ major version, and whether the register records a ruled technique for it
 <pre><code class="language-rust">pub trait Platform {
     fn capabilities(&amp;self) -&gt; Capabilities;
     fn settings(&amp;self) -&gt; &amp;dyn Settings;                 // §4.1, observable
-    fn text_input(&amp;self) -&gt; &amp;dyn TextInput;              // 08 §4
     fn haptics(&amp;self) -&gt; &amp;dyn Haptics;                   // 07 §3
-    fn pickers(&amp;self) -&gt; &amp;dyn Pickers;                   // §4.5
-    fn share(&amp;self, items: &amp;[ShareItem], anchor: Rect) -&gt; Result&lt;()&gt;;
-    fn notifications(&amp;self) -&gt; &amp;dyn Notifications;
-    fn menus(&amp;self) -&gt; &amp;dyn SystemMenus;
-    fn authentication(&amp;self) -&gt; &amp;dyn Authentication;
+    fn open(&amp;self, panel: Panel, answer: Answer);        // §4.5: every panel the system draws
+    // to come, each with the entry that builds it:
+    fn text_input(&amp;self) -&gt; &amp;dyn TextInput;              // 08 §4, F-11
+    fn menus(&amp;self) -&gt; &amp;dyn SystemMenus;                 // F-07
     fn media(&amp;self) -&gt; &amp;dyn MediaServices;               // §4.6
-    fn window(&amp;self, id: WindowId) -&gt; &amp;dyn WindowServices; // §4.2
-    fn sensors(&amp;self) -&gt; &amp;dyn Sensors;                   // §4.3
-    fn materials(&amp;self) -&gt; &amp;dyn NativeMaterials;         // §4.8
+    fn window(&amp;self, id: WindowId) -&gt; &amp;dyn WindowServices; // §4.2, F-12
+    fn sensors(&amp;self) -&gt; &amp;dyn Sensors;                   // §4.3, F-07
+    fn materials(&amp;self) -&gt; &amp;dyn NativeMaterials;         // §4.8, F-06
 }
 </code></pre>
 <ul>
+<li><strong>One way to open a panel.</strong> Files, photos, sharing, printing, leave to notify and
+confirming the person are all a <code>Panel</code>, tried and answered once with an <code>Outcome</code> or
+a <code>Refusal</code>. S-09 found that they behave alike: each may take seconds, be cancelled,
+or be refused, and none can be trusted to say beforehand whether it exists.</li>
+<li><strong>A setting the system lacks is <code>None</code></strong>, and never &quot;off&quot;. <code>SystemSettings::over</code> puts what
+the person asked for on top of the product's preferences, and can only take movement or
+transparency away.</li>
+<li><strong><code>Watcher</code> tells a change from a notice</strong> by reading everything again.</li>
 <li><strong><code>NullPlatform</code></strong> implements every method with fixed, scriptable answers.
 Every component test runs against it, so no test needs a device to check
 that a <code>Select</code> becomes a sheet when the size class is compact and the
@@ -11876,6 +11882,11 @@ baseline's pictures; the Review-focus device-loss test passes.</li>
 </ul>
 <h3 id="entries--f-07-prismata-platform">F-07 · <code>prismata-platform</code></h3>
 <ul>
+<li>Status: <strong>started (24 December 2026).</strong> Built: <code>SystemSettings</code> and how it lies over the
+product's preferences, <code>Watcher</code>, <code>Panel</code> with its answers and refusals, <code>Capabilities</code>,
+<code>NullPlatform</code>, and macOS's settings with their notices, compared with what the Mac's own
+<code>defaults</code> says. Left: macOS's haptics, panels and menu bar; iOS, Android, Windows and
+Linux; sensors; the Kotlin shim.</li>
 <li>Waits on: S-09.</li>
 <li>Does: the traits of design 04 §5; <code>NullPlatform</code>; the five backends for
 settings, window services, haptics, pickers, sharing, notifications, menus,

@@ -3,7 +3,7 @@
 # builds each one; F-01 creates the workspace, its lints and its gates.
 [workspace]
 resolver = "3"
-members = ["crates/prismata-core", "crates/prismata-codegen", "crates/prismata-motion", "crates/prismata-scene", "xtask"]
+members = ["crates/prismata-core", "crates/prismata-codegen", "crates/prismata-motion", "crates/prismata-scene", "crates/prismata-platform", "xtask"]
 # Throwaway spikes and the name placeholders are their own workspaces and are
 # never built as part of the library.
 exclude = ["spikes", "reserve"]
@@ -21,6 +21,10 @@ authors = ["Meridian Digital"]
 # The workspace's own crates, at the one version they are published together at.
 prismata-core = { path = "crates/prismata-core", version = "=0.1.0-alpha.0" }
 prismata-motion = { path = "crates/prismata-motion", version = "=0.1.0-alpha.0" }
+block2 = "0.6.2"
+objc2 = "0.6.5"
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSAppearance", "NSApplication", "NSColor", "NSColorSpace", "NSResponder", "NSWorkspace", "NSAccessibility", "objc2-core-foundation"] }
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSArray", "NSDictionary", "NSNotification", "NSObject", "NSOperation", "NSProcessInfo", "NSString", "NSDate", "NSDistributedNotificationCenter", "NSRunLoop", "block2"] }
 serde_json = { version = "1.0.154", features = ["float_roundtrip", "preserve_order"] }
 syn = { version = "3.0.10", features = ["full", "visit"] }
 proc-macro2 = { version = "1.0.107", features = ["span-locations"] }

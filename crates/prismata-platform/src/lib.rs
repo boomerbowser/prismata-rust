@@ -1,0 +1,32 @@
+//! What the operating system knows and does for a Prismata application
+//! (design 04 §4 and §5): the settings the person chose, what the system can
+//! do, and the panels it draws itself.
+//!
+//! - [`settings`]: [`SystemSettings`], and [`Watcher`], which says what
+//!   changed.
+//! - [`service`]: haptics, the system's panels, notices and confirmation, and
+//!   the [`Refusal`] each may answer with.
+//! - [`capabilities`]: what the system has, so that a component can choose its
+//!   form before it asks.
+//! - [`null`]: [`NullPlatform`], whose answers a test writes. Every component
+//!   test runs against it.
+//! - `apple`: macOS so far.
+//!
+//! Plan entry F-07. Three rules came from asking the real systems (S-09), and
+//! the types hold them: a notice says that something changed and never what;
+//! a panel is tried and may be refused; a system may have no such setting,
+//! which is not the same as its being off.
+#![deny(unsafe_code)]
+
+pub mod capabilities;
+pub mod null;
+pub mod service;
+pub mod settings;
+
+#[cfg(target_os = "macos")]
+pub mod apple;
+
+pub use capabilities::{Capabilities, System};
+pub use null::NullPlatform;
+pub use service::{Panel, Platform, Refusal};
+pub use settings::{SystemSettings, Watcher};

@@ -1,0 +1,30 @@
+[package]
+name = "prismata-platform"
+description = "Prismata's platform services: what the person set, what the system can do, and its own panels. In development."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+readme = "README.md"
+keywords = ["prismata", "platform", "accessibility", "settings"]
+categories = ["gui", "os"]
+
+[dependencies]
+prismata-core.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2.workspace = true
+objc2.workspace = true
+objc2-app-kit.workspace = true
+objc2-foundation.workspace = true
+
+# Runs on the main thread, where AppKit has to be asked.
+[[test]]
+name = "mac"
+harness = false
+
+[lints]
+workspace = true
