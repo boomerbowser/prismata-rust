@@ -19,7 +19,8 @@ compact touch screen, **regular** a pointer or hardware keyboard, **room** a
 television. Surface and motion are core's own assignments for the entry,
 copied from the catalogue so the two can be read together. Meridian ruled
 every disposition and every form as written on 2 December 2026 (plan entry
-S-12; `applicability.md`).
+S-12; `applicability.md`), and on 23 December 2026 put 29 television forms back
+that had been left out (P3-3).
 
 **Availability (B-8).** Since 4.0 the component model gives each entry an
 availability per system. The last section lists every place where what S-12
@@ -58,14 +59,14 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.
 | `tabs` | `Tabs` · ui · navigation | Segments at the top; panels swipe | Segments; arrow keys move, pill travels | Row; moving down enters the panel | — | resin, control, frost · tab-in, selection-travel |
 | `pagination` | `Pagination` · ui · navigation | Becomes load-more on scroll, or previous and next | Numbered pages | Previous and next | — | control, haze · selection |
 | `stepper` | `Stepper` · ui · navigation | One step per screen with a progress header | Horizontal or vertical steps | One step per screen | — | control, haze, resin · selection, raise-complete |
-| `burger` | `Burger` · ui · navigation | Opens the drawer | Toggles the sidebar | Not offered | — | control · icon-turn |
+| `burger` | `Burger` · ui · navigation | Opens the drawer | Toggles the sidebar | Select opens the sidebar from the leading edge and moves the focus into it; Back closes it | — | control · icon-turn |
 | `command-palette` | `CommandPalette` · ui · overlay | Pull-down search sheet over the current screen | Floating panel on the platform's shortcut; lists every registered shortcut | Search screen with the system keyboard or voice | Global shortcut; system text entry | overlay, dialog, field, resin, haze · menu-in, menu-out |
 | `tree-view` | `TreeView` · ui · navigation | Drill-in: a branch pushes a screen | Outline with disclosure, arrow keys, type-ahead, drag to reorder | Outline moved by direction keys | — | haze, resin · accordion-in |
 | `affix` | `Affix` · ui · navigation | Pins inside the safe area and above the keyboard | Pins once its container scrolls past a threshold | Not offered | Safe-area and keyboard insets | resin · — |
-| `bottom-navigation` | `BottomNavigation` · ui · navigation | A Resin plane of destinations with Haze label fills, above the home indicator | Not shown: the rail takes its place | Not offered | Safe-area insets | dock, control, haze · selection-travel |
+| `bottom-navigation` | `BottomNavigation` · ui · navigation | A Resin plane of destinations with Haze label fills, above the home indicator | Not shown: the rail takes its place | The same plane at the bottom of the safe area; left and right move, Select opens | Safe-area insets | dock, control, haze · selection-travel |
 | `navigation-menu` | `NavigationMenu` · ui · navigation | Each item pushes a screen holding its panel's content | A horizontal row of items whose rich panels open beneath them | Top row; an item's panel opens on Select | — | none, frost · menu-in, menu-out |
 | `table-of-contents` | `TableOfContents` · ui · navigation | A sheet opened from the app bar | Trailing column that follows scroll | Not offered | — | haze, resin · selection |
-| `menubar` | `Menubar` · ui · navigation | Not shown; its commands stay in the command palette | In-window bar on Windows and Linux; the system menu bar on macOS | Not offered | macOS global menu; iPad keyboard menu | none, frost · menu-in, menu-out |
+| `menubar` | `Menubar` · ui · navigation | Not shown; its commands stay in the command palette | In-window bar on Windows and Linux; the system menu bar on macOS | A row at the top of the safe area; Select opens a menu, left and right move between menus, Back closes | macOS global menu; iPad keyboard menu | none, frost · menu-in, menu-out |
 | `submenu` | `Submenu` · ui · navigation | Pushes within the sheet | Flyout with a safe hover triangle | Pushes within the list | — | frost, haze · menu-in, menu-out |
 
 ## Actions (9)
@@ -76,11 +77,11 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.
 | `icon-button` | `IconButton` · ui · action | Target padded to the minimum | Tooltip names it | Label shown beside the focused icon | — | control · press, icon-turn, release, loading-in, loading-out |
 | `button-group` | `ButtonGroup` · ui · container | Stacks vertically when it would not fit | One shared surface | As regular | — | group · press, selection-travel |
 | `split-button` | `SplitButton` · ui · action | Long press or the trailing part opens an action sheet | Trailing part opens a menu | Holding Select opens the list | — | group · menu-in, menu-out |
-| `floating-action` | `FloatingAction` · ui · action | Above the dock, inside the safe area, clear of the keyboard | Rarely used; bottom trailing of its pane | Not offered | Safe-area and keyboard insets | control · press |
-| `copy-button` | `CopyButton` · ui · action | As regular | Writes to the system clipboard, then confirms | Not offered | System clipboard | control · copy-confirm |
+| `floating-action` | `FloatingAction` · ui · action | Above the dock, inside the safe area, clear of the keyboard | Rarely used; bottom trailing of its pane | Bottom trailing inside the safe area, the last stop of its region | Safe-area and keyboard insets | control · press |
+| `copy-button` | `CopyButton` · ui · action | As regular | Writes to the system clipboard, then confirms | Copies inside the application, then confirms. Exception: tvOS has no clipboard to share with others | System clipboard | control · copy-confirm |
 | `close-button` | `CloseButton` · ui · action | As regular | Also Escape | Not shown: Back closes | — | control · press |
 | `action-bar` | `ActionBar` · ui · container | Bar above the dock or keyboard while items are selected | Bar at the pane's edge | Options list | — | group · press |
-| `speed-dial` | `SpeedDial` · ui · action | Fans upward from the floating action | Hover or click opens | Not offered | — | control · press, menu-in, menu-out |
+| `speed-dial` | `SpeedDial` · ui · action | Fans upward from the floating action | Hover or click opens | Select fans it upward; up and down move through the actions, Back closes | — | control · press, menu-in, menu-out |
 
 ## Inputs and forms (52)
 
@@ -104,21 +105,21 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.
 | `segmented-control` | `SegmentedControl` · ui · choice | Tap or drag the pill | Arrow keys | Left and right | Haptic on change | resin, control · selection-travel |
 | `rating` | `Rating` · ui · range | Tap or slide | Arrow keys | Left and right | Haptic per step | none · selection |
 | `pin-input` | `PinInput` · ui · text-entry | One-time-code offer from the system; numeric keyboard | Paste fills every cell | On-screen digits | One-time-code autofill | field, haze, control · field-focus, field-invalid, field-valid |
-| `tags-input` | `TagsInput` · ui · text-entry | Return adds; backspace removes | Comma or Enter adds | Not offered | Input method | field, compact, haze, control · field-focus, field-invalid, field-valid, list-in, list-out |
+| `tags-input` | `TagsInput` · ui · text-entry | Return adds; backspace removes | Comma or Enter adds | Select opens the system's text entry and each entry adds a tag; Select on a tag offers to remove it | Input method | field, compact, haze, control · field-focus, field-invalid, field-valid, list-in, list-out |
 | `chip` | `Chip` · ui · toggle | As regular | Resin tag; removable chips take Delete | As regular | — | control · selection, press |
 | `color-input` | `ColorInput` · ui · text-entry | Sheet with area, sliders and swatches | Popover; eyedropper where the system has one | Swatch grid | System colour sampler | field, haze, frost, control · field-focus, field-invalid, field-valid |
 | `date-input` | `DateInput` · ui · text-entry | Segments with a numeric keyboard, or the wheel form | Segmented field; arrows step each segment | Focus columns | Locale calendar and order | field, haze, frost, control · field-focus, field-invalid, field-valid |
 | `date-picker` | `DatePicker` · ui · choice | Sheet with a month that pages by swipe | Popover calendar; arrows move by day and week | Focus grid of days | Locale calendar and first weekday | field, frost, haze, resin · field-focus, field-invalid, field-valid, menu-in, menu-out, selection, page-in |
 | `date-range-picker` | `DateRangePicker` · ui · choice | Full sheet, months scrolling vertically | Two months side by side | Two steps: start, then end | Locale calendar | field, frost, haze, resin · field-focus, field-invalid, field-valid, menu-in, menu-out, selection, page-in |
 | `time-input` | `TimeInput` · ui · text-entry | Wheel columns | Segmented field | Focus columns | 12 or 24 hours from the system | field, haze, control · field-focus, field-invalid, field-valid |
-| `file-input` | `FileInput` · ui · action | Opens the document or photo picker | Opens the file dialog; accepts a drop | Not offered | System pickers | control, haze, resin · list-in, list-out, progress-change |
-| `dropzone` | `Dropzone` · ui · action | A button that opens the picker; accepts a drop from another app on a tablet | Drop target for files from the desktop | Not offered | Drag and drop; system pickers | compact, haze, control · drag-pickup, drag-settle |
+| `file-input` | `FileInput` · ui · action | Opens the document or photo picker | Opens the file dialog; accepts a drop | Select opens a list of the files the application supplies. Exception: a television has no file panel to browse | System pickers | control, haze, resin · list-in, list-out, progress-change |
+| `dropzone` | `Dropzone` · ui · action | A button that opens the picker; accepts a drop from another app on a tablet | Drop target for files from the desktop | A button that opens the list of files the application supplies. Exception: nothing can be dropped on a television | Drag and drop; system pickers | compact, haze, control · drag-pickup, drag-settle |
 | `form-field` | `FormField` · ui · container | Label above; error beneath and scrolled into view | Label above or beside | As regular | — | haze, control · — |
 | `fieldset` | `Fieldset` · ui · container | Inset grouped section with a header | Titled group | As regular | — | frost-haze, frost, haze, control · — |
 | `transfer` | `Transfer` · ui · choice | Two steps: choose, then review | Two lists with move controls and drag between them | Not offered | — | haze, control, resin · list-in |
 | `cascader` | `Cascader` · ui · choice | Drill-in sheet | Columns in a popover | Drill-in list | — | field, frost, haze, control · field-focus, field-invalid, field-valid, menu-in, menu-out |
-| `mentions` | `Mentions` · ui · text-entry | Suggestions in a bar above the keyboard | Suggestions at the caret | Not offered | Input method | frost, haze, control · menu-in, menu-out |
-| `rich-text-surface` | `RichTextSurface` · editor · text-entry | Formatting in a keyboard accessory bar; selection uses the system edit menu | Toolbar, shortcuts and the slash menu | Not offered | Input method; system edit menu | field, frost, haze, control · field-focus, field-invalid, field-valid, menu-in, menu-out |
+| `mentions` | `Mentions` · ui · text-entry | Suggestions in a bar above the keyboard | Suggestions at the caret | A list of people beside the field adds one at the end. Exception: no suggestions while typing, because the system's text entry covers the screen | Input method | frost, haze, control · menu-in, menu-out |
+| `rich-text-surface` | `RichTextSurface` · editor · text-entry | Formatting in a keyboard accessory bar; selection uses the system edit menu | Toolbar, shortcuts and the slash menu | Focus moves by paragraph; Select opens the system's text entry, and a row of formats applies to the whole paragraph. Exception: no formatting of part of a paragraph | Input method; system edit menu | field, frost, haze, control · field-focus, field-invalid, field-valid, menu-in, menu-out |
 | `helper-text` | `HelperText` · ui · display | As regular | Beneath the field, related to it in the tree | As regular | — | none · hint-in, hint-out |
 | `autocomplete` | `Autocomplete` · ui · choice | Suggestions above the keyboard | List under the field | Search screen | Input method | field, frost, haze, control · field-focus, field-invalid, field-valid, menu-in, menu-out |
 | `native-select` *(delegated)* | `NativeSelect` · ui · choice | The system's own picker | The system's pop-up menu where it has one | The system's list | System picker controls | field, haze, control · field-focus, field-invalid, field-valid, menu-in, menu-out |
@@ -126,18 +127,18 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.
 | `month-picker` | `MonthPicker` · ui · choice | Wheel or grid in a sheet | Grid in a popover | Focus grid | Locale calendar | frost, haze, resin · selection, page-in |
 | `year-picker` | `YearPicker` · ui · choice | Wheel in a sheet | Grid in a popover | Focus grid | Locale calendar | frost, haze, resin · selection, page-in |
 | `digital-clock` | `DigitalClock` · ui · choice | As regular | A list of selectable times at a fixed interval | Focus list | 12 or 24 hours from the system | frost, haze, resin · selection |
-| `angle-slider` | `AngleSlider` · ui · range | Drag around the dial | Arrow keys step | Not offered | Haptic at detents | resin, haze, control · slider-step |
+| `angle-slider` | `AngleSlider` · ui · range | Drag around the dial | Arrow keys step | Select takes hold; left and right step, holding goes faster; Select lets go and Back undoes | Haptic at detents | resin, haze, control · slider-step |
 | `knob` | `Knob` · ui · range | Vertical drag, fine with a second finger | Wheel and arrow keys | Left and right | Haptic at detents | resin, haze, control · slider-step |
-| `mask-input` | `MaskInput` · ui · text-entry | Keyboard chosen from the mask | Typing fills the mask; paste is reformatted | Not offered | Input method | field, haze, control · field-focus, field-invalid, field-valid |
-| `json-input` | `JsonInput` · ui · text-entry | Monospace editor with a validation bar | Editor with formatting on a shortcut | Not offered | — | field, haze, control · field-focus, field-invalid, field-valid |
-| `color-area` | `ColorArea` · ui · range | Drag; a loupe above the finger | Arrow keys in two axes | Not offered | — | resin · — |
+| `mask-input` | `MaskInput` · ui · text-entry | Keyboard chosen from the mask | Typing fills the mask; paste is reformatted | The system's text entry, then the mask is applied | Input method | field, haze, control · field-focus, field-invalid, field-valid |
+| `json-input` | `JsonInput` · ui · text-entry | Monospace editor with a validation bar | Editor with formatting on a shortcut | The system's text entry, then the validation bar says what is wrong and where | — | field, haze, control · field-focus, field-invalid, field-valid |
+| `color-area` | `ColorArea` · ui · range | Drag; a loupe above the finger | Arrow keys in two axes | Select takes hold; the arrows step in two axes; Select lets go and Back undoes | — | resin · — |
 | `color-slider` | `ColorSlider` · ui · range | As regular | As slider | Left and right | — | resin · — |
-| `color-wheel` | `ColorWheel` · ui · range | Drag around the ring | Arrow keys step | Not offered | — | resin · — |
+| `color-wheel` | `ColorWheel` · ui · range | Drag around the ring | Arrow keys step | Select takes hold; left and right step around the ring; Select lets go and Back undoes | — | resin · — |
 | `color-swatch` | `ColorSwatch` · ui · choice | As regular | A named colour, never hue alone | As regular | — | none · selection |
 | `color-swatch-picker` | `ColorSwatchPicker` · ui · choice | Grid of swatches | Arrow keys in two axes | Focus grid | — | none · selection |
-| `token-field` | `TokenField` · ui · text-entry | As tags-input, with suggestions above the keyboard | Tokens edit in place | Not offered | Input method | field, compact, haze, control · field-focus, field-invalid, field-valid, list-in, list-out |
-| `upload` | `Upload` · ui · action | Picker, then rows with progress; continues in the background where the system allows | File dialog or drop; progress rows | Not offered | System pickers; background transfer | control, haze, resin · list-in, list-out, progress-change |
-| `upload-zone` | `UploadZone` · ui · action | A button with the accepted kinds stated | Large drop target | Not offered | Drag and drop | compact, haze, control · drag-pickup, drag-settle |
+| `token-field` | `TokenField` · ui · text-entry | As tags-input, with suggestions above the keyboard | Tokens edit in place | As tags-input, with the suggestions as a list under the field once the text entry closes | Input method | field, compact, haze, control · field-focus, field-invalid, field-valid, list-in, list-out |
+| `upload` | `Upload` · ui · action | Picker, then rows with progress; continues in the background where the system allows | File dialog or drop; progress rows | As file-input, then rows with progress; Select on a row offers to stop or retry it | System pickers; background transfer | control, haze, resin · list-in, list-out, progress-change |
+| `upload-zone` | `UploadZone` · ui · action | A button with the accepted kinds stated | Large drop target | As dropzone, with the accepted kinds stated. Exception: nothing can be dropped on a television | Drag and drop | compact, haze, control · drag-pickup, drag-settle |
 
 ## Data display (36)
 
@@ -174,7 +175,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.
 | `marquee` | `Marquee` · ui · display | Scrolls continuously; pauses while touched; removed under reduced motion | Scrolls continuously; pauses on hover and focus; removed under reduced motion | Scrolls continuously; pauses while focused | — | control · — |
 | `overlay-badge` | `OverlayBadge` · ui · display | As regular | A badge anchored to a corner of its host | As regular | — | frost-haze, resin · attention |
 | `navigation-tree` | `NavigationTree` · ui · navigation | Drill-in | Sidebar outline | Outline | — | haze, resin · accordion-in |
-| `resizable-table` | `ResizableTable` · ui · display | Columns fit the width; no resize handles | Drag column edges; double-click fits content | Not offered | — | table, resin, haze · list-in, highlight, resize-settle |
+| `resizable-table` | `ResizableTable` · ui · display | Columns fit the width; no resize handles | Drag column edges; double-click fits content | Select on a column's edge takes hold; left and right step its width; Select lets go and Back undoes | — | table, resin, haze · list-in, highlight, resize-settle |
 | `stat-card` | `StatCard` · ui · display | Full width, or two across | Grid cell | Focusable | — | frost-haze · highlight |
 | `kpi-tile` | `KpiTile` · ui · display | Two across | Grid cell | Focusable | — | compact, resin, haze · highlight |
 | `trend-indicator` | `TrendIndicator` · ui · status | As regular | Direction by arrow and words, not colour alone | As regular | — | none · highlight |
@@ -213,7 +214,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.
 | `tooltip` | `Tooltip` · ui · overlay | Long press on icon-only actions | Hover with a delay; focus; Escape dismisses | Focus dwell | — | frost · tooltip-in, tooltip-out |
 | `scrim` | `Scrim` · ui · overlay | As regular | Mirage behind a modal | As regular | — | overlay · overlay, overlay-out |
 | `portal` *(re-expressed)* | `Portal` · ui · container | The window's overlay layer | The overlay layer, or a separate window | The overlay layer | Child windows on desktop | none · — |
-| `floating-window` | `FloatingWindow` · ui · overlay | Becomes a sheet | A draggable, resizable panel that stays inside the window; a product may promote it to a system utility window | Not offered | System windows | resin-panel, haze · drawer-in, drawer-out, window-resize |
+| `floating-window` | `FloatingWindow` · ui · overlay | Becomes a sheet | A draggable, resizable panel that stays inside the window; a product may promote it to a system utility window | A panel inside the safe area; the options key offers Move and Resize, and then the arrows step | System windows | resin-panel, haze · drawer-in, drawer-out, window-resize |
 | `overlay-arrow` | `OverlayArrow` · ui · display | As regular | The pointer on a popover, flipped by collision | Not offered | — | none · — |
 
 ## Typography (17)
@@ -234,7 +235,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.
 | `code-block` | `CodeBlock` · ui · display | Horizontal scroll contained; copy button | Line numbers, copy, wrap toggle | Not offered | System clipboard | compact, resin, haze · — |
 | `truncate` | `Truncate` · ui · display | Long press shows the whole text | Tooltip shows the whole text | Focus dwell shows it | — | none · — |
 | `cite` | `Cite` · ui · display | As regular | A citation | As regular | — | none · — |
-| `abbreviation` | `Abbreviation` · ui · display | Tap shows the expansion | Hover shows the expansion | Not offered | — | none · — |
+| `abbreviation` | `Abbreviation` · ui · display | Tap shows the expansion | Hover shows the expansion | Its paragraph takes the focus, and Select shows the expansions in it | — | none · — |
 | `text-balance` | `TextBalance` · ui · display | As regular | Balances line lengths in headings | As regular | — | none · — |
 | `gradient-text` | `GradientText` · ui · display | As regular | Text filled with a palette gradient | As regular | — | none · — |
 
@@ -249,7 +250,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.
 | `direction-provider` | `DirectionProvider` · ui · container | As regular | Sets left-to-right or right-to-left for a subtree; defaults to the system's | As regular | System locale | resin, haze · — |
 | `theme-provider` | `Themed` · ui · container | As regular | The theme scope | As regular | System settings | resin · — |
 | `reduced-effects` | `ReducedEffects` · ui · container | As regular | Pins the effects axis for a subtree | As regular | System transparency setting | frost, haze · — |
-| `resizable` | `Resizable` · ui · range | Not offered: panes are fixed or full-screen | Drag a divider; arrow keys resize; double-click resets | Not offered | Resize cursors | resin, haze, control · resize-settle |
+| `resizable` | `Resizable` · ui · range | Not offered: panes are fixed or full-screen | Drag a divider; arrow keys resize; double-click resets | The divider is a stop; Select takes hold, left and right step, Select lets go and Back undoes | Resize cursors | resin, haze, control · resize-settle |
 | `watermark` | `Watermark` · ui · display | As regular | A repeating mark layered over content, absent from the tree | As regular | — | frost, haze · — |
 | `qr-code` | `QrCode` · ui · media | Raises screen brightness while shown full-screen, if the product asks | Renders a code | Renders a code for a phone to scan | Screen brightness | frost-haze · — |
 | `click-away` *(re-expressed)* | `ClickAway` · ui · container | Tap outside, and Back | Click outside, and Escape | Back | Back gesture | frost · — |
@@ -257,7 +258,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.
 | `pressable` | `Pressable` · ui · action | Touch-up inside, slide-off cancels, long press | Click and keyboard activation | Select | Haptics | control · — |
 | `focusable` | `Focusable` · ui · action | As regular | Joins the focus order and shows the ring by modality | Joins directional focus | — | control · — |
 | `drag-handle` | `DragHandle` · ui · action | Long press, then drag; a keyboard-free alternative in the row's menu | Grab cursor; keyboard move with arrows | Move mode from the options key | Haptic on pickup and drop | drag-handle, resin, haze · drag-pickup, drag-settle |
-| `drop-indicator` | `DropIndicator` · ui · status | As regular | Shows where a dragged item will land | Not offered | — | resin, haze · — |
+| `drop-indicator` | `DropIndicator` · ui · status | As regular | Shows where a dragged item will land | Shows where the held item will land as the arrows move it | — | resin, haze · — |
 | `virtualizer` | `Virtualizer` · ui · container | As regular | Windowed rows that keep the focused one | As regular | — | none · — |
 | `shared-element-transition` | `SharedElement` · ui · media | Finger-driven where the transition is | One element carried between two views | As regular | — | none · — |
 | `toolbar` | `Toolbar` · ui · container | Bar above the keyboard or the dock; overflow to an action sheet | In the title bar; arrow keys between items; customisable where the platform expects it | Options list | Window chrome | dock, control · — |
@@ -327,7 +328,7 @@ Not applicable (ruled 2 December 2026, S12-1):
 | `coupon-input` | `CouponInput` · commerce · text-entry | As regular | A field with apply, and the result in words | Not offered | — | field, control, haze · field-focus, field-invalid, field-valid |
 | `checkout-steps` | `CheckoutSteps` · commerce · navigation | One step per screen | Steps across the top | One step per screen | — | haze, resin · selection |
 | `payment-method` | `PaymentMethod` · commerce · choice | The device wallet first, then other methods; never collects card data itself | Methods as radio rows | A code to finish on a phone | Device wallet sheet | compact, resin, haze, control · selection |
-| `address-form` | `AddressForm` · commerce · text-entry | The system offers saved addresses | Fields ordered by the country's format | Not offered | Address autofill | field, control, haze · field-focus, field-invalid, field-valid |
+| `address-form` | `AddressForm` · commerce · text-entry | The system offers saved addresses | Fields ordered by the country's format | One field a row, each through the system's text entry; the country comes from a list and reorders the rest | Address autofill | field, control, haze · field-focus, field-invalid, field-valid |
 | `order-summary` | `OrderSummary` · commerce · status | Collapsed to a total that expands | Trailing column | Panel | — | frost-haze, resin · — |
 | `shipping-selector` | `ShippingSelector` · commerce · choice | As regular | Radio rows with price and estimate | As regular | — | compact, resin, haze, control · selection |
 | `delivery-estimate` | `DeliveryEstimate` · commerce · status | As regular | A date range in the buyer's locale | As regular | Locale date format | none · — |
@@ -347,10 +348,10 @@ Not applicable (ruled 2 December 2026, S12-1):
 | `page-header` | `PageHeader` · blocks · container | Large collapsing title | Title, breadcrumb and actions in the title bar | Title only | Window chrome | frost · — |
 | `view-stack` | `ViewStack` · blocks · navigation | Push and pop, pulled back from the edge | Push and pop inside a pane, with back in the toolbar | Push and pop on Select and Back | Back gesture; predictive back | plastic, frost, resin, haze · view-push-in, view-push-out |
 | `master-detail` | `MasterDetail` · blocks · container | List pushes detail | Two columns | List, then detail | — | frost, haze, plastic, resin · page-in |
-| `split-view` | `SplitView` · blocks · container | One region at a time | Two resizable regions; a fold is a divider | Not offered | Fold posture | plastic, resin, haze, control · resize-settle |
+| `split-view` | `SplitView` · blocks · container | One region at a time | Two resizable regions; a fold is a divider | Two regions side by side; the focus moves between them, and the divider works as resizable | Fold posture | plastic, resin, haze, control · resize-settle |
 | `command-bar` | `CommandBar` · blocks · container | Toolbar above the dock | Toolbar in the title bar | Options list | Window chrome | dock, resin · — |
 | `status-bar` | `StatusBar` · blocks · status | A Stone line above the dock, only while there is status to report | A Stone bar at the foot of the view | Not offered | — | frost, stone · — |
-| `workspace` | `Workspace` · blocks · container | One document at a time, switched from a sheet | Tabs in the title bar, panes, inspector | Not offered | Multiple windows | plastic, frost, haze · — |
+| `workspace` | `Workspace` · blocks · container | One document at a time, switched from a sheet | Tabs in the title bar, panes, inspector | Tabs in the top row and up to two panes; the options key opens the inspector | Multiple windows | plastic, frost, haze · — |
 | `focus-mode` | `FocusMode` · blocks · toggle | Hides the dock and bars; tap restores | Full screen, chrome hidden until the pointer moves | Not offered | System full screen | plastic, frost, haze · page-in, page-out |
 | `empty-screen` | `EmptyScreen` · blocks · status | As regular | An empty state filling a screen | As regular | — | frost-haze, plastic · empty-in |
 | `error-screen` | `ErrorScreen` · blocks · status | As regular | What failed, in words, with a way forward | As regular | — | frost-haze, plastic · page-in |
@@ -367,7 +368,7 @@ Not applicable (ruled 2 December 2026, S12-1):
 | `metrics-row` | `MetricsRow` · blocks · display | Two across, or a swiped row | A row of tiles | Focus row | — | resin, haze · — |
 | `analytics-panel` | `AnalyticsPanel` · blocks · chart | Chart with its range in a segmented control | Chart with toolbar and legend | Chart with a range row | — | frost-haze, resin · — |
 | `data-table-block` | `DataTableBlock` · blocks · display | Search, filter sheet and stacked records | Toolbar, table, pagination and bulk actions | Not offered | — | table, resin, haze · — |
-| `crud-form-block` | `CrudFormBlock` · blocks · container | Full-screen sheet with Cancel and Save in the bar | Dialog or pane with a footer | Not offered | — | frost, haze, control · — |
+| `crud-form-block` | `CrudFormBlock` · blocks · container | Full-screen sheet with Cancel and Save in the bar | Dialog or pane with a footer | A dialog of fields, one a row, with Cancel and Save below | — | frost, haze, control · — |
 | `settings-block` | `SettingsBlock` · blocks · container | Grouped inset list that pushes detail | A settings window with a sidebar | Two columns of focus rows | — | frost-haze, resin, control · — |
 | `auth-block` | `AuthBlock` · blocks · container | System credentials first, then fields | Centred card | A code to sign in on a phone | Credentials; biometrics | plastic, frost-haze, resin, control · — |
 | `profile-block` | `ProfileBlock` · blocks · container | Header that collapses over a list | Two columns | Not offered | — | compact, resin, haze, control · — |
@@ -382,7 +383,22 @@ Not applicable (ruled 2 December 2026, S12-1):
 | `pricing-block` | `PricingBlock` · blocks · choice | Plans swiped between, with a page control | Plans side by side | Focus row | In-app purchase is the product's | compact, resin, haze · — |
 | `onboarding-block` | `OnboardingBlock` · blocks · overlay | Paged, with a page control and permission primers | A window with steps | Full-screen steps | System permission prompts | frost, overlay, haze · page-in, page-out, raise-complete |
 | `search-block` | `SearchBlock` · blocks · overlay | Field in the app bar, scopes beneath, recent and suggested | Field in the toolbar with results in the content pane | Keyboard grid or voice, results as shelves | Voice entry | frost, haze, overlay, resin · menu-in, menu-out, list-in, list-out |
-| `editor-block` | `EditorBlock` · blocks · text-entry | Document with a keyboard accessory bar | Toolbar, document and outline | Not offered | Input method; system edit menu | frost, haze · — |
+| `editor-block` | `EditorBlock` · blocks · text-entry | Document with a keyboard accessory bar | Toolbar, document and outline | The outline at the leading edge moves the document; the document edits as rich-text-surface. Exception: no formatting of part of a paragraph | Input method; system edit menu | frost, haze · — |
+
+## Exceptions on a television (7)
+
+What a remote or a television cannot do, listed as Meridian asked (P3-3). Everything
+else these entries do has a form above.
+
+| Entry | What a person cannot do there |
+|---|---|
+| `copy-button` | tvOS has no clipboard to share with others |
+| `file-input` | a television has no file panel to browse |
+| `dropzone` | nothing can be dropped on a television |
+| `mentions` | no suggestions while typing, because the system's text entry covers the screen |
+| `rich-text-surface` | no formatting of part of a paragraph |
+| `upload-zone` | nothing can be dropped on a television |
+| `editor-block` | no formatting of part of a paragraph |
 
 ## Register entries to propose (P-3)
 
@@ -393,46 +409,23 @@ Not applicable (ruled 2 December 2026, S12-1):
 | `macos` | 7 |
 | `ios` | 7 |
 | `android` | 7 |
-| `tv` | 52 |
+| `tv` | 23 |
 
 | Entry | System | Model | Ruled here | Ruling |
 |---|---|---|---|---|
 | `overflow-list` | tv | prismata | not-applicable | S12-3 |
 | `nav-rail` | tv | prismata | not-applicable | S12-3 |
-| `burger` | tv | prismata | not-applicable | S12-3 |
 | `affix` | tv | prismata | not-applicable | S12-3 |
-| `bottom-navigation` | tv | prismata | not-applicable | S12-3 |
 | `table-of-contents` | tv | prismata | not-applicable | S12-3 |
-| `menubar` | tv | prismata | not-applicable | S12-3 |
-| `floating-action` | tv | prismata | not-applicable | S12-3 |
-| `copy-button` | tv | prismata | not-applicable | S12-3 |
-| `speed-dial` | tv | prismata | not-applicable | S12-3 |
-| `tags-input` | tv | prismata | not-applicable | S12-3 |
-| `file-input` | tv | prismata | not-applicable | S12-3 |
-| `dropzone` | tv | prismata | not-applicable | S12-3 |
 | `transfer` | tv | prismata | not-applicable | S12-3 |
-| `mentions` | tv | prismata | not-applicable | S12-3 |
-| `rich-text-surface` | tv | prismata | not-applicable | S12-3 |
 | `native-select` | windows | prismata | native-substitute | S12-2 |
 | `native-select` | linux | prismata | native-substitute | S12-2 |
 | `native-select` | macos | prismata | native-substitute | S12-2 |
 | `native-select` | ios | prismata | native-substitute | S12-2 |
 | `native-select` | android | prismata | native-substitute | S12-2 |
 | `native-select` | tv | prismata | native-substitute | S12-2 |
-| `angle-slider` | tv | prismata | not-applicable | S12-3 |
-| `mask-input` | tv | prismata | not-applicable | S12-3 |
-| `json-input` | tv | prismata | not-applicable | S12-3 |
-| `color-area` | tv | prismata | not-applicable | S12-3 |
-| `color-wheel` | tv | prismata | not-applicable | S12-3 |
-| `token-field` | tv | prismata | not-applicable | S12-3 |
-| `upload` | tv | prismata | not-applicable | S12-3 |
-| `upload-zone` | tv | prismata | not-applicable | S12-3 |
-| `resizable-table` | tv | prismata | not-applicable | S12-3 |
-| `floating-window` | tv | prismata | not-applicable | S12-3 |
 | `overlay-arrow` | tv | prismata | not-applicable | S12-3 |
 | `code-block` | tv | prismata | not-applicable | S12-3 |
-| `abbreviation` | tv | prismata | not-applicable | S12-3 |
-| `resizable` | tv | prismata | not-applicable | S12-3 |
 | `no-ssr` | windows | prismata | not-applicable | S12-1 |
 | `no-ssr` | linux | prismata | not-applicable | S12-1 |
 | `no-ssr` | macos | prismata | not-applicable | S12-1 |
@@ -457,7 +450,6 @@ Not applicable (ruled 2 December 2026, S12-1):
 | `border-beam` | ios | prismata | not-applicable | S12-1 |
 | `border-beam` | android | prismata | not-applicable | S12-1 |
 | `border-beam` | tv | prismata | not-applicable | S12-1 |
-| `drop-indicator` | tv | prismata | not-applicable | S12-3 |
 | `router-provider` | windows | prismata | not-applicable | S12-1 |
 | `router-provider` | linux | prismata | not-applicable | S12-1 |
 | `router-provider` | macos | prismata | not-applicable | S12-1 |
@@ -471,16 +463,11 @@ Not applicable (ruled 2 December 2026, S12-1):
 | `ssr-provider` | android | prismata | not-applicable | S12-1 |
 | `ssr-provider` | tv | prismata | not-applicable | S12-1 |
 | `coupon-input` | tv | prismata | not-applicable | S12-3 |
-| `address-form` | tv | prismata | not-applicable | S12-3 |
 | `compare-table` | tv | prismata | not-applicable | S12-3 |
-| `split-view` | tv | prismata | not-applicable | S12-3 |
 | `status-bar` | tv | prismata | not-applicable | S12-3 |
-| `workspace` | tv | prismata | not-applicable | S12-3 |
 | `focus-mode` | tv | prismata | not-applicable | S12-3 |
 | `data-table-block` | tv | prismata | not-applicable | S12-3 |
-| `crud-form-block` | tv | prismata | not-applicable | S12-3 |
 | `profile-block` | tv | prismata | not-applicable | S12-3 |
 | `activity-feed` | tv | prismata | not-applicable | S12-3 |
 | `notification-centre` | tv | prismata | not-applicable | S12-3 |
 | `cart-drawer` | tv | prismata | not-applicable | S12-3 |
-| `editor-block` | tv | prismata | not-applicable | S12-3 |

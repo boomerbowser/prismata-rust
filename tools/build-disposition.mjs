@@ -118,7 +118,7 @@ const count = (d) => [...rows.values()].filter((r) => r.disposition === d).lengt
 // What S-12's ruled disposition amounts to in B-8's terms, per system. A
 // re-expressed entry is still Prismata's own; the delegated one is the
 // system's control in Prismata's place; a room form ruled "not offered"
-// (S12-3) is not applicable on a television.
+// (S12-3) is not applicable on a television. 29 of the 45 were ruled back in (P3-3).
 const RULING = { build: 'S12-4', 're-expressed': 'S12-2', delegated: 'S12-2', 'not-applicable': 'S12-1' };
 function availability(row, system) {
   if (row.disposition === 'not-applicable') return { value: 'not-applicable', ruling: RULING[row.disposition] };
@@ -161,7 +161,8 @@ out.push('compact touch screen, **regular** a pointer or hardware keyboard, **ro
 out.push('television. Surface and motion are core\'s own assignments for the entry,');
 out.push('copied from the catalogue so the two can be read together. Meridian ruled');
 out.push('every disposition and every form as written on 2 December 2026 (plan entry');
-out.push('S-12; `applicability.md`).');
+out.push('S-12; `applicability.md`), and on 23 December 2026 put 29 television forms back');
+out.push('that had been left out (P3-3).');
 out.push('');
 out.push('**Availability (B-8).** Since 4.0 the component model gives each entry an');
 out.push('availability per system. The last section lists every place where what S-12');
@@ -192,6 +193,16 @@ for (const category of categories) {
     for (const c of not) out.push(`- \`${c.id}\`: ${rows.get(c.id).compact}`);
   }
 }
+const exceptions = [...rows.values()].filter((r) => r.room.includes('Exception:'));
+out.push('');
+out.push(`## Exceptions on a television (${exceptions.length})`);
+out.push('');
+out.push('What a remote or a television cannot do, listed as Meridian asked (P3-3). Everything');
+out.push('else these entries do has a form above.');
+out.push('');
+out.push('| Entry | What a person cannot do there |');
+out.push('|---|---|');
+for (const r of exceptions) out.push(`| \`${r.id}\` | ${r.room.split('Exception:')[1].trim()} |`);
 out.push('');
 out.push('## Register entries to propose (P-3)');
 out.push('');

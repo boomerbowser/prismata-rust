@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 // Writes docs/register-proposal.json: what Prismata Rust proposes for core's platform registers (plan entry P-3).
-// It reads the pinned registers' own text, this library's disposition and, for the television list that two libraries
-// share, Prismata SwiftUI's. Core's own validator then judges the result. Nothing is written to core.
-//   node tools/build-register-proposal.mjs [core checkout] [Prismata SwiftUI checkout]
+// It reads the pinned registers' own text and this library's disposition. Core's own validator then judges the result. Nothing is written to core.
+//   node tools/build-register-proposal.mjs [core checkout]
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -11,7 +10,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const core = resolve(process.argv[2] ?? join(root, '../core')), sister = resolve(process.argv[3] ?? join(root, '../swiftui'));
+const core = resolve(process.argv[2] ?? join(root, '../core'));
 const tag = readFileSync(join(root, 'Cargo.toml'), 'utf8').match(/^tag = "(.+)"/m)[1];
 const show = (p) => execFileSync('git', ['-C', core, 'show', `${tag}:${p}`], { encoding: 'utf8', maxBuffer: 1 << 27 });
 const systems = ['windows', 'linux', 'macos', 'ios', 'android', 'tv'];
@@ -21,26 +20,21 @@ const reviewed = { windows: 'Windows Server 2025', linux: 'GNOME 48 and KDE Plas
 const ours = {};
 const text = readFileSync(join(root, 'docs/disposition.md'), 'utf8');
 for (const [, id, system, to, ruling] of text.slice(text.indexOf('## Register entries')).matchAll(/^\| `([\w-]+)` \| (\w+) \| prismata \| ([\w-]+) \| (\S+) \|/gm)) (ours[system] ??= {})[id] = { to, ruling };
-const theirs = new Set([...readFileSync(join(sister, 'docs/disposition.md'), 'utf8').matchAll(/^\| `([\w-]+)` \| ([^|]*\|){3} Not offered/gm)].map((m) => m[1]));
 const everywhere = new Set(Object.keys(ours.ios));
-const components = {}, differ = { onlyRust: [], onlySwiftUI: [], elsewhere: new Set() };
+const components = {}, own = new Set();
 for (const s of systems) {
   components[s] = {};
   for (const [id, { to, ruling }] of Object.entries(ours[s])) {
     // A register speaks for every library. Prismata React Native builds `router-provider`, and it and Prismata SwiftUI keep
-    // Prismata's own field on `native-select` and open the system's menu, which the `select-menu` service records.
-    if (id === 'router-provider' || id === 'native-select') { differ.elsewhere.add(id); continue; }
-    if (s === 'tv' && !everywhere.has(id) && !theirs.has(id)) { differ.onlyRust.push(id); continue; }
-    const shared = s === 'tv' && !everywhere.has(id);
-    components[s][id] = { availability: to, ruling: `Meridian, 2 December 2026 (Prismata Rust ${ruling})${shared ? '; Meridian, 21 December 2026 (Prismata SwiftUI D-6)' : ''}`, evidence: ['rust/docs/disposition.md', ...(shared ? ['swiftui/docs/disposition.md'] : [])], reviewedFor: reviewed[s] };
+    // Prismata's own field on `native-select` and open the system's menu, which the `select-menu` service records. The
+    // television forms only this library leaves out stay its own (requirements.md, P3-3).
+    if (id === 'router-provider' || id === 'native-select' || !everywhere.has(id)) { own.add(id); continue; }
+    components[s][id] = { availability: to, ruling: `Meridian, 2 December 2026 (Prismata Rust ${ruling})`, evidence: ['rust/docs/disposition.md'], reviewedFor: reviewed[s] };
   }
 }
-for (const id of theirs) if (!ours.tv[id]) differ.onlySwiftUI.push(id);
-
-differ.elsewhere = [...differ.elsewhere];
 
 // --- Materials (S-14) ----------------------------------------------------------------------------------------------
-const glass = (s) => ({ technique: 'native-adjusted', implementation: "Prismata's own over everything the library draws. Over content an application cannot read (a web page, a map, video, another toolkit's view), the system's thin blur beneath all of Prismata's paint", ruling: 'proposed; Meridian ruled the same for Prismata SwiftUI, 21 December 2026 (D-4)', evidence: ['rust/docs/spikes/S-14-native-materials.md', 'swiftui/docs/spikes/S-03-system-blur.md'], reviewedFor: s === 'tv' ? 'tvOS 27' : reviewed[s] });
+const glass = (s) => ({ technique: 'native-adjusted', implementation: "Prismata's own over everything the library draws. Over content an application cannot read (a web page, a map, video, another toolkit's view), the system's thin blur beneath all of Prismata's paint", ruling: 'Meridian, 23 December 2026 (Prismata Rust P3-2) and 21 December 2026 (Prismata SwiftUI D-4)', evidence: ['rust/docs/spikes/S-14-native-materials.md', 'swiftui/docs/spikes/S-03-system-blur.md'], reviewedFor: s === 'tv' ? 'tvOS 27' : reviewed[s] });
 const materials = Object.fromEntries(['macos', 'ios', 'tv'].map((s) => [s, { frost: glass(s), resin: glass(s) }]));
 
 // --- Services (S-09) -----------------------------------------------------------------------------------------------
@@ -99,11 +93,11 @@ for (const s of Object.keys(heard)) {
   const today = JSON.parse(show(`platforms/${s}.json`)).roles; roles[s] = {};
   for (const [role, { semantics }] of Object.entries(today)) {
     const [spike, reader] = heard[s], said = spoken.has(role);
-    roles[s][role] = { semantics: better[s]?.[role] ?? semantics, changed: Boolean(better[s]?.[role]), evidence: said ? `${spike}: ${reader} read it` : 'Not heard yet. F-11 checks it' };
+    roles[s][role] = { semantics: better[s]?.[role] ?? semantics, status: 'ruled', changed: Boolean(better[s]?.[role]), evidence: said ? `${spike}: ${reader} read it` : 'Not heard yet. F-11 checks it' };
   }
 }
 
-const proposal = { $description: `What Prismata Rust proposes for core's platform registers (P-3). Generated by tools/build-register-proposal.mjs against core ${tag}. Every row waits for Meridian's ruling unless it names one.`, materials, components, technologies, roles, differ };
+const proposal = { $description: `What Prismata Rust proposes for core's platform registers (P-3). Generated by tools/build-register-proposal.mjs against core ${tag}. Meridian ruled the roles and materials on 23 December 2026 (P3-1, P3-2). The services are proposed.`, materials, components, technologies, roles, ownToThisLibrary: [...own] };
 writeFileSync(join(root, 'docs/register-proposal.json'), `${JSON.stringify(proposal, null, 2)}\n`);
 
 // --- Would core take it? ------------------------------------------------------------------------------------------
@@ -113,4 +107,4 @@ const ids = new Set(JSON.parse(show('packages/npm/tokens/catalogue.json')).categ
 const merged = Object.fromEntries(PLATFORMS.map((p) => { const r = JSON.parse(show(`platforms/${p}.json`)); return [p, { ...r, materials: { ...r.materials, ...materials[p] }, components: { ...r.components, ...components[p] }, technologies: { ...r.technologies, ...technologies[p] } }]; }));
 const found = validateRegisters(merged, ids); if (found.length) { console.error(found.join('\n')); process.exit(1); }
 const n = (o) => Object.entries(o).map(([k, v]) => `${k} ${Object.keys(v).length}`).join(', ');
-console.log(`docs/register-proposal.json: components ${n(components)}; services ${n(technologies)}; roles reworded ${Object.entries(roles).map(([k, v]) => `${k} ${Object.values(v).filter((r) => r.changed).length}`).join(', ')}; television lists differ on ${differ.onlyRust.length + differ.onlySwiftUI.length}. Core's validator passes.`);
+console.log(`docs/register-proposal.json: components ${n(components)}; services ${n(technologies)}; roles reworded ${Object.entries(roles).map(([k, v]) => `${k} ${Object.values(v).filter((r) => r.changed).length}`).join(', ')}. Core's validator passes.`);

@@ -2,8 +2,8 @@
 
 Plan entry P-3. The entries themselves are in [`register-proposal.json`](register-proposal.json),
 written by `tools/build-register-proposal.mjs` against core 5.8.0 and accepted by core's
-own validator. Nothing here is in core. Meridian rules it, and the Core & Baseline
-session then takes it.
+own validator. Meridian ruled the roles, the materials and television on 23 December 2026
+(`requirements.md`, P3-1 to P3-3). The Core & Baseline session puts the entries into core.
 
 A register speaks for **every** library on its system. So a row goes in only where the
 libraries that share the register agree.
@@ -12,7 +12,7 @@ libraries that share the register agree.
 
 A role says what a component reports to a screen reader, whatever draws it. Meridian
 ruled 11 of Apple's 12 that way for Prismata SwiftUI on 21 December, and the web's on 22
-December. **Windows, Linux, Android and television are left.**
+December. Windows, Linux, Android and television were left, and are **ruled as proposed (P3-1)**.
 
 Core's wording there names other toolkits' controls (`TextBox`, `GtkEntry`, `EditText`),
 and a library that draws its own has none of them. The proposal says the same thing in
@@ -36,8 +36,8 @@ not been heard yet, and F-11 checks each before a component that uses it ships.
 | Frost, Resin | Prismata's own over everything the library draws. Over content an application cannot read, the system's thin blur beneath all of Prismata's paint: `native-adjusted` |
 | Plastic, Haze, Stone | Prismata's own, as now |
 
-It is Prismata SwiftUI's ruling (D-4), and [S-14](spikes/S-14-native-materials.md) measured the same
-for this library. Windows waits for a tester. Linux and Android stay as they are.
+**Ruled (P3-2)**, as for Prismata SwiftUI (D-4). [S-14](spikes/S-14-native-materials.md) has the
+measurements. Windows waits for a tester. Linux and Android stay as they are.
 
 ## 3. The system's own services
 
@@ -55,23 +55,13 @@ for this library. Windows waits for a tester. Linux and Android stay as they are
 **Every system:** `no-ssr`, `ssr-provider`, `global-styles`, `terminal` and
 `border-beam`. Prismata Rust, SwiftUI and React Native were each ruled the same five.
 
-**Television:** the 29 entries that Prismata Rust (S12-3) and Prismata SwiftUI (D-6) both
-leave out. The two were ruled separately, and they differ on 26 more:
+**Television has no more than those five.** Prismata Rust (S12-3) and Prismata SwiftUI (D-6) had
+both left out 29 others. Meridian put them back in both (P3-3), so each has a form for the
+remote, and what a television cannot do is listed in [`disposition.md`](disposition.md),
+"Exceptions on a television".
 
-| Only Prismata Rust leaves out | Only Prismata SwiftUI leaves out |
-|---|---|
-| `overflow-list`, `nav-rail`, `affix`, `table-of-contents`, `transfer`, `overlay-arrow`, `code-block`, `coupon-input`, `compare-table`, `status-bar`, `focus-mode`, `data-table-block`, `profile-block`, `activity-feed`, `notification-centre`, `cart-drawer` | `anchor`, `breadcrumbs`, `command-palette`, `textarea`, `color-input`, `knob`, `color-slider`, `kbd`, `click-away`, `drag-handle` |
-
-Those 26 stay out of the register, and each library keeps its own ruling, unless
-Meridian wants one television list for both.
+The two libraries also differ on 26 entries that only one of them leaves out. Those were not
+part of the ruling: each library keeps its own, and the register says nothing of them.
 
 `router-provider` and `native-select` also stay out: Prismata React Native builds the
 first, and it and Prismata SwiftUI draw the field of the second themselves.
-
-## 5. Questions for Meridian
-
-1. Are the roles for Windows, Linux, Android and television ruled as proposed, as what a
-   component reports, whatever draws it?
-2. Is the technique for Frost and Resin ruled for this library too?
-3. Do the 26 television entries stay each library's own, or become one list?
-4. May the entries go to the Core & Baseline session to be put into core?

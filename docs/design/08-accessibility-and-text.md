@@ -29,7 +29,7 @@ updates.
 
 | Property | Where it comes from |
 |---|---|
-| Role | The component's role in core's model (one of twelve), mapped to the system's semantics by its register (`platforms/<os>.json` `roles`). Every mapping is `proposed` at 4.0; P-3 proposes Rust's from S-01, S-02, S-09 and S-14, and until Meridian rules them the semantics built on them are labelled provisional. Checked against the catalogue's `semantics` and against what each screen reader announces (R-22) |
+| Role | The component's role in core's model (one of twelve), mapped to the system's semantics by its register (`platforms/<os>.json` `roles`). Apple's were ruled on 21 December 2026 and the other systems' on 23 December (P3-1); core's files still say `proposed` until it takes them. Checked against the catalogue's `semantics` and against what each screen reader announces (R-22) |
 | Name | The visible label, or the required `accessibility_label` |
 | Value, range, step | The component's value |
 | States | The interaction state machine: disabled, selected, checked, expanded, pressed, busy, invalid, required, read-only |
