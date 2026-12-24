@@ -589,7 +589,8 @@ says "beside the baseline", it means the baseline's pictures for the same board
 
 ### S-13 · Export needs
 
-- Status: re-based by U-4 for the rows 4.0 touched.
+- Status: **Done (23 December 2026)**, read again at core 5.8.0. Five rows are left that
+  block nothing, and three wait for a core release.
 - Goal: `export-needs.md` made final.
 - Does: confirms or drops the remaining rows with evidence from S-01 to
   S-14; hands the file to P-1.
@@ -626,6 +627,9 @@ says "beside the baseline", it means the baseline's pictures for the same board
 
 ### P-1 · The core export request
 
+- Status: **handed over (23 December 2026).** Most of it was answered in core 5.1 to 5.6
+  through the native libraries' joint request. What is left went to the Core & Baseline
+  session as needs: X-11, X-12, X-13, X-16 and X-17.
 - Waits on: S-13; Meridian's yes to the pull request (plan §14).
 - Does: one proposal to core for what is not an addition to the baseline:
   X-1 (the typed Rust export, which the baseline's own sequence names), X-2
@@ -646,6 +650,8 @@ Same rules for opening it as P-1.
 
 ### P-3 · Register entries for Rust's systems
 
+- Status: **drafted (23 December 2026)**, and with Meridian:
+  [`register-proposal.md`](register-proposal.md).
 - Waits on: S-01, S-02, S-03, S-09, S-14, U-3. Ruled (plan §13.3, ruling 2):
   this entry proposes them.
 - Does: proposes, for `windows`, `linux`, `macos`, `ios`, `android` and
