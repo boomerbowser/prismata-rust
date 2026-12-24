@@ -598,7 +598,11 @@ says "beside the baseline", it means the baseline's pictures for the same board
 
 ### S-14 · Native materials
 
-- Status: not started. **Re-based on 4.0:** the result is a register
+- Status: **Done for Apple's systems (23 December 2026).**
+  Findings in [`spikes/S-14-native-materials.md`](spikes/S-14-native-materials.md).
+  Nothing fits over the library's own drawing. Over content it cannot read, the thin
+  blur under Prismata's paint is proposed. Windows waits for a tester's pictures and
+  the second layer's cost for a phone. **Re-based on 4.0:** the result is a register
   `technique` per material per system (B-9), judged against the baseline.
 - Reads: design 02 §11 (revised by U-2), 04 §4.8, CONTRACT §2, the
   registers' `materials`, the baseline's material boards.

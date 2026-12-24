@@ -225,3 +225,7 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
   - Ruling: the formulas live in `prismata-ui` as each system's, never as tokens. Cost if wrong: none, they are the systems' constants.
   - macOS ran in a window that was never shown, with events handed to the view. Its newer path reads the Mac's real event queue, so the test asks for the older one. Cost: the newer path is not measured.
   - Found and corrected: a "66 point" difference on iOS was the simulator skipping 0.7 seconds of frames. Android's distance was read a frame late. A full-screen notice covered the first pictures of the stretch.
+- 2026-12-23 S-14: the systems' own materials on iPadOS, tvOS and macOS, in place of Frost and Resin, against the baseline's board.
+  - Ruling: every material is proposed as `prismata`, with the thin blur under Prismata's paint over content the application cannot read, as Meridian ruled for Prismata SwiftUI. Cost if wrong: P-3 is where Meridian rules it.
+  - macOS ran in a window behind every other one, never active. Cost: an active window's glass is not seen.
+  - The scene is Prismata SwiftUI's spike, read from its git history and not changed. Its own path is within 2.5 levels here, which is this rig's floor.
