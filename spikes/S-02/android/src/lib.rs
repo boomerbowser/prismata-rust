@@ -30,7 +30,7 @@ fn with<R>(f: impl FnOnce(&mut App) -> R) -> R { APP.with(|a| f(a.borrow_mut().a
 
 impl Gpu {
     fn new(window: *mut std::ffi::c_void, w: u32, h: u32) -> Result<Self, String> {
-        let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle_from_env());
+        let mut asked = wgpu::InstanceDescriptor::new_without_display_handle_from_env(); asked.flags = wgpu::InstanceFlags::empty(); let instance = wgpu::Instance::new(asked); // N-7
         let handle = raw_window_handle::AndroidNdkWindowHandle::new(NonNull::new(window).ok_or("no window")?);
         let surface = unsafe { instance.create_surface_unsafe(wgpu::SurfaceTargetUnsafe::RawHandle { raw_display_handle: Some(raw_window_handle::RawDisplayHandle::Android(raw_window_handle::AndroidDisplayHandle::new())), raw_window_handle: raw_window_handle::RawWindowHandle::AndroidNdk(handle) }) }.map_err(|e| e.to_string())?;
         let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions { compatible_surface: Some(&surface), ..Default::default() })).map_err(|e| e.to_string())?;

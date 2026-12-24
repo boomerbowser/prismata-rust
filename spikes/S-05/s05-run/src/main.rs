@@ -15,7 +15,26 @@
 //! `$S05_FONTS` (default `target/s05/fonts`).
 
 mod gpu;
+#[cfg(feature = "skia")]
 mod skia_adapter;
+/// Skia has no part in a build without it, as on Android: every answer is "no".
+#[cfg(not(feature = "skia"))]
+mod skia_adapter {
+    use s05_scene::{Built, Fonts, Rgba};
+    pub struct Assets;
+    impl Assets {
+        pub fn new(_: &Fonts, _: &Built) -> Self {
+            Self
+        }
+    }
+    pub fn surface(_: u32, _: u32) -> Option<()> {
+        None
+    }
+    pub fn draw(_: &Built, _: &Assets, (): &mut ()) {}
+    pub fn pixels((): &mut ()) -> Rgba {
+        unreachable!("no surface was made")
+    }
+}
 mod sparse;
 mod vello_adapter;
 

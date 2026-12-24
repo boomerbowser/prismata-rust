@@ -1,0 +1,12 @@
+[package]
+name = "s05-probe"
+version = "0.0.0"
+description = "S-05: which shader a phone's Vulkan driver cannot compile."
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+wgpu.workspace = true
+pollster.workspace = true
