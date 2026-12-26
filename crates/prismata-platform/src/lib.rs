@@ -8,6 +8,7 @@
 //!   the [`Refusal`] each may answer with.
 //! - [`capabilities`]: what the system has, so that a component can choose its
 //!   form before it asks.
+//! - [`menus`]: the menu bar a system draws outside the windows.
 //! - [`null`]: [`NullPlatform`], whose answers a test writes. Every component
 //!   test runs against it.
 //! - `apple`: macOS so far.
@@ -19,6 +20,7 @@
 #![deny(unsafe_code)]
 
 pub mod capabilities;
+pub mod menus;
 pub mod null;
 pub mod service;
 pub mod settings;

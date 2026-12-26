@@ -4,7 +4,10 @@ use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
 use std::rc::Rc;
 
+use prismata_core::haptics::Cue;
+
 use crate::capabilities::{Capabilities, System};
+use crate::menus::{Chosen, Menu, SystemMenus};
 use crate::service::{Answer, Haptics, Outcome, Panel, Platform, Refusal};
 use crate::settings::{Notices, Settings, SystemSettings};
 
@@ -20,6 +23,7 @@ pub struct NullPlatform {
     opened: RefCell<Vec<Panel>>,
     waiting: RefCell<VecDeque<Answer>>,
     slow: Cell<bool>,
+    menus: NullMenus,
 }
 
 #[derive(Default)]
@@ -32,7 +36,14 @@ struct NullSettings {
 #[derive(Default)]
 struct NullHaptics {
     on: Cell<bool>,
-    played: RefCell<Vec<String>>,
+    played: RefCell<Vec<Cue>>,
+}
+
+#[derive(Default)]
+struct NullMenus {
+    on: bool,
+    bar: RefCell<Vec<Menu>>,
+    chosen: RefCell<Option<Chosen>>,
 }
 
 impl Default for NullPlatform {
@@ -55,6 +66,10 @@ impl NullPlatform {
             opened: RefCell::default(),
             waiting: RefCell::default(),
             slow: Cell::new(false),
+            menus: NullMenus {
+                on: capabilities.menu_bar,
+                ..NullMenus::default()
+            },
         }
     }
 
@@ -113,8 +128,21 @@ impl NullPlatform {
 
     /// The cues that played, in order.
     #[must_use]
-    pub fn played(&self) -> Vec<String> {
+    pub fn played(&self) -> Vec<Cue> {
         self.haptics.played.borrow().clone()
+    }
+
+    /// The menus in the menu bar.
+    #[must_use]
+    pub fn menu_bar(&self) -> Vec<Menu> {
+        self.menus.bar.borrow().clone()
+    }
+
+    /// Chooses the action `id` in the menu bar. False if nothing is there to
+    /// hear it.
+    pub fn choose(&self, id: u64) -> bool {
+        let chosen = self.menus.chosen.borrow().clone();
+        chosen.inspect(|told| told(id)).is_some()
     }
 
     fn next_answer(&self) -> Result<Outcome, Refusal> {
@@ -140,11 +168,22 @@ impl Settings for NullSettings {
 }
 
 impl Haptics for NullHaptics {
-    fn play(&self, cue: &str) -> Result<(), Refusal> {
+    fn play(&self, cue: Cue) -> Result<(), Refusal> {
         if !self.on.get() {
             return Err(Refusal::Unsupported);
         }
-        self.played.borrow_mut().push(cue.to_owned());
+        self.played.borrow_mut().push(cue);
+        Ok(())
+    }
+}
+
+impl SystemMenus for NullMenus {
+    fn set(&self, menus: &[Menu], chosen: Chosen) -> Result<(), Refusal> {
+        if !self.on {
+            return Err(Refusal::Unsupported);
+        }
+        self.bar.replace(menus.to_vec());
+        self.chosen.replace(Some(chosen));
         Ok(())
     }
 }
@@ -160,6 +199,10 @@ impl Platform for NullPlatform {
 
     fn haptics(&self) -> &dyn Haptics {
         &self.haptics
+    }
+
+    fn menus(&self) -> &dyn SystemMenus {
+        &self.menus
     }
 
     fn open(&self, panel: Panel, answer: Answer) {

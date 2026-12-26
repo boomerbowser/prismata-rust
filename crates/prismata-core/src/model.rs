@@ -167,6 +167,8 @@ macro_rules! words {
     };
 }
 
+pub(crate) use words;
+
 words! {
     /// How a component takes width (CONTRACT §10).
     SizingKind {
