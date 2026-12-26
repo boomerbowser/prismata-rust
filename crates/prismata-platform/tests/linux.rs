@@ -300,8 +300,7 @@ mod desktop {
             std::thread::spawn(move || {
                 zbus::block_on(serve(here, &changes, &tell)).expect("the pretend desktop");
             });
-            done
-                .recv_timeout(Duration::from_secs(10))
+            done.recv_timeout(Duration::from_secs(10))
                 .expect("it starts");
             Self {
                 person,
