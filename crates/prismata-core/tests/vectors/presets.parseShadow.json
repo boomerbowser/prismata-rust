@@ -2,8 +2,8 @@
  "function": "presets.parseShadow",
  "core": {
   "package": "@prismata/core",
-  "version": "5.8.0",
-  "integrity": "sha512-8ZRS2ugE7C6auqLaaaZCjgcSye+Jk/2OoiHoAgYt3in0FeVXYGJjh5UGvSif2JXC3hpB97VSXKg4WGXGTXF8UA=="
+  "version": "5.11.0",
+  "integrity": "sha512-CsoZAst7TcTgvejzDlltTayhAf+WB0iZTo79FWtgtkcF5kAxi4ym41OhfFuV3XiqIRTay32VZM24FoqtrK44oA=="
  },
  "engine": "node v24.22.2 darwin-arm64",
  "generator": "crates/prismata-core/vectors/gen-core-vectors.mjs",

@@ -8,11 +8,11 @@
     reason = "tests fail loudly"
 )]
 
-use prismata_core::generated::motion::RECIPES;
-use prismata_core::generated::motion::Transform;
+use prismata_core::generated::motion::{CLASSES, Channel, DeviceClass, RECIPES, Tier, Transform};
 use prismata_core::model::{
-    Availability, Below, GrowthAxis, GrowthSide, KeyboardPattern, Part, SizingKind, component,
-    components, composite_rule, geometry, pattern, recorded_families, resolved, state_recipe,
+    Availability, Below, FollowedInput, GrowthAxis, GrowthSide, KeyboardPattern, LabelChange, Part,
+    SizingKind, component, components, composite_rule, geometry, pattern, recorded_families,
+    resolved, state_recipe,
 };
 use prismata_core::presets::Preset;
 use prismata_core::state::{StateFamily, state_family_for};
@@ -178,6 +178,11 @@ fn every_growth_names_a_state_a_pattern_and_recipes_that_exist() {
             for recipe in g.enter().into_iter().chain(g.exit()) {
                 assert!(RECIPES.iter().any(|r| r.id == recipe), "{at}: {recipe}");
             }
+            // Core says how long it stays only where nothing else ends the state.
+            assert!(
+                g.hold_ms().is_none_or(|h| h > 0.0 && g.exit().is_some()),
+                "{at}: hold"
+            );
             for path in g.size().into_iter().chain(g.gap()) {
                 assert!(geometry(path).is_some(), "{at}: {path}");
             }
@@ -270,4 +275,62 @@ fn the_room_keeps_a_television_s_edge_and_target() {
     assert_eq!(room::grid::HEIGHT * room::FACTOR, room::shown::HEIGHT);
     // S-03: tvOS keeps 80 by 60 of the shown points, and core's inset is no less.
     assert!(room::safe::X * room::FACTOR >= 80.0 && room::safe::Y * room::FACTOR >= 60.0);
+}
+
+#[test]
+fn copied_says_how_long_it_stays_and_how_its_word_changes() {
+    for id in ["copy-button", "code-block"] {
+        let c = component(id).unwrap();
+        let g = c.grows().find(|g| g.state() == "copied").unwrap();
+        assert_eq!(g.side(), Some(GrowthSide::Replaces), "{id}");
+        assert_eq!(g.hold_ms(), Some(2000.0), "{id}");
+        assert_eq!(g.label(), Some(LabelChange::AtOnce), "{id}");
+        assert!(
+            g.size().is_none() && g.gap().is_none(),
+            "{id}: no slot opens"
+        );
+    }
+}
+
+#[test]
+#[allow(clippy::float_cmp, reason = "the values are exact")]
+fn the_app_bar_follows_the_scroll() {
+    let following: Vec<_> = components()
+        .filter_map(|c| c.follows().map(|f| (c, f)))
+        .collect();
+    let [(bar, f)] = following.as_slice() else {
+        panic!("{} components follow an input", following.len());
+    };
+    assert_eq!(bar.id(), "app-bar");
+    assert_eq!(f.input(), Some(FollowedInput::Scroll));
+    assert!(bar.state(f.from()).is_some() && bar.state(f.to()).is_some());
+    let d = f.distance();
+    assert_eq!(
+        [-d, 0.0, d / 2.0, d, d * 9.0].map(|t| f.progress(t, false)),
+        [0.0, 0.0, 0.5, 1.0, 1.0]
+    );
+    assert_eq!(
+        [0.0, d / 2.0, d].map(|t| f.progress(t, true)),
+        [0.0, 0.0, 1.0]
+    );
+}
+
+#[test]
+fn each_tier_plays_what_the_one_before_it_plays() {
+    let tiers = [
+        Tier::Still,
+        Tier::Essential,
+        Tier::Standard,
+        Tier::Expressive,
+    ];
+    for pair in tiers.windows(2) {
+        let (less, more) = (pair[0].plays(), pair[1].plays());
+        assert!(
+            less.len() < more.len() && more.starts_with(less),
+            "{pair:?}"
+        );
+    }
+    assert_eq!(Tier::Still.plays(), [Channel::State]);
+    let tv = CLASSES.iter().find(|c| c.class == DeviceClass::Tv).unwrap();
+    assert_eq!(tv.tier, Tier::Essential);
 }

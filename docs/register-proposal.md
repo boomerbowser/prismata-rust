@@ -1,7 +1,7 @@
 # What Prismata Rust proposes for core's registers
 
 Plan entry P-3. The entries themselves are in [`register-proposal.json`](register-proposal.json),
-written by `tools/build-register-proposal.mjs` against core 5.8.0 and accepted by core's
+written by `tools/build-register-proposal.mjs` against core 5.11.0 and accepted by core's
 own validator. Meridian ruled the roles, the materials and television on 23 December 2026
 (`requirements.md`, P3-1 to P3-3). The Core & Baseline session puts the entries into core.
 

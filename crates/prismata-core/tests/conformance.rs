@@ -550,6 +550,7 @@ fn presets_material_frames() {
             &a[0],
             &a[1],
             a.get(2).unwrap_or(&JsValue::Undefined),
+            a.get(3).unwrap_or(&JsValue::Undefined),
         )
     });
 }

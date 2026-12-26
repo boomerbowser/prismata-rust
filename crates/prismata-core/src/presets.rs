@@ -749,13 +749,16 @@ const FRAME_LISTS: [&str; 7] = [
     "rest", "convex", "dipped", "flat", "content", "panel", "float",
 ];
 
-/// `materialFrames(recipe, shadows, own)`: a recipe's tracks as a box-shadow (and
+/// `materialFrames(recipe, shadows, own, from)`: a recipe's tracks as a box-shadow (and
 /// a tint) at each keyframe, from the resolved lists (NM-2, P-44 A). `null`
 /// for a recipe with no bend, depth or tint track.
 ///
 /// `own` is the element's own shading. Where the movement rests (an arrival's
 /// end, an exit's start, both for one that returns) the frame is that, and
 /// not the level's token, which does not match every surface.
+///
+/// `from` is the shading an interrupted movement had reached: the next one
+/// starts there, and not at its own first frame.
 ///
 /// # Errors
 /// As core: a `shadows` that is not an object, or keyframes that are not a
@@ -768,6 +771,7 @@ pub fn material_frames(
     recipe: &JsValue,
     shadows: &JsValue,
     own: &JsValue,
+    from: &JsValue,
 ) -> Result<JsValue, JsError> {
     let tracks = if recipe.truthy() {
         recipe.get("tracks")
@@ -803,6 +807,14 @@ pub fn material_frames(
             Vec::new()
         });
     }
+    let interrupts = !matches!(from, JsValue::Undefined | JsValue::Null);
+    if interrupts {
+        parsed.push(if from.truthy() {
+            parse_shadow(from)
+        } else {
+            Vec::new()
+        });
+    }
     let aligned = align_shadows(&parsed);
     let list = |name: &str| {
         FRAME_LISTS
@@ -811,7 +823,8 @@ pub fn material_frames(
             .and_then(|i| aligned.get(i))
     };
     let rest = list("rest").cloned().unwrap_or_default();
-    let mine = given.then(|| aligned.last().cloned().unwrap_or_default());
+    let mine = given.then(|| aligned.get(FRAME_LISTS.len()).cloned().unwrap_or_default());
+    let present = interrupts.then(|| aligned.last().cloned().unwrap_or_default());
     let JsValue::Array(frames) = recipe.get("keyframes") else {
         return Err(JsError::type_error(if given {
             "Cannot read properties of undefined (reading 'length')"
@@ -846,6 +859,7 @@ pub fn material_frames(
             depth.clone()
         };
         let mut layers = match (&mine, level.as_str().and_then(list)) {
+            _ if i == 0 && interrupts => present.clone().unwrap_or_default(),
             (Some(own), _) if rests => own.clone(),
             (_, Some(found)) if level.truthy() => found.clone(),
             (Some(own), _) => own.clone(),
@@ -857,6 +871,7 @@ pub fn material_frames(
             bend_track.clone()
         };
         if bend.truthy()
+            && !(i == 0 && interrupts)
             && bend.get("state").as_str() != Some("rest")
             && let Some(target) = bend.get("state").as_str().and_then(list)
         {

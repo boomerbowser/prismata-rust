@@ -351,6 +351,74 @@ impl Growth {
     pub fn exit(&self) -> Option<&'static str> {
         text(self.0, "exit")
     }
+    /// How long what arrived stays, in milliseconds, once `enter` has settled
+    /// and before `exit` plays; `None` where the state itself decides.
+    #[must_use]
+    pub fn hold_ms(&self) -> Option<f64> {
+        self.0.get("hold")?.as_f64()
+    }
+    /// How the label changes with the state, where core rules it.
+    #[must_use]
+    pub fn label(&self) -> Option<LabelChange> {
+        text(self.0, "label").and_then(LabelChange::parse)
+    }
+}
+
+words! {
+    /// How a label changes as a component grows (CONTRACT §12).
+    LabelChange {
+        /// The word changes as the movement begins, both ways, with no
+        /// cross-fade, while the width eases.
+        AtOnce = "at-once",
+    }
+}
+
+words! {
+    /// What a component follows (CONTRACT §16).
+    FollowedInput {
+        /// How far its content has scrolled.
+        Scroll = "scroll",
+    }
+}
+
+/// A change that follows an input, on no clock and no curve of its own.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Follows(&'static Json);
+
+impl Follows {
+    /// What it follows.
+    #[must_use]
+    pub fn input(&self) -> Option<FollowedInput> {
+        text(self.0, "input").and_then(FollowedInput::parse)
+    }
+    /// The state at the start of the distance.
+    #[must_use]
+    pub fn from(&self) -> &'static str {
+        text(self.0, "from").unwrap_or_default()
+    }
+    /// The state at its end.
+    #[must_use]
+    pub fn to(&self) -> &'static str {
+        text(self.0, "to").unwrap_or_default()
+    }
+    /// The distance it takes, in points.
+    #[must_use]
+    pub fn distance(&self) -> f64 {
+        self.0.get("distance").and_then(Json::as_f64).unwrap_or(0.0)
+    }
+    /// How far along it is after `travelled` points, 0 to 1. With
+    /// `reduce_motion` it changes at once, when the distance is passed.
+    #[must_use]
+    pub fn progress(&self, travelled: f64, reduce_motion: bool) -> f64 {
+        let distance = self.distance();
+        if travelled >= distance {
+            1.0
+        } else if reduce_motion || travelled.is_nan() {
+            0.0
+        } else {
+            (travelled / distance).clamp(0.0, 1.0)
+        }
+    }
 }
 
 words! {
@@ -473,6 +541,11 @@ impl Component {
     /// How it makes room for what each state brings.
     pub fn grows(&self) -> impl Iterator<Item = Growth> {
         items(self.0, "grows").iter().map(Growth)
+    }
+    /// The input it changes with, where it follows one.
+    #[must_use]
+    pub fn follows(&self) -> Option<Follows> {
+        self.0.get("follows").map(Follows)
     }
     /// Its availability on `system` (`windows`, `linux`, `macos`, `ios`,
     /// `android`, `tv` or `web`).

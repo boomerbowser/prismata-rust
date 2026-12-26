@@ -154,6 +154,7 @@ fn generate(core: &Path, integrity: &str) -> Result<Vec<(String, String)>> {
     let dtcg = read_json(&core.join("tokens/prismata.tokens.json"))?;
     let flat = read_json(&core.join("tokens/prismata.json"))?;
     let recipes = read_json(&core.join("tokens/motion-recipes.json"))?;
+    let native = read_json(&core.join("tokens/native-recipes.json"))?;
     let surfaces = read_json(&core.join("tokens/surface-recipes.json"))?;
     let surface_rules = read_json(&core.join("tokens/surfaces.json"))?;
     let states = read_json(&core.join("tokens/states.json"))?;
@@ -192,10 +193,10 @@ fn generate(core: &Path, integrity: &str) -> Result<Vec<(String, String)>> {
     let skipped = emit_flat(&flat, &mut flat_out)?;
 
     let mut motion_out = banner.clone();
-    motion_out.push_str("//! `tokens/motion-recipes.json`, typed: every recipe, its spring and its\n//! keyframes, and the policies. `keyframes` holds core's CSS text and `frames`\n//! the same as numbers.\n\n");
+    motion_out.push_str("//! `tokens/motion-recipes.json`, typed: every recipe, its spring and its\n//! keyframes, and the policies. `keyframes` holds core's CSS text and `frames`\n//! the same as numbers. Then `tokens/native-recipes.json`: the native recipes,\n//! the motion tiers and the device classes.\n\n");
     motion_out.push_str("#![allow(clippy::unreadable_literal, clippy::doc_markdown, clippy::excessive_precision, clippy::wildcard_imports, reason = \"generated: literals are written exactly as core publishes them, and each module imports the value types\")]\n\n");
     motion_out.push_str("#[allow(unused_imports, reason = \"the policies may carry a colour; today they do not\")]\nuse crate::types::{Color, ColorA, Ms};\n\n");
-    let recipe_count = emit_motion(&recipes, &mut motion_out)?;
+    let recipe_count = emit_motion(&recipes, &native, &mut motion_out)?;
 
     let surfaces_out = static_tree(
         &banner,
@@ -1098,12 +1099,151 @@ fn emit_enum(out: &mut String, name: &str, doc: &str, values: &[String]) {
     out.push_str("        }\n    }\n}\n\n");
 }
 
-/// Emits `motion-recipes.json`. Returns the number of recipes.
+/// Emits `native-recipes.json`'s tiers, channels and device classes: what each
+/// plays, as core records it.
+fn emit_tiers(native: &Value, out: &mut String) -> Result<()> {
+    let list = |key: &str| {
+        native
+            .get(key)
+            .and_then(Value::as_array)
+            .ok_or_else(|| format!("native-recipes.json has no {key}"))
+    };
+    let (tiers, channels, classes) = (list("tiers")?, list("channels")?, list("classes")?);
+    let ids = |items: &[Value], what: &str| -> Result<Vec<String>> {
+        items
+            .iter()
+            .map(|v| text_of(v.get("id"), what).map(str::to_owned))
+            .collect()
+    };
+    let channels = channels
+        .iter()
+        .map(|c| text_of(Some(c), "a channel").map(str::to_owned))
+        .collect::<Result<Vec<_>>>()?;
+    let names = ids(tiers, "a tier's id")?;
+    emit_enum(
+        out,
+        "Channel",
+        "What a track of a recipe changes. A tier plays some of them.",
+        &channels,
+    );
+    emit_enum(
+        out,
+        "Tier",
+        "How much of a recipe plays (design 03 §4). Each contains the one before it.",
+        &names,
+    );
+    emit_enum(
+        out,
+        "DeviceClass",
+        "The kind of device, which sets the tier it starts from.",
+        &ids(classes, "a class's id")?,
+    );
+    out.push_str("impl Tier {\n    /// The channels it plays.\n    #[must_use]\n    pub fn plays(self) -> &'static [Channel] {\n        match self {\n");
+    for (tier, name) in tiers.iter().zip(&names) {
+        let t = tier.as_object().ok_or("a tier is not an object")?;
+        only_keys(t, &["id", "plays", "sees"], "a tier")?;
+        let plays = t
+            .get("plays")
+            .and_then(Value::as_array)
+            .ok_or("a tier plays no list")?
+            .iter()
+            .map(|c| {
+                let c = text_of(Some(c), "a tier's channel")?;
+                if channels.iter().any(|known| known == c) {
+                    Ok(format!("Channel::{}", type_ident(c)))
+                } else {
+                    Err(format!("{name} plays an unknown channel {c}"))
+                }
+            })
+            .collect::<Result<Vec<_>>>()?;
+        let _ = writeln!(
+            out,
+            "            // {}\n            Self::{} => &[{}],",
+            text_of(t.get("sees"), "what a tier shows")?,
+            type_ident(name),
+            plays.join(", ")
+        );
+    }
+    out.push_str("        }\n    }\n}\n\n/// How one class of device plays, sounds and feels.\n#[derive(Debug, Clone, Copy, PartialEq, Eq)]\npub struct ClassProfile {\n    /// The class.\n    pub class: DeviceClass,\n    /// The tier it starts from.\n    pub tier: Tier,\n    /// How it differs, in core's words.\n    pub note: &'static str,\n    /// What sounds on it, in core's words.\n    pub sound: &'static str,\n    /// What is felt on it, in core's words.\n    pub haptic: &'static str,\n}\n\n");
+    let mut profiles = Vec::new();
+    for class in classes {
+        let c = class.as_object().ok_or("a class is not an object")?;
+        only_keys(
+            c,
+            &["id", "name", "tier", "note", "sound", "haptic"],
+            "a class",
+        )?;
+        let id = text_of(c.get("id"), "a class's id")?;
+        let tier = text_of(c.get("tier"), "a class's tier")?;
+        if !names.iter().any(|n| n == tier) {
+            return Err(format!("{id} starts from an unknown tier {tier}"));
+        }
+        profiles.push(format!(
+            "ClassProfile {{ class: DeviceClass::{}, tier: Tier::{}, note: {:?}, sound: {:?}, haptic: {:?} }}",
+            type_ident(id),
+            type_ident(tier),
+            text_of(c.get("note"), "a class's note")?,
+            text_of(c.get("sound"), "a class's sound")?,
+            text_of(c.get("haptic"), "a class's haptic")?,
+        ));
+    }
+    let _ = writeln!(
+        out,
+        "/// Each class of device, in core's order.\npub static CLASSES: [ClassProfile; {}] = [{}];\n",
+        profiles.len(),
+        profiles.join(", ")
+    );
+    Ok(())
+}
+
+/// A spring with the parameters core computes for each platform.
+fn spring_expr(sp: &Value) -> Result<String> {
+    let at = |path: &str| num(sp.pointer(path), path);
+    Ok(format!(
+        "RecipeSpring {{ stiffness: {}, damping: {}, mass: {}, damping_ratio: {}, swift_ui_response: {}, swift_ui_damping_fraction: {}, compose_damping_ratio: {}, compose_stiffness: {} }}",
+        at("/stiffness")?,
+        at("/damping")?,
+        at("/mass")?,
+        at("/dampingRatio")?,
+        at("/platform/swiftUI/response")?,
+        at("/platform/swiftUI/dampingFraction")?,
+        at("/platform/compose/dampingRatio")?,
+        at("/platform/compose/stiffness")?,
+    ))
+}
+
+/// A native recipe's part-way frame, which core gives as a numeric frame.
+fn part_way_frame_expr(part_way: &Value) -> Result<String> {
+    let p = part_way.as_object().ok_or("partWay is not an object")?;
+    only_keys(p, &["offset", "frame", "material"], "partWay")?;
+    Ok(format!(
+        "Some(PartWayFrame {{ offset: {}, frame: {}, material: {} }})",
+        num(p.get("offset"), "partWay.offset")?,
+        frame_expr(p.get("frame").ok_or("partWay has no frame")?)?,
+        part_way_material_expr(p.get("material"))?,
+    ))
+}
+
+/// A native recipe's `leaving`: the share of its time it takes backwards.
+fn leaving_expr(leaving: &Value) -> Result<String> {
+    let l = leaving.as_object().ok_or("leaving is not an object")?;
+    only_keys(l, &["reversed", "durationRatio"], "leaving")?;
+    if l.get("reversed") != Some(&Value::Bool(true)) {
+        return Err("leaving is not the recipe reversed".to_owned());
+    }
+    Ok(format!(
+        "Some({})",
+        num(l.get("durationRatio"), "leaving.durationRatio")?
+    ))
+}
+
+/// Emits `motion-recipes.json` and `native-recipes.json`. Returns the number of
+/// recipes in the first.
 #[allow(
     clippy::too_many_lines,
     reason = "one pass over the recipe file, kept in one piece to read top to bottom"
 )]
-fn emit_motion(doc: &Value, out: &mut String) -> Result<usize> {
+fn emit_motion(doc: &Value, native: &Value, out: &mut String) -> Result<usize> {
     let root = doc
         .as_object()
         .ok_or("motion-recipes.json is not an object")?;
@@ -1111,10 +1251,16 @@ fn emit_motion(doc: &Value, out: &mut String) -> Result<usize> {
         .get("recipes")
         .and_then(Value::as_array)
         .ok_or("motion-recipes.json has no recipes")?;
+    let (native_recipes, followed): (Vec<&Value>, Vec<&Value>) = native
+        .get("recipes")
+        .and_then(Value::as_array)
+        .ok_or("native-recipes.json has no recipes")?
+        .iter()
+        .partition(|r| r.get("duration").is_some_and(|d| !d.is_null()));
     let mut signatures: Vec<String> = Vec::new();
     let mut materials: Vec<String> = Vec::new();
     let mut timings: Vec<String> = Vec::new();
-    for recipe in recipes {
+    for recipe in recipes.iter().chain(native_recipes.iter().copied()) {
         for (field, list) in [
             ("signature", &mut signatures),
             ("material", &mut materials),
@@ -1258,6 +1404,10 @@ pub struct Frame {
     pub loading_slot: Option<FrameLength>,
     /// The background's place, across and down.
     pub background_position: Option<[FrameLength; 2]>,
+    /// The share of a swiped row's width its first action takes, 0 to 1.
+    pub reveal: Option<f64>,
+    /// How far a strip has grown to full view, 0 to 1.
+    pub grow: Option<f64>,
 }
 
 /// How a continuous indicator loops, for the recipes that carry no spring.
@@ -1295,7 +1445,8 @@ pub struct Tracks {
     pub bend: Option<&'static [BendStop]>,
     /// The selected tint, per keyframe, 0 to 1.
     pub tint: Option<&'static [f64]>,
-    /// The elevation level, per keyframe, such as `float` or `flat`.
+    /// The elevation level, per keyframe, such as `float` or `flat`; empty for
+    /// the element's own resting level.
     pub depth: Option<&'static [&'static str]>,
     /// A groove held for the whole recipe.
     pub groove: Option<&'static str>,
@@ -1328,6 +1479,26 @@ pub struct PartWay {
     pub material: PartWayMaterial,
 }
 
+/// A native recipe's part-way frame, as numbers.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PartWayFrame {
+    /// Where it falls, 0 to 1.
+    pub offset: f64,
+    /// The frame at that point.
+    pub frame: Frame,
+    /// The material at that point.
+    pub material: PartWayMaterial,
+}
+
+/// A spring that never overshoots, and when a native recipe plays it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CriticalSpring {
+    /// The spring.
+    pub spring: RecipeSpring,
+    /// When it plays, in core's words.
+    pub when: &'static str,
+}
+
 /// One part of a recipe that moves its parts on their own clocks.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Part {
@@ -1352,17 +1523,17 @@ pub struct Recipe {
     pub label: &'static str,
     /// The authored duration, the authority the spring is fitted to.
     pub duration: Ms,
-    /// The web engine that plays it.
-    pub engine: &'static str,
+    /// The web engine that plays it; `None` for a native recipe.
+    pub engine: Option<&'static str>,
     /// The material it moves.
     pub material: Material,
     /// The signature it carries.
     pub signature: Signature,
     /// Its spring; `None` for a continuous indicator.
     pub spring: Option<RecipeSpring>,
-    /// Its keyframes.
+    /// Its keyframes; empty for a native recipe, which core gives as numbers.
     pub keyframes: &'static [Keyframe],
-    /// The same keyframes as numbers.
+    /// Its keyframes as numbers.
     pub frames: &'static [Frame],
     /// Where it is used.
     pub usage: &'static str,
@@ -1392,6 +1563,15 @@ pub struct Recipe {
     pub arrival: Option<&'static str>,
     /// The ruling that added it, for a recipe added since 3.2.
     pub added: Option<&'static str>,
+    /// For a native recipe, its part-way frame as numbers.
+    pub part_way_frame: Option<PartWayFrame>,
+    /// For a native recipe, the web recipe it is drawn like, in core's words.
+    pub like: Option<&'static str>,
+    /// For a native recipe, the spring it plays where nothing may overshoot.
+    pub critical_spring: Option<CriticalSpring>,
+    /// For a native recipe that leaves by playing backwards, the share of its
+    /// duration that takes.
+    pub leaving_duration_ratio: Option<f64>,
 }
 
 ",
@@ -1426,8 +1606,36 @@ pub struct Recipe {
     ]
     .into_iter()
     .collect();
+    let native_known: BTreeSet<&str> = [
+        "id",
+        "category",
+        "label",
+        "duration",
+        "timing",
+        "like",
+        "arrival",
+        "use",
+        "reduced",
+        "material",
+        "signature",
+        "frames",
+        "tracks",
+        "partWay",
+        "spring",
+        "overshoot",
+        "springCritical",
+        "leaving",
+    ]
+    .into_iter()
+    .collect();
     let mut names = Vec::new();
-    for recipe in recipes {
+    let mut native_names = Vec::new();
+    let every = recipes
+        .iter()
+        .map(|r| (r, false))
+        .chain(native_recipes.iter().map(|r| (*r, true)));
+    for (recipe, is_native) in every {
+        let known = if is_native { &native_known } else { &known };
         let r = recipe.as_object().ok_or("a recipe is not an object")?;
         let id = r
             .get("id")
@@ -1452,32 +1660,17 @@ pub struct Recipe {
         let spring = match r.get("spring") {
             None => "None".to_owned(),
             Some(sp) => format!(
-                "Some(RecipeSpring {{ stiffness: {}, damping: {}, mass: {}, damping_ratio: {}, swift_ui_response: {}, swift_ui_damping_fraction: {}, compose_damping_ratio: {}, compose_stiffness: {} }})",
-                number(sp.get("stiffness"), "stiffness")?,
-                number(sp.get("damping"), "damping")?,
-                number(sp.get("mass"), "mass")?,
-                number(sp.get("dampingRatio"), "dampingRatio")?,
-                number(sp.pointer("/platform/swiftUI/response"), "swiftUI.response")?,
-                number(
-                    sp.pointer("/platform/swiftUI/dampingFraction"),
-                    "swiftUI.dampingFraction"
-                )?,
-                number(
-                    sp.pointer("/platform/compose/dampingRatio"),
-                    "compose.dampingRatio"
-                )?,
-                number(
-                    sp.pointer("/platform/compose/stiffness"),
-                    "compose.stiffness"
-                )?,
+                "Some({})",
+                spring_expr(sp).map_err(|e| format!("recipe {id}: {e}"))?
             ),
         };
         let mut frames = Vec::new();
-        for frame in r
-            .get("keyframes")
-            .and_then(Value::as_array)
-            .ok_or_else(|| format!("recipe {id}: no keyframes"))?
-        {
+        let keyframes = match r.get("keyframes").and_then(Value::as_array) {
+            Some(list) => list.as_slice(),
+            None if is_native => &[],
+            None => return Err(format!("recipe {id}: no keyframes")),
+        };
+        for frame in keyframes {
             let frame = frame
                 .as_object()
                 .ok_or_else(|| format!("recipe {id}: a keyframe is not an object"))?;
@@ -1525,10 +1718,26 @@ pub struct Recipe {
             None => "None".to_owned(),
             Some(t) => tracks_expr(t).map_err(|e| format!("recipe {id}: {e}"))?,
         };
-        let part_way = match r.get("partWay") {
+        let part_way = match r.get("partWay").filter(|_| !is_native) {
             None => "None".to_owned(),
             Some(p) => part_way_expr(p).map_err(|e| format!("recipe {id}: {e}"))?,
         };
+        let native_only = |field: &str, read: fn(&Value) -> Result<String>| match r
+            .get(field)
+            .filter(|_| is_native)
+        {
+            None => Ok("None".to_owned()),
+            Some(v) => read(v).map_err(|e| format!("recipe {id}: {e}")),
+        };
+        let part_way_frame = native_only("partWay", part_way_frame_expr)?;
+        let leaving = native_only("leaving", leaving_expr)?;
+        let critical = native_only("springCritical", |sp| {
+            Ok(format!(
+                "Some(CriticalSpring {{ spring: {}, when: {:?} }})",
+                spring_expr(sp)?,
+                text_of(sp.get("when"), "springCritical.when")?
+            ))
+        })?;
         let parts = match r.get("parts") {
             None => "None".to_owned(),
             Some(p) => parts_expr(p).map_err(|e| format!("recipe {id}: {e}"))?,
@@ -1537,11 +1746,11 @@ pub struct Recipe {
         let name = const_ident(id);
         let _ = writeln!(
             out,
-            "/// `{id}`\npub static {name}: Recipe = Recipe {{ id: {id:?}, category: {}, label: {}, duration: Ms({}), engine: {}, material: Material::{}, signature: Signature::{}, spring: {spring}, keyframes: &[{}], frames: {numbers}, usage: {}, reduced: {}, measured: {}, overshoot: {}, travel_exception: {}, layer: {}, continuous: {continuous}, stagger: {stagger}, timing: Timing::{timing}, tracks: {tracks}, part_way: {part_way}, parts: {parts}, arrival: {}, added: {} }};\n",
+            "/// `{id}`\npub static {name}: Recipe = Recipe {{ id: {id:?}, category: {}, label: {}, duration: Ms({}), engine: {}, material: Material::{}, signature: Signature::{}, spring: {spring}, keyframes: &[{}], frames: {numbers}, usage: {}, reduced: {}, measured: {}, overshoot: {}, travel_exception: {}, layer: {}, continuous: {continuous}, stagger: {stagger}, timing: Timing::{timing}, tracks: {tracks}, part_way: {part_way}, parts: {parts}, arrival: {}, added: {}, part_way_frame: {part_way_frame}, like: {}, critical_spring: {critical}, leaving_duration_ratio: {leaving} }};\n",
             text("category")?,
             text("label")?,
             number(r.get("duration"), "duration")?,
-            text("engine")?,
+            opt_str(r.get("engine"), id)?,
             type_ident(
                 r.get("material")
                     .and_then(Value::as_str)
@@ -1561,8 +1770,13 @@ pub struct Recipe {
             opt_str(r.get("layer"), id)?,
             opt_str(r.get("arrival"), id)?,
             opt_str(r.get("added"), id)?,
+            opt_str(r.get("like"), id)?,
         );
-        names.push(name);
+        if is_native {
+            native_names.push(name);
+        } else {
+            names.push(name);
+        }
     }
     let _ = writeln!(
         out,
@@ -1574,6 +1788,35 @@ pub struct Recipe {
             .collect::<Vec<_>>()
             .join(", ")
     );
+    let refs: Vec<String> = native_names.iter().map(|n| format!("&{n}")).collect();
+    let _ = writeln!(
+        out,
+        "/// The native recipes (R-71), in core's order: what a finger, a remote or a\n/// keyboard starts, which the web does not play.\npub static NATIVE: [&Recipe; {}] = [{}];\n",
+        refs.len(),
+        refs.join(", ")
+    );
+    let mut follows = Vec::new();
+    for recipe in followed {
+        if recipe
+            .get("frames")
+            .and_then(Value::as_array)
+            .is_none_or(|f| !f.is_empty())
+        {
+            return Err("a native recipe with no duration has frames".to_owned());
+        }
+        follows.push(format!(
+            "({:?}, {:?})",
+            text_of(recipe.get("id"), "a native recipe's id")?,
+            text_of(recipe.get("use"), "a native recipe's use")?
+        ));
+    }
+    let _ = writeln!(
+        out,
+        "/// What moves with the thing it tracks, on no clock of its own: its id, and\n/// core's words for how.\npub static FOLLOWED: [(&str, &str); {}] = [{}];\n",
+        follows.len(),
+        follows.join(", ")
+    );
+    emit_tiers(native, out)?;
     let mut skipped = Vec::new();
     out.push_str("/// The policies of `motion-recipes.json`.\npub mod policies {\n    #[allow(unused_imports, reason = \"a module may use none of the value types\")]\n    use super::*;\n");
     for (key, value) in root
@@ -1677,8 +1920,17 @@ fn transform_expr(value: &Value) -> Result<String> {
             ),
         ),
         "stretch" => (
-            &["fn", "x"],
-            format!("Transform::Stretch({})", num(t.get("x"), name)?),
+            // The native file also writes `y`, the reciprocal it implies.
+            &["fn", "x", "y"],
+            {
+                let x = t.get("x").and_then(Value::as_f64).unwrap_or(f64::NAN);
+                if let Some(y) = t.get("y").and_then(Value::as_f64)
+                    && !((x * y - 1.0).abs() < 0.001)
+                {
+                    return Err(format!("a stretch of {x} by {y} does not keep its area"));
+                }
+                format!("Transform::Stretch({})", num(t.get("x"), name)?)
+            },
         ),
         "translate" => (
             &["fn", "axis", "distance"],
@@ -1750,51 +2002,65 @@ fn clip_expr(value: &Value) -> Result<String> {
 }
 
 /// A recipe's keyframes as numbers.
-fn frames_expr(frames: Option<&Value>) -> Result<String> {
+fn frame_expr(frame: &Value) -> Result<String> {
     let some = |value: Option<&Value>, read: &dyn Fn(&Value) -> Result<String>| match value {
         None => Ok("None".to_owned()),
         Some(v) => read(v).map(|e| format!("Some({e})")),
     };
-    let mut out = Vec::new();
-    for frame in frames.and_then(Value::as_array).ok_or("no frames")? {
-        let f = frame.as_object().ok_or("a frame is not an object")?;
-        only_keys(
-            f,
-            &[
-                "offset",
-                "transform",
-                "opacity",
-                "clip",
-                "width",
-                "--pr-loading-slot",
-                "backgroundPosition",
-            ],
-            "a frame",
-        )?;
-        let transform = f
-            .get("transform")
-            .map(|t| t.as_array().ok_or("a frame's transform is not a list"))
-            .transpose()?
-            .into_iter()
-            .flatten()
-            .map(transform_expr)
-            .collect::<Result<Vec<_>>>()?;
-        out.push(format!(
-            "Frame {{ offset: {}, transform: &[{}], opacity: {}, clip: {}, width: {}, loading_slot: {}, background_position: {} }}",
-            some(f.get("offset"), &|v| num(Some(v), "offset"))?,
-            transform.join(", "),
-            some(f.get("opacity"), &|v| num(Some(v), "opacity"))?,
-            some(f.get("clip"), &clip_expr)?,
-            some(f.get("width"), &|v| length_expr(Some(v), "width"))?,
-            some(f.get("--pr-loading-slot"), &|v| length_expr(Some(v), "slot"))?,
-            some(f.get("backgroundPosition"), &|v| Ok(format!(
-                "[{}, {}]",
-                length_expr(v.get("x"), "backgroundPosition.x")?,
-                length_expr(v.get("y"), "backgroundPosition.y")?
-            )))?,
-        ));
-    }
-    Ok(format!("&[{}]", out.join(", ")))
+    let f = frame.as_object().ok_or("a frame is not an object")?;
+    only_keys(
+        f,
+        &[
+            "offset",
+            "transform",
+            "opacity",
+            "clip",
+            "width",
+            "--pr-loading-slot",
+            "backgroundPosition",
+            "reveal",
+            "grow",
+        ],
+        "a frame",
+    )?;
+    let transform = f
+        .get("transform")
+        .map(|t| t.as_array().ok_or("a frame's transform is not a list"))
+        .transpose()?
+        .into_iter()
+        .flatten()
+        .map(transform_expr)
+        .collect::<Result<Vec<_>>>()?;
+    Ok(format!(
+        "Frame {{ offset: {}, transform: &[{}], opacity: {}, clip: {}, width: {}, loading_slot: {}, background_position: {}, reveal: {}, grow: {} }}",
+        some(f.get("offset"), &|v| num(Some(v), "offset"))?,
+        transform.join(", "),
+        some(f.get("opacity"), &|v| num(Some(v), "opacity"))?,
+        some(f.get("clip"), &clip_expr)?,
+        some(f.get("width"), &|v| length_expr(Some(v), "width"))?,
+        some(f.get("--pr-loading-slot"), &|v| length_expr(
+            Some(v),
+            "slot"
+        ))?,
+        some(f.get("backgroundPosition"), &|v| Ok(format!(
+            "[{}, {}]",
+            length_expr(v.get("x"), "backgroundPosition.x")?,
+            length_expr(v.get("y"), "backgroundPosition.y")?
+        )))?,
+        some(f.get("reveal"), &|v| num(Some(v), "reveal"))?,
+        some(f.get("grow"), &|v| num(Some(v), "grow"))?,
+    ))
+}
+
+/// A recipe's numeric frames.
+fn frames_expr(frames: Option<&Value>) -> Result<String> {
+    let frames = frames
+        .and_then(Value::as_array)
+        .ok_or("no frames")?
+        .iter()
+        .map(frame_expr)
+        .collect::<Result<Vec<_>>>()?;
+    Ok(format!("&[{}]", frames.join(", ")))
 }
 
 /// A recipe's `tracks` (NM-2).
@@ -1836,7 +2102,11 @@ fn tracks_expr(tracks: &Value) -> Result<String> {
             list.as_array()
                 .ok_or("tracks.depth is not a list")?
                 .iter()
-                .map(|v| text_of(Some(v), "a depth"))
+                .map(|v| if v.is_null() {
+                    Ok("")
+                } else {
+                    text_of(Some(v), "a depth")
+                })
                 .collect::<Result<Vec<_>>>()?
         ),
     };
@@ -1872,12 +2142,20 @@ fn part_way_expr(part_way: &Value) -> Result<String> {
             .ok_or("partWay.keyframe is not an object")?,
         &[],
     )?;
-    let m = p
-        .get("material")
+    Ok(format!(
+        "Some(PartWay {{ between: [{a}, {b}], t: {}, keyframe: {keyframe}, material: {} }})",
+        num(p.get("t"), "partWay.t")?,
+        part_way_material_expr(p.get("material"))?,
+    ))
+}
+
+/// The material at a part-way frame.
+fn part_way_material_expr(material: Option<&Value>) -> Result<String> {
+    let m = material
         .and_then(Value::as_object)
         .ok_or("partWay.material is not an object")?;
     only_keys(m, &["bend", "amount", "depth", "tint"], "partWay.material")?;
-    let depth = match m.get("depth") {
+    let depth = match m.get("depth").filter(|d| !d.is_null()) {
         None => "None".to_owned(),
         Some(v) => format!("Some({:?})", text_of(Some(v), "partWay.material.depth")?),
     };
@@ -1886,8 +2164,7 @@ fn part_way_expr(part_way: &Value) -> Result<String> {
         Some(v) => format!("Some({})", num(Some(v), "partWay.material.tint")?),
     };
     Ok(format!(
-        "Some(PartWay {{ between: [{a}, {b}], t: {}, keyframe: {keyframe}, material: PartWayMaterial {{ bend: {:?}, amount: {}, depth: {depth}, tint: {tint} }} }})",
-        num(p.get("t"), "partWay.t")?,
+        "PartWayMaterial {{ bend: {:?}, amount: {}, depth: {depth}, tint: {tint} }}",
         text_of(m.get("bend"), "partWay.material.bend")?,
         num(m.get("amount"), "partWay.material.amount")?,
     ))
@@ -2003,7 +2280,7 @@ fn emit_entries(out: &mut String, map: &Map<String, Value>, at: &str, depth: usi
 }
 
 /// A JSON value as a `crate::json::Json` constant expression.
-/// Fails on a field of a component's `sizing`, `grows` or `keyboard` that
+/// Fails on a field of a component's `sizing`, `grows`, `follows` or `keyboard` that
 /// `prismata_core::model` does not know.
 fn check_sizing(entry: &Map<String, Value>, id: &str) -> Result<()> {
     const SIZING: &[&str] = &["kind", "below", "min", "max", "exception"];
@@ -2018,6 +2295,11 @@ fn check_sizing(entry: &Map<String, Value>, id: &str) -> Result<()> {
         "enter",
         "exit",
         "drawn",
+        "hold",
+        "label",
+    ];
+    const FOLLOWS: &[&str] = &[
+        "input", "from", "to", "distance", "says", "reduced", "reading", "title",
     ];
     let sizing = entry
         .get("sizing")
@@ -2033,6 +2315,9 @@ fn check_sizing(entry: &Map<String, Value>, id: &str) -> Result<()> {
             .as_object()
             .ok_or_else(|| format!("{id}: a growth is not an object"))?;
         only_keys(growth, GROWTH, &format!("{id}: grows"))?;
+    }
+    if let Some(follows) = entry.get("follows").and_then(Value::as_object) {
+        only_keys(follows, FOLLOWS, &format!("{id}: follows"))?;
     }
     if let Some(keyboard) = entry.get("keyboard").and_then(Value::as_object) {
         only_keys(keyboard, &["pattern", "says"], &format!("{id}: keyboard"))?;
@@ -2058,6 +2343,7 @@ fn check_model(model: &Value) -> Result<()> {
         "uses",
         "sizing",
         "grows",
+        "follows",
         "keyboard",
     ];
     const PART: &[&str] = &[

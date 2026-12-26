@@ -4,7 +4,7 @@
 `tools/disposition.txt` and core's catalogue. Change the text file and run the
 script. It fails if core has an entry this file lacks, or the reverse.
 
-Core read: `@prismata/core` 5.8.0, the npm tarball the workspace pins (integrity `sha512-8ZRS2ugE7C6auqLaaaZCjgcSye+Jk/2OoiHoAgYt3in0FeVXYGJjh5UGvSif2JXC3hpB97VSXKg4WGXGTXF8UA==`).
+Core read: `@prismata/core` 5.11.0, the npm tarball the workspace pins (integrity `sha512-CsoZAst7TcTgvejzDlltTayhAf+WB0iZTo79FWtgtkcF5kAxi4ym41OhfFuV3XiqIRTay32VZM24FoqtrK44oA==`).
 
 | | Entries |
 |---|---|
@@ -44,7 +44,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.
 | `center` | `Center` · ui · container | As regular | Centres its child | As regular | — | none · — |
 | `space` | `Space` · ui · container | As regular | A gap from the spacing scale | As regular | — | none · — |
 | `app-bar` | `AppBar` · ui · navigation | Large title that collapses into the bar on scroll; back at the leading edge | Merges into the window's title bar | Title only; actions move to the options key | Window chrome; back gesture | frost · — |
-| `masonry` | `Masonry` · ui · container | Two columns | Columns by width | Rows with remembered focus | — | none · — |
+| `masonry` | `Masonry` · ui · container | Two columns | Columns by width | Rows with remembered focus | — | none · reorder |
 | `overflow-list` | `OverflowList` · ui · container | Overflow becomes an action sheet | Overflow becomes a menu | Not offered | — | frost, control · — |
 
 ## Navigation (17)
@@ -151,8 +151,8 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.
 | `description-list` | `DescriptionList` · ui · display | Term above value | Two columns | As regular | — | frost-haze · — |
 | `avatar` | `Avatar` · ui · display | As regular | Circular; initials when no image | As regular | System image decoders | none · — |
 | `avatar-group` | `AvatarGroup` · ui · display | As regular | Overlapping, with an overflow count | As regular | — | none · — |
-| `badge` | `Badge` · ui · status | As regular | Count or dot | As regular | — | compact, control, haze · highlight, attention |
-| `status-badge` | `StatusBadge` · ui · status | As regular | Status pair with symbol and words | As regular | — | status · success, attention |
+| `badge` | `Badge` · ui · status | As regular | Count or dot | As regular | — | compact, control, haze, frost · highlight, attention |
+| `status-badge` | `StatusBadge` · ui · status | As regular | Status pair with symbol and words | As regular | — | status, frost · success, attention |
 | `indicator` | `Indicator` · ui · status | As regular | A small circular Haze mark on a control, carrying its state; the state is named in the tree | As regular | — | indicator, resin, haze, field · — |
 | `image` | `Image` · ui · media | Pinch to zoom where enabled | Reserved layout box; arrives with media-in | As regular | System image decoders | haze, frost · media-in |
 | `timeline` | `Timeline` · ui · display | Single column | Alternating or single column | Focus by item | — | resin, control · list-in, raise-complete |
@@ -162,7 +162,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.
 | `carousel` | `Carousel` · ui · display | Finger-driven paging with a page control | Previous and next, arrow keys, touchpad swipe | One item per focus move | Haptic on page settle | control, haze, frost · carousel-next, carousel-previous |
 | `statistic` | `Statistic` · ui · display | As regular | A figure with its label | As regular | Locale number format | haze, frost · highlight |
 | `code` | `Code` · ui · display | As regular | Inline or block monospace, with an optional copy action | As regular | — | control · — |
-| `kbd` | `Kbd` · ui · display | Not shown where there is no hardware keyboard | Shows the platform's own key names and symbols | Shows remote key glyphs | Platform key names | compact, resin · — |
+| `kbd` | `Kbd` · ui · display | Not shown where there is no hardware keyboard | Shows the platform's own key names and symbols | Shows remote key glyphs | Platform key names | compact, resin, frost · — |
 | `theme-icon` | `ThemeIcon` · ui · display | As regular | An icon on a tinted ground | As regular | — | none · — |
 | `authored-bubble` | `AuthoredBubble` · ui · display | Long press opens reactions and the menu | Hover shows actions; context menu | Focusable | — | frost, bubble, resin, haze · message-in |
 | `caption` | `Caption` · ui · media | As regular | Descriptive text below or over media | As regular | — | stone, frost · caption-in |
@@ -179,7 +179,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.
 | `stat-card` | `StatCard` · ui · display | Full width, or two across | Grid cell | Focusable | — | frost-haze · highlight |
 | `kpi-tile` | `KpiTile` · ui · display | Two across | Grid cell | Focusable | — | compact, resin, haze · highlight |
 | `trend-indicator` | `TrendIndicator` · ui · status | As regular | Direction by arrow and words, not colour alone | As regular | — | none · highlight |
-| `delta-badge` | `DeltaBadge` · ui · status | As regular | Signed change with its symbol | As regular | Locale number format | haze, status · highlight |
+| `delta-badge` | `DeltaBadge` · ui · status | As regular | Signed change with its symbol | As regular | Locale number format | haze, status, frost · highlight |
 
 ## Feedback and status (15)
 
@@ -317,7 +317,7 @@ Not applicable (ruled 2 December 2026, S12-1):
 |---|---|---|---|---|---|---|
 | `price` | `Price` · commerce · display | As regular | An amount in the buyer's locale | As regular | Locale currency format | none · — |
 | `price-range` | `PriceRange` · commerce · display | As regular | Two amounts as a range | As regular | Locale currency format | none · — |
-| `discount-badge` | `DiscountBadge` · commerce · status | As regular | A reduction stated in words and figures | As regular | — | haze, control, status · attention |
+| `discount-badge` | `DiscountBadge` · commerce · status | As regular | A reduction stated in words and figures | As regular | — | haze, control, status, frost · attention |
 | `quantity-stepper` | `QuantityStepper` · commerce · range | Large minus and plus targets | Arrow keys and typing | Left and right | Haptic per step | field, control, haze · slider-step |
 | `variant-selector` | `VariantSelector` · commerce · choice | As regular | Chips that wrap; unavailable ones stay visible and say so | Focus row | — | haze, resin · selection |
 | `stock-indicator` | `StockIndicator` · commerce · status | As regular | Availability in words with its status | As regular | — | none · — |
