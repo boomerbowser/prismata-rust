@@ -34,7 +34,7 @@ on every commit.
 | [`ndk`](https://github.com/rust-mobile/ndk) | 0.9.0 | MIT OR Apache-2.0 | 1.66 | 2024-04-26 | 26,979,956 | `prismata-platform::android` | **No release since 26 April 2024.** **Not needed** (S-02): the two calls it was for are declared directly |
 | [`windows`](https://github.com/microsoft/windows-rs) | 0.101.0 | MIT OR Apache-2.0 | 1.85 | 2026-11-30 | 125,869,220 | `prismata-platform::windows` |  |
 | [`wayland-client`](https://github.com/smithay/wayland-rs) | 0.31.15 | MIT | 1.71 | 2026-07-22 | 36,091,500 | `prismata-platform::linux` |  |
-| [`zbus`](https://github.com/z-galaxy/zbus/) | 6.9.0 | MIT | 1.89 | 2026-12-26 | 149,188,995 | `prismata-platform::linux`: the portals, called directly | Updated 26 December 2026 (F-07) |
+| [`zbus`](https://github.com/z-galaxy/zbus/) | 6.6.0 | MIT | 1.89 | 2026-11-30 | 149,188,995 | `prismata-platform::linux`: the portals, called directly | Held at 6.6.0: 6.9.0 came out on the day this was added, 26 December 2026 (F-07) |
 | [`objc2-core-haptics`](https://github.com/madsmtm/objc2) | 0.3.2 | Zlib OR Apache-2.0 OR MIT | 1.71 | 2025-10-04 | 63,783 | `prismata-platform::apple`: core's patterns on an iPhone | Added 26 December 2026 (F-07) |
 | [`objc2-local-authentication`](https://github.com/madsmtm/objc2) | 0.3.2 | Zlib OR Apache-2.0 OR MIT | 1.71 | 2025-10-04 | 2,059,846 | `prismata-platform::apple`: confirming the person | Added 26 December 2026 (F-07) |
 | [`objc2-pdf-kit`](https://github.com/madsmtm/objc2) | 0.3.2 | Zlib OR Apache-2.0 OR MIT | 1.71 | 2025-10-04 | 168,750 | `prismata-platform::apple`: printing a PDF on a Mac | Added 26 December 2026 (F-07) |
