@@ -298,6 +298,15 @@ impl Cue {
         self.plays("a34", Some)
     }
 
+    /// The strength, from 0 to 1, of the one tick that plays in place of the
+    /// waveform where Android's motor has a tick of its own.
+    #[must_use]
+    pub fn tick(self) -> Option<f64> {
+        const PERCENT: f64 = 100.0; // lint-tokens: allow(core writes the strength in percent)
+        let strength = self.says("a30")?.strip_prefix("TICK ")?;
+        Some(strength.parse::<f64>().ok()? / PERCENT)
+    }
+
     /// The waveform for Android's motor: pairs of milliseconds and a strength
     /// from 0 to 255.
     #[must_use]

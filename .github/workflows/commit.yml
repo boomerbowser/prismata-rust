@@ -33,8 +33,22 @@ jobs:
       - name: Install the pinned toolchain
         run: rustup toolchain install
       - uses: Swatinem/rust-cache@v2
+      # Core's pictures, so that a busy file host fails no pull request. Each
+      # one's hash is checked when it is read, so a cache cannot change one.
+      - uses: actions/cache/restore@v6
+        with:
+          path: target/baseline
+          key: baseline-${{ hashFiles('Cargo.toml') }}
+          restore-keys: baseline-
+          enableCrossOsArchive: true
       - name: fmt, lint-panics, tests, lint-tokens, verify-gates
         run: cargo xtask ci
+      - uses: actions/cache/save@v6
+        if: always()
+        with:
+          path: target/baseline
+          key: baseline-${{ hashFiles('Cargo.toml') }}
+          enableCrossOsArchive: true
       - name: Evidence stamps
         if: always()
         uses: actions/upload-artifact@v7

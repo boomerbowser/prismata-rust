@@ -11,7 +11,8 @@
 //! - [`menus`]: the menu bar a system draws outside the windows.
 //! - [`null`]: [`NullPlatform`], whose answers a test writes. Every component
 //!   test runs against it.
-//! - `apple`: macOS, and the settings and touch of iPhone, iPad and Apple TV.
+//! - `apple`: macOS, iPhone, iPad and Apple TV.
+//! - `android`: the settings and touch of Android and Android TV.
 //!
 //! Plan entry F-07. Three rules came from asking the real systems (S-09), and
 //! the types hold them: a notice says that something changed and never what;
@@ -19,6 +20,8 @@
 //! which is not the same as its being off.
 #![deny(unsafe_code)]
 
+#[cfg(target_os = "android")]
+pub mod android;
 pub mod capabilities;
 pub mod menus;
 pub mod null;

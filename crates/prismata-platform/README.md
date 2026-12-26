@@ -10,4 +10,4 @@ What the operating system knows and does for a Prismata application (design 04 Â
 - **Touch.** `Haptics::play` takes one of core's cues and plays what core says this system plays for it.
 - **Menus.** `SystemMenus` puts the application's menus in a bar outside its windows. Where a system has none, the `menubar` component draws the same menus.
 
-Here so far: macOS (`apple::MacPlatform`), except its photo picker; and iPhone, iPad and Apple TV (`apple::TouchPlatform`), except the iPad's keyboard menu. `tools/simulator.sh` checks the second. The other systems follow.
+Here so far: macOS (`apple::MacPlatform`), except its photo picker; and iPhone, iPad and Apple TV (`apple::TouchPlatform`), except the iPad's keyboard menu. `tools/simulator.sh` checks the second. Android and Android TV have their settings and touch (`android::AndroidPlatform`), which `tools/emulator.sh` checks. The other systems follow.
