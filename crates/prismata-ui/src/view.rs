@@ -2,6 +2,7 @@
 
 use std::any::Any;
 
+use crate::layout::Arrange;
 use crate::tree::{ElementId, Kind, Tree};
 
 /// One step from a view to a view inside it: its place in a row of views, or
@@ -64,6 +65,16 @@ impl<'a> BuildCx<'a> {
     /// Changes the words of a text.
     pub fn set_text(&mut self, element: ElementId, words: &str) {
         self.tree.set_text(element, words);
+    }
+
+    /// Changes how a group arranges what it holds.
+    pub fn set_arrange(&mut self, element: ElementId, arrange: Arrange) {
+        self.tree.set_arrange(element, arrange);
+    }
+
+    /// Changes the size of a mark.
+    pub fn set_mark(&mut self, element: ElementId, size: f64) {
+        self.tree.set_mark(element, size);
     }
 
     /// Changes what an element holds, or the order.

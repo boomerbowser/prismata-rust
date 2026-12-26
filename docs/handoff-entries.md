@@ -791,8 +791,14 @@ remaining work is what is listed.
 - Status: **started (26 December 2026).** Built: `View`, `AnyView`, several views in a row,
   keyed views, the element tree with what about each element has changed, the comparison,
   and the guard. Its tests go from 4,000 random screens through six changes each, and eight
-  planted bugs were caught. Left: layout, the theme scope, overlays, virtual lists,
-  `verify-idle` and `verify-floors`.
+  planted bugs were caught. Then layout: Taffy over the element tree itself, only where
+  something changed, in core's spacing steps. Room under a floor is raised to it and reported
+  (core's S-10), and an audit measures the finished layout (S-13). In 6,000 random screens at
+  both densities and four text sizes no floor is crossed, and in 2,500 more, laying out what
+  changed ends where laying out everything does. Read here, not ruled: core's `smallUnder`
+  grows with enlarged text, as the floors do (S-11). Left: the theme scope, overlays, virtual
+  lists and `verify-idle`; and for `verify-floors`, the `mark` floor (S-8) and `fieldRim`,
+  which only components have, and the gutter of a page (S-12).
 - Waits on: S-08, U-6.
 - Does: `View`, the element tree and its diff, the frame of design 01 §6,
   the theme scope with every axis (palette, mode, density, effects, atmosphere,
