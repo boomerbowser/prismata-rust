@@ -1217,6 +1217,10 @@ does.</p>
 <p>The retained tree is what persists. Each element owns its layout node, its
 interaction state (from core's state machine), its motion values, its
 accessibility node and its paint.</p>
+<p>An element also knows what about it has changed (<code>Change</code>: its layout, its paint, or what
+assistive technology reads), and whether anything under it has. So each stage below visits
+the changed parts of the tree and no others. Its name carries a generation: the name of an
+element that is gone finds nothing, even once its place is used again.</p>
 <pre><code>input ─► route ─► state ─► rebuild views ─► diff elements
                                                │
             ┌──────────────────────────────────┘
@@ -11896,7 +11900,7 @@ baseline's pictures; the Review-focus device-loss test passes.</li>
 </ul>
 <h3 id="entries--f-07-prismata-platform">F-07 · <code>prismata-platform</code></h3>
 <ul>
-<li>Status: <strong>started (24 December 2026).</strong> Built: <code>SystemSettings</code> and how it lies over the
+<li>Status: <strong>built on every system (26 December 2026)</strong>, with what is left named here. Built: <code>SystemSettings</code> and how it lies over the
 product's preferences, <code>Watcher</code>, <code>Panel</code> with its answers and refusals, <code>Capabilities</code>,
 <code>NullPlatform</code>, and macOS's settings with their notices, compared with what the Mac's own
 <code>defaults</code> says. Built on 26 December: core's haptic cues for every system
@@ -11935,6 +11939,11 @@ system, and every component test passes with every capability off.</li>
 </ul>
 <h3 id="entries--f-08-prismata-ui-the-runtime">F-08 · <code>prismata-ui</code>: the runtime</h3>
 <ul>
+<li>Status: <strong>started (26 December 2026).</strong> Built: <code>View</code>, <code>AnyView</code>, several views in a row,
+keyed views, the element tree with what about each element has changed, the comparison,
+and the guard. Its tests go from 4,000 random screens through six changes each, and eight
+planted bugs were caught. Left: layout, the theme scope, overlays, virtual lists,
+<code>verify-idle</code> and <code>verify-floors</code>.</li>
 <li>Waits on: S-08, U-6.</li>
 <li>Does: <code>View</code>, the element tree and its diff, the frame of design 01 §6,
 the theme scope with every axis (palette, mode, density, effects, atmosphere,
