@@ -1896,6 +1896,8 @@ fn length_expr(value: Option<&Value>, what: &str) -> Result<String> {
 
 /// One function of a numeric transform.
 fn transform_expr(value: &Value) -> Result<String> {
+    // How far core's rounding to four decimals can move a product of two.
+    const ROUNDING: f64 = 0.001; // lint-tokens: allow(a tolerance of the check, not a value)
     let t = value
         .as_object()
         .ok_or("a transform function is not an object")?;
@@ -1925,7 +1927,7 @@ fn transform_expr(value: &Value) -> Result<String> {
             {
                 let x = t.get("x").and_then(Value::as_f64).unwrap_or(f64::NAN);
                 if let Some(y) = t.get("y").and_then(Value::as_f64)
-                    && (x * y - 1.0).abs() >= 0.001 // lint-tokens: allow(more than core's rounding to four decimals)
+                    && (x * y - 1.0).abs() >= ROUNDING
                 {
                     return Err(format!("a stretch of {x} by {y} does not keep its area"));
                 }
