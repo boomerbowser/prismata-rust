@@ -26,13 +26,13 @@ rasterisation differs.
 | 1. Every backend, including OpenGL ES 3 television class | **Fails.** It needs compute shaders: on a real OpenGL ES 3.0 context it refuses to start. It also crashes (segmentation fault) on WARP in every task (**stated**) | **Runs** on Metal, Vulkan (lavapipe), desktop OpenGL and **OpenGL ES 3.0** (llvmpipe) on arm64 and x86_64, and on WARP (**stated**). WARP is very slow (§2.1) | Runs anywhere Rust does; needs no GPU (**stated**) | Fails to build for tvOS: there is no prebuilt binary and the source build needs `ninja` (**stated**). Its GPU backends would need `unsafe` wgpu interop, so it was measured raster only |
 | 2. Glyphs at five scales in three scripts, under the ledger's rule | **Fails (a) and (b)**, passes (c) and (d): no blur, no thinning (**stated**) | Same as `vello_cpu`, to two decimals, on every backend (**stated**) | **Fails (a) and (b)**, passes (c) and (d). Against a reference flattened at 0.25 px it passes all four (**stated**); the cause is in §3 | **Fails (a), (b) and (c)** with default text settings: 11–23% less ink. With text contrast 0 and gamma 1 it passes (c) and still fails (a) and (b) (**stated**) |
 | 3. Frame time, reference scene, 1920×1200 | M2: 3.49 ms median (**stated**) | M2: 5.06 ms; WARP: 2,345 ms (**stated**) | M2: 6.37 ms, including upload (**stated**) | M2: 9.51 ms, including upload (**stated**) |
-| | Low-end phone: **unknown** | Low-end phone: **unknown** | Low-end phone: **unknown** | Low-end phone: **unknown** |
+| | Pixel 6 Pro: does not run (**stated**) | Pixel 6 Pro: 14.5 ms, OpenGL ES (**stated**) | Pixel 6 Pro: 13.3 ms before upload, 26.1 ms with it (**stated**) | Pixel 6 Pro: not run |
 | 4. Size added to a stripped release build (macOS) | +2.06 MB over wgpu (**stated**) | +1.85 MB over wgpu (**stated**) | +1.27 MB, no wgpu (**stated**) | +1.68 MB raster only, no wgpu (**stated**) |
 | | | | **The pair:** +2.29 MB over wgpu (**stated**) | |
 | 5. Licence; published release has what is needed | Apache-2.0 OR MIT; yes (**stated**) | Apache-2.0 OR MIT. Yes for this scene. Mask layers and pixmap images are `unimplemented!`, and the flattening tolerance cannot be set (**reported**, from source) | Apache-2.0 OR MIT. Yes; the tolerance cannot be set (**reported**) | MIT, with Skia under BSD-3-Clause; no tvOS binary (**stated**) |
 
 **The choice.** Q-S05-1 was ruled on 3 December 2026 (option 3, §9), so the
-choice stands for criterion 2; it stays provisional only on the Pixel's runs.
+choice stands for criterion 2, and the Pixel's runs confirm it (§10).
 The choice is `vello_gpu` for the GPU path
 and `vello_cpu` for the software path (02 §9), behind one `ContentRasterizer`
 adapter:
@@ -47,19 +47,14 @@ adapter:
 
 **Done-when, against the entry.** The entry is done when "one candidate, or
 one per target, meets all five criteria on every backend in the matrix, with
-the numbers recorded". It is **not met**, for two reasons:
-1. The low-end phone's frame time is unknown, because the Pixel 6 Pro is not
-   attached here.
-2. The E4 runs on the Pixel's Vulkan and OpenGL ES are not done.
+the numbers recorded". The Pixel 6 Pro was run on 24 and 25 December 2026 (§10),
+which was the last of it. It is **met with one condition**: on that phone's Vulkan
+driver the published `vello_gpu` crashes, so it runs there through OpenGL ES.
 
-The glyph half is settled. Under the rule as the ledger wrote it, no candidate
+The glyph half was settled before. Under the rule as the ledger wrote it, no candidate
 passes (a) and (b); Meridian ruled on 3 December 2026 that (c) and (d) meet
 criterion 2 for the Vello family, with (a) and (b) a known deviation (Q-S05-1,
 §9).
-
-S-05 therefore **stays open** on the Pixel only. F-06 may build on the choice;
-what the Pixel finds comes back as a defect, under the device ruling of
-2 December 2026.
 
 ## 1. Method
 
@@ -187,7 +182,7 @@ validation error into a FAILED row (**stated**).
 This is llvmpipe with its version capped at ES 3.0, not television hardware.
 The context and the shader dialect are ES 3.0. llvmpipe's other limits and
 extensions are its own, and driver bugs on real television GPUs remain
-**unknown** until a device runs it. The Pixel can be forced to ES; the
+**unknown** until a device runs it. The Pixel's ES run is in §10; the
 television class goes to beta testers.
 
 ### 2.1 x86_64 (CI)
@@ -367,11 +362,10 @@ candidates under emulation and say nothing about a real GPU.
 - Multithreading `vello_cpu` moves work out of rendering into encoding. On this
   scene it is no faster.
 
-**What it does not show (unknown).** It does not show the low-end phone.
+**What it does not show.** It does not show the phone, which §10 does.
 - The sparse renderers' cost is CPU encoding, and a phone's CPU is several
   times slower than the M2's, so the M2 ranking may not transfer.
 - The budget is S-04's, on the Pixel 6 Pro at `baseline`.
-- S-04's device run should measure `vello_gpu` and `vello_cpu` on the Pixel.
 
 **Cold start (stated).**
 - On first use, `vello` compiles its compute pipelines. On the Mac that took
@@ -451,10 +445,8 @@ covers its raster backend only. Uploading its output would add wgpu.
 
 ## 8. What this spike did not do
 
-- **No real device.**
-  - E4 on the Pixel 6 Pro (Vulkan, and OpenGL ES forced to 3.0) is not done:
-    the phone is not attached and no NDK is installed.
-  - Television hardware goes to beta testers.
+- **One real phone, and no television.** The Pixel ran OpenGL ES at 3.2, not forced
+  to 3.0. Television hardware goes to beta testers.
 - **No GPU backend for Skia.** Its GPU backends need `unsafe` handle interop
   with wgpu, which the library forbids.
 - **No fifth candidate measured.** tiny-skia and femtovg were not measured.
@@ -509,3 +501,48 @@ Recorded in [`../requirements.md`](../requirements.md) ("Q-S05-1 ruling").
   ([`../upstream/vello-2036-comment.md`](../upstream/vello-2036-comment.md)),
   to be posted on Meridian's word. When a release carries the setting, S-05's
   rule is re-run with the tolerance Prismata chooses for text.
+
+## 10. The Pixel 6 Pro
+
+Android 17, a Mali-G78 with driver v1.r54p2.
+
+| Renderer | Vulkan | OpenGL ES 3.2 |
+|---|---|---|
+| `vello_gpu` 0.4.0 as published | Crashes in the driver | Draws |
+| `vello_gpu` with its shaders rewritten | Draws | Draws |
+| `vello` | Loses the device | Compiler aborts |
+
+**The crash.** The driver fails while it builds a pipeline, inside
+`cmpbep_spirv_get_imagesampler_and_offset_from_image_addr`. Nine small shaders found the
+cause. The driver crashes when a function calls `textureLoad` on a texture it was passed as
+an argument. Loading from the same texture by its global name works, and so does passing a
+texture or a sampler to a function that calls `textureSample`. `spikes/S-05/unargue.py`
+rewrites `vello_gpu`'s shaders so that no texture is passed, and all four tests then run.
+
+**The pictures are the same everywhere.** The rewritten renderer's Vulkan output and the
+published one's OpenGL ES output are identical, byte for byte. For Latin and CJK they are
+also identical to `vello_cpu`'s; for Arabic the scores differ by at most 0.01. The Latin range,
+8.32 to 10.45, is the Mac's. The phone's own fonts were used for Arabic (Noto Naskh Arabic,
+7.81 to 9.01) and CJK, so those two are compared only with each other. Tests (c) and (d) pass throughout.
+
+**The reference scene**, 1920 × 1200, at 37 to 38 °C with the phone holding its clocks down:
+
+| | Encoding | Drawing | Upload | Total |
+|---|---|---|---|---|
+| `vello_gpu`, OpenGL ES | 6.8 ms | 7.3 ms | | 14.5 ms |
+| `vello_gpu` rewritten, Vulkan | 6.7 ms | 7.2 ms | | 13.8 ms |
+| `vello_cpu` | 7.3 ms | 6.0 ms | | 13.3 ms |
+| `vello_cpu`, uploaded to OpenGL ES | 7.2 ms | 6.1 ms | 12.9 ms | 26.1 ms |
+| `vello_cpu`, seven threads | 6.7 ms | 5.3 ms | | 12.1 ms |
+
+Its two Arabic labels were blank in these timings, for want of a font under the name asked
+for. A whole new screen of content fits a 60 Hz frame by itself and not beside the
+materials (S-04 §8), so F-06 keeps each stratum's content until it changes.
+
+**What F-06 does with it.**
+- On a Mali GPU it asks for OpenGL ES. It is also the faster path for the materials, and no
+  dependency has to be patched. The S-02 view has only shown a picture through Vulkan, so
+  F-06 proves the OpenGL ES surface first.
+- The library's own shaders never call `textureLoad` on a texture passed as an argument, and
+  a check says so.
+- Which other Mali drivers crash is **unknown**. `open-issues.md` N-8 holds it.

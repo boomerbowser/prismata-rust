@@ -113,3 +113,10 @@ In a debug build wgpu names its objects, and the driver in Google's Android 16
 television image (`vulkan.ranchu`) crashes on the call. F-06 asks for no names unless
 the application does. It is an emulator's driver; whether any device has the fault is
 unknown.
+
+### N-8 · Loading from a texture passed to a function crashes a Mali driver (S-05)
+
+The Pixel 6 Pro's Vulkan driver (Mali-G78, v1.r54p2) crashes while it builds a pipeline
+whose shader calls `textureLoad` on a texture that came in as an argument. `vello_gpu` 0.4.0
+does this. Through OpenGL ES the same shaders work, so F-06 uses OpenGL ES on Mali. Reporting
+it to `vello`, wgpu or Arm needs Meridian's word.

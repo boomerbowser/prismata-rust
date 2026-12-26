@@ -46,7 +46,7 @@ if __name__ == "__main__":
             print(f"fling {v:.0f}: ends {c['go_final']:.0f}, model {px:.1f}; {ms:.0f} ms; worst frame {max(e):.2f} px of {len(f)}")
         elif c["mode"] in ("release", "absorb"):
             x0, v0 = (c["go_distance"], 0) if c["mode"] == "release" else (0, ABSORB * v / float(c["height"]))
-            g = [(t - c["go_t"], d) for t, d in f if t > c["go_t"]]      # read before each frame's step, so a frame behind
+            g = [(t - c["go_t"], d) for t, d in f if t > c["go_t"]]      # read before each frame's step, so a frame behind: 8 ms at 120 Hz, 17 at 60
             tell = lambda late: max(abs(full(x0, v0, max(0, t - late) / 1000) - d) for t, d in g)
-            late = min(range(10, 21), key=tell)
+            late = min(range(4, 21), key=tell)
             print(f"{c['mode']} {v:.0f}: worst {tell(late):.4f} of {max(d for _, d in g):.4f}, {len(g)} frames, read {late} ms late")
