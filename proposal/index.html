@@ -1246,6 +1246,9 @@ where it is while rows above it turn out taller than was thought, arrive or leav
 <code>sizing</code> from the model to its group, and adds no width of its own. Core's minimums and
 maximums give way to what a component holds, because nothing is clipped, and a minimum
 gives way to a place that is narrower still.</li>
+<li><strong>Input says when it happened, and nothing reads a clock.</strong> What scrolls by itself is a
+formula of that time, so a late frame lands where it should. A finger that rests costs no
+frames: the host is told when to look again.</li>
 <li><strong>No frame is drawn at rest.</strong> When no input is pending, no motion is in
 flight and no indicator is reporting pending work, the library asks for no
 frame, and the GPU does nothing. The idle gate (09 §6) measures this.</li>
@@ -2971,15 +2974,24 @@ itself.</p>
 <p>Focus is one engine for keyboard, remote, game controller and switch access.</p>
 <ul>
 <li><strong>Order</strong> follows reading order and is the same for Tab and for the
-accessibility tree.</li>
-<li><strong>Direction.</strong> Arrow keys and a remote move focus to the nearest focusable
-element in that direction, within the current focus scope first. Scopes
-remember their last focused child, so returning to a shelf lands where the
-person left it.</li>
-<li><strong>The ring</strong> is CONTRACT §4's, and it shows only when the modality is
-<code>keyboard</code> or <code>remote</code>, or focus was set by program. A click, a tap or a pen
-press never draws it. This is the user's ruling of 17 November 2026, and it
-is a gate (09 §6).</li>
+accessibility tree. What floats comes after what it floats beside, and going on
+past its end closes it. Tab past the last stop is handed back to what is around
+the library.</li>
+<li><strong>Direction.</strong> A remote moves the focus to the nearest thing in that direction,
+in the part it is in first. Parts remember what had the focus last, so
+returning to a shelf lands where the person left it. A keyboard's arrows go
+through a part that is one stop, as a menu or a radio group is (CONTRACT §16),
+and otherwise scroll, as they do on every desktop.</li>
+<li><strong>The ring</strong> is CONTRACT §4's, and it shows only when the last input was a
+keyboard or a remote, or there was none yet. A click, a tap or a pen press never
+draws it, and neither does focus the program moves after one: a dialog opened
+with a finger has the focus and no ring (Meridian, 17 November 2026 and c80r2).
+It is a gate (09 §6).</li>
+<li><strong>The focus outlives its element.</strong> A list row made anew, or a menu that becomes
+a sheet, has other elements. The focus is kept as a place, by a name the
+component gives or by the way to its view, and is found again after every change.
+Where the thing is gone, someone with keys is at what is next to it, and someone
+who points has no focus.</li>
 <li><strong>Focus is never trapped</strong> except in a modal, and a modal returns focus to
 what opened it.</li>
 </ul>
@@ -3003,7 +3015,11 @@ application, as each platform requires.</p>
 <h3 id="platform--3-5-gestures">3.5 Gestures</h3>
 <p>Recognisers are the library's own, so a gesture can hand its velocity to the
 motion engine (03 §6): tap, double tap, long press, pan, edge pan, swipe,
-pinch, rotate and hover. Where the system owns a gesture, the library asks it
+pinch, rotate and hover. A finger that is down may mean several of them. The first
+it does enough for has it, the innermost view first, and it means nothing else
+until it is up. A swipe is a pan and its speed at the end. How far and how long
+&quot;enough&quot; is, each system says itself: UIKit's 10 points and half a second, Android's
+8 and 0.4. Where the system owns a gesture, the library asks it
 and does not compete:</p>
 <div class="table"><table>
 <thead>
@@ -3082,6 +3098,10 @@ platform's:</p>
 </tr>
 </tbody>
 </table></div>
+<p>What reaches its end stays there, by finger, trackpad and wheel alike: none of it
+goes on to what is around it. Keys scroll where they mean nothing else: an arrow by
+one touch target, a page by the view less its fade. No recipe moves them, because the
+baseline draws none.</p>
 <p>The curves are the platforms' constants, implemented as named physics models.
 S-09 §6 has each formula, and how far it is from the system's own view: under
 2 points on iOS and macOS and under 3 pixels on Android, but for one case of 4.8
@@ -3705,7 +3725,7 @@ one presentation. On devices there are three, and people know them by touch:</p>
 <tbody>
 <tr>
 <td><strong>compact</strong></td>
-<td>Size class <code>compact</code>, modality <code>touch</code></td>
+<td>Size class <code>compact</code>, and a finger or a pen</td>
 <td>One hand, thumb reach, a soft keyboard, the bottom of the screen is the easy place. Choices rise as sheets. Navigation is a stack</td>
 </tr>
 <tr>
@@ -5430,7 +5450,7 @@ relations and actions to the platform's assistive technology (guide,
 &quot;How each contract lands&quot;).</li>
 <li><strong>Comfortable.</strong> Accessibility is balanced against the comfort of people who
 do not need a given signal (17 November 2026). Focus rings appear only for
-keyboard, remote, switch or programmatic focus. Announcements say what a
+someone using a keyboard, a remote or a switch (04 §3.3). Announcements say what a
 non-visual user lacks and no more. Nothing is chatty.</li>
 </ul>
 <h2 id="accessibility--2-the-tree">2. The tree</h2>
@@ -6158,7 +6178,7 @@ name; the rest are this library's.</p>
 </tr>
 <tr>
 <td><code>verify-focus</code></td>
-<td>No focus ring after a pointer or touch press; a ring after keyboard, remote and programmatic focus</td>
+<td>No focus ring after a pointer or touch press; none when the program moves the focus after one; a ring after keyboard and remote</td>
 </tr>
 <tr>
 <td><code>verify-keyboard</code>, <code>verify-touch</code>, <code>verify-remote</code></td>
@@ -9940,12 +9960,20 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <td>One value, drawn, or the rule that gives it, for each kind that differs</td>
 <td>Slices with a menu, a popover, a tooltip, a dialog or a sheet</td>
 </tr>
+<tr>
+<td>X-19</td>
+<td>Whether a pointer changes the 59 components that are pressed or chosen and have no <code>hover</code> state</td>
+<td>In core 5.11's model 59 components with the role <code>action</code>, <code>toggle</code>, <code>choice</code>, <code>range</code> or <code>navigation</code> have no <code>hover</code>: <code>select</code>, <code>checkbox</code>, <code>switch</code>, <code>radio</code>, <code>file-input</code> and 54 others. <code>stateFamilyFor</code> would answer <code>convex</code> for each, because it knows the name. This library draws no state the model does not give (c69db), so a pointer changes nothing on them until it is settled (F-09)</td>
+<td><code>tokens/components/*.json</code> (<code>states</code>), <code>stateFamilyFor</code></td>
+<td><code>hover</code> on those that have it in the baseline, or a rule that says <code>stateFamilyFor</code> is enough</td>
+<td>Slices with an input or a choice</td>
+</tr>
 </tbody>
 </table></div>
 <p><strong>What is left, 26 December 2026.</strong> X-1, X-2 and X-4 to X-10 are answered. X-3 is drawn and
 approved, and waits for a core release: slices NA, NB and T need it, and nothing before those
 does. X-15 waits on this library's own measurements at M2. X-11,
-X-12, X-13, X-16, X-17 and X-18 block nothing here yet. They are handed to the Core &amp; Baseline session as
+X-12, X-13 and X-16 to X-19 block nothing here yet. They are handed to the Core &amp; Baseline session as
 needs, which is how P-1 is carried since 22 December (c75t3).</p>
 <h2 id="exports--observations-confirmed-or-dropped">Observations confirmed or dropped</h2>
 <div class="table"><table>
@@ -12001,17 +12029,58 @@ virtualisation, the callback guard.</li>
 </ul>
 <h3 id="entries--f-09-prismata-ui-input-focus-gestures-scroll-forms">F-09 · <code>prismata-ui</code>: input, focus, gestures, scroll, forms</h3>
 <ul>
-<li>Does: input routing; the modality tracker; the focus engine; gesture
+<li>
+<p>Status: <strong>done (26 December 2026).</strong> <code>Root::input</code> takes what a host tells of fingers, pointers,
+keys, remotes, wheels and trackpads, and when. Focus is one engine for all of them: Tab
+in reading order, arrows through a part that is one stop, and a remote to what is nearest
+on the screen. It is kept as a place and not as an element, so a menu that becomes a sheet
+keeps it (Review focus 2). The ring follows the last input (c80r2). Scroll areas and lists
+move as each system's own view does, held to S-09's recordings, and what reaches its end
+moves nothing around it. A finger's drag, menu, double tap and pinch are the library's
+own. A component's form follows the window's width, the last input and the distance,
+while the application runs, and a theme can pin it for a part. <code>on_grip</code> is the remote's
+hold of P3-3. <code>look</code> gives the one state a component is drawn in, with core's family for
+it, and the rise across a room. It never gives one that core's model does not have for
+that component (X-19). <code>Walk::of_pattern</code> is the way through each of core's keyboard
+patterns (<code>Component::keyboard</code>); what the 14 rules say besides, as that Backspace removes
+the last chip, is their slices'. <code>PrismataForm</code> checks, sends once, and puts a server's
+answer on the same field as a rule's; the first field that is wrong has the focus.
+<code>verify-focus</code>, <code>verify-keyboard</code>, <code>verify-touch</code> and <code>verify-remote</code> work one test
+component with one input alone, on four classes of device, and find what is planted. Each
+component's slice hands its own screens to <code>operable::missed</code>.
+On random screens nested four deep a remote misses something on one in about 7,500, so
+no real screen goes without that check.
+Left to the entries that bring what they need: drawing the states, the scrollbar, the
+fading edge and Android's stretch (F-06); movement of the focus and of what is brought
+into view (<code>focus-move</code>; no recipe scrolls by key, because the baseline draws none);
+editing in a field (F-10, F-11); each host's own events, the predictive back's progress
+and the spawner that runs a form's <code>Mutation</code> (F-12, F-11).</p>
+</li>
+<li>
+<p><strong>To ask with the menu's slice:</strong> core rules that a checkbox item toggles and the menu stays
+open, and that a disabled item can have the focus. A Mac's own menus close when an item is
+chosen and pass a disabled one by. Whether Prismata's menu on a desktop follows core or the
+system there is Meridian's to say.</p>
+</li>
+<li>
+<p>Does: input routing; the modality tracker; the focus engine; gesture
 recognisers; scroll physics per system and CONTRACT §9; <code>Form::Auto</code>; the
-<code>PrismataForm</code> model; states drawn by family (<code>states.json</code>) on the material.</li>
-<li>From P3-3: a remote's hold. Select takes hold of an edge, a divider, a handle or a dragged row, the
-arrows step it, Select lets go, Back undoes. Six television forms and every reorder use it.</li>
-<li>Reads: <code>Component::keyboard</code> and <code>composite_rule</code> (core 5.7, CONTRACT §16): how
+<code>PrismataForm</code> model; states drawn by family (<code>states.json</code>) on the material.</p>
+</li>
+<li>
+<p>From P3-3: a remote's hold. Select takes hold of an edge, a divider, a handle or a dragged row, the
+arrows step it, Select lets go, Back undoes. Six television forms and every reorder use it.</p>
+</li>
+<li>
+<p>Reads: <code>Component::keyboard</code> and <code>composite_rule</code> (core 5.7, CONTRACT §16): how
 14 composite components answer the keyboard, what a disabled item does, and when
 a floating part closes. The 14 are ruled for the web libraries. The desktop forms
-here follow them too, unless the system's own habit differs; then ask.</li>
-<li>Done when: <code>verify-focus</code>, <code>verify-keyboard</code>, <code>verify-touch</code> and
-<code>verify-remote</code> run on a test component, and Review-focus test 2 passes.</li>
+here follow them too, unless the system's own habit differs; then ask.</p>
+</li>
+<li>
+<p>Done when: <code>verify-focus</code>, <code>verify-keyboard</code>, <code>verify-touch</code> and
+<code>verify-remote</code> run on a test component, and Review-focus test 2 passes.</p>
+</li>
 </ul>
 <h3 id="entries--f-10-prismata-text">F-10 · <code>prismata-text</code></h3>
 <ul>

@@ -5,6 +5,7 @@ use std::time::Duration;
 
 use prismata_core::generated::flat::component;
 
+use crate::act::Grip;
 use crate::focus::{self, Spot, Stop, Toward, Walk, Way};
 use crate::gesture::Fingers;
 use crate::input::{Button, InputEvent, Key, KeyEvent, Modality, Modifiers, Phase, PointerEvent};
@@ -30,6 +31,8 @@ pub struct Interaction {
     /// It shows the focus ring: it has the focus, and the last input was not a
     /// finger, a pointer or a pen.
     pub ring: bool,
+    /// A remote has hold of it, and the arrows are its own.
+    pub gripped: bool,
 }
 
 /// What holds something down.
@@ -89,6 +92,10 @@ pub(crate) struct Router {
     pointer: Option<(f64, f64)>,
     hovered: Option<ElementId>,
     wanted: Option<Wanted>,
+    /// What a remote has hold of. It has the focus, too.
+    gripped: Option<ElementId>,
+    /// The arrow that steps it, and since when that is down.
+    steps: Option<(Key, Duration)>,
     pub(crate) scrolling: Scrolling,
     pub(crate) fingers: Fingers,
     /// What is to be brought into view, once it has been laid out.
@@ -157,6 +164,7 @@ impl Router {
             pressed: self.pressing.iter().any(|p| p.target == id && p.over),
             focused,
             ring: focused && self.rings(),
+            gripped: self.gripped == Some(id),
         }
     }
 }
@@ -233,6 +241,8 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
                 EventOutcome::Handled
             }
         };
+        // Only now: what was pressed is still what it was when it was.
+        self.see_facts();
         self.show_states();
         outcome
     }
@@ -288,6 +298,7 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         let by = By::Pointer(id);
         match event.phase {
             Phase::Down(button) => {
+                self.let_go_of_grip();
                 self.router.modality = Some(kind.modality());
                 self.router.wanted = None;
                 self.hover();
@@ -381,6 +392,13 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         at_point(&self.tree, self.element()?, x, y)
     }
 
+    /// Whether a finger at a place would have this, and nothing in it.
+    pub(crate) fn is_pressed_at(&self, element: ElementId, (x, y): (f64, f64)) -> bool {
+        let under = self.under(x, y);
+        let stop = under.and_then(|u| outward(&self.tree, u, |id| self.stop_of(id).is_some()));
+        stop == Some(element)
+    }
+
     /// Whether a point is on an element, or on something in it.
     fn is_over(&self, target: ElementId, x: f64, y: f64) -> bool {
         self.under(x, y).is_some_and(|u| self.tree.is_in(u, target))
@@ -388,6 +406,10 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
 
     fn enabled(&self, id: ElementId) -> bool {
         self.stop_of(id).is_some_and(|s| !s.disabled)
+    }
+
+    pub(crate) fn is_disabled(&self, id: ElementId) -> bool {
+        self.stop_of(id).is_some_and(|s| s.disabled)
     }
 
     fn stop_of(&self, id: ElementId) -> Option<Stop> {
@@ -425,6 +447,10 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
             let pressing = self.router.pressing.iter().find(|p| p.by == by).copied();
             self.release(by);
             return match pressing {
+                Some(p) if p.over && self.grips(p.target) => {
+                    self.router.gripped = Some(p.target);
+                    self.send(p.target, ViewEvent::Grip(Grip::Taken))
+                }
                 Some(p) if p.over => self.send(p.target, ViewEvent::Press),
                 Some(_) => EventOutcome::Handled,
                 None => EventOutcome::Ignored,
@@ -435,6 +461,12 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         let in_text = in_text.is_some_and(|s| s.text);
         if let Some(modality) = event.modality(in_text) {
             self.router.modality = Some(modality);
+        }
+        if let Some(gripped) = self.router.gripped {
+            if event.remote {
+                return self.grip_by(gripped, event);
+            }
+            self.let_go_of_grip();
         }
         // Escape while something is held lets go of it, and does no more.
         if matches!(event.key, Key::Escape | Key::Back) {
@@ -455,6 +487,10 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         match event.key {
             Key::Tab => self.tab(event.with.shift),
             Key::Escape | Key::Back => self.back(),
+            Key::Enter if in_text && event.with == Modifiers::NONE => match at {
+                Some(at) => self.send(at, ViewEvent::Submit),
+                None => EventOutcome::Ignored,
+            },
             _ if in_text && !event.remote => EventOutcome::Ignored,
             Key::Menu => self.menu_by_key(),
             Key::Function(10) if event.with.shift => self.menu_by_key(),
@@ -479,6 +515,52 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
                 EventOutcome::Handled => EventOutcome::Handled,
             },
             _ => EventOutcome::Ignored,
+        }
+    }
+
+    fn grips(&self, id: ElementId) -> bool {
+        self.stop_of(id).is_some_and(|s| s.grips && !s.disabled)
+    }
+
+    /// A remote's key, while it has hold of something: every one is that's.
+    fn grip_by(&mut self, gripped: ElementId, event: KeyEvent) -> EventOutcome {
+        let toward = match event.key {
+            Key::Up => Toward::Up,
+            Key::Down => Toward::Down,
+            Key::Left => Toward::Left,
+            Key::Right => Toward::Right,
+            Key::Select | Key::Back | Key::Escape if !event.repeat => {
+                self.router.gripped = None;
+                self.router.steps = None;
+                let end = if event.key == Key::Select {
+                    Grip::LetGo
+                } else {
+                    Grip::Undone
+                };
+                let _ = self.send(gripped, ViewEvent::Grip(end));
+                return EventOutcome::Handled;
+            }
+            // What is played or stopped is not in its way.
+            Key::PlayPause | Key::Other => return EventOutcome::Ignored,
+            _ => return EventOutcome::Handled,
+        };
+        let now = self.router.now;
+        let since = match self.router.steps {
+            Some((key, since)) if key == event.key && event.repeat => since,
+            _ => now,
+        };
+        self.router.steps = Some((event.key, since));
+        let held = now.saturating_sub(since);
+        let _ = self.send(gripped, ViewEvent::Grip(Grip::Step { toward, held }));
+        EventOutcome::Handled
+    }
+
+    /// Lets go of what a remote has hold of, because the person went on to
+    /// something else.
+    fn let_go_of_grip(&mut self) {
+        self.router.steps = None;
+        if let Some(gripped) = self.router.gripped.take() {
+            let _ = self.send(gripped, ViewEvent::Grip(Grip::LetGo));
         }
     }
 
@@ -568,8 +650,9 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
     /// Enter presses as it goes down, and the others as they come up.
     fn press_by(&mut self, event: KeyEvent) -> EventOutcome {
         let target = self.router.at();
-        let target = target.and_then(|at| outward(&self.tree, at, |id| presses(&self.tree, id)));
-        let Some(target) = target else {
+        let grips = target.filter(|at| event.key == Key::Select && self.grips(*at));
+        let press = |at| outward(&self.tree, at, |id| presses(&self.tree, id));
+        let Some(target) = grips.or_else(|| target.and_then(press)) else {
             return EventOutcome::Ignored;
         };
         if event.repeat || !self.enabled(target) {
@@ -677,8 +760,19 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         if remote {
             let layer = self.tree.layer_of(at);
             let outermost = layer.and_then(|l| l.element).unwrap_or(root);
-            if let Some(to) = focus::toward(&self.tree, at, way, outermost, after) {
-                self.take(to, true);
+            // What it opened is over what is beneath, and comes first.
+            let to = focus::toward_layers(&self.tree, root, at, way, false)
+                .or_else(|| focus::toward(&self.tree, at, way, outermost, after))
+                .or_else(|| focus::toward_layers(&self.tree, root, at, way, true));
+            if let Some(to) = to {
+                let to = Spot::of(&self.tree, to);
+                self.leave(Some(&to));
+                let to = self
+                    .element()
+                    .and_then(|r| focus::find(&self.tree, r, &to, false));
+                if let Some(to) = to {
+                    self.take(to, true);
+                }
                 return EventOutcome::Handled;
             }
         }
@@ -849,6 +943,9 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
     /// Gives the focus to an element. `bring` also brings it into view, which
     /// something that was pressed is.
     fn take(&mut self, to: ElementId, bring: bool) {
+        if self.router.gripped.is_some_and(|g| g != to) {
+            self.let_go_of_grip();
+        }
         if self.router.at() != Some(to) {
             // A key that was held on another thing does not press this.
             self.router
@@ -875,6 +972,7 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
     }
 
     fn drop_focus(&mut self) {
+        self.let_go_of_grip();
         self.router.focus = None;
         self.router.wanted = None;
         self.router
@@ -916,8 +1014,15 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         self.router.pressing.retain(live);
         self.settle_scrolling();
         self.settle_fingers();
+        let gripped = self.router.gripped;
+        self.router.gripped = gripped.filter(|g| self.grips(*g) && self.tree.reachable(*g));
         self.closed();
         self.opened();
+        // What asked for the focus has it, before what had it.
+        let asked = self.tree.asked.take();
+        if let Some(asked) = asked.filter(|a| focus::holds(&self.tree, *a)) {
+            self.take(asked, true);
+        }
         if let Some(spot) = self.router.focus.clone() {
             // A finger does not need what is beside it, and a field that took
             // the focus by itself would raise the keyboard.
@@ -1000,7 +1105,9 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
             if !self.router.openers.get(known).is_some_and(waits) {
                 continue;
             }
-            let modal = layer.float.modal;
+            // A remote has no other way to what has opened.
+            let remote = self.router.modality == Some(Modality::Remote);
+            let modal = layer.float.modal || (remote && layer.float.dismissible);
             let to = layer.element;
             let touch = self.router.modality == Some(Modality::Touch);
             let to = to.and_then(|e| focus::opening(&self.tree, e, modal, touch));

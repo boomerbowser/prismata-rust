@@ -4,6 +4,7 @@ use std::any::Any;
 use std::ops::Range;
 use std::rc::Rc;
 
+use crate::act::Grip;
 use crate::focus::{Stop, Walk};
 use crate::gesture::{Gesture, Wants};
 use crate::input::KeyEvent;
@@ -28,6 +29,10 @@ pub enum ViewEvent {
     Press,
     /// It was dragged, pinched or pressed twice, or its menu was asked for.
     Gesture(Gesture),
+    /// A remote has hold of it.
+    Grip(Grip),
+    /// Return was pressed in a field that has no use for it.
+    Submit,
     /// A key was pressed while it had the focus, before the key does what it
     /// usually does.
     Key(KeyEvent),

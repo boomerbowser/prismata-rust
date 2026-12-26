@@ -17,6 +17,10 @@
 //! - [`focus`]: what has the focus, and what is next.
 //! - [`physics`]: how scrolling moves on each system.
 //! - [`gesture`]: drags, pinches and menus.
+//! - [`form`]: whether a component is a phone's, a desk's or a room's.
+//! - [`look`]: the state a component is drawn in.
+//! - [`prismata_form`]: a form that is filled in and sent.
+//! - [`operable`]: whether a screen can be worked with one input alone.
 //! - [`route`]: where each input goes.
 //! - [`scroll`]: what is larger than its place.
 //! - [`theme`]: what each part of the screen is drawn with.
@@ -30,13 +34,17 @@ pub mod audit;
 pub mod basic;
 pub mod fit;
 pub mod focus;
+pub mod form;
 pub mod gesture;
 pub mod guard;
 pub mod input;
 pub mod layer;
 pub mod layout;
 pub mod list;
+pub mod look;
+pub mod operable;
 pub mod physics;
+pub mod prismata_form;
 pub mod root;
 pub mod route;
 pub mod scroll;
@@ -46,6 +54,7 @@ pub mod tree;
 pub mod view;
 
 pub use focus::{Stop, Walk};
+pub use form::{DeviceClass, Facts, Form, SizeClass};
 pub use gesture::{Gesture, Wants};
 pub use guard::{Guard, OnPanic};
 pub use input::{InputEvent, Key, KeyEvent, Modality};

@@ -33,7 +33,7 @@ one presentation. On devices there are three, and people know them by touch:
 
 | Form | When | What it means |
 |---|---|---|
-| **compact** | Size class `compact`, modality `touch` | One hand, thumb reach, a soft keyboard, the bottom of the screen is the easy place. Choices rise as sheets. Navigation is a stack |
+| **compact** | Size class `compact`, and a finger or a pen | One hand, thumb reach, a soft keyboard, the bottom of the screen is the easy place. Choices rise as sheets. Navigation is a stack |
 | **regular** | Size class `medium` and wider, or any pointer or hardware keyboard | Precision, hover, right-click, shortcuts, several things visible at once. Choices open as menus and popovers at the control. Navigation is a sidebar and panes |
 | **room** | Viewing distance `room` | A remote, four directions and Select. Focus is the cursor. Nothing is hovered, typed or dragged. Choices are full-height focus lists |
 

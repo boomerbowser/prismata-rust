@@ -216,6 +216,8 @@ pub struct Tree {
     scrollers: HashMap<ElementId, Scroller>,
     /// What had the focus last, in each part it goes through in its own way.
     remembered: HashMap<ElementId, Spot>,
+    /// What is to have the focus, because its view asked.
+    pub(crate) asked: Option<ElementId>,
     /// The first generation of a new place. A tree made in the place of
     /// another starts after all of that one's, so that no name of an old
     /// element is a new one's.
@@ -239,6 +241,7 @@ impl Tree {
             lists: HashMap::new(),
             scrollers: HashMap::new(),
             remembered: HashMap::new(),
+            asked: None,
             first: 0,
             places: Vec::new(),
             free: Vec::new(),
@@ -679,7 +682,12 @@ impl Tree {
         if let Some(element) = self.get_mut(id)
             && element.stop != stop
         {
+            let asks = |s: Option<Stop>| s.map_or(0, |s| s.asks);
+            let asked = asks(stop) != 0 && asks(stop) != asks(element.stop);
             element.stop = stop;
+            if asked {
+                self.asked = Some(id);
+            }
             self.wrote();
             self.mark(id, Change::PAINT.and(Change::ACCESS));
         }

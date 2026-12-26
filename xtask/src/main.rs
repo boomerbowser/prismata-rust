@@ -8,6 +8,10 @@
 //! cargo xtask generate                regenerate prismata-core from the pinned core (F-02)
 //! cargo xtask verify-generated        regenerating changes nothing; one change in core changes one line
 //! cargo xtask verify-conformance      the ports agree with core's own vectors (F-03)
+//! cargo xtask verify-focus            no ring after a press, a ring after keys (F-09)
+//! cargo xtask verify-keyboard         a screen can be worked with a keyboard alone
+//! cargo xtask verify-touch            … with a finger alone
+//! cargo xtask verify-remote           … with a television's remote alone
 //! cargo xtask ci                      the commit pipeline, in order
 //! ```
 //!
@@ -29,7 +33,7 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let Some((gate, rest)) = args.split_first() else {
         eprintln!(
-            "usage: cargo xtask <lint-tokens|lint-panics|verify-supply|verify-gates|generate|verify-generated|verify-conformance|ci>"
+            "usage: cargo xtask <lint-tokens|lint-panics|verify-supply|verify-gates|generate|verify-generated|verify-conformance|verify-focus|verify-keyboard|verify-touch|verify-remote|ci>"
         );
         return ExitCode::FAILURE;
     };
@@ -43,6 +47,9 @@ fn main() -> ExitCode {
         "verify-conformance" => verify_conformance(),
         "verify-timing" => verify_timing(),
         "verify-appearance" => appearance::verify(),
+        "verify-focus" | "verify-keyboard" | "verify-touch" | "verify-remote" => {
+            verify_operable(gate)
+        }
         "ci" => ci(),
         other => Err(format!("unknown gate {other}")),
     };
@@ -435,6 +442,37 @@ fn verify_timing() -> Result<()> {
     outcome
 }
 
+/// One input alone works the test component, in each form and on each class of
+/// device; and what is planted for the check is found (F-09).
+fn verify_operable(gate: &str) -> Result<()> {
+    let mut test = cargo();
+    test.args([
+        "test",
+        "--locked",
+        "--package",
+        "prismata-ui",
+        "--test",
+        "operable",
+        "--",
+        "--exact",
+    ]);
+    test.arg(gate.replace('-', "_"));
+    // A test of another name would run nothing, and that is no pass.
+    let ran = test.output().map_err(|e| format!("{gate}: {e}"))?;
+    let said = String::from_utf8_lossy(&ran.stdout);
+    let outcome = if ran.status.success() && said.contains("1 passed") {
+        Ok(())
+    } else {
+        let why = String::from_utf8_lossy(&ran.stderr);
+        Err(format!("{gate} failed:\n{said}\n{why}"))
+    };
+    stamp::write(gate, outcome.is_ok(), "E2", &[])?;
+    if outcome.is_ok() {
+        println!("{gate}: the test component passes, and what is planted for it is found");
+    }
+    outcome
+}
+
 /// A copy of what the generator reads of the package: its manifest and tokens.
 fn copy_package(package: &Path, to: &Path) -> Result<()> {
     let tokens = to.join("tokens");
@@ -656,6 +694,14 @@ fn ci() -> Result<()> {
     test.args(["test", "--workspace", "--locked"]);
     run(test, "cargo test")?;
     verify_timing()?;
+    for gate in [
+        "verify-focus",
+        "verify-keyboard",
+        "verify-touch",
+        "verify-remote",
+    ] {
+        verify_operable(gate)?;
+    }
     appearance::verify()?;
     lint_tokens_gate(&[])?;
     verify_gates()

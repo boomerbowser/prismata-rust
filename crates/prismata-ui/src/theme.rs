@@ -16,12 +16,13 @@ use prismata_core::preferences::{
 use prismata_core::types::Range;
 use prismata_platform::SystemSettings;
 
+use crate::form::{Facts, Form, SizeClass};
 use crate::tree::{Change, ElementId, ScopeId};
 use crate::view::{BuildCx, EventOutcome, View, ViewEvent, ViewId};
 
 /// Some of what a theme says, as a set.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct Axes(u16);
+pub struct Axes(u32);
 
 impl Axes {
     /// Nothing.
@@ -57,6 +58,11 @@ impl Axes {
     /// The person's settings that have no axis of their own.
     pub const SYSTEM: Self = Self(1 << 14);
 
+    /// Which form components take.
+    pub const FORM: Self = Self(1 << 15);
+    /// How wide the window is, by core's breakpoints.
+    pub const SIZE: Self = Self(1 << 16);
+
     /// Both together.
     #[must_use]
     pub const fn and(self, other: Self) -> Self {
@@ -82,7 +88,10 @@ impl Axes {
             .and(Axes::DIRECTION)
             .and(Axes::FONT);
         // Movement is read when something moves, and the rest by whoever asks.
-        const NEITHER: Axes = Axes::MOTION.and(Axes::SYSTEM);
+        const NEITHER: Axes = Axes::MOTION
+            .and(Axes::SYSTEM)
+            .and(Axes::FORM)
+            .and(Axes::SIZE);
         if self.meets(PLACE) {
             Change::ALL
         } else if self.0 & !NEITHER.0 != 0 {
@@ -101,6 +110,8 @@ pub struct Theme {
     fidelity: Option<Tier>,
     system: SystemSettings,
     right_to_left: bool,
+    form: Form,
+    pub(crate) facts: Facts,
     /// The product's choices, with the person's on top.
     used: Preferences,
 }
@@ -121,6 +132,8 @@ impl Theme {
             fidelity: None,
             system: SystemSettings::default(),
             right_to_left: false,
+            form: Form::Auto,
+            facts: Facts::default(),
         }
     }
 
@@ -148,6 +161,20 @@ impl Theme {
     pub fn fidelity(mut self, tier: Option<Tier>) -> Self {
         self.fidelity = tier;
         self
+    }
+
+    /// The form every component takes. Left to itself, each takes the one the
+    /// window, the last input and the distance ask for.
+    #[must_use]
+    pub fn form(mut self, form: Form) -> Self {
+        self.form = form;
+        self
+    }
+
+    /// The form a component takes: never [`Form::Auto`].
+    #[must_use]
+    pub fn takes(&self) -> Form {
+        self.form.with(&self.facts)
     }
 
     /// What is drawn with: the product's choices, with the person's on top.
@@ -216,6 +243,7 @@ impl Theme {
             used: self.system.over(&product),
             product,
             fidelity: local.fidelity.or(self.fidelity),
+            form: local.form.unwrap_or(self.form),
             ..self.clone()
         }
     }
@@ -247,6 +275,8 @@ impl Theme {
             (self.text_scale() != other.text_scale(), Axes::TEXT_SCALE),
             (self.right_to_left != other.right_to_left, Axes::DIRECTION),
             (self.system != other.system, Axes::SYSTEM),
+            (self.takes() != other.takes(), Axes::FORM),
+            (self.facts.size != other.facts.size, Axes::SIZE),
         ]
         .into_iter()
         .filter(|(differs, _)| *differs)
@@ -285,6 +315,8 @@ pub struct Local {
     pub motion_speed: Option<f64>,
     /// How faithfully materials are drawn.
     pub fidelity: Option<Tier>,
+    /// The form components take.
+    pub form: Option<Form>,
 }
 
 /// A theme that is being read. It remembers what was.
@@ -347,6 +379,10 @@ impl<'a> Reading<'a> {
         right_to_left, DIRECTION, bool, t => t.right_to_left;
         /// The person's settings, for what has no axis of its own.
         system, SYSTEM, &SystemSettings, t => &t.system;
+        /// The form a component takes: never [`Form::Auto`].
+        form, FORM, Form, t => t.takes();
+        /// How wide the window is, by core's breakpoints.
+        size_class, SIZE, SizeClass, t => t.facts.size;
     }
 }
 
