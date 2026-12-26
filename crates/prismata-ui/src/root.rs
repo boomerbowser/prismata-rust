@@ -2,6 +2,7 @@
 
 use std::rc::Rc;
 
+use crate::form::{DeviceClass, Facts, SizeClass};
 use crate::guard::Guard;
 use crate::layer::{Around, Layer, LayerId, Place, Why};
 use crate::layout::{self, Bounds, Measure, Raised, Viewport};
@@ -45,6 +46,7 @@ pub struct Root<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> {
     pub(crate) tree: Tree,
     /// What the person is doing with it.
     pub(crate) router: Router,
+    device: DeviceClass,
     /// Nothing until a description has worked.
     shown: Option<Shown<S, V>>,
     /// What it was last laid out for, and which element.
@@ -73,6 +75,7 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
             guard,
             tree: Tree::new(Rc::new(theme)),
             router: Router::default(),
+            device: DeviceClass::Phone,
             shown: None,
             laid: None,
         };
@@ -157,6 +160,14 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         let now = Some((*viewport, element));
         let anew = self.laid != now;
         self.laid = now;
+        // A form that the new width asks for is laid out in the first place.
+        self.see_facts();
+        // Another form may be another view altogether, with elements of its own.
+        let Some(element) = self.element() else {
+            return (Vec::new(), Vec::new());
+        };
+        let anew = anew || self.laid != Some((*viewport, element));
+        self.laid = Some((*viewport, element));
         let tree = &mut self.tree;
         let screen = Bounds::Screen(*viewport);
         let mut raised = layout::lay_out(tree, element, screen, measure, anew);
@@ -326,7 +337,12 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
     /// Draws the screen with another theme, as when the person changes a
     /// setting. The state is not described again: only the views that read
     /// something of the theme that has changed are.
-    pub fn set_theme(&mut self, theme: Theme) {
+    pub fn set_theme(&mut self, mut theme: Theme) {
+        theme.facts = self.facts();
+        self.put_theme(theme);
+    }
+
+    fn put_theme(&mut self, theme: Theme) {
         let changed = self.tree.set_scope(ScopeId::default(), Rc::new(theme));
         if changed.is_none() {
             return;
@@ -337,6 +353,33 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
             return;
         }
         self.compare_as_it_is(changed);
+    }
+
+    /// Says what the application runs on. A phone, until the host does.
+    pub fn set_device(&mut self, device: DeviceClass) {
+        self.device = device;
+        self.see_facts();
+    }
+
+    /// What components choose their form by.
+    pub fn facts(&self) -> Facts {
+        let own = Facts::of(self.device);
+        Facts {
+            size: self.laid.map_or(own.size, |(v, _)| SizeClass::of(v.width)),
+            modality: self.modality().unwrap_or(own.modality),
+            ..own
+        }
+    }
+
+    /// Describes again what depends on the window's width or on how the last
+    /// input came, where that is another than it was.
+    pub(crate) fn see_facts(&mut self) {
+        let facts = self.facts();
+        if self.theme().facts != facts {
+            let mut theme = self.theme().clone();
+            theme.facts = facts;
+            self.put_theme(theme);
+        }
     }
 
     /// Goes through the views there are, for those that depend on something
@@ -408,6 +451,10 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
     /// screen reader can name an element that a finger cannot reach.
     pub fn send(&mut self, element: ElementId, event: ViewEvent) -> EventOutcome {
         match self.tree.get(element).map(|e| e.path().to_vec()) {
+            // Assistive technology can press what a finger cannot.
+            Some(_) if event == ViewEvent::Press && self.is_disabled(element) => {
+                EventOutcome::Handled
+            }
             Some(path) if self.tree.reachable(element) => self.tell(&path, event),
             _ => EventOutcome::Ignored,
         }

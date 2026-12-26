@@ -365,6 +365,9 @@ input ─► route ─► state ─► rebuild views ─► diff elements
   `sizing` from the model to its group, and adds no width of its own. Core's minimums and
   maximums give way to what a component holds, because nothing is clipped, and a minimum
   gives way to a place that is narrower still.
+- **Input says when it happened, and nothing reads a clock.** What scrolls by itself is a
+  formula of that time, so a late frame lands where it should. A finger that rests costs no
+  frames: the host is told when to look again.
 - **No frame is drawn at rest.** When no input is pending, no motion is in
   flight and no indicator is reporting pending work, the library asks for no
   frame, and the GPU does nothing. The idle gate (09 §6) measures this.

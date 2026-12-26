@@ -10,6 +10,8 @@
 //! a menu that becomes a sheet, has other elements, so what has the focus is
 //! kept as a place ([`Spot`]) and looked for again.
 
+use prismata_core::model::KeyboardPattern;
+
 use crate::layer::{Layer, LayerId};
 use crate::layout::Frame;
 use crate::scroll::has_more;
@@ -31,8 +33,31 @@ pub struct Stop {
     pub first: bool,
     /// It takes typed text.
     pub text: bool,
+    /// A remote takes hold of it.
+    pub grips: bool,
+    /// It is another number whenever it is to have the focus.
+    pub asks: u32,
     /// What it is called.
     pub name: Option<u64>,
+}
+
+impl Stop {
+    /// What it is when another view of the same element says this too.
+    pub(crate) fn and(self, outer: Self) -> Self {
+        Self {
+            presses: self.presses || outer.presses,
+            disabled: self.disabled || outer.disabled,
+            first: self.first || outer.first,
+            text: self.text || outer.text,
+            grips: self.grips || outer.grips,
+            asks: if outer.asks == 0 {
+                self.asks
+            } else {
+                outer.asks
+            },
+            name: outer.name.or(self.name),
+        }
+    }
 }
 
 /// Which keys go through a part.
@@ -70,6 +95,22 @@ impl Walk {
     pub const COLUMN: Self = Self::of(Way::Column);
     /// One stop, gone through with all four arrows.
     pub const GRID: Self = Self::of(Way::Grid);
+
+    /// The way through a component of one of core's keyboard patterns
+    /// (CONTRACT §16). Nothing where each thing in it is a stop by itself. The
+    /// listboxes core rules are chips in a row; a select's list, and a combobox's,
+    /// is a column.
+    #[must_use]
+    pub const fn of_pattern(pattern: KeyboardPattern) -> Option<Self> {
+        match pattern {
+            KeyboardPattern::Grid => Some(Self::GRID),
+            KeyboardPattern::Buttons | KeyboardPattern::Separator => None,
+            KeyboardPattern::Tree | KeyboardPattern::Combobox => Some(Self::COLUMN),
+            KeyboardPattern::Listbox => Some(Self::ROW),
+            KeyboardPattern::RadioGroup => Some(Self::ROW.around().chooses()),
+            KeyboardPattern::Menu => Some(Self::COLUMN.around()),
+        }
+    }
 
     const fn of(way: Way) -> Self {
         Self {
@@ -606,10 +647,13 @@ fn next_unit(
     let passed = these.iter().copied().filter(|id| *id != found);
     let passed = passed.filter_map(|id| {
         let [_, on, aside] = apart(from, filled(tree, id), toward)?;
+        if on >= far {
+            return None;
+        }
         let mut others = all.clone();
         others.retain(|u| *u != id);
         let back = nearest(tree, filled(tree, id), &others, toward.back());
-        (on < far && back == Some(here)).then_some((id, [on, aside]))
+        (back == Some(here)).then_some((id, [on, aside]))
     });
     let nearer = |a: &(ElementId, [f64; 2]), b: &(ElementId, [f64; 2])| {
         a.1.partial_cmp(&b.1).unwrap_or(core::cmp::Ordering::Equal)
@@ -637,7 +681,12 @@ fn enter(tree: &Tree, unit: ElementId, from: Frame, toward: Toward) -> Option<El
     if let Some(last) = tree.remembered(unit).and_then(|s| same(tree, &all, s)) {
         return Some(last);
     }
-    let mut these = units(tree, unit);
+    enter_units(tree, unit, from, toward)
+}
+
+/// The nearest thing in `within` that the focus can come to.
+fn enter_units(tree: &Tree, within: ElementId, from: Frame, toward: Toward) -> Option<ElementId> {
+    let mut these = units(tree, within);
     these.retain(|id| usable(tree, *id) || is_part(tree, *id));
     while let Some(found) = nearest(tree, from, &these, toward).or(these.first().copied()) {
         if let Some(into) = enter(tree, found, from, toward) {
@@ -646,4 +695,47 @@ fn enter(tree: &Tree, unit: ElementId, from: Frame, toward: Toward) -> Option<El
         these.retain(|id| *id != found);
     }
     None
+}
+
+/// What a remote goes to in what floats: beside what has the focus, where that
+/// opened it, or `anywhere` that way, out of what it is in.
+pub(crate) fn toward_layers(
+    tree: &Tree,
+    root: ElementId,
+    at: ElementId,
+    toward: Toward,
+    anywhere: bool,
+) -> Option<ElementId> {
+    let from = tree.in_window(at);
+    let own = |id: ElementId| tree.is_in(at, id);
+    let opened = |l: &&Layer| l.trigger.is_some_and(|t| own(t) || tree.is_in(t, at));
+    let layers = tree.layers().iter().filter(|l| anywhere || opened(l));
+    let mut these: Vec<_> = layers.filter_map(Layer::element).collect();
+    if anywhere {
+        these.push(root);
+    }
+    these.retain(|id| !own(*id) && tree.reachable(*id));
+    // The screen is all around what floats over it, and is entered last.
+    let mut near = these.clone();
+    near.retain(|id| *id != root);
+    while let Some(found) = nearest(tree, from, &near, toward) {
+        let first = usable(tree, found).then_some(found);
+        if let Some(into) = first.or_else(|| enter_units(tree, found, from, toward)) {
+            return Some(into);
+        }
+        near.retain(|id| *id != found);
+    }
+    // Back to what opened it, where that is this way. What is beneath may be
+    // nearer, and is covered.
+    let trigger = tree.layer_of(at).and_then(Layer::trigger);
+    let before = trigger.and_then(|t| all_in(tree, t).into_iter().find(|id| usable(tree, *id)));
+    let is_ahead = |id: &ElementId| apart(from, tree.in_window(*id), toward).is_some();
+    if let Some(before) = before.filter(|o| anywhere && is_ahead(o) && tree.reachable(*o)) {
+        return Some(before);
+    }
+    let root = these.contains(&root).then_some(root)?;
+    let mut these = units(tree, root);
+    these.retain(|id| usable(tree, *id) || is_part(tree, *id));
+    let found = nearest(tree, from, &these, toward)?;
+    enter(tree, found, from, toward)
 }
