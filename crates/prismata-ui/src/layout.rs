@@ -6,8 +6,8 @@
 //! [`audit`](crate::audit) then measures what came out, by other means.
 
 use std::collections::HashMap;
+use std::rc::Rc;
 
-use prismata_core::preferences::Density;
 use taffy::prelude::{
     AlignItems, AvailableSpace, Dimension, Display, FlexDirection, FlexWrap, JustifyContent,
     LengthPercentage, LengthPercentageAuto, NodeId, Rect, Size,
@@ -16,6 +16,7 @@ use taffy::{Cache, CacheTree, Layout, LayoutInput, LayoutOutput, RunMode, Style}
 
 use crate::audit::things;
 use crate::space::{Floors, Space};
+use crate::theme::Theme;
 use crate::tree::{Change, ElementId, Kind, Tree};
 
 /// The way things stand after one another.
@@ -125,11 +126,12 @@ pub struct Words {
 /// Measures words. `prismata-text` does it with real fonts (F-10); a test
 /// answers by itself.
 pub trait Measure {
-    /// How much room `words` take in `room`.
+    /// How much room `words` take in `room`, in the typeface and at the size
+    /// that `theme` says.
     ///
     /// `above` and `below` are the same in every `room`: core's floors are
     /// measured to the capital letters, and not to the line around them.
-    fn words(&self, words: &str, room: Room) -> Words;
+    fn words(&self, words: &str, room: Room, theme: &Theme) -> Words;
 }
 
 /// Where an element stands, in points, from the top left of what holds it,
@@ -159,19 +161,13 @@ pub struct Raised {
     pub given: f64,
 }
 
-/// What everything on a screen is laid out for.
+/// The room a screen has.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Metrics {
-    /// How wide the screen is, in points.
+pub struct Viewport {
+    /// How wide it is, in points.
     pub width: f64,
     /// How tall, or nothing where it may be as tall as it likes.
     pub height: Option<f64>,
-    /// The person's density.
-    pub density: Density,
-    /// How much larger the person wants text.
-    pub text_scale: f64,
-    /// The person reads from right to left, so every row does too.
-    pub right_to_left: bool,
 }
 
 /// What an element holds, down to the next surface.
@@ -225,14 +221,14 @@ pub(crate) struct Laid {
 /// Lays out `root` and what is under it. Returns the room that was raised, for
 /// a development build to show.
 ///
-/// `anew` is for a first time, and for when the metrics have changed: every
+/// `anew` is for a first time, and for when the viewport has changed: every
 /// element is then looked at. Otherwise only what is marked is, and what it
 /// moves. An element that ends somewhere else, or at another size, is marked
 /// as to be painted and read again.
 pub fn lay_out(
     tree: &mut Tree,
     root: ElementId,
-    metrics: &Metrics,
+    viewport: &Viewport,
     measure: &dyn Measure,
     anew: bool,
 ) -> Vec<Raised> {
@@ -258,7 +254,7 @@ pub fn lay_out(
     for round in 0..=ROUNDS {
         let task = Task {
             root,
-            metrics,
+            viewport,
             measure,
             whole,
             again: round > 0,
@@ -275,7 +271,7 @@ pub fn lay_out(
                 };
             }
         }
-        if round == ROUNDS || !look_again(tree, root, metrics, round > 1) {
+        if round == ROUNDS || !look_again(tree, root, round > 1) {
             break;
         }
         whole = false;
@@ -291,7 +287,7 @@ pub fn lay_out(
 /// One round of laying out.
 struct Task<'a> {
     root: ElementId,
-    metrics: &'a Metrics,
+    viewport: &'a Viewport,
     measure: &'a dyn Measure,
     /// Every element, and not only those that are marked.
     whole: bool,
@@ -310,10 +306,13 @@ fn compute(tree: &mut Tree, task: &Task<'_>) -> Vec<ElementId> {
         },
     };
     let screen = Size {
-        width: AvailableSpace::Definite(single(task.metrics.width)),
-        height: task.metrics.height.map_or(AvailableSpace::MaxContent, |h| {
-            AvailableSpace::Definite(single(h))
-        }),
+        width: AvailableSpace::Definite(single(task.viewport.width)),
+        height: task
+            .viewport
+            .height
+            .map_or(AvailableSpace::MaxContent, |h| {
+                AvailableSpace::Definite(single(h))
+            }),
     };
     taffy::compute_root_layout(&mut engine, node(task.root), screen);
     engine.placed
@@ -339,12 +338,12 @@ fn prepare(tree: &mut Tree, id: ElementId, task: &Task<'_>, raised: &mut Vec<Rai
     } else {
         Found::default()
     };
-    let metrics = task.metrics;
+    let theme = Rc::clone(tree.scope(element.scope()));
     let mut letters = (0.0, 0.0);
     if let Kind::Text(words) = &kind
         && !words.is_empty()
     {
-        let size = task.measure.words(words, Room::Widest);
+        let size = task.measure.words(words, Room::Widest, &theme);
         letters = (size.above, size.below);
     }
     let mut inside = Holds::default();
@@ -358,14 +357,8 @@ fn prepare(tree: &mut Tree, id: ElementId, task: &Task<'_>, raised: &mut Vec<Rai
                 text: Some(letters.0.min(letters.1)),
                 ..Holds::default()
             },
-            Style {
-                // A word that does not fit is broken before it is cut.
-                min_size: Size {
-                    width: LengthPercentageAuto::length(0.0),
-                    height: LengthPercentageAuto::auto(),
-                },
-                ..Style::default()
-            },
+            // By itself it gives way down to its longest word, and no further.
+            Style::default(),
             Vec::new(),
         ),
         Kind::Mark(size) => (
@@ -385,7 +378,7 @@ fn prepare(tree: &mut Tree, id: ElementId, task: &Task<'_>, raised: &mut Vec<Rai
         ),
         Kind::Group(arrange) => {
             let small = arrange.surface.is_some_and(|s| s.small) && !found.large;
-            let floors = Floors::of(metrics.density, small, metrics.text_scale);
+            let floors = floors_of(&theme, small);
             let (given, raised) = room(id, &arrange, inside, &floors, found.clear);
             inline = given.inline;
             let holds = if arrange.surface.is_some() {
@@ -399,13 +392,13 @@ fn prepare(tree: &mut Tree, id: ElementId, task: &Task<'_>, raised: &mut Vec<Rai
             (holds, style(&arrange, given), raised)
         }
     };
-    if metrics.right_to_left {
+    if theme.reads_right_to_left() {
         style.direction = taffy::Direction::Rtl;
     }
     if id == task.root {
         // A screen is as wide as it is, whatever is on it.
-        style.size.width = Dimension::length(single(metrics.width));
-        if let Some(height) = metrics.height {
+        style.size.width = Dimension::length(single(task.viewport.width));
+        if let Some(height) = task.viewport.height {
             style.size.height = Dimension::length(single(height));
         }
     }
@@ -592,7 +585,7 @@ fn all_found(tree: &Tree, root: ElementId) -> Vec<ElementId> {
 ///
 /// How round a corner really is depends on how tall the surface came out, and
 /// how near its curve is on where the things in it stand.
-fn look_again(tree: &mut Tree, root: ElementId, metrics: &Metrics, coarse: bool) -> bool {
+fn look_again(tree: &mut Tree, root: ElementId, coarse: bool) -> bool {
     let mut more = Vec::new();
     let mut waiting = vec![root];
     while let Some(id) = waiting.pop() {
@@ -609,9 +602,10 @@ fn look_again(tree: &mut Tree, root: ElementId, metrics: &Metrics, coarse: bool)
         };
         let whole = element.frame();
         let mut found = element.laid().found;
-        let small = Floors::small(whole.width, whole.height, metrics.text_scale);
+        let theme = tree.scope(element.scope());
+        let small = Floors::small(whole.width, whole.height, theme.text_scale());
         found.large |= surface.small && !small;
-        let floor = Floors::of(metrics.density, small, metrics.text_scale).corner;
+        let floor = floors_of(theme, small).corner;
         let radius = round(surface.corner, whole);
         let mut lacks = 0.0_f64;
         for thing in things(tree, id) {
@@ -640,6 +634,11 @@ fn look_again(tree: &mut Tree, root: ElementId, metrics: &Metrics, coarse: bool)
         tree.mark(id, Change::LAYOUT);
     }
     any
+}
+
+/// Core's floors for a surface drawn with `theme`.
+pub(crate) fn floors_of(theme: &Theme, small: bool) -> Floors {
+    Floors::of(theme.used().density, small, theme.text_scale())
 }
 
 /// How round the corners of a surface of this size really are.
@@ -743,18 +742,19 @@ impl taffy::LayoutPartialTree for Engine<'_> {
         taffy::compute_cached_layout(self, id, input, |engine, id, input| {
             let kind = engine.tree.get(element(id)).map(crate::tree::Element::kind);
             let mut output = match kind {
-                Some(Kind::Group(_)) => taffy::compute_flexbox_layout(engine, id, input),
+                Some(Kind::Group(_)) => group_in(engine, id, input),
                 kind => {
                     let words = match kind {
                         Some(Kind::Text(words)) => words.as_str(),
                         _ => "",
                     };
                     let measure = engine.measure;
+                    let theme = engine.tree.theme(element(id));
                     taffy::compute_leaf_layout(
                         input,
                         engine.style(id),
                         |_, _| 0.0,
-                        |known, room| words_in(measure, words, known, room),
+                        |known, room| words_in(measure, theme, words, known, room),
                     )
                 }
             };
@@ -769,8 +769,32 @@ impl taffy::LayoutPartialTree for Engine<'_> {
 /// Less than anyone can see, and more than single precision loses on a screen.
 pub(crate) const HAIR: f64 = 1.0 / 128.0; // lint-tokens: allow(rounding, not a size)
 
+/// Lays out a group in the room it is offered. Taffy gives one with nothing to
+/// stretch it the room of its longest unbroken line, however little is offered.
+/// So that text wraps instead of leaving the screen, one that is wider than its
+/// room takes the room, or its longest word where that is wider still.
+fn group_in(engine: &mut Engine<'_>, id: NodeId, input: LayoutInput) -> LayoutOutput {
+    let output = taffy::compute_flexbox_layout(engine, id, input);
+    let (None, AvailableSpace::Definite(room)) =
+        (input.known_dimensions.width, input.available_space.width)
+    else {
+        return output;
+    };
+    if output.size.width <= room {
+        return output;
+    }
+    let mut narrow = input;
+    narrow.available_space.width = AvailableSpace::MinContent;
+    narrow.run_mode = RunMode::ComputeSize;
+    let least = taffy::compute_flexbox_layout(engine, id, narrow).size.width;
+    let mut fits = input;
+    fits.known_dimensions.width = Some(least.max(room).min(output.size.width));
+    taffy::compute_flexbox_layout(engine, id, fits)
+}
+
 fn words_in(
     measure: &dyn Measure,
+    theme: &Theme,
     words: &str,
     known: Size<Option<f32>>,
     room: Size<AvailableSpace>,
@@ -787,7 +811,7 @@ fn words_in(
     let size = if words.is_empty() {
         Words::default()
     } else {
-        measure.words(words, within)
+        measure.words(words, within, theme)
     };
     Size {
         width: known.width.unwrap_or(single(size.width)),

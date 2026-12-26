@@ -9,10 +9,10 @@
 //!   and its tree.
 //! - [`layout`] and [`space`]: where everything stands, in core's spacing.
 //! - [`audit`]: measures core's floors on what came out.
+//! - [`theme`]: what each part of the screen is drawn with.
 //! - [`guard`]: what happens when the application's own code panics.
 //!
-//! Plan entry F-08, in slices. The theme scope, overlays and virtual lists
-//! follow.
+//! Plan entry F-08, in slices. Overlays and virtual lists follow.
 #![forbid(unsafe_code)]
 
 pub mod audit;
@@ -21,12 +21,14 @@ pub mod guard;
 pub mod layout;
 pub mod root;
 pub mod space;
+pub mod theme;
 pub mod tree;
 pub mod view;
 
 pub use guard::{Guard, OnPanic};
-pub use layout::{Measure, Metrics, Raised, Room, Words};
+pub use layout::{Measure, Raised, Room, Viewport, Words};
 pub use root::Root;
 pub use space::{Floors, Space};
+pub use theme::{Axes, Local, Reading, Theme};
 pub use tree::{Change, Element, ElementId, Tree};
 pub use view::{AnyView, BuildCx, EventOutcome, View, ViewEvent, ViewId, ViewSeq};
