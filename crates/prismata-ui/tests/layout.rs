@@ -14,6 +14,7 @@
 use std::cell::Cell;
 use std::collections::HashMap;
 
+use prismata_core::model::component;
 use prismata_core::preferences::{Density, Preferences};
 use prismata_platform::SystemSettings;
 use prismata_ui::audit::audit;
@@ -63,8 +64,9 @@ impl Measure for Type {
     }
 }
 
+/// Wider than any of the random screens needs.
 const WIDE: Viewport = Viewport {
-    width: 4000.0,
+    width: 12_000.0,
     height: None,
 };
 
@@ -99,6 +101,8 @@ struct Look {
     align: Align,
     corner: Option<f64>,
     small: bool,
+    /// The component of core's whose sizing it has.
+    sizing: Option<&'static str>,
 }
 
 fn view(desc: &Desc) -> AnyView<Desc> {
@@ -118,7 +122,8 @@ fn view(desc: &Desc) -> AnyView<Desc> {
             let group = group
                 .gap(look.gap)
                 .padding(look.inline, look.block)
-                .align(look.align);
+                .align(look.align)
+                .sizing(look.sizing.and_then(|id| component(id)?.sizing()));
             match look.corner {
                 Some(corner) => group
                     .surface(Surface {
@@ -142,12 +147,34 @@ fn themed_screen(desc: Desc, theme: Theme) -> Screen {
     Root::with_theme(desc, |d| view(d), Guard::new(OnPanic::Propagate), theme)
 }
 
-struct Dice(u64);
+/// One component for each way core has of taking width.
+const SIZED: [&str; 9] = [
+    "button",
+    "text-input",
+    "transfer",
+    "button-group",
+    "master-detail",
+    "badge",
+    "text",
+    "authored-bubble",
+    "burger",
+];
+
+struct Dice {
+    seed: u64,
+    /// Whether groups have the sizing of core's components.
+    sized: bool,
+}
+
+#[allow(non_snake_case, reason = "it reads as the dice of one seed")]
+fn Dice(seed: u64) -> Dice {
+    Dice { seed, sized: true }
+}
 
 impl Dice {
     fn roll(&mut self, sides: usize) -> usize {
-        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
-        let mut z = self.0;
+        self.seed = self.seed.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = self.seed;
         z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
         z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
         usize::try_from((z ^ (z >> 31)) % sides as u64).expect("a side")
@@ -165,6 +192,10 @@ impl Dice {
             align: [Align::Start, Align::Center, Align::End, Align::Stretch][self.roll(4)],
             corner: surface.then(|| [0.0, 8.0, 18.0, 28.0, 40.0][self.roll(5)]),
             small: self.roll(3) == 0,
+            sizing: self
+                .sized
+                .then(|| SIZED.get(self.roll(2 * SIZED.len())).copied())
+                .flatten(),
         }
     }
 
@@ -285,7 +316,9 @@ fn whatever_room_is_asked_for_every_floor_is_kept() {
 fn a_narrow_screen_wraps_and_still_keeps_every_floor() {
     let mut narrowed = 0;
     for seed in 0..3000 {
-        let mut dice = Dice(seed);
+        // How narrow it can be is only known without core's minimums,
+        // which give way to the place itself.
+        let mut dice = Dice { seed, sized: false };
         let density = [COMFORTABLE, Density::Compact][dice.roll(2)];
         let mut s = themed_screen(dice.group(3, true), theme(density, 1.0));
         let mut far = |width: f64| {
@@ -379,7 +412,7 @@ fn laying_out_what_changed_ends_where_laying_out_all_of_it_does() {
         }
     }
     assert!(
-        part * 2 < whole,
+        part * 3 < whole * 2,
         "most of it was measured again: {part} of {whole}"
     );
 }

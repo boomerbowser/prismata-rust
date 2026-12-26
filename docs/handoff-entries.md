@@ -806,9 +806,16 @@ remaining work is what is listed.
   its trigger and closes once that has left the view (core's `floating` rule). Back closes
   the topmost, and nothing beneath a modal part can be reached. Core does not say how near
   the window's edge it may come (X-18). Its overlay is painted by F-06's scene, its entrance and exit wait for motion on
-  elements, and one taller than its room scrolls with F-09. Left: core's sizing contract
-  (`sizing`: how a component takes width, and what it does below its minimum), virtual lists
-  and `verify-idle`; and for `verify-floors`, the `mark` floor (S-8) and `fieldRim`,
+  elements, and one taller than its room scrolls with F-09. Then core's sizing contract
+  (CONTRACT §10): a group takes a component's own `sizing` from the model, and layout does
+  the six kinds, the named minimums and maximums, and `stack`, `reflow`, `wrap` and `grow`.
+  Nothing is clipped: a minimum rises to what the parts need, and a maximum gives way to
+  them. `by_room` describes a view for the width it gets, for the rules that turn one
+  component into another (`select`, `collapse`, `simplify`). `scroll` comes with F-09 and
+  `truncate` with F-10. All 284 components, holding a label and two fields, stay inside
+  core's smallest screen, and 200,000 random screens of nine sizings keep every floor. A
+  thousand rows (6,001 elements) are laid out in 14 ms and one changed word in 0.5 ms, on
+  this Mac. Left: virtual lists and `verify-idle`; and for `verify-floors`, the `mark` floor (S-8) and `fieldRim`,
   which only components have, and the gutter of a page (S-12).
 - Waits on: S-08, U-6.
 - Does: `View`, the element tree and its diff, the frame of design 01 §6,

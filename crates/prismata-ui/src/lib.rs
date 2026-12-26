@@ -8,6 +8,7 @@
 //! - [`root`]: [`Root`], one screen of an application: its state, its views
 //!   and its tree.
 //! - [`layout`] and [`space`]: where everything stands, in core's spacing.
+//! - [`fit`]: views that depend on the room they get.
 //! - [`layer`]: what stands over the rest.
 //! - [`audit`]: measures core's floors on what came out.
 //! - [`theme`]: what each part of the screen is drawn with.
@@ -18,6 +19,7 @@
 
 pub mod audit;
 pub mod basic;
+pub mod fit;
 pub mod guard;
 pub mod layer;
 pub mod layout;

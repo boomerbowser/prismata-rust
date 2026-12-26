@@ -5,7 +5,7 @@ use std::rc::Rc;
 use crate::guard::Guard;
 use crate::layer::{Around, Layer, LayerId, Place, Why};
 use crate::layout::{self, Bounds, Measure, Raised, Viewport};
-use crate::theme::Theme;
+use crate::theme::{Axes, Theme};
 use crate::tree::{Change, ElementId, ScopeId, Tree};
 use crate::view::{BuildCx, EventOutcome, View, ViewEvent, ViewId};
 
@@ -96,10 +96,12 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
     /// to one of core's floors.
     ///
     /// What floats beside a trigger that has left the view is told to close
-    /// (core's `floating` rule), and the screen without it is laid out.
+    /// (core's `floating` rule), and the screen without it is laid out. So is
+    /// what a view describes for the room it turns out to have.
     pub fn lay_out(&mut self, viewport: &Viewport, measure: &dyn Measure) -> Vec<Raised> {
-        // Closing one part can take another's trigger away, but not for ever.
-        const ROUNDS: u32 = 4;
+        // Closing one part can take another's trigger away, and a view
+        // described for its room can hold another, but not for ever.
+        const ROUNDS: u32 = 8;
         let mut raised = Vec::new();
         for _ in 0..ROUNDS {
             let (more, gone) = self.lay_out_once(viewport, measure);
@@ -108,7 +110,9 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
             for layer in gone {
                 heard |= self.dismiss(layer, Why::Gone) == EventOutcome::Handled;
             }
-            if !heard {
+            if self.tree.any_misfit() {
+                self.compare_as_it_is(Axes::NONE);
+            } else if !heard {
                 break;
             }
         }
@@ -260,14 +264,23 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         if changed.is_none() {
             return;
         }
+        if self.shown.is_none() {
+            // It may be the theme that a view could not be described with.
+            self.refresh();
+            return;
+        }
+        self.compare_as_it_is(changed);
+    }
+
+    /// Goes through the views there are, for those that depend on something
+    /// besides the state: what `changed` of the theme, or their room.
+    fn compare_as_it_is(&mut self, changed: Axes) {
         let Some(Shown {
             view,
             mut memo,
             element,
         }) = self.shown.take()
         else {
-            // It may be the theme that a view could not be described with.
-            self.refresh();
             return;
         };
         let (state, tree) = (&self.state, &mut self.tree);

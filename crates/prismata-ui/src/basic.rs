@@ -4,6 +4,8 @@
 use std::collections::HashMap;
 use std::collections::hash_map::Entry;
 
+use prismata_core::model::Sizing;
+
 use crate::layout::{Align, Arrange, Direction, Justify, Surface};
 use crate::space::Space;
 use crate::tree::{ElementId, Kind};
@@ -171,6 +173,23 @@ impl<V> Group<V> {
     #[must_use]
     pub fn height(mut self, min: f64) -> Self {
         self.arrange.min_height = Some(min);
+        self
+    }
+
+    /// How it takes width, and what it does without enough of it: core's own
+    /// words for the component it is, from [`Component::sizing`].
+    ///
+    /// [`Component::sizing`]: prismata_core::model::Component::sizing
+    #[must_use]
+    pub fn sizing(mut self, sizing: Option<Sizing>) -> Self {
+        self.arrange.sizing = sizing;
+        self
+    }
+
+    /// It keeps its proportions: this many times as wide as it is tall.
+    #[must_use]
+    pub fn ratio(mut self, ratio: f64) -> Self {
+        self.arrange.ratio = Some(ratio);
         self
     }
 

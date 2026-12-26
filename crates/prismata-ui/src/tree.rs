@@ -2,6 +2,7 @@
 //! (design 01 §6). The tree is not generic: nothing in it knows the
 //! application's types.
 
+use std::collections::HashMap;
 use std::rc::Rc;
 
 use crate::layer::{Float, Layer, LayerId, Limits};
@@ -172,6 +173,8 @@ pub struct Tree {
     /// What stands over the rest, the topmost last.
     layers: Vec<Layer>,
     opened: u64,
+    /// The elements described for a width, and which.
+    described_for: HashMap<ElementId, f64>,
     places: Vec<Place>,
     free: Vec<u32>,
     live: usize,
@@ -186,6 +189,7 @@ impl Tree {
             scopes: Vec::new(),
             layers: Vec::new(),
             opened: 0,
+            described_for: HashMap::new(),
             places: Vec::new(),
             free: Vec::new(),
             live: 0,
@@ -241,6 +245,31 @@ impl Tree {
         if let Some(layer) = self.layers.iter_mut().find(|l| l.id == id) {
             layer.limits = Some(limits);
         }
+    }
+
+    /// The width to describe an element for, and whether it is another than
+    /// it was described for.
+    #[allow(
+        clippy::float_cmp,
+        reason = "it is described for the very width it has"
+    )]
+    pub(crate) fn width_for(&self, id: ElementId) -> (f64, bool) {
+        let was = self.described_for.get(&id).copied().unwrap_or_default();
+        let laid = self.get(id).map_or_default(Element::frame).width;
+        if laid > 0.0 {
+            (laid, laid != was)
+        } else {
+            (was, false)
+        }
+    }
+
+    pub(crate) fn set_described_for(&mut self, id: ElementId, width: f64) {
+        self.described_for.insert(id, width);
+    }
+
+    /// Whether any element has another width than it was described for.
+    pub(crate) fn any_misfit(&self) -> bool {
+        self.described_for.keys().any(|id| self.width_for(*id).1)
     }
 
     /// Where an element stands in the window.
@@ -437,6 +466,7 @@ impl Tree {
             return;
         }
         self.wrote();
+        self.described_for.remove(&id);
         if let Some(place) = usize::try_from(id.index)
             .ok()
             .and_then(|i| self.places.get_mut(i))
@@ -470,9 +500,17 @@ impl Tree {
             return;
         };
         if let Kind::Group(now) = &mut element.kind {
+            let turned = !now.holds_alike(&arrange);
             *now = arrange;
+            let children = element.children.clone();
             self.wrote();
             self.mark(id, Change::ALL);
+            if turned {
+                // The width each of them takes depends on how they stand.
+                for child in children {
+                    self.mark(child, Change::LAYOUT);
+                }
+            }
         }
     }
 

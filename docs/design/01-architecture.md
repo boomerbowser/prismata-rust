@@ -358,6 +358,10 @@ input ─► route ─► state ─► rebuild views ─► diff elements
   and marks paint dirty. This is React's "zero re-renders" rule.
 - **Layout runs only for dirty subtrees**, and a motion that does not change
   layout does not run it.
+- **How a component takes width is core's to say** (CONTRACT §10). A component hands its
+  `sizing` from the model to its group, and adds no width of its own. Core's minimums and
+  maximums give way to what a component holds, because nothing is clipped, and a minimum
+  gives way to a place that is narrower still.
 - **No frame is drawn at rest.** When no input is pending, no motion is in
   flight and no indicator is reporting pending work, the library asks for no
   frame, and the GPU does nothing. The idle gate (09 §6) measures this.
