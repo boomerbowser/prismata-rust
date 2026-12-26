@@ -85,7 +85,7 @@ fn collect(tree: &Tree, id: ElementId, x: f64, y: f64, out: &mut Vec<Thing>) {
             }
             // Its rows pass under its edges, so it is measured itself, for
             // each thing they hold.
-            Kind::Rows(_) => {
+            Kind::Rows(_) | Kind::Scroll(_) => {
                 let (text, mark, surface) = element.laid().holds();
                 let letters = text.unwrap_or_default();
                 let held = [

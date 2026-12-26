@@ -1,10 +1,16 @@
 //! Where each input goes (design 04 §3): what is under a finger, what has the
 //! focus, and what a key does where no view wants it for itself.
 
-use crate::focus::{self, Spot, Toward, Walk, Way};
+use std::time::Duration;
+
+use prismata_core::generated::flat::component;
+
+use crate::focus::{self, Spot, Stop, Toward, Walk, Way};
+use crate::gesture::Fingers;
 use crate::input::{Button, InputEvent, Key, KeyEvent, Modality, Modifiers, Phase, PointerEvent};
 use crate::layer::{Layer, LayerId, Why};
 use crate::root::Root;
+use crate::scroll::{Axis, Scrolling};
 use crate::tree::{Change, Element, ElementId, Kind, Tree};
 use crate::view::{EventOutcome, View, ViewEvent, ViewId};
 
@@ -37,6 +43,7 @@ enum By {
 struct Pressing {
     by: By,
     target: ElementId,
+    since: Duration,
     /// It would be pressed if it were let go now.
     over: bool,
 }
@@ -69,6 +76,8 @@ struct Wanted {
 /// What the person is doing with a screen.
 #[derive(Debug, Default)]
 pub(crate) struct Router {
+    /// The latest moment that was told.
+    pub(crate) now: Duration,
     /// Nothing until the first input: then the ring is drawn, as core has it.
     modality: Option<Modality>,
     focus: Option<Spot>,
@@ -80,6 +89,10 @@ pub(crate) struct Router {
     pointer: Option<(f64, f64)>,
     hovered: Option<ElementId>,
     wanted: Option<Wanted>,
+    pub(crate) scrolling: Scrolling,
+    pub(crate) fingers: Fingers,
+    /// What is to be brought into view, once it has been laid out.
+    bring: Option<ElementId>,
     /// What was last told to whatever draws.
     shown: Vec<(ElementId, Interaction)>,
 }
@@ -102,8 +115,8 @@ fn deepest(tree: &Tree, id: ElementId, x: f64, y: f64) -> Option<ElementId> {
     let frame = element.frame();
     let (x, y) = (x - frame.x, y - frame.y);
     let inside = (0.0..frame.width).contains(&x) && (0.0..frame.height).contains(&y);
-    // Only a list has more in it than can be seen.
-    if !inside && matches!(element.kind(), Kind::Rows(_)) {
+    // Only what scrolls has more in it than can be seen.
+    if !inside && matches!(element.kind(), Kind::Rows(_) | Kind::Scroll(_)) {
         return None;
     }
     let children = element.children().iter().rev();
@@ -112,20 +125,19 @@ fn deepest(tree: &Tree, id: ElementId, x: f64, y: f64) -> Option<ElementId> {
 }
 
 /// The nearest to `id`, from it outward, that `wants`.
-fn outward(tree: &Tree, id: ElementId, wants: impl Fn(&Element) -> bool) -> Option<ElementId> {
+fn outward(tree: &Tree, id: ElementId, wants: impl Fn(ElementId) -> bool) -> Option<ElementId> {
     let mut at = Some(id);
     while let Some(id) = at {
-        let element = tree.get(id)?;
-        if wants(element) {
+        if wants(id) {
             return Some(id);
         }
-        at = element.parent();
+        at = tree.get(id).and_then(Element::parent);
     }
     None
 }
 
-fn presses(e: &Element) -> bool {
-    e.stop().is_some_and(|s| s.presses)
+fn presses(tree: &Tree, id: ElementId) -> bool {
+    focus::stop(tree, id).is_some_and(|s| s.presses)
 }
 
 impl Router {
@@ -198,11 +210,23 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
     /// Takes one input. `Ignored` says that it means nothing here and may mean
     /// something to what is around the library: a Tab past the last stop, a
     /// Back with nothing to close.
-    pub fn input(&mut self, event: &InputEvent) -> EventOutcome {
+    ///
+    /// `at` is when it happened, on the host's own clock, which only goes on:
+    /// the one that [`advance`](Self::advance) is given.
+    pub fn input(&mut self, event: &InputEvent, at: Duration) -> EventOutcome {
+        self.advance(at);
         let outcome = match event {
             InputEvent::Pointer(event) => self.pointer(event),
             InputEvent::Key(event) => self.key(*event),
+            InputEvent::Wheel(event) => {
+                self.router.pointer = Some((event.x, event.y));
+                let outcome = self.wheel(event);
+                self.hover();
+                outcome
+            }
+            InputEvent::Pinch(pinch) => self.pad_pinched(*pinch),
             InputEvent::Away => {
+                self.finger_cancelled(None);
                 self.router.pressing.clear();
                 self.router.pointer = None;
                 self.router.hovered = None;
@@ -211,6 +235,45 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         };
         self.show_states();
         outcome
+    }
+
+    /// It is `now` this late: what scrolls by itself is where it is by now, and
+    /// what was held long enough asks for its menu. A host does this before
+    /// every frame, and when [`wakes`](Self::wakes) says.
+    pub fn advance(&mut self, now: Duration) {
+        self.router.now = self.router.now.max(now);
+        let now = self.router.now;
+        self.scroll_on(now);
+        self.fingers_rest(now);
+        for held in self.router.pressing.clone() {
+            if self.holds_key(&held).is_some_and(|at| at <= now) {
+                self.release(held.by);
+                let f = self.tree.in_window(held.target);
+                let middle = (f.x + f.width / 2.0, f.y + f.height / 2.0);
+                let _ = self.ask_menu(held.target, middle);
+            }
+        }
+        self.show_states();
+    }
+
+    /// When something is to happen that no input brings: a finger will have
+    /// rested for long enough. At rest nothing is.
+    pub fn wakes(&self) -> Option<Duration> {
+        let held = self
+            .router
+            .pressing
+            .iter()
+            .filter_map(|p| self.holds_key(p));
+        held.chain(self.finger_holds()).min()
+    }
+
+    /// When a remote's Select, held down, asks for a menu.
+    fn holds_key(&self, held: &Pressing) -> Option<Duration> {
+        let select = held.by == By::Key(Key::Select);
+        let wants = |id| self.tree.get(id).is_some_and(|e| e.wants().menu);
+        let menu = select && outward(&self.tree, held.target, wants).is_some();
+        let long = self.feel().hand(true).hold;
+        menu.then(|| held.since.saturating_add(long))
     }
 
     // ------------------------------------------------------------- pointers
@@ -228,7 +291,8 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
                 self.router.modality = Some(kind.modality());
                 self.router.wanted = None;
                 self.hover();
-                if button != Button::Primary {
+                let menu = button == Button::Secondary;
+                if button != Button::Primary && !menu {
                     return EventOutcome::Ignored;
                 }
                 if self.press_outside(x, y) == EventOutcome::Handled {
@@ -240,15 +304,29 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
                 if kind.hovers() {
                     self.focus_under(under);
                 }
-                match outward(&self.tree, under, presses) {
+                if menu {
+                    return self.ask_menu(under, (x, y));
+                }
+                if self.finger_down(event, under) {
+                    return EventOutcome::Handled;
+                }
+                match outward(&self.tree, under, |id| presses(&self.tree, id)) {
                     Some(target) if self.enabled(target) => {
-                        let over = true;
-                        self.router.pressing.push(Pressing { by, target, over });
+                        self.router.pressing.push(Pressing {
+                            by,
+                            target,
+                            since: self.router.now,
+                            over: true,
+                        });
                         EventOutcome::Handled
                     }
                     Some(_) => EventOutcome::Handled,
                     None => EventOutcome::Ignored,
                 }
+            }
+            Phase::Move if self.finger_moved(event) => {
+                self.release(by);
+                EventOutcome::Handled
             }
             Phase::Move => {
                 let mut pressing = std::mem::take(&mut self.router.pressing);
@@ -263,6 +341,10 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
                     EventOutcome::Ignored
                 }
             }
+            Phase::Up(Button::Primary) if self.finger_up(event) => {
+                self.release(by);
+                EventOutcome::Handled
+            }
             Phase::Up(Button::Primary) => {
                 let over = |p: &Pressing| self.is_over(p.target, x, y);
                 let pressed = self.router.pressing.iter().find(|p| p.by == by);
@@ -274,21 +356,28 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
                 {
                     self.focus_under(under);
                 }
-                match pressed {
+                let outcome = match pressed {
                     Some(p) => self.send(p.target, ViewEvent::Press),
                     None if held => EventOutcome::Handled,
                     None => EventOutcome::Ignored,
-                }
+                };
+                self.tapped();
+                outcome
             }
             Phase::Up(_) | Phase::Leave => EventOutcome::Ignored,
             Phase::Cancel => {
                 self.release(by);
+                self.finger_cancelled(Some(id));
                 EventOutcome::Handled
             }
         }
     }
 
-    fn under(&self, x: f64, y: f64) -> Option<ElementId> {
+    pub(crate) fn release_pointer(&mut self, id: u64) {
+        self.release(By::Pointer(id));
+    }
+
+    pub(crate) fn under(&self, x: f64, y: f64) -> Option<ElementId> {
         at_point(&self.tree, self.element()?, x, y)
     }
 
@@ -298,8 +387,11 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
     }
 
     fn enabled(&self, id: ElementId) -> bool {
-        let stop = self.tree.get(id).and_then(Element::stop);
-        stop.is_some_and(|s| !s.disabled)
+        self.stop_of(id).is_some_and(|s| !s.disabled)
+    }
+
+    fn stop_of(&self, id: ElementId) -> Option<Stop> {
+        focus::stop(&self.tree, id)
     }
 
     /// Lets go. Returns whether anything was held.
@@ -312,15 +404,14 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
     /// What is under the pointer now, that something can be done with.
     fn hover(&mut self) {
         let under = self.router.pointer.and_then(|(x, y)| self.under(x, y));
-        let under = under.and_then(|u| outward(&self.tree, u, |e| e.stop().is_some()));
+        let under = under.and_then(|u| outward(&self.tree, u, |id| self.stop_of(id).is_some()));
         self.router.hovered = under.filter(|u| self.enabled(*u));
     }
 
     /// Moves the focus to what was pressed, or takes it away where nothing
     /// there can have it.
     fn focus_under(&mut self, under: ElementId) {
-        let can = |e: &Element| e.stop().is_some_and(|s| !s.disabled);
-        match outward(&self.tree, under, can) {
+        match outward(&self.tree, under, |id| self.enabled(id)) {
             Some(to) => self.take(to, false),
             None => self.drop_focus(),
         }
@@ -340,15 +431,18 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
             };
         }
         let at = self.router.at();
-        let in_text = at.and_then(|at| self.tree.get(at)?.stop());
+        let in_text = at.and_then(|at| self.stop_of(at));
         let in_text = in_text.is_some_and(|s| s.text);
         if let Some(modality) = event.modality(in_text) {
             self.router.modality = Some(modality);
         }
         // Escape while something is held lets go of it, and does no more.
-        if matches!(event.key, Key::Escape | Key::Back) && !self.router.pressing.is_empty() {
+        if matches!(event.key, Key::Escape | Key::Back) {
+            let held = !self.router.pressing.is_empty();
             self.router.pressing.clear();
-            return EventOutcome::Handled;
+            if self.finger_cancelled(None) || held {
+                return EventOutcome::Handled;
+            }
         }
         if let Some(at) = at
             && self.send(at, ViewEvent::Key(event)) == EventOutcome::Handled
@@ -362,23 +456,119 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
             Key::Tab => self.tab(event.with.shift),
             Key::Escape | Key::Back => self.back(),
             _ if in_text && !event.remote => EventOutcome::Ignored,
+            Key::Menu => self.menu_by_key(),
+            Key::Function(10) if event.with.shift => self.menu_by_key(),
+            // What has nothing to press is read a screen at a time.
+            Key::SPACE if event.with.shift || !self.can_press() => self.scroll_by_key(event),
             Key::Enter | Key::SPACE | Key::Select if event.with == Modifiers::NONE => {
                 self.press_by(event)
             }
-            Key::Up => self.arrow(Toward::Up, event.remote),
-            Key::Down => self.arrow(Toward::Down, event.remote),
-            Key::Left => self.arrow(Toward::Left, event.remote),
-            Key::Right => self.arrow(Toward::Right, event.remote),
-            Key::Home => self.end(false),
-            Key::End => self.end(true),
+            Key::PageUp | Key::PageDown => self.scroll_by_key(event),
+            // What scrolls and holds nothing else is read before it is left.
+            Key::Up | Key::Down | Key::Left | Key::Right
+                if self.reads(at) && self.scroll_by_key(event) == EventOutcome::Handled =>
+            {
+                EventOutcome::Handled
+            }
+            Key::Up => self.arrow_or_scroll(Toward::Up, event),
+            Key::Down => self.arrow_or_scroll(Toward::Down, event),
+            Key::Left => self.arrow_or_scroll(Toward::Left, event),
+            Key::Right => self.arrow_or_scroll(Toward::Right, event),
+            Key::Home | Key::End => match self.end(event.key == Key::End) {
+                EventOutcome::Ignored => self.scroll_by_key(event),
+                EventOutcome::Handled => EventOutcome::Handled,
+            },
             _ => EventOutcome::Ignored,
         }
+    }
+
+    fn can_press(&self) -> bool {
+        let at = self.router.at();
+        let target = at.and_then(|at| outward(&self.tree, at, |id| presses(&self.tree, id)));
+        target.is_some()
+    }
+
+    fn menu_by_key(&mut self) -> EventOutcome {
+        let Some(at) = self.router.at() else {
+            return EventOutcome::Ignored;
+        };
+        let f = self.tree.in_window(at);
+        self.ask_menu(at, (f.x + f.width / 2.0, f.y + f.height / 2.0))
+    }
+
+    /// Whether what has the focus only scrolls.
+    fn reads(&self, at: Option<ElementId>) -> bool {
+        let element = at.and_then(|at| self.tree.get(at));
+        element.is_some_and(|e| e.stop().is_none())
+    }
+
+    fn arrow_or_scroll(&mut self, way: Toward, event: KeyEvent) -> EventOutcome {
+        match self.arrow(way, event.remote) {
+            // On a television the focus scrolls, and nothing else does.
+            EventOutcome::Ignored if !event.remote => self.scroll_by_key(event),
+            outcome => outcome,
+        }
+    }
+
+    /// Scrolls what the focus is in, or what is under the pointer, or the first
+    /// thing on the screen that scrolls. `Ignored` where it is at its end.
+    fn scroll_by_key(&mut self, event: KeyEvent) -> EventOutcome {
+        let way = match event.key {
+            Key::Left | Key::Right => Axis::Across,
+            _ => Axis::Down,
+        };
+        let pointed = || self.router.pointer.and_then(|(x, y)| self.under(x, y));
+        let from = self.router.at().or_else(pointed);
+        let scroller = from.and_then(|from| self.scroller_of(from, way));
+        let Some(scroller) = scroller.or_else(|| self.first_scroller(way)) else {
+            return EventOutcome::Ignored;
+        };
+        let Some(now) = self.scrolled(scroller) else {
+            return EventOutcome::Ignored;
+        };
+        // A line is as much as the least there is to touch, and a page leaves
+        // what was under the fade in view.
+        let line = component::action::MIN_TARGET;
+        let page = (now.room - component::scroll_area::FADE_DEPTH).max(line);
+        let turned = self.tree.theme(scroller).reads_right_to_left();
+        let by = match event.key {
+            Key::Up => -line,
+            Key::Left if !turned => -line,
+            Key::Right if turned => -line,
+            Key::PageUp => -page,
+            Key::SPACE if event.with.shift => -page,
+            Key::PageDown | Key::SPACE => page,
+            Key::Home => -now.whole,
+            Key::End => now.whole,
+            _ => line,
+        };
+        self.stop(scroller);
+        if self.scroll(scroller, by) == 0.0 {
+            EventOutcome::Ignored
+        } else {
+            EventOutcome::Handled
+        }
+    }
+
+    fn first_scroller(&self, way: Axis) -> Option<ElementId> {
+        let modal = self.tree.layers().iter().rfind(|l| l.float.modal);
+        let from = modal.map_or(self.element(), Layer::element);
+        let mut waiting: Vec<_> = from.into_iter().collect();
+        while let Some(id) = waiting.pop() {
+            let scrolls = crate::scroll::axis(&self.tree, id) == Some(way);
+            if scrolls && crate::scroll::has_more(&self.tree, id) {
+                return Some(id);
+            }
+            let children = self.tree.get(id).map_or(&[][..], Element::children);
+            waiting.extend(children.iter().rev());
+        }
+        None
     }
 
     /// Enter presses as it goes down, and the others as they come up.
     fn press_by(&mut self, event: KeyEvent) -> EventOutcome {
         let target = self.router.at();
-        let target = target.and_then(|at| outward(&self.tree, at, presses));
+        let target = target.and_then(|at| outward(&self.tree, at, |id| presses(&self.tree, id)));
         let Some(target) = target else {
             return EventOutcome::Ignored;
         };
@@ -390,8 +580,12 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         if event.key == Key::Enter {
             return self.send(target, ViewEvent::Press);
         }
-        let over = true;
-        self.router.pressing.push(Pressing { by, target, over });
+        self.router.pressing.push(Pressing {
+            by,
+            target,
+            since: self.router.now,
+            over: true,
+        });
         EventOutcome::Handled
     }
 
@@ -675,6 +869,8 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
                 self.reveal(list, row);
                 at = list;
             }
+            // Once it is laid out: a row that was not there has no place yet.
+            self.router.bring = Some(to);
         }
     }
 
@@ -716,8 +912,10 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
             return;
         };
         let tree = &self.tree;
-        let live = |p: &Pressing| tree.get(p.target).is_some_and(presses);
+        let live = |p: &Pressing| presses(tree, p.target);
         self.router.pressing.retain(live);
+        self.settle_scrolling();
+        self.settle_fingers();
         self.closed();
         self.opened();
         if let Some(spot) = self.router.focus.clone() {
@@ -836,6 +1034,9 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
             if there {
                 self.want(wanted);
             }
+        }
+        if let Some(to) = self.router.bring.take() {
+            self.bring_into_view(to);
         }
         self.hover();
         self.show_states();

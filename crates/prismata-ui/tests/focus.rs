@@ -38,6 +38,8 @@ impl Measure for Type {
     }
 }
 
+/// Nothing here depends on when.
+const NOW: std::time::Duration = std::time::Duration::ZERO;
 const WINDOW: Viewport = Viewport {
     width: 800.0,
     height: Some(600.0),
@@ -118,21 +120,22 @@ fn find(root: &Screen, wanted: u64) -> ElementId {
 
 fn key(root: &mut Screen, key: Key) -> EventOutcome {
     let down = KeyEvent::down(key);
-    let first = root.input(&InputEvent::Key(down));
-    let _ = root.input(&InputEvent::Key(down.up()));
+    let first = root.input(&InputEvent::Key(down), NOW);
+    let _ = root.input(&InputEvent::Key(down.up()), NOW);
     first
 }
 
 fn back_tab(root: &mut Screen) -> EventOutcome {
-    root.input(&InputEvent::Key(
-        KeyEvent::down(Key::Tab).with(Modifiers::SHIFT),
-    ))
+    root.input(
+        &InputEvent::Key(KeyEvent::down(Key::Tab).with(Modifiers::SHIFT)),
+        NOW,
+    )
 }
 
 fn remote(root: &mut Screen, key: Key) -> EventOutcome {
     let down = KeyEvent::down(key).on_remote();
-    let first = root.input(&InputEvent::Key(down));
-    let last = root.input(&InputEvent::Key(down.up()));
+    let first = root.input(&InputEvent::Key(down), NOW);
+    let last = root.input(&InputEvent::Key(down.up()), NOW);
     if first == EventOutcome::Handled {
         first
     } else {
@@ -141,14 +144,17 @@ fn remote(root: &mut Screen, key: Key) -> EventOutcome {
 }
 
 fn point(root: &mut Screen, kind: PointerKind, phase: Phase, (x, y): (f64, f64)) -> EventOutcome {
-    root.input(&InputEvent::Pointer(PointerEvent {
-        id: 1,
-        kind,
-        phase,
-        x,
-        y,
-        pressure: None,
-    }))
+    root.input(
+        &InputEvent::Pointer(PointerEvent {
+            id: 1,
+            kind,
+            phase,
+            x,
+            y,
+            pressure: None,
+        }),
+        NOW,
+    )
 }
 
 fn middle(root: &Screen, wanted: u64) -> (f64, f64) {
@@ -898,7 +904,7 @@ fn random(seed: u64) -> (Any, Vec<u64>, Vec<u64>) {
 }
 
 fn send(root: &mut Any, k: KeyEvent) -> EventOutcome {
-    root.input(&InputEvent::Key(k))
+    root.input(&InputEvent::Key(k), NOW)
 }
 
 fn called(root: &Any) -> Option<u64> {

@@ -3,6 +3,8 @@
 
 use prismata_core::modality;
 
+use crate::gesture::Pinch;
+
 /// How the last input came. Core knows two of these, and draws the focus ring
 /// after one ([`Modality::rings`]). A component's form asks for the rest.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -55,6 +57,13 @@ impl PointerKind {
     #[must_use]
     pub fn hovers(self) -> bool {
         self != Self::Touch
+    }
+
+    /// Whether it scrolls what it drags. A mouse has a wheel for that, and a
+    /// trackpad two fingers.
+    #[must_use]
+    pub fn scrolls(self) -> bool {
+        matches!(self, Self::Touch | Self::Pen)
     }
 
     /// How input came, when it came from this.
@@ -297,6 +306,38 @@ impl KeyEvent {
     }
 }
 
+/// Which part of a scroll it is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum WheelPhase {
+    /// A wheel turned by a notch, or a trackpad of which no more is known.
+    Notch,
+    /// Two fingers are down on a trackpad.
+    Began,
+    /// They moved.
+    Moved,
+    /// They are up.
+    Ended,
+    /// It goes on after them: the system's own glide.
+    Glide,
+    /// That is over.
+    GlideEnded,
+}
+
+/// A wheel, or two fingers on a trackpad.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct WheelEvent {
+    /// Across the window, in points: where the pointer is.
+    pub x: f64,
+    /// Down the window, in points.
+    pub y: f64,
+    /// How far to scroll toward the right, in points.
+    pub by_x: f64,
+    /// How far to scroll down, in points.
+    pub by_y: f64,
+    /// Which part of it.
+    pub phase: WheelPhase,
+}
+
 /// What a host tells.
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[non_exhaustive]
@@ -305,6 +346,10 @@ pub enum InputEvent {
     Pointer(PointerEvent),
     /// A key of a keyboard, a remote or a controller.
     Key(KeyEvent),
+    /// A wheel, or two fingers on a trackpad.
+    Wheel(WheelEvent),
+    /// A trackpad's own pinch.
+    Pinch(Pinch),
     /// The window is no longer the one the person uses. What was begun is not
     /// to happen: the end of it would never be told.
     Away,

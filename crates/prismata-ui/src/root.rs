@@ -10,8 +10,9 @@ use crate::theme::{Axes, Theme};
 use crate::tree::{Change, Element, ElementId, ScopeId, Tree};
 use crate::view::{BuildCx, EventOutcome, View, ViewEvent, ViewId};
 
-/// Where a list is scrolled to, in points. Rows that were never in view count
-/// as tall as the others are on average.
+/// Where a list, or a view that scrolls, is scrolled to, in points along the
+/// way it does. Rows that were never in view count as tall as the others are on
+/// average.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Scrolled {
     /// How much of it is above what is in view.
@@ -20,6 +21,13 @@ pub struct Scrolled {
     pub whole: f64,
     /// How much of it is in view.
     pub room: f64,
+    /// How far past its end it is shown, in points: on past the last, or back
+    /// past the first, which is less than nothing. What it holds is drawn so
+    /// far from where it stands.
+    pub past: f64,
+    /// How far it is stretched on Android, as a share of the most, the same
+    /// way ([`stretch_reads`](crate::physics::stretch_reads)).
+    pub stretch: f64,
 }
 
 /// A view that was described, and what it keeps.
@@ -182,48 +190,19 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         (raised, gone)
     }
 
-    /// Scrolls a list by so many points, down where that is more than nothing.
-    /// Returns how far it went, which is less at either end: the rest is for
-    /// what is around it.
-    ///
-    /// The rows it has are moved at once. [`lay_out`](Self::lay_out) then
-    /// brings others, where it needs them.
-    pub fn scroll(&mut self, list: ElementId, by: f64) -> f64 {
-        let Some((from, room)) = self.scrolled(list).map(|s| (s.down, s.room)) else {
-            return 0.0;
-        };
-        if !by.is_finite() {
-            return 0.0;
-        }
-        if let Some((rows, list)) = self.tree.list_mut(list) {
-            list.scroll_to(rows, from + by, room);
-        }
-        layout::put_rows(&mut self.tree, list);
-        self.scrolled(list).map_or(0.0, |s| s.down - from)
-    }
-
     /// Whether there is anything to lay out or to paint. Where there is not, no
     /// frame is drawn and the graphics processor rests (design 01 §6).
     ///
-    /// What moves is not in this: whatever plays it says so for itself.
+    /// What scrolls by itself is in this. Other movement is not: whatever plays
+    /// it says so for itself.
     pub fn needs_frame(&self) -> bool {
         let floating = self.tree.layers().iter().filter_map(Layer::element);
         let mut outermost = self.element().into_iter().chain(floating);
         let changed = |e: &Element| !e.changed().and(e.changed_under()).is_none();
         self.tree.any_misfit()
+            || self.router.scrolling.moves()
             || self.tree.layers_differ()
             || outermost.any(|id| self.tree.get(id).is_some_and(changed))
-    }
-
-    /// Where a list is scrolled to. Nothing where `list` is not one.
-    pub fn scrolled(&self, list: ElementId) -> Option<Scrolled> {
-        let room = self.tree.get(list)?.frame().height;
-        let (rows, list) = self.tree.list(list)?;
-        Some(Scrolled {
-            down: list.scrolled(rows),
-            whole: list.whole(rows),
-            room,
-        })
     }
 
     /// Brings a row of a list into view, by scrolling as little as that takes,
@@ -236,7 +215,7 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         if let Some((rows, list)) = self.tree.list_mut(list) {
             list.show(rows, row, room);
         }
-        layout::put_rows(&mut self.tree, list);
+        layout::put_scrolled(&mut self.tree, list);
     }
 
     /// Keeps a row of a list there while it is out of view, as the one that has
