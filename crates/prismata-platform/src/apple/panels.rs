@@ -154,21 +154,26 @@ pub(super) fn types(kinds: &[String]) -> Vec<Retained<UTType>> {
 }
 
 /// For files of `kinds`, or for a folder.
-pub(super) fn open_panel(
+///
+/// `AppKit` makes the panel in a process of its own and holds the main thread
+/// until that answers, which a busy Mac can make seconds of. No call avoids it.
+fn open_panel(
     kinds: Option<&[String]>,
     many: bool,
     main: MainThreadMarker,
 ) -> Retained<NSOpenPanel> {
     let panel = NSOpenPanel::openPanel(main);
+    set_up(&panel, kinds, many);
+    panel
+}
+
+pub(super) fn set_up(panel: &NSOpenPanel, kinds: Option<&[String]>, many: bool) {
     panel.setCanChooseFiles(kinds.is_some());
     panel.setCanChooseDirectories(kinds.is_none());
     panel.setAllowsMultipleSelection(many);
     panel.setCanCreateDirectories(kinds.is_none());
     let types = types(kinds.unwrap_or_default());
-    if !types.is_empty() {
-        panel.setAllowedContentTypes(&NSArray::from_retained_slice(&types));
-    }
-    panel
+    panel.setAllowedContentTypes(&NSArray::from_retained_slice(&types));
 }
 
 pub(super) fn save_panel(name: &str, main: MainThreadMarker) -> Retained<NSSavePanel> {

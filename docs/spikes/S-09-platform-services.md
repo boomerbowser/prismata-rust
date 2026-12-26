@@ -81,6 +81,8 @@ Three rules:
    "nobody" for the file picker until the manifest declared the question. It was
    there all along.
 2. **A panel may take seconds to appear.** The trigger shows that it is working until then.
+   On a Mac the wait for a file panel holds the main thread, so the trigger has to be drawn
+   as working **before** the panel is asked for (F-07, 26 December 2026).
 3. **What a system says in its refusal is in the application's own language.** The library
    passes on the reason as a kind, and never shows the system's sentence as its own.
 
