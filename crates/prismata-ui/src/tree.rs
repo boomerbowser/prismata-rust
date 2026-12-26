@@ -6,6 +6,8 @@ use std::collections::HashMap;
 use std::ops::Range;
 use std::rc::Rc;
 
+use prismata_text::Type;
+
 use crate::focus::{Spot, Stop, Walk};
 use crate::gesture::Wants;
 use crate::layer::{Float, Layer, LayerId, Limits};
@@ -90,8 +92,8 @@ impl Change {
 pub enum Kind {
     /// It holds others, arranged like this.
     Group(Arrange),
-    /// Words.
-    Text(String),
+    /// Words, and how they ask to be set.
+    Text(String, Type),
     /// An icon or an indicator: a square this many points wide.
     Mark(f64),
     /// Rows, of which those in view are there.
@@ -645,11 +647,12 @@ impl Tree {
     }
 
     /// Changes the words of a text.
-    pub(crate) fn set_text(&mut self, id: ElementId, words: &str) {
+    pub(crate) fn set_text(&mut self, id: ElementId, words: &str, kind: Type) {
         let Some(element) = self.get_mut(id) else {
             return;
         };
-        if let Kind::Text(now) = &mut element.kind {
+        if let Kind::Text(now, asked) = &mut element.kind {
+            *asked = kind;
             now.clear();
             now.push_str(words);
             self.wrote();

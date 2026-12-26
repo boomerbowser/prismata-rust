@@ -35,7 +35,7 @@ use prismata_ui::{
 struct Type;
 
 impl Measure for Type {
-    fn words(&self, words: &str, _: Room, _: &Theme) -> Words {
+    fn words(&self, words: &str, _: prismata_ui::Type, _: Room, _: &Theme) -> Words {
         Words {
             width: words.chars().count() as f64 * 10.0,
             height: 20.0,
@@ -182,7 +182,7 @@ fn words(root: &Screen) -> Vec<String> {
         .children()
         .iter()
         .filter_map(|id| match tree.get(*id)?.kind() {
-            prismata_ui::tree::Kind::Text(words) => Some(words.clone()),
+            prismata_ui::tree::Kind::Text(words, _) => Some(words.clone()),
             _ => None,
         });
     said.collect()

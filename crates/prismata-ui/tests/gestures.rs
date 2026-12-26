@@ -29,7 +29,7 @@ use prismata_ui::{
 struct Type;
 
 impl Measure for Type {
-    fn words(&self, words: &str, _: Room, _: &Theme) -> Words {
+    fn words(&self, words: &str, _: prismata_ui::Type, _: Room, _: &Theme) -> Words {
         Words {
             width: words.chars().count() as f64 * 10.0,
             height: 20.0,

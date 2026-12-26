@@ -15,6 +15,7 @@ use prismata_core::preferences::{
 };
 use prismata_core::types::Range;
 use prismata_platform::SystemSettings;
+use prismata_text::{Family, Setting, Style, Type};
 
 use crate::form::{Facts, Form, SizeClass};
 use crate::tree::{Change, ElementId, ScopeId};
@@ -62,6 +63,8 @@ impl Axes {
     pub const FORM: Self = Self(1 << 15);
     /// How wide the window is, by core's breakpoints.
     pub const SIZE: Self = Self(1 << 16);
+    /// The language, which some letters are drawn by.
+    pub const LANGUAGE: Self = Self(1 << 17);
 
     /// Both together.
     #[must_use]
@@ -86,6 +89,7 @@ impl Axes {
         const PLACE: Axes = Axes::DENSITY
             .and(Axes::TEXT_SCALE)
             .and(Axes::DIRECTION)
+            .and(Axes::LANGUAGE)
             .and(Axes::FONT);
         // Movement is read when something moves, and the rest by whoever asks.
         const NEITHER: Axes = Axes::MOTION
@@ -110,6 +114,7 @@ pub struct Theme {
     fidelity: Option<Tier>,
     system: SystemSettings,
     right_to_left: bool,
+    language: Option<Rc<str>>,
     form: Form,
     pub(crate) facts: Facts,
     /// The product's choices, with the person's on top.
@@ -132,6 +137,7 @@ impl Theme {
             fidelity: None,
             system: SystemSettings::default(),
             right_to_left: false,
+            language: None,
             form: Form::Auto,
             facts: Facts::default(),
         }
@@ -152,6 +158,15 @@ impl Theme {
     #[must_use]
     pub fn right_to_left(mut self, right_to_left: bool) -> Self {
         self.right_to_left = right_to_left;
+        self
+    }
+
+    /// The language the words are in, as `"ja"` or `"zh-Hant"`. Chinese,
+    /// Japanese and Korean draw the same letter differently, so without it a
+    /// person may read theirs in another's shapes.
+    #[must_use]
+    pub fn language(mut self, language: impl Into<Rc<str>>) -> Self {
+        self.language = Some(language.into());
         self
     }
 
@@ -190,6 +205,24 @@ impl Theme {
             .text_scale
             .filter(|s| s.is_finite() && *s > 0.0)
             .unwrap_or(1.0)
+    }
+
+    /// How a text that asks for `kind` is set here.
+    #[must_use]
+    pub fn style(&self, kind: Type) -> Style {
+        Style::new(
+            kind,
+            &Setting {
+                family: match self.used.font {
+                    Font::Manrope => Family::Manrope,
+                    Font::System => Family::System,
+                },
+                density: self.used.density,
+                scale: self.text_scale(),
+                right_to_left: self.right_to_left,
+                language: self.language.as_deref(),
+            },
+        )
     }
 
     /// Whether the person reads from right to left.
@@ -244,6 +277,7 @@ impl Theme {
             product,
             fidelity: local.fidelity.or(self.fidelity),
             form: local.form.unwrap_or(self.form),
+            language: local.language.clone().or_else(|| self.language.clone()),
             ..self.clone()
         }
     }
@@ -274,6 +308,7 @@ impl Theme {
             (self.fidelity != other.fidelity, Axes::FIDELITY),
             (self.text_scale() != other.text_scale(), Axes::TEXT_SCALE),
             (self.right_to_left != other.right_to_left, Axes::DIRECTION),
+            (self.language != other.language, Axes::LANGUAGE),
             (self.system != other.system, Axes::SYSTEM),
             (self.takes() != other.takes(), Axes::FORM),
             (self.facts.size != other.facts.size, Axes::SIZE),
@@ -317,6 +352,8 @@ pub struct Local {
     pub fidelity: Option<Tier>,
     /// The form components take.
     pub form: Option<Form>,
+    /// The language the words are in.
+    pub language: Option<Rc<str>>,
 }
 
 /// A theme that is being read. It remembers what was.

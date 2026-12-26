@@ -6,6 +6,10 @@ use std::collections::hash_map::Entry;
 
 use prismata_core::model::Sizing;
 
+use core::num::NonZeroU32;
+
+use prismata_text::{Step, Type, Weight, Wrap};
+
 pub use crate::act::{OnPress, on_press};
 use crate::layout::{Align, Arrange, Direction, Justify, Surface};
 use crate::space::Space;
@@ -14,18 +18,69 @@ use crate::view::{BuildCx, EventOutcome, View, ViewEvent, ViewId, ViewSeq};
 
 /// Words.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Text(String);
+pub struct Text(String, Type);
 
-/// Words.
+/// Words, set as running text.
 pub fn text(words: impl Into<String>) -> Text {
-    Text(words.into())
+    Text(words.into(), Type::default())
+}
+
+impl Text {
+    /// Another step of core's type scale.
+    #[must_use]
+    pub fn step(mut self, step: Step) -> Self {
+        self.1.step = step;
+        self
+    }
+
+    /// Another weight than its step's. A label's marks what is chosen
+    /// (CONTRACT §4).
+    #[must_use]
+    pub fn weight(mut self, weight: Weight) -> Self {
+        self.1.weight = Some(weight);
+        self
+    }
+
+    /// No more lines than this. The rest is cut with an ellipsis: the whole
+    /// stays with assistive technology, and the component gives a person a way
+    /// to it.
+    #[must_use]
+    pub fn lines(mut self, most: NonZeroU32) -> Self {
+        self.1.lines = Some(most);
+        self
+    }
+
+    /// How its words go onto lines.
+    #[must_use]
+    pub fn wrap(mut self, wrap: Wrap) -> Self {
+        self.1.wrap = wrap;
+        self
+    }
+
+    /// Which edge its lines keep to.
+    #[must_use]
+    pub fn align(mut self, align: prismata_text::Align) -> Self {
+        self.1.align = align;
+        self
+    }
+
+    /// Every figure as wide as the next, for a number that changes and for a
+    /// column of them.
+    #[must_use]
+    pub fn tabular(mut self) -> Self {
+        self.1.tabular = true;
+        self
+    }
 }
 
 impl<S: 'static> View<S> for Text {
     type Memo = ();
 
     fn build(&self, _: &S, cx: &mut BuildCx<'_>) -> (ElementId, ()) {
-        (cx.insert(Kind::Text(self.0.clone()), Vec::new()), ())
+        (
+            cx.insert(Kind::Text(self.0.clone(), self.1), Vec::new()),
+            (),
+        )
     }
 
     fn rebuild(
@@ -37,7 +92,7 @@ impl<S: 'static> View<S> for Text {
         element: ElementId,
     ) -> ElementId {
         if self != prev {
-            cx.set_text(element, &self.0);
+            cx.set_text(element, &self.0, self.1);
         }
         element
     }

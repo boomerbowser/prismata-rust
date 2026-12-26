@@ -26,7 +26,7 @@ use prismata_ui::{
 struct Type;
 
 impl Measure for Type {
-    fn words(&self, words: &str, room: Room, _: &Theme) -> Words {
+    fn words(&self, words: &str, _: prismata_ui::Type, room: Room, _: &Theme) -> Words {
         let wide = |w: &str| w.chars().count() as f64 * 10.0;
         let limit = match room {
             Room::Widest => f64::INFINITY,
@@ -340,7 +340,7 @@ fn a_view_is_described_for_the_room_it_has() {
         let mut waiting: Vec<ElementId> = root.element().into_iter().collect();
         while let Some(id) = waiting.pop() {
             let e = tree.get(id).expect("it lives");
-            if let Kind::Text(w) = e.kind() {
+            if let Kind::Text(w, _) = e.kind() {
                 out.push(w.clone());
             }
             waiting.extend(e.children().iter().rev());
@@ -388,7 +388,10 @@ fn a_view_described_for_its_room_can_hold_another() {
         while let Some(child) = tree.get(id).expect("it lives").children().first() {
             id = *child;
         }
-        let expected = Kind::Text(format!("{width} {}", width - 32.0));
+        let expected = Kind::Text(
+            format!("{width} {}", width - 32.0),
+            prismata_ui::Type::default(),
+        );
         assert_eq!(tree.get(id).expect("it lives").kind(), &expected);
     }
 }
