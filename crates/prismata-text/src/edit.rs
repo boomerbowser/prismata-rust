@@ -312,7 +312,7 @@ impl Editor {
         } else {
             &self.words
         };
-        self.block = Rc::new(fonts.block(shown, &self.style, Room::Within(self.width)));
+        self.block = Rc::new(fonts.passing(shown, &self.style, Room::Within(self.width)));
     }
 
     /// A place in the words, as a place in what is shown.

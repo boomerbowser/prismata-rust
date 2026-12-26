@@ -282,12 +282,22 @@ impl Fonts {
         self.cut(words, style, room, &whole, most)
     }
 
+    /// Words that are not kept for the next time, because the next time they
+    /// are others: a person is typing them.
+    pub(crate) fn passing(&self, words: &str, style: &Style, room: Room) -> Block {
+        let shaped = self.inner.borrow_mut().shape(words, style);
+        self.put_shaped(words, &shaped, style, room)
+    }
+
     fn put(&self, words: &str, style: &Style, room: Room) -> Block {
-        let shaped = self.shaped(words, style);
+        self.put_shaped(words, &self.shaped(words, style), style, room)
+    }
+
+    fn put_shaped(&self, words: &str, shaped: &Shaped, style: &Style, room: Room) -> Block {
         let mut layout = shaped.layout.clone();
         let width = match room {
             Room::Widest => None,
-            Room::Narrowest => Some(self.least(&shaped, style)),
+            Room::Narrowest => Some(self.least(shaped, style)),
             Room::Within(width) => Some(width),
         };
         let mut inset = 0.0;

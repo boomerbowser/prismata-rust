@@ -68,11 +68,15 @@ fn still(make: impl Fn() -> AnyView<()> + 'static) -> Still {
 }
 
 fn at(root: &mut Still, width: f64) -> Vec<Frame> {
+    at_with(root, width, &Type)
+}
+
+fn at_with(root: &mut Still, width: f64, measure: &dyn Measure) -> Vec<Frame> {
     let window = Viewport {
         width,
         height: None,
     };
-    root.lay_out(&window, &Type);
+    root.lay_out(&window, measure);
     let mut out = Vec::new();
     let mut waiting: Vec<_> = root.element().into_iter().collect();
     while let Some(id) = waiting.pop() {
@@ -267,6 +271,15 @@ fn a_dialog_has_cores_width_in_a_window_and_fits_a_phone() {
 /// density, with parts that need as much as core's words allow.
 #[test]
 fn no_component_leaves_the_smallest_screen() {
+    fits_the_smallest_screen(&Type);
+}
+
+#[test]
+fn no_component_leaves_the_smallest_screen_with_real_letters() {
+    fits_the_smallest_screen(&prismata_ui::Fonts::bundled());
+}
+
+fn fits_the_smallest_screen(measure: &dyn Measure) {
     let (mut seen, mut stacked) = (0, 0);
     for c in components() {
         let sizing = c.sizing();
@@ -285,8 +298,8 @@ fn no_component_leaves_the_smallest_screen() {
                 density,
                 ..Preferences::defaults()
             }));
-            let wide = at(&mut root, 1000.0);
-            let small = at(&mut root, 320.0);
+            let wide = at_with(&mut root, 1000.0, measure);
+            let small = at_with(&mut root, 320.0, measure);
             let below = sizing.and_then(|s| s.below());
             let moves = matches!(below, Some(Below::Stack | Below::Reflow | Below::Wrap));
             if !across || moves {

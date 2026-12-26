@@ -288,6 +288,22 @@ fn frames(s: &Screen) -> Vec<(Kind, Frame)> {
     out
 }
 
+/// The same with Manrope's letters, whose capitals and feet are where they are.
+#[test]
+fn every_floor_is_kept_around_real_letters() {
+    let fonts = prismata_ui::Fonts::bundled();
+    for seed in 0..200 {
+        let mut dice = Dice(seed);
+        let desc = dice.group(4, true);
+        let density = [COMFORTABLE, Density::Compact][dice.roll(2)];
+        let scale = [0.8, 1.0, 1.0, 1.3, 2.0][dice.roll(5)];
+        let mut s = themed_screen(desc.clone(), theme(density, scale));
+        s.lay_out(&WIDE, &fonts);
+        let found = audit(s.tree(), root(&s));
+        assert!(found.is_empty(), "seed {seed}: {found:#?}\n{desc:#?}");
+    }
+}
+
 #[test]
 fn whatever_room_is_asked_for_every_floor_is_kept() {
     let mut raised = 0;

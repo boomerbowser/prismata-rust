@@ -100,8 +100,8 @@ web's. S-04, S-14 and M2 measure real renders and revise them. Text is left
 out of a level comparison, because two text renderers place glyph edges
 differently; it has its own golden set (F-10), in `crates/prismata-text/tests/golden/`:
 three scripts at five scale factors, each kept as the place of every glyph and as a
-picture. The faces are bundled, so every machine must agree, to a fiftieth of a pixel
-and to 3 levels of 255.
+picture. Only the bundled faces are used. A machine may differ from the kept set by a
+fiftieth of a pixel in a place and by 3 levels of 255 in a picture.
 
 The scenes are drawn with F-06. Until then the gate checks the pictures and
 its own planted faults on every run, and reports that no scene was compared.
