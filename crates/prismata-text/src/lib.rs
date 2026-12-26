@@ -7,6 +7,7 @@
 //! - [`fonts`]: the typefaces. Letters Manrope lacks come from the system.
 //! - [`block`]: words set in lines, measured in points, and their glyphs on the
 //!   pixels of any screen.
+//! - [`edit`]: text that a person selects, types and changes.
 //!
 //! Lines are broken in points and never in pixels, so the same words break in
 //! the same places on every screen. Only [`Block::runs`] knows a screen's
@@ -14,9 +15,11 @@
 #![forbid(unsafe_code)]
 
 pub mod block;
+pub mod edit;
 pub mod fonts;
 pub mod style;
 
 pub use block::{Block, Glyph, Line, Rect, Room, Run};
+pub use edit::{Editor, Erase, Go, Unit};
 pub use fonts::{Face, FaceId, Fonts};
 pub use style::{Align, Family, Setting, Step, Style, Type, Weight, Wrap};
