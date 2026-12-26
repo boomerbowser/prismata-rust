@@ -1,0 +1,523 @@
+//! What every component is (design 01 §5, as spike S-08 settled it).
+
+use std::any::Any;
+
+use crate::tree::{ElementId, Kind, Tree};
+
+/// One step from a view to a view inside it: its place in a row of views, or
+/// its key in a list.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct ViewId(pub u64);
+
+/// Something that happened to an element.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ViewEvent {
+    /// It was pressed: by a finger, a pointer, a key, a remote, or assistive
+    /// technology. Plan entry F-09 adds the others.
+    Press,
+}
+
+/// What a view did with an event.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[must_use = "an event nobody wanted may have a meaning further out"]
+pub enum EventOutcome {
+    /// It was this view's, and the state may have changed.
+    Handled,
+    /// It was not for this view.
+    Ignored,
+}
+
+/// Where views build and compare: the tree, and the way to the view at work.
+#[derive(Debug)]
+pub struct BuildCx<'a> {
+    tree: &'a mut Tree,
+    path: Vec<ViewId>,
+}
+
+impl<'a> BuildCx<'a> {
+    pub(crate) fn new(tree: &'a mut Tree) -> Self {
+        Self {
+            tree,
+            path: Vec::new(),
+        }
+    }
+
+    /// Works on a view inside this one. Every view that holds others calls
+    /// this for each, with the same `id` each time for the same view.
+    pub fn inside<R>(&mut self, id: ViewId, work: impl FnOnce(&mut Self) -> R) -> R {
+        self.path.push(id);
+        let done = work(self);
+        self.path.pop();
+        done
+    }
+
+    /// Adds an element for the view at work.
+    pub fn insert(&mut self, kind: Kind, children: Vec<ElementId>) -> ElementId {
+        self.tree.insert(kind, children, self.path.clone())
+    }
+
+    /// Removes an element of the view at work.
+    pub fn remove(&mut self, element: ElementId) {
+        self.tree.remove(element);
+    }
+
+    /// Changes the words of a text.
+    pub fn set_text(&mut self, element: ElementId, words: &str) {
+        self.tree.set_text(element, words);
+    }
+
+    /// Changes what an element holds, or the order.
+    pub fn set_children(&mut self, element: ElementId, children: Vec<ElementId>) {
+        self.tree.set_children(element, children);
+    }
+}
+
+/// Implemented by every component. Applications compose views; they rarely
+/// implement this.
+///
+/// A view is a cheap description, made again whenever the state changes, and
+/// compared with the one before.
+pub trait View<S: 'static>: 'static {
+    /// What it keeps from one description to the next.
+    type Memo: 'static;
+
+    /// Makes its elements, the first time.
+    fn build(&self, state: &S, cx: &mut BuildCx<'_>) -> (ElementId, Self::Memo);
+
+    /// Changes what differs from `prev`. Returns the element, which is another
+    /// one where the view had to be replaced.
+    fn rebuild(
+        &self,
+        prev: &Self,
+        state: &S,
+        memo: &mut Self::Memo,
+        cx: &mut BuildCx<'_>,
+        element: ElementId,
+    ) -> ElementId;
+
+    /// Removes its elements.
+    fn teardown(&self, memo: &mut Self::Memo, cx: &mut BuildCx<'_>, element: ElementId);
+
+    /// Hears an event for the view at `path` inside it. An empty path is this
+    /// view.
+    fn event(
+        &self,
+        memo: &mut Self::Memo,
+        path: &[ViewId],
+        event: ViewEvent,
+        state: &mut S,
+    ) -> EventOutcome;
+
+    /// This view with its type forgotten, as a component returns it.
+    fn any(self) -> AnyView<S>
+    where
+        Self: Sized,
+    {
+        AnyView(Box::new(self))
+    }
+}
+
+// ----------------------------------------------------------------- erasure
+
+/// A view with its type forgotten: what every component returns. Without it a
+/// deep screen is one nested type, and does not compile (S-08 §3).
+pub struct AnyView<S: 'static>(Box<dyn Erased<S>>);
+
+impl<S: 'static> core::fmt::Debug for AnyView<S> {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.debug_struct("AnyView").finish_non_exhaustive()
+    }
+}
+
+type Memo = Box<dyn Any>;
+
+trait Erased<S: 'static>: 'static {
+    fn as_any(&self) -> &dyn Any;
+    fn build(&self, state: &S, cx: &mut BuildCx<'_>) -> (ElementId, Memo);
+    /// Nothing where `prev` is a view of another type.
+    fn rebuild(
+        &self,
+        prev: &dyn Any,
+        state: &S,
+        memo: &mut Memo,
+        cx: &mut BuildCx<'_>,
+        element: ElementId,
+    ) -> Option<ElementId>;
+    fn teardown(&self, memo: &mut Memo, cx: &mut BuildCx<'_>, element: ElementId);
+    fn event(
+        &self,
+        memo: &mut Memo,
+        path: &[ViewId],
+        event: ViewEvent,
+        state: &mut S,
+    ) -> EventOutcome;
+}
+
+impl<S: 'static, V: View<S>> Erased<S> for V {
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+
+    fn build(&self, state: &S, cx: &mut BuildCx<'_>) -> (ElementId, Memo) {
+        let (element, memo) = View::build(self, state, cx);
+        (element, Box::new(memo))
+    }
+
+    fn rebuild(
+        &self,
+        prev: &dyn Any,
+        state: &S,
+        memo: &mut Memo,
+        cx: &mut BuildCx<'_>,
+        element: ElementId,
+    ) -> Option<ElementId> {
+        let prev = prev.downcast_ref::<V>()?;
+        let memo = memo.downcast_mut::<V::Memo>()?;
+        Some(View::rebuild(self, prev, state, memo, cx, element))
+    }
+
+    fn teardown(&self, memo: &mut Memo, cx: &mut BuildCx<'_>, element: ElementId) {
+        if let Some(memo) = memo.downcast_mut::<V::Memo>() {
+            View::teardown(self, memo, cx, element);
+        }
+    }
+
+    fn event(
+        &self,
+        memo: &mut Memo,
+        path: &[ViewId],
+        event: ViewEvent,
+        state: &mut S,
+    ) -> EventOutcome {
+        match memo.downcast_mut::<V::Memo>() {
+            Some(memo) => View::event(self, memo, path, event, state),
+            None => EventOutcome::Ignored,
+        }
+    }
+}
+
+impl<S: 'static> View<S> for AnyView<S> {
+    type Memo = Memo;
+
+    fn build(&self, state: &S, cx: &mut BuildCx<'_>) -> (ElementId, Memo) {
+        (*self.0).build(state, cx)
+    }
+
+    fn rebuild(
+        &self,
+        prev: &Self,
+        state: &S,
+        memo: &mut Memo,
+        cx: &mut BuildCx<'_>,
+        element: ElementId,
+    ) -> ElementId {
+        if let Some(element) = (*self.0).rebuild((*prev.0).as_any(), state, memo, cx, element) {
+            return element;
+        }
+        (*prev.0).teardown(memo, cx, element);
+        let (element, new) = (*self.0).build(state, cx);
+        *memo = new;
+        element
+    }
+
+    fn teardown(&self, memo: &mut Memo, cx: &mut BuildCx<'_>, element: ElementId) {
+        (*self.0).teardown(memo, cx, element);
+    }
+
+    fn event(
+        &self,
+        memo: &mut Memo,
+        path: &[ViewId],
+        event: ViewEvent,
+        state: &mut S,
+    ) -> EventOutcome {
+        (*self.0).event(memo, path, event, state)
+    }
+
+    fn any(self) -> AnyView<S> {
+        self
+    }
+}
+
+// ------------------------------------------------------------ several views
+
+/// Several views in a row: a tuple of up to twelve, a `Vec` of one kind, or an
+/// `Option`. Each adds its elements to those of the view that holds them.
+pub trait ViewSeq<S: 'static>: 'static {
+    /// What they keep.
+    type Memos: 'static;
+
+    /// Makes their elements, and adds them to `elements`.
+    fn build_seq(
+        &self,
+        state: &S,
+        cx: &mut BuildCx<'_>,
+        elements: &mut Vec<ElementId>,
+    ) -> Self::Memos;
+
+    /// Changes what differs from `prev`. `old` gives the elements there were,
+    /// from this sequence's first on, and every one there is goes to `new`.
+    fn rebuild_seq(
+        &self,
+        prev: &Self,
+        state: &S,
+        memos: &mut Self::Memos,
+        cx: &mut BuildCx<'_>,
+        old: &mut std::slice::Iter<'_, ElementId>,
+        new: &mut Vec<ElementId>,
+    );
+
+    /// Removes their elements, which `old` gives.
+    fn teardown_seq(
+        &self,
+        memos: &mut Self::Memos,
+        cx: &mut BuildCx<'_>,
+        old: &mut std::slice::Iter<'_, ElementId>,
+    );
+
+    /// Hears an event for one of them, or for a view inside one.
+    fn event_seq(
+        &self,
+        memos: &mut Self::Memos,
+        path: &[ViewId],
+        event: ViewEvent,
+        state: &mut S,
+    ) -> EventOutcome;
+}
+
+macro_rules! tuples {
+    ($($view:ident $index:tt),*) => {
+        impl<S: 'static, $($view: View<S>),*> ViewSeq<S> for ($($view,)*) {
+            type Memos = ($($view::Memo,)*);
+
+            #[allow(unused_variables, clippy::unused_unit, reason = "for the empty tuple")]
+            fn build_seq(
+                &self,
+                state: &S,
+                cx: &mut BuildCx<'_>,
+                elements: &mut Vec<ElementId>,
+            ) -> Self::Memos {
+                ($({
+                    let (element, memo) =
+                        cx.inside(ViewId($index), |cx| self.$index.build(state, cx));
+                    elements.push(element);
+                    memo
+                },)*)
+            }
+
+            #[allow(unused_variables, reason = "for the empty tuple")]
+            fn rebuild_seq(
+                &self,
+                prev: &Self,
+                state: &S,
+                memos: &mut Self::Memos,
+                cx: &mut BuildCx<'_>,
+                old: &mut std::slice::Iter<'_, ElementId>,
+                new: &mut Vec<ElementId>,
+            ) {
+                $(if let Some(element) = old.next() {
+                    new.push(cx.inside(ViewId($index), |cx| {
+                        self.$index
+                            .rebuild(&prev.$index, state, &mut memos.$index, cx, *element)
+                    }));
+                })*
+            }
+
+            #[allow(unused_variables, reason = "for the empty tuple")]
+            fn teardown_seq(
+                &self,
+                memos: &mut Self::Memos,
+                cx: &mut BuildCx<'_>,
+                old: &mut std::slice::Iter<'_, ElementId>,
+            ) {
+                $(if let Some(element) = old.next() {
+                    self.$index.teardown(&mut memos.$index, cx, *element);
+                })*
+            }
+
+            #[allow(unused_variables, reason = "for the empty tuple")]
+            fn event_seq(
+                &self,
+                memos: &mut Self::Memos,
+                path: &[ViewId],
+                event: ViewEvent,
+                state: &mut S,
+            ) -> EventOutcome {
+                match path {
+                    $([ViewId($index), rest @ ..] => {
+                        self.$index.event(&mut memos.$index, rest, event, state)
+                    })*
+                    _ => EventOutcome::Ignored,
+                }
+            }
+        }
+    };
+}
+
+tuples!();
+tuples!(A 0);
+tuples!(A 0, B 1);
+tuples!(A 0, B 1, C 2);
+tuples!(A 0, B 1, C 2, D 3);
+tuples!(A 0, B 1, C 2, D 3, E 4);
+tuples!(A 0, B 1, C 2, D 3, E 4, F 5);
+tuples!(A 0, B 1, C 2, D 3, E 4, F 5, G 6);
+tuples!(A 0, B 1, C 2, D 3, E 4, F 5, G 6, H 7);
+tuples!(A 0, B 1, C 2, D 3, E 4, F 5, G 6, H 7, I 8);
+tuples!(A 0, B 1, C 2, D 3, E 4, F 5, G 6, H 7, I 8, J 9);
+tuples!(A 0, B 1, C 2, D 3, E 4, F 5, G 6, H 7, I 8, J 9, K 10);
+tuples!(A 0, B 1, C 2, D 3, E 4, F 5, G 6, H 7, I 8, J 9, K 10, L 11);
+
+/// Views told apart by their place alone. Where they can move, come or go in
+/// the middle, [`Keyed`](crate::basic::Keyed) keeps each one's own elements.
+impl<S: 'static, V: View<S>> ViewSeq<S> for Vec<V> {
+    type Memos = Vec<V::Memo>;
+
+    fn build_seq(
+        &self,
+        state: &S,
+        cx: &mut BuildCx<'_>,
+        elements: &mut Vec<ElementId>,
+    ) -> Self::Memos {
+        (0..)
+            .zip(self)
+            .map(|(i, view)| {
+                let (element, memo) = cx.inside(ViewId(i), |cx| view.build(state, cx));
+                elements.push(element);
+                memo
+            })
+            .collect()
+    }
+
+    fn rebuild_seq(
+        &self,
+        prev: &Self,
+        state: &S,
+        memos: &mut Self::Memos,
+        cx: &mut BuildCx<'_>,
+        old: &mut std::slice::Iter<'_, ElementId>,
+        new: &mut Vec<ElementId>,
+    ) {
+        let kept = self.len().min(prev.len());
+        let here = (0..).zip(self);
+        for ((i, view), (before, memo)) in here.clone().zip(prev.iter().zip(memos.iter_mut())) {
+            if let Some(element) = old.next() {
+                new.push(cx.inside(ViewId(i), |cx| {
+                    view.rebuild(before, state, memo, cx, *element)
+                }));
+            }
+        }
+        for (before, memo) in prev.iter().zip(memos.iter_mut()).skip(kept) {
+            if let Some(element) = old.next() {
+                before.teardown(memo, cx, *element);
+            }
+        }
+        memos.truncate(kept);
+        for (i, view) in here.skip(kept) {
+            let (element, memo) = cx.inside(ViewId(i), |cx| view.build(state, cx));
+            new.push(element);
+            memos.push(memo);
+        }
+    }
+
+    fn teardown_seq(
+        &self,
+        memos: &mut Self::Memos,
+        cx: &mut BuildCx<'_>,
+        old: &mut std::slice::Iter<'_, ElementId>,
+    ) {
+        for (view, memo) in self.iter().zip(memos) {
+            if let Some(element) = old.next() {
+                view.teardown(memo, cx, *element);
+            }
+        }
+    }
+
+    fn event_seq(
+        &self,
+        memos: &mut Self::Memos,
+        path: &[ViewId],
+        event: ViewEvent,
+        state: &mut S,
+    ) -> EventOutcome {
+        let [ViewId(at), rest @ ..] = path else {
+            return EventOutcome::Ignored;
+        };
+        let at = usize::try_from(*at).unwrap_or(usize::MAX);
+        match (self.get(at), memos.get_mut(at)) {
+            (Some(view), Some(memo)) => view.event(memo, rest, event, state),
+            _ => EventOutcome::Ignored,
+        }
+    }
+}
+
+/// A view that may not be there.
+impl<S: 'static, V: View<S>> ViewSeq<S> for Option<V> {
+    type Memos = Option<V::Memo>;
+
+    fn build_seq(
+        &self,
+        state: &S,
+        cx: &mut BuildCx<'_>,
+        elements: &mut Vec<ElementId>,
+    ) -> Self::Memos {
+        self.as_ref().map(|view| {
+            let (element, memo) = cx.inside(ViewId(0), |cx| view.build(state, cx));
+            elements.push(element);
+            memo
+        })
+    }
+
+    fn rebuild_seq(
+        &self,
+        prev: &Self,
+        state: &S,
+        memos: &mut Self::Memos,
+        cx: &mut BuildCx<'_>,
+        old: &mut std::slice::Iter<'_, ElementId>,
+        new: &mut Vec<ElementId>,
+    ) {
+        match (self, prev, memos.as_mut()) {
+            (Some(view), Some(before), Some(memo)) => {
+                if let Some(element) = old.next() {
+                    new.push(cx.inside(ViewId(0), |cx| {
+                        view.rebuild(before, state, memo, cx, *element)
+                    }));
+                }
+            }
+            (None, ..) => {
+                prev.teardown_seq(memos, cx, old);
+                *memos = None;
+            }
+            (Some(_), ..) => *memos = self.build_seq(state, cx, new),
+        }
+    }
+
+    fn teardown_seq(
+        &self,
+        memos: &mut Self::Memos,
+        cx: &mut BuildCx<'_>,
+        old: &mut std::slice::Iter<'_, ElementId>,
+    ) {
+        if let (Some(view), Some(memo), Some(element)) =
+            (self, memos.as_mut(), self.as_ref().and_then(|_| old.next()))
+        {
+            view.teardown(memo, cx, *element);
+        }
+    }
+
+    fn event_seq(
+        &self,
+        memos: &mut Self::Memos,
+        path: &[ViewId],
+        event: ViewEvent,
+        state: &mut S,
+    ) -> EventOutcome {
+        match (self, memos, path) {
+            (Some(view), Some(memo), [ViewId(0), rest @ ..]) => {
+                view.event(memo, rest, event, state)
+            }
+            _ => EventOutcome::Ignored,
+        }
+    }
+}
