@@ -55,6 +55,8 @@ every setting again and compare.**
 - Windows sent `AdvancedEffectsEnabledChanged` when that setting had not changed.
   `TextScaleFactorChanged` and `AnimationsEnabledChanged` never came, and
   `WM_SETTINGCHANGE` did each time. The test wrote the text size to the registry itself.
+- Windows tells a changed setting to a top-level window only. One made for messages alone
+  hears nothing, so the library makes a window it never shows (F-07).
 - An Android TV of version 16 sent no notice when animations were turned off, and Android
   before 13 has none, so the library watches that setting itself (F-07).
 - Android closed the activity and made a new one while battery saver was coming on, so

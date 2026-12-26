@@ -757,7 +757,11 @@ remaining work is what is listed.
   folders, sharing, printing, leave to notify and confirming the person. The Mac's tests
   show nothing: the panels are set up and answered without opening. Left on the Mac: the
   photo picker, and each panel opened once and looked at, which needs Meridian's yes. Left
-  elsewhere: the keyboard menu of an iPad; Windows and Linux; sensors. Android and Android TV
+  elsewhere: the keyboard menu of an iPad; Linux; sensors. Windows is built, and its test
+  runs on GitHub's machine in every pull request: six settings changed, the file panels
+  opened and pressed, and words, a picture and a PDF printed. Its sharing, its print panel
+  and Windows Hello need a person's own PC. Its touch feedback waits for F-11, because
+  Windows plays it on the pen or finger that touched. Android and Android TV
   are built, and `tools/emulator.sh` checks them; folders, photos and a finished print were
   pressed through by hand. Its vibration envelopes (API 36) wait for a phone that
   has them: core's waveform plays meanwhile. iPhone, iPad and Apple TV are built: settings, touch and panels, checked by

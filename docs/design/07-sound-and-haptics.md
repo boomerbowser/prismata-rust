@@ -77,7 +77,7 @@ no audio stack and are expected on phones.
 | iPad with Pencil Pro or a haptic trackpad | The generators at a point, and the canvas generator (iPadOS 17.5) |
 | Mac trackpad | The feedback performer's three patterns. Where core names two, the second comes at the strongest tap of core's own pattern after its first beat, because core gives no time between them |
 | Android | Core's pattern as a vibration envelope where the phone supports one (API 36), else as a waveform with strengths or composed primitives, always as touch feedback so the person's setting rules it; the view's constant where the motor has no strengths |
-| Windows 11 | The input haptics manager's named waveforms, on a pen, touchpad or mouse |
+| Windows 11 | The input haptics manager's named waveforms, on a pen, touchpad or mouse. The `windows` crate (0.101) does not have the manager yet; a pen's own controller is there, with six of core's ten names |
 | Game controllers on any system, television included | Two motors: low for weight, high for crispness |
 | Linux touchpads | Only where the desktop passes them through (kernel 6.18 and later) |
 | Anything else | `Unsupported`: nothing happens |
