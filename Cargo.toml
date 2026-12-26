@@ -3,7 +3,7 @@
 # builds each one; F-01 creates the workspace, its lints and its gates.
 [workspace]
 resolver = "3"
-members = ["crates/prismata-core", "crates/prismata-codegen", "crates/prismata-motion", "crates/prismata-scene", "crates/prismata-platform", "crates/prismata-ui", "xtask"]
+members = ["crates/prismata-core", "crates/prismata-codegen", "crates/prismata-motion", "crates/prismata-scene", "crates/prismata-text", "crates/prismata-platform", "crates/prismata-ui", "xtask"]
 # Throwaway spikes and the name placeholders are their own workspaces and are
 # never built as part of the library.
 exclude = ["spikes", "reserve"]
@@ -21,10 +21,16 @@ authors = ["Meridian Digital"]
 # The workspace's own crates, at the one version they are published together at.
 prismata-core = { path = "crates/prismata-core", version = "=0.1.0-alpha.0" }
 prismata-platform = { path = "crates/prismata-platform", version = "=0.1.0-alpha.0" }
+prismata-text = { path = "crates/prismata-text", version = "=0.1.0-alpha.0" }
 prismata-motion = { path = "crates/prismata-motion", version = "=0.1.0-alpha.0" }
 block2 = "0.6.2"
 futures-core = { version = "0.3.34", default-features = false }
 jni = { version = "0.22.5", default-features = false }
+fontique = { version = "0.14.0", default-features = false, features = ["system", "fontconfig-dlopen"] }
+parley = { version = "0.14.0", default-features = false, features = ["system"] }
+icu_segmenter = { version = "2.2", default-features = false, features = ["compiled_data"] }
+vello_cpu = "0.5.0"
+wuff = "0.2.10"
 taffy = { version = "0.16.1", default-features = false, features = ["std", "flexbox"] }
 zbus = { version = "6.6.0", default-features = false, features = ["default-rt"] }
 windows = { version = "0.101.0", features = ["ApplicationModel_DataTransfer", "Data_Pdf", "Foundation", "Foundation_Collections", "Security_Credentials_UI", "Storage", "Storage_Streams", "System_Power", "System_Profile", "UI", "UI_Notifications", "UI_ViewManagement", "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Graphics_Imaging", "Win32_Storage_Xps", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Variant", "Win32_System_LibraryLoader", "Win32_System_Power", "Win32_System_Registry", "Win32_System_SystemServices", "Win32_System_WinRT", "Win32_UI_Controls", "Win32_UI_Controls_Dialogs", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_UI_Shell_PropertiesSystem", "Win32_UI_WindowsAndMessaging"] }
