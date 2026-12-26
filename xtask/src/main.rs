@@ -21,6 +21,7 @@
 
 mod appearance;
 mod core;
+mod font;
 mod lint_tokens;
 mod stamp;
 
@@ -293,6 +294,7 @@ fn generate() -> Result<()> {
     let pin = core::pin()?;
     let package = core::fetch()?;
     codegen(&package, &pin.integrity, &generated_dir(), false)?;
+    font::write(&package)?;
     write_vectors(&package, &pin.integrity, &vectors_dir())
 }
 
@@ -564,7 +566,8 @@ fn one_entry(package: &Path, integrity: &str, dir: &Path) -> Result<(Vec<String>
 fn verify_generated() -> Result<()> {
     let pin = core::pin()?;
     let package = core::fetch()?;
-    let fresh = codegen(&package, &pin.integrity, &generated_dir(), true);
+    let fresh = codegen(&package, &pin.integrity, &generated_dir(), true)
+        .and_then(|()| font::check(&package));
 
     let mutated = root().join("target").join("xtask").join("core-mutated");
     let (changed, expected) = one_change(&package, &pin.integrity, &mutated)?;

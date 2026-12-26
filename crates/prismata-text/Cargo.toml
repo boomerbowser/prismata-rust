@@ -1,0 +1,36 @@
+[package]
+name = "prismata-text"
+description = "Prismata's text: Manrope and the system's fonts, lines in every script, selection and editing. In development."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+# Manrope, in `fonts/`, is under the SIL Open Font License.
+license = "(MIT OR Apache-2.0) AND OFL-1.1"
+repository.workspace = true
+authors.workspace = true
+publish = false
+readme = "README.md"
+keywords = ["prismata", "text", "fonts", "editing"]
+categories = ["gui", "text-processing"]
+# The faces the tests set are the tests' own.
+exclude = ["tests/fonts"]
+
+[features]
+default = ["complex-scripts"]
+# Lines and words of Thai, Khmer, Lao, Burmese, Chinese and Japanese are found
+# with a dictionary. Without it those scripts break between any two letters.
+complex-scripts = ["parley/complex-scripts"]
+
+[dependencies]
+prismata-core.workspace = true
+fontique.workspace = true
+icu_segmenter.workspace = true
+parley.workspace = true
+
+[dev-dependencies]
+# Draws the golden pictures. The library itself draws nothing.
+vello_cpu.workspace = true
+png.workspace = true
+
+[lints]
+workspace = true

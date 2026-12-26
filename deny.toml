@@ -26,6 +26,9 @@ allow = [
     "Unicode-3.0",
     "CC0-1.0",
 ]
+# Manrope, which core bundles and design 08 §5 names, is under the SIL Open Font
+# License. It binds the font's own files and nothing that uses them.
+exceptions = [{ allow = ["OFL-1.1"], crate = "prismata-text" }]
 
 [bans]
 multiple-versions = "warn"
