@@ -323,11 +323,11 @@ fn each_tier_plays_what_the_one_before_it_plays() {
         Tier::Standard,
         Tier::Expressive,
     ];
-    for pair in tiers.windows(2) {
-        let (less, more) = (pair[0].plays(), pair[1].plays());
+    for (before, after) in tiers.iter().zip(tiers.iter().skip(1)) {
+        let (less, more) = (before.plays(), after.plays());
         assert!(
             less.len() < more.len() && more.starts_with(less),
-            "{pair:?}"
+            "{after:?}"
         );
     }
     assert_eq!(Tier::Still.plays(), [Channel::State]);
