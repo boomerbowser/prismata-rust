@@ -8,9 +8,11 @@
 use std::collections::HashMap;
 use std::rc::Rc;
 
+use prismata_core::model::{self, Below, Sizing, SizingKind};
+use prismata_core::preferences::Density;
 use taffy::prelude::{
-    AlignItems, AvailableSpace, Dimension, Display, FlexDirection, FlexWrap, JustifyContent,
-    LengthPercentage, LengthPercentageAuto, NodeId, Rect, Size,
+    AlignItems, AlignSelf, AvailableSpace, Dimension, Display, FlexDirection, FlexWrap,
+    JustifyContent, LengthPercentage, LengthPercentageAuto, NodeId, Rect, Size,
 };
 use taffy::{Cache, CacheTree, Layout, LayoutInput, LayoutOutput, RunMode, Style};
 
@@ -18,7 +20,7 @@ use crate::audit::things;
 use crate::layer::Limits;
 use crate::space::{Floors, Space};
 use crate::theme::Theme;
-use crate::tree::{Change, ElementId, Kind, Tree};
+use crate::tree::{Change, Element, ElementId, Kind, Tree};
 
 /// The way things stand after one another.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -86,7 +88,7 @@ pub struct Arrange {
     pub align: Align,
     /// Where they stand along it.
     pub justify: Justify,
-    /// Those that do not fit go to a new line.
+    /// In a row, those that do not fit go to a new line.
     pub wrap: bool,
     /// It takes the room that is left beside its neighbours.
     pub grow: bool,
@@ -98,6 +100,36 @@ pub struct Arrange {
     pub min_height: Option<f64>,
     /// It has an edge of its own.
     pub surface: Option<Surface>,
+    /// How it takes width, and what it does without enough, as core says for
+    /// the component it is.
+    pub sizing: Option<Sizing>,
+    /// How wide it is for its height, where it keeps its proportions.
+    pub ratio: Option<f64>,
+    /// It takes all the width there is, by itself.
+    pub(crate) fills: bool,
+}
+
+impl Arrange {
+    fn below(&self) -> Option<Below> {
+        self.sizing.and_then(|s| s.below())
+    }
+
+    /// Whether what it holds takes width as it would in `other`.
+    pub(crate) fn holds_alike(&self, other: &Self) -> bool {
+        (self.direction, self.align, self.stacks())
+            == (other.direction, other.align, other.stacks())
+    }
+
+    /// Its parts go onto further rows. A column has nothing to do for that.
+    fn wraps(&self) -> bool {
+        self.direction == Direction::Row && (self.wrap || self.below() == Some(Below::Wrap))
+    }
+
+    /// Its parts go one above the other without the room to be side by side.
+    fn stacks(&self) -> bool {
+        self.direction == Direction::Row
+            && matches!(self.below(), Some(Below::Stack | Below::Reflow))
+    }
 }
 
 /// The width text may take.
@@ -196,9 +228,9 @@ impl Bounds {
     }
 }
 
-/// Keeps an outermost element in its room. `widest` is what it asked for
-/// itself.
-fn within(style: &mut Style, bounds: Bounds, widest: Option<f64>) {
+/// Keeps an outermost element in its room, with the `least` and the `most` it
+/// asks for itself. Returns the two it has.
+fn within(style: &mut Style, bounds: Bounds, least: f64, most: Option<f64>) -> (f64, Option<f64>) {
     match bounds {
         // A screen is as wide as it is, whatever is on it.
         Bounds::Screen(viewport) => {
@@ -206,17 +238,19 @@ fn within(style: &mut Style, bounds: Bounds, widest: Option<f64>) {
             if let Some(height) = viewport.height {
                 style.size.height = Dimension::length(single(height));
             }
+            (least, most)
         }
         Bounds::Float(limits) => {
-            let widest = widest.map_or(limits.width, |w| w.min(limits.width));
+            let widest = most.map_or(limits.width, |w| w.min(limits.width));
             style.max_size.width = LengthPercentageAuto::length(single(widest));
-            if limits.least_width > 0.0 {
-                let least = limits.least_width.min(widest);
+            let least = least.max(limits.least_width).min(widest);
+            if least > 0.0 {
                 style.min_size.width = LengthPercentageAuto::length(single(least));
             }
             if let Some(height) = limits.height {
                 style.max_size.height = LengthPercentageAuto::length(single(height));
             }
+            (least, Some(widest))
         }
     }
 }
@@ -243,30 +277,58 @@ impl Holds {
     }
 }
 
-/// What only shows on a surface that has a size. Both only ever grow, so
-/// laying out ends.
+/// What only shows once there are sizes. It only ever goes one way, so laying
+/// out ends.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 struct Found {
     /// The room across that the curve of its corners asks for.
     clear: f64,
     /// It was meant to be small, and is not.
     large: bool,
+    /// All the width there is, where that is less than its minimum.
+    tight: Option<f64>,
+    /// What it holds needs, where that is more than its maximum. That gives
+    /// way so far, and no further: nothing is clipped.
+    full: Option<f64>,
 }
 
 /// What layout keeps with an element.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Laid {
-    style: Style,
+    ready: Ready,
+    is_stacked: bool,
     cache: Cache,
     layout: Layout,
     holds: Holds,
     /// What was found out about it once it had a size.
     found: Found,
-    /// Above and below the letters of a text.
-    pub(crate) letters: (f64, f64),
     /// The room across that it has.
     inline: f64,
+    /// What it holds needs, where it has a maximum.
+    needs: f64,
+    /// Above and below the letters of a text.
+    pub(crate) letters: (f64, f64),
     pub(crate) frame: Frame,
+}
+
+/// An element, ready for Taffy.
+#[derive(Debug, Clone, Default)]
+struct Ready {
+    style: Style,
+    /// Its style for what holds it, where that is not its own: only what holds
+    /// it keeps it to its maximum.
+    as_item: Option<Box<Style>>,
+    /// Its style where what holds it has gone from side by side to one above
+    /// the other, and its own where it has.
+    under_stacked: Option<Box<Style>>,
+    stacked: Option<Box<Style>>,
+    /// The narrowest and the widest it may be.
+    least: f64,
+    most: Option<f64>,
+    /// Core gives it a maximum.
+    limited: bool,
+    /// It is drawn at one size, whatever the room.
+    fixed: bool,
 }
 
 /// Lays out `root` and what is under it. Returns the room that was raised, for
@@ -310,7 +372,7 @@ pub(crate) fn lay_out(
             whole,
             again: round > 0,
         };
-        prepare(tree, root, &task, &mut raised);
+        prepare(tree, root, Arrange::default(), &task, &mut raised);
         for id in compute(tree, &task) {
             if let Some(laid) = tree.laid_mut(id) {
                 before.entry(id).or_insert(laid.frame);
@@ -389,7 +451,13 @@ fn compute(tree: &mut Tree, task: &Task<'_>) -> Vec<ElementId> {
 
 /// Gives each element that needs it a style and an empty cache, from the
 /// leaves up, because what a surface holds decides the room it gives.
-fn prepare(tree: &mut Tree, id: ElementId, task: &Task<'_>, raised: &mut Vec<Raised>) -> Holds {
+fn prepare(
+    tree: &mut Tree,
+    id: ElementId,
+    above: Arrange,
+    task: &Task<'_>,
+    raised: &mut Vec<Raised>,
+) -> Holds {
     let Some(element) = tree.get(id) else {
         return Holds::default();
     };
@@ -415,13 +483,13 @@ fn prepare(tree: &mut Tree, id: ElementId, task: &Task<'_>, raised: &mut Vec<Rai
         let size = task.measure.words(words, Room::Widest, &theme);
         letters = (size.above, size.below);
     }
-    let widest = match &kind {
-        Kind::Group(arrange) => arrange.max_width,
-        _ => None,
+    let arrange = match &kind {
+        Kind::Group(arrange) => *arrange,
+        _ => Arrange::default(),
     };
     let mut inside = Holds::default();
     for child in element.children().to_vec() {
-        inside = inside.and(prepare(tree, child, task, raised));
+        inside = inside.and(prepare(tree, child, arrange, task, raised));
     }
     let mut inline = 0.0;
     let (holds, mut style, given) = match kind {
@@ -439,14 +507,7 @@ fn prepare(tree: &mut Tree, id: ElementId, task: &Task<'_>, raised: &mut Vec<Rai
                 mark: true,
                 ..Holds::default()
             },
-            Style {
-                size: Size {
-                    width: Dimension::length(single(size)),
-                    height: Dimension::length(single(size)),
-                },
-                flex_shrink: 0.0,
-                ..Style::default()
-            },
+            square(size),
             Vec::new(),
         ),
         Kind::Group(arrange) => {
@@ -468,15 +529,17 @@ fn prepare(tree: &mut Tree, id: ElementId, task: &Task<'_>, raised: &mut Vec<Rai
     if theme.reads_right_to_left() {
         style.direction = taffy::Direction::Rtl;
     }
-    if id == task.root {
-        within(&mut style, task.bounds, widest);
-    }
+    let taken = Taken::of(&arrange, theme.used().density, found);
+    let bounds = (id == task.root).then_some(task.bounds);
+    let ready = ready(style, &arrange, &above, taken, bounds);
     tree.laid_out(id);
     if let Some(laid) = tree.laid_mut(id) {
         laid.found = found;
         laid.inline = inline;
+        laid.needs = 0.0;
         laid.letters = letters;
-        laid.style = style;
+        laid.ready = ready;
+        laid.is_stacked = false;
         laid.holds = holds;
         laid.cache.clear();
         raised.retain(|r| r.element != id);
@@ -559,6 +622,171 @@ fn room(
     (given, raised)
 }
 
+/// The width a group takes, in points at the density there is.
+#[derive(Debug, Clone, Copy)]
+struct Taken {
+    kind: Option<SizingKind>,
+    least: Option<f64>,
+    most: Option<f64>,
+    /// The most is this much of what holds it.
+    share: Option<f64>,
+    ratio: Option<f64>,
+}
+
+impl Taken {
+    fn of(arrange: &Arrange, density: Density, found: Found) -> Self {
+        let sizing = arrange.sizing;
+        let at = |size: model::Size| match density {
+            Density::Comfortable => size.comfortable,
+            Density::Compact => size.compact,
+        };
+        let least = sizing.and_then(|s| s.min()).map(at);
+        let most = sizing.and_then(|s| s.max()).map(at);
+        // Core names one maximum that is a part of the thread, and not a width.
+        let shares = sizing.and_then(|s| s.max_name()) == Some("bubble");
+        Self {
+            kind: if arrange.fills {
+                Some(SizingKind::Fill)
+            } else {
+                sizing.and_then(|s| s.kind())
+            },
+            least: least.map(|l| found.tight.map_or(l, |t| t.min(l))),
+            most: match found.full {
+                Some(needs) => Some(needs),
+                None => most.filter(|_| !shares),
+            },
+            share: most.filter(|_| shares && found.full.is_none()),
+            ratio: arrange.ratio.filter(|r| r.is_finite() && *r > 0.0),
+        }
+    }
+
+    /// It takes all the width there is.
+    fn fills(self) -> bool {
+        matches!(
+            self.kind,
+            Some(SizingKind::Fill | SizingKind::Ratio | SizingKind::Container)
+        )
+    }
+
+    /// `side_by_side` is how it stands with its neighbours, and `stretched`
+    /// whether it would be made as wide as what holds it.
+    fn apply(self, style: &mut Style, side_by_side: bool, stretched: bool) {
+        match self.kind {
+            None | Some(SizingKind::None) => {}
+            Some(SizingKind::Hug | SizingKind::Fixed) => {
+                if stretched && !side_by_side {
+                    style.align_self = Some(AlignSelf::FLEX_START);
+                }
+                if self.kind == Some(SizingKind::Fixed) {
+                    style.flex_shrink = 0.0;
+                }
+            }
+            Some(SizingKind::Fill | SizingKind::Ratio | SizingKind::Container) => {
+                if side_by_side {
+                    // Its neighbours have what they need first, and it has the
+                    // rest.
+                    style.flex_grow = 1.0;
+                    style.flex_basis = Dimension::length(single(self.least.unwrap_or_default()));
+                } else {
+                    style.size.width = Dimension::percent(1.0);
+                }
+            }
+        }
+        if let Some(most) = self.most {
+            style.max_size.width = LengthPercentageAuto::length(single(most));
+        }
+        if let Some(share) = self.share {
+            style.max_size.width = LengthPercentageAuto::percent(single(share));
+        }
+        style.aspect_ratio = self.ratio.map(single);
+    }
+}
+
+/// `bounds` is for an outermost element.
+fn ready(
+    style: Style,
+    arrange: &Arrange,
+    above: &Arrange,
+    taken: Taken,
+    bounds: Option<Bounds>,
+) -> Ready {
+    let (mut style, under_stacked, mut stacked) = sized(style, arrange, above, taken);
+    let limited = taken.most.or(taken.share).is_some();
+    let as_item = limited.then(|| Box::new(style.clone()));
+    if limited {
+        style.max_size.width = LengthPercentageAuto::auto();
+        if let Some(stacked) = &mut stacked {
+            stacked.max_size.width = LengthPercentageAuto::auto();
+        }
+    }
+    let (mut least, mut most) = (taken.least.unwrap_or_default(), taken.most);
+    if let Some(bounds) = bounds {
+        most = match (arrange.max_width, most) {
+            (Some(a), Some(b)) => Some(a.min(b)),
+            (a, b) => a.or(b),
+        };
+        least = if taken.fills() {
+            f64::INFINITY
+        } else {
+            least.max(arrange.min_width.unwrap_or_default())
+        };
+        (least, most) = within(&mut style, bounds, least, most);
+    }
+    Ready {
+        style,
+        as_item,
+        under_stacked,
+        stacked,
+        least,
+        most,
+        limited,
+        fixed: taken.kind == Some(SizingKind::Fixed),
+    }
+}
+
+/// A mark's style: it never gives way.
+fn square(size: f64) -> Style {
+    let long = Dimension::length(single(size));
+    Style {
+        size: Size {
+            width: long,
+            height: long,
+        },
+        flex_shrink: 0.0,
+        ..Style::default()
+    }
+}
+
+/// An element's style with the width it takes; the one it has where the row it
+/// is in has stacked; and its own where it is a row that has.
+fn sized(
+    mut style: Style,
+    arrange: &Arrange,
+    above: &Arrange,
+    taken: Taken,
+) -> (Style, Option<Box<Style>>, Option<Box<Style>>) {
+    let mut under_stacked = None;
+    if arrange.sizing.is_some() || arrange.fills || arrange.grow {
+        if above.stacks() {
+            let mut other = style.clone();
+            other.flex_grow = 0.0;
+            taken.apply(&mut other, false, true);
+            under_stacked = Some(Box::new(other));
+        }
+        let side_by_side = above.direction == Direction::Row;
+        taken.apply(&mut style, side_by_side, above.align == Align::Stretch);
+    }
+    let stacked = arrange.stacks().then(|| {
+        Box::new(Style {
+            flex_direction: FlexDirection::Column,
+            align_items: AlignItems::STRETCH,
+            justify_content: JustifyContent::FLEX_START,
+            ..style.clone()
+        })
+    });
+    (style, under_stacked, stacked)
+}
+
 /// A group, as Taffy takes one.
 fn style(arrange: &Arrange, given: Given) -> Style {
     let Given { gap, inline, block } = given;
@@ -569,7 +797,7 @@ fn style(arrange: &Arrange, given: Given) -> Style {
         } else {
             FlexDirection::Column
         },
-        flex_wrap: if arrange.wrap {
+        flex_wrap: if arrange.wraps() {
             FlexWrap::Wrap
         } else {
             FlexWrap::NoWrap
@@ -649,6 +877,17 @@ fn all_found(tree: &Tree, root: ElementId) -> Vec<ElementId> {
     found
 }
 
+/// The width there is for an element, where that is less than its minimum. It
+/// then has that: core's minimums fit the smallest screen, and nothing may
+/// leave a narrower place sideways either.
+fn tightness(tree: &Tree, element: &Element, arrange: &Arrange, theme: &Theme) -> Option<f64> {
+    let least = Taken::of(arrange, theme.used().density, Found::default()).least?;
+    let above = tree.get(element.parent()?)?;
+    let room = (above.frame().width - 2.0 * above.laid().inline).max(0.0);
+    let has = element.laid().found.tight.unwrap_or(least).min(least);
+    (has > room + HAIR).then_some(room)
+}
+
 /// Looks at each surface now that it has a size, and marks those that need
 /// more room after all. Returns whether there are any.
 ///
@@ -662,16 +901,23 @@ fn look_again(tree: &mut Tree, root: ElementId, coarse: bool) -> bool {
             continue;
         };
         waiting.extend(element.children());
-        let Kind::Group(Arrange {
-            surface: Some(surface),
-            ..
-        }) = element.kind()
-        else {
+        let Kind::Group(arrange) = element.kind() else {
+            continue;
+        };
+        let mut found = element.laid().found;
+        let theme = tree.scope(element.scope());
+        found.tight = tightness(tree, element, arrange, theme).or(found.tight);
+        let laid = element.laid();
+        if laid.ready.limited && laid.needs > element.frame().width + HAIR {
+            found.full = Some(laid.needs);
+        }
+        let Some(surface) = arrange.surface else {
+            if found != element.laid().found {
+                more.push((id, found));
+            }
             continue;
         };
         let whole = element.frame();
-        let mut found = element.laid().found;
-        let theme = tree.scope(element.scope());
         let small = Floors::small(whole.width, whole.height, theme.text_scale());
         found.large |= surface.small && !small;
         let floor = floors_of(theme, small).corner;
@@ -680,13 +926,17 @@ fn look_again(tree: &mut Tree, root: ElementId, coarse: bool) -> bool {
         for thing in things(tree, id) {
             let right = whole.width - thing.at.x - thing.at.width;
             let below = whole.height - thing.at.y - thing.at.height;
+            // A side that something is over is not made better by more room.
+            let sides = [thing.at.x, right].into_iter().filter(|side| *side >= 0.0);
+            let near = sides.fold(f64::INFINITY, f64::min);
             for down in [thing.at.y, below] {
-                let needs = clear_of_corner(radius, down, floor);
-                lacks = lacks.max(needs - thing.at.x.min(right));
+                lacks = lacks.max(clear_of_corner(radius, down, floor) - near);
             }
         }
         if lacks > HAIR {
-            let clear = element.laid().inline + lacks;
+            let inline = element.laid().inline;
+            // Past the whole of the curve is always far enough.
+            let clear = (inline + lacks).min(radius.max(inline));
             // Room across can make a narrow surface rounder, which asks for a
             // little more, and so on. Whole points come to an end sooner.
             found.clear = if coarse { clear.ceil() } else { clear };
@@ -752,10 +1002,31 @@ struct Engine<'a> {
 }
 
 impl Engine<'_> {
+    /// A group's own style, for what it holds.
     fn style(&self, id: NodeId) -> &Style {
-        self.tree
-            .get(element(id))
-            .map_or(&self.nothing, |e| &e.laid().style)
+        self.tree.get(element(id)).map_or(&self.nothing, |e| {
+            let laid = e.laid();
+            match &laid.ready.stacked {
+                Some(stacked) if laid.is_stacked => stacked,
+                _ => &laid.ready.style,
+            }
+        })
+    }
+
+    /// An element's style, for what holds it.
+    fn item_style(&self, id: NodeId) -> &Style {
+        self.tree.get(element(id)).map_or(&self.nothing, |e| {
+            let above = e.parent().and_then(|p| self.tree.get(p));
+            match &e.laid().ready.under_stacked {
+                Some(under) if above.is_some_and(|a| a.laid().is_stacked) => under,
+                _ => e
+                    .laid()
+                    .ready
+                    .as_item
+                    .as_deref()
+                    .unwrap_or(&e.laid().ready.style),
+            }
+        })
     }
 }
 
@@ -838,27 +1109,107 @@ impl taffy::LayoutPartialTree for Engine<'_> {
 /// Less than anyone can see, and more than single precision loses on a screen.
 pub(crate) const HAIR: f64 = 1.0 / 128.0; // lint-tokens: allow(rounding, not a size)
 
-/// Lays out a group in the room it is offered. Taffy gives one with nothing to
-/// stretch it the room of its longest unbroken line, however little is offered.
-/// So that text wraps instead of leaving the screen, one that is wider than its
-/// room takes the room, or its longest word where that is wider still.
+/// Lays out a group in the room it is offered.
+///
+/// Where nothing says how wide it is, it is as wide as what it holds would be
+/// without breaking a line, or the room where that is less, but no narrower
+/// than its longest word. Taffy leaves that to its caller: by itself it gives
+/// a row what its parts start from, however little is offered and whatever is
+/// in them.
+///
+/// A row whose parts go one above the other when they run out of room (core's
+/// `stack` and `reflow`) does so here, where the room is known: it is a row
+/// while every part has its minimum.
 fn group_in(engine: &mut Engine<'_>, id: NodeId, input: LayoutInput) -> LayoutOutput {
-    let output = taffy::compute_flexbox_layout(engine, id, input);
-    let (None, AvailableSpace::Definite(room)) =
-        (input.known_dimensions.width, input.available_space.width)
-    else {
-        return output;
+    let stacks = |engine: &mut Engine<'_>, is: bool| {
+        if let Some(laid) = engine.tree.laid_mut(element(id)) {
+            laid.is_stacked = is;
+        }
     };
-    if output.size.width <= room {
-        return output;
+    let laid = engine.tree.get(element(id)).map(Element::laid);
+    if laid.is_some_and(|l| l.ready.stacked.is_some()) {
+        let room = match (input.known_dimensions.width, input.available_space.width) {
+            (Some(width), _) | (None, AvailableSpace::Definite(width)) => width,
+            // As narrow as it can be is one above the other.
+            (None, AvailableSpace::MinContent) => 0.0,
+            (None, AvailableSpace::MaxContent) => f32::INFINITY,
+        };
+        stacks(engine, false);
+        let least = width_of(engine, id, input, AvailableSpace::MinContent);
+        stacks(engine, least > room + single(HAIR));
     }
-    let mut narrow = input;
-    narrow.available_space.width = AvailableSpace::MinContent;
-    narrow.run_mode = RunMode::ComputeSize;
-    let least = taffy::compute_flexbox_layout(engine, id, narrow).size.width;
     let mut fits = input;
-    fits.known_dimensions.width = Some(least.max(room).min(output.size.width));
+    if input.known_dimensions.width.is_none() {
+        // Core's minimum is raised to what the parts need, and never the other
+        // way: nothing is clipped. `look_again` lifts a maximum they need more
+        // than.
+        let laid = engine.tree.get(element(id)).map(Element::laid);
+        let own = laid.map_or((0.0, None), |l| {
+            (single(l.ready.least), l.ready.most.map(single))
+        });
+        let narrowest = if laid.is_some_and(|l| l.ready.fixed) {
+            AvailableSpace::MaxContent
+        } else {
+            AvailableSpace::MinContent
+        };
+        let least = width_of(engine, id, input, narrowest).max(own.0);
+        let width = if input.available_space.width == AvailableSpace::MinContent {
+            least
+        } else {
+            let most = width_of(engine, id, input, AvailableSpace::MaxContent).max(own.0);
+            match input.available_space.width {
+                AvailableSpace::Definite(room) => least.max(room).min(most),
+                _ => most,
+            }
+        };
+        let width = own.1.map_or(width, |most| width.min(most));
+        fits.known_dimensions.width = Some(width);
+    }
+    let laid = engine.tree.get(element(id)).map(Element::laid);
+    if laid.is_some_and(|l| l.ready.limited && l.needs <= 0.0) {
+        let needs = width_of(engine, id, input, AvailableSpace::MinContent);
+        if let Some(laid) = engine.tree.laid_mut(element(id)) {
+            laid.needs = needs.into();
+        }
+    }
     taffy::compute_flexbox_layout(engine, id, fits)
+}
+
+/// The width a group has as it stands, at its narrowest or its widest.
+fn width_of(engine: &mut Engine<'_>, id: NodeId, input: LayoutInput, room: AvailableSpace) -> f32 {
+    let alone = LayoutInput {
+        run_mode: RunMode::ComputeSize,
+        // Whoever asked may have wanted the height alone.
+        axis: taffy::RequestedAxis::Horizontal,
+        known_dimensions: Size::NONE,
+        available_space: Size {
+            width: room,
+            ..input.available_space
+        },
+        ..input
+    };
+    let wraps = engine.tree.get(element(id)).filter(|e| match e.kind() {
+        Kind::Group(arrange) => arrange.wraps(),
+        _ => false,
+    });
+    if let Some(row) = wraps.filter(|_| room == AvailableSpace::MinContent) {
+        // One part to a line. Taffy would take what a part starts from, and
+        // one that fills starts from its minimum, whatever is in it.
+        let around = 2.0 * single(row.laid().inline);
+        let parts = row.children().to_vec();
+        // A part's own size counts, though the row's was not asked for.
+        let part_alone = LayoutInput {
+            sizing_mode: taffy::SizingMode::InherentSize,
+            ..alone
+        };
+        let widest = parts.into_iter().map(|part| {
+            taffy::LayoutPartialTree::compute_child_layout(engine, node(part), part_alone)
+                .size
+                .width
+        });
+        return widest.fold(0.0, f32::max) + around;
+    }
+    taffy::compute_flexbox_layout(engine, id, alone).size.width
 }
 
 fn words_in(
@@ -938,6 +1289,6 @@ impl taffy::LayoutFlexboxContainer for Engine<'_> {
     }
 
     fn get_flexbox_child_style(&self, id: NodeId) -> &Style {
-        self.style(id)
+        self.item_style(id)
     }
 }

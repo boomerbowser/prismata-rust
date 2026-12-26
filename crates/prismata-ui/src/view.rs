@@ -114,6 +114,14 @@ impl<'a> BuildCx<'a> {
         done
     }
 
+    pub(crate) fn width_for(&self, element: ElementId) -> (f64, bool) {
+        self.tree.width_for(element)
+    }
+
+    pub(crate) fn set_described_for(&mut self, element: ElementId, width: f64) {
+        self.tree.set_described_for(element, width);
+    }
+
     pub(crate) fn open_layer(&mut self, float: Float) -> LayerId {
         self.tree.open_layer(self.path.clone(), float)
     }
