@@ -747,6 +747,28 @@ fn a_selection_in_two_directions_is_drawn_where_it_is() {
     assert_eq!(e.selected(), 2..8);
 }
 
+/// Parley's own caret in two lines read from the right: at the start of the
+/// first it stands on the second, and a point past the end of the first is the
+/// start of the second. When this fails Parley has mended it, and what
+/// `Editor` does in its place can be looked at again.
+#[test]
+fn parleys_caret_loses_a_line_read_from_the_right() {
+    use parley::editing::Cursor;
+    use parley::layout::Affinity;
+    let mut fonts = parley::FontContext::new();
+    let mut layouts = parley::LayoutContext::<()>::new();
+    let words = "حفظ\nحفظ";
+    let mut layout = layouts
+        .ranged_builder(&mut fonts, words, 1.0, false)
+        .build(words);
+    layout.break_all_lines(None);
+    let second = f64::from(layout.get(1).unwrap().metrics().block_min_coord);
+    let start = Cursor::from_byte_index(&layout, 0, Affinity::Downstream);
+    assert!(start.geometry(&layout, 0.0).y0 >= second);
+    let past = Cursor::from_point(&layout, -5.0, 1.0);
+    assert_eq!(past.index(), 7);
+}
+
 #[test]
 fn a_text_of_a_book_is_typed_in_without_waiting() {
     let fonts = fonts();

@@ -16,9 +16,10 @@ use crate::style::{Family, Style};
 /// Manrope as core publishes it: one file with every weight from 200 to 800.
 static MANROPE: &[u8] = include_bytes!("../fonts/Manrope.ttf");
 
-/// How many texts are kept shaped before those that were not asked for since
-/// the last time are let go.
+/// How many texts are kept shaped, and how many bytes of them, before those
+/// that were not asked for since the last time are let go.
 const KEPT: usize = 2048;
+const KEPT_BYTES: usize = 256 * 1024;
 
 /// A typeface at one place on each of its own scales, numbered in the order
 /// they were first needed. The scene's `FontId` holds the same number.
@@ -32,8 +33,15 @@ pub struct FaceId(pub u32);
 #[derive(Debug, Clone)]
 pub struct Face {
     data: FontData,
-    coords: Rc<[i16]>,
+    coords: Arc<[i16]>,
 }
+
+// Drawing is on a thread of its own (design 01 §8).
+const _: fn() = || {
+    fn send_and_sync<T: Send + Sync>() {}
+    send_and_sync::<Face>();
+    send_and_sync::<crate::block::Run>();
+};
 
 impl Face {
     /// The font file.
@@ -60,7 +68,7 @@ impl Face {
 }
 
 /// A font file and where on its scales it stands.
-type Instance = (u64, u32, Rc<[i16]>);
+type Instance = (u64, u32, Arc<[i16]>);
 
 #[derive(Default)]
 pub(crate) struct Faces {
@@ -69,8 +77,8 @@ pub(crate) struct Faces {
 }
 
 impl Faces {
-    pub(crate) fn id(&mut self, data: &FontData, coords: Rc<[i16]>) -> FaceId {
-        let key = (data.data.id(), data.index, Rc::clone(&coords));
+    pub(crate) fn id(&mut self, data: &FontData, coords: Arc<[i16]>) -> FaceId {
+        let key = (data.data.id(), data.index, Arc::clone(&coords));
         if let Some(id) = self.ids.get(&key) {
             return *id;
         }
@@ -89,6 +97,8 @@ impl Faces {
 struct Kept {
     now: HashMap<Key, Rc<Shaped>>,
     before: HashMap<Key, Rc<Shaped>>,
+    /// How many bytes of words are in `now`.
+    bytes: usize,
 }
 
 /// Everything that decides how words are shaped.
@@ -228,9 +238,11 @@ impl Fonts {
             Some(shaped) => shaped,
             None => Rc::new(inner.shape(words, style)),
         };
-        if inner.kept.now.len() >= KEPT {
+        if inner.kept.now.len() >= KEPT || inner.kept.bytes >= KEPT_BYTES {
             inner.kept.before = std::mem::take(&mut inner.kept.now);
+            inner.kept.bytes = 0;
         }
+        inner.kept.bytes = inner.kept.bytes.saturating_add(words.len());
         inner.kept.now.insert(key, Rc::clone(&shaped));
         shaped
     }

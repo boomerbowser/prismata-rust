@@ -796,7 +796,10 @@ remaining work is what is listed.
   (core's S-10), and an audit measures the finished layout (S-13). In 6,000 random screens at
   both densities and four text sizes no floor is crossed, and in 2,500 more, laying out what
   changed ends where laying out everything does. Read here, not ruled: core's `smallUnder`
-  grows with enlarged text, as the floors do (S-11). Then the theme scope: `Theme` holds the
+  grows with enlarged text, as the floors do (S-11). (Ruled otherwise on 26 December 2026,
+  RS-1: floors and steps stay as they are when text is enlarged, and a component takes its
+  narrower arrangement sooner. This library follows with core 5.12.0, which carries it:
+  `Floors::small` and `Floors::of` stop reading the text scale.) Then the theme scope: `Theme` holds the
   product's choices with the person's on top, `themed` changes some of it for a part, and
   `reads` describes a view again only for the axes it read. No part can give movement or
   transparency back to somebody who asked for less. In 4,000 random screens with six changes
@@ -811,8 +814,8 @@ remaining work is what is listed.
   the six kinds, the named minimums and maximums, and `stack`, `reflow`, `wrap` and `grow`.
   Nothing is clipped: a minimum rises to what the parts need, and a maximum gives way to
   them. `by_room` describes a view for the width it gets, for the rules that turn one
-  component into another (`select`, `collapse`, `simplify`). `scroll` comes with F-09 and
-  `truncate` with F-10. All 284 components, holding a label and two fields, stay inside
+  component into another (`select`, `collapse`, `simplify`). `scroll` came with F-09. `truncate`
+  is the rule of one component alone, whose text says how many lines it has (`lines`, F-10). All 284 components, holding a label and two fields, stay inside
   core's smallest screen, and 200,000 random screens of nine sizings keep every floor. A
   thousand rows (6,001 elements) are laid out in 14 ms and one changed word in 0.5 ms, on
   this Mac. Then long lists: `list` has the rows in view and half a
@@ -885,8 +888,8 @@ remaining work is what is listed.
   baseline is on a whole pixel. A letter may stand between two pixels across: rounding that as
   well would change the distances the typeface gives. Manrope is taken out of core's own file
   by `cargo xtask generate` and is, byte for byte, the file the baseline is drawn with.
-  A text can be cut to a number of lines by whole letters, balanced, or have figures of one
-  width. `Editor` holds what a person selects, types, composes and undoes, and passwords. The
+  A text can be cut to a number of lines by whole letters, or balanced, and its figures can all
+  be as wide. `Editor` is a field's words: selecting, typing, composing, undoing, and passwords. The
   caret, the arrow keys and the selection are the library's own, because Parley's lose a
   line read from the right that another follows.
   In `prismata-ui` a view says `text("Save").step(Step::Label)`, and `Fonts` is the `Measure`
@@ -897,14 +900,15 @@ remaining work is what is listed.
 - Provisional: the weights and the `label` step (X-20).
 - Left to the entries that bring what they need: drawing, with strokes thickened where a face
   has no weight that heavy (`Run::embolden`) and hinting on Windows (F-06); the systems'
-  keyboards and what a screen reader is told of letters, words and lines (F-11); reading the
+  keyboards, and what a screen reader is told of a text (F-11); reading the
   fonts beside the first frame and not before it (F-12); the person's language from the system,
-  which the application gives until then; several styles in one text, for links, emphasis and a
+  which the application gives until then; several styles in one text, for a link or a
   highlight (the typography slice). A field that is one line long and longer than its room has
   to follow its caret (F-11).
 - For upstream, if Meridian agrees to report it: in Parley 0.14.0 `Cursor::geometry`,
   `next_visual`, `previous_visual` and `from_point` give the next line for a caret at the
-  edge of a line that is read from the right and ends with a return.
+  edge of a line that is read from the right and ends with a return. A test here holds two of
+  them, and fails when Parley mends it (`parleys_caret_loses_a_line_read_from_the_right`).
 - Does: shaping, bidirectional layout, editing and selection; Manrope and
   system fonts with fallback; glyph placement at fractional scales.
 - Done when: the text golden set passes at five scale factors in three
