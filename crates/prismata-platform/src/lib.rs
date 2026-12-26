@@ -11,7 +11,7 @@
 //! - [`menus`]: the menu bar a system draws outside the windows.
 //! - [`null`]: [`NullPlatform`], whose answers a test writes. Every component
 //!   test runs against it.
-//! - `apple`: macOS so far.
+//! - `apple`: macOS, and the settings and touch of iPhone, iPad and Apple TV.
 //!
 //! Plan entry F-07. Three rules came from asking the real systems (S-09), and
 //! the types hold them: a notice says that something changed and never what;
@@ -25,7 +25,7 @@ pub mod null;
 pub mod service;
 pub mod settings;
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "ios", target_os = "tvos"))]
 pub mod apple;
 
 pub use capabilities::{Capabilities, System};

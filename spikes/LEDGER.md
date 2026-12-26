@@ -240,3 +240,7 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
 - 2026-12-26 F-07, the Mac's haptics.
   - Ruling: core names two of the Mac's patterns for four cues and no time between them. The second comes at the strongest tap of core's own pattern after its first beat (62 to 190 ms), so no number is typed in. Cost if wrong: one function, `Cue::mac`.
   - Ruling: a new cue drops what an older one has still to play. Cost if wrong: one line in `MacHaptics::play`.
+- 2026-12-26 F-07, the settings and touch of iPhone, iPad and Apple TV.
+  - Ruling: both are made for a view, not for the application, because two windows of one iPad application may differ. Cost if wrong: one argument.
+  - Ruling: light or dark, text size and contrast are heard from the view's traits, which change once the new value is in force (S-09). The bindings lack the method, so it is called by name.
+  - Ruling: each hum of a pattern has a player of its own, as Prismata SwiftUI does, because a curve bends everything in its pattern.

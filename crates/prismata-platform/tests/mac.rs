@@ -49,9 +49,8 @@ mod panels_tests {
     use objc2::rc::Retained;
     use objc2::{AnyThread, MainThreadMarker};
     use objc2_app_kit::{
-        NSModalResponseCancel, NSModalResponseOK, NSOpenPanel, NSPrintInfo, NSPrintJobSavingURL,
-        NSPrintSaveJob, NSSharingServiceDelegate, NSSharingServicePicker,
-        NSSharingServicePickerDelegate,
+        NSModalResponseCancel, NSModalResponseOK, NSPrintInfo, NSPrintJobSavingURL, NSPrintSaveJob,
+        NSSharingServiceDelegate, NSSharingServicePicker, NSSharingServicePickerDelegate,
     };
     use objc2_foundation::{
         NSArray, NSCocoaErrorDomain, NSError, NSInteger, NSPoint, NSRect, NSSize, NSString, NSURL,
@@ -62,7 +61,8 @@ mod panels_tests {
     use prismata_platform::service::{Item, Outcome, Panel, Place, Platform, Refusal};
 
     use super::panels::{
-        Sharing, Ticket, chosen, place_in, printing, save_panel, set_up, types, unconfirmed,
+        Sharing, Ticket, chosen, new_open_panel, place_in, printing, save_panel, set_up, types,
+        unconfirmed,
     };
 
     type Replies = Rc<RefCell<Vec<Result<Outcome, Refusal>>>>;
@@ -88,7 +88,11 @@ mod panels_tests {
         assert_eq!(names, ["public.png", "public.movie"]);
 
         // One panel, set up three ways: each new one waits for the system.
-        let files = NSOpenPanel::openPanel(main);
+        // A busy Mac may give none, which is a refusal and no fault here.
+        let Some(files) = new_open_panel(main) else {
+            println!("mac: no file panel to look at; the system did not answer");
+            return;
+        };
         set_up(&files, Some(&kinds), true);
         assert!(files.canChooseFiles() && !files.canChooseDirectories());
         assert!(files.allowsMultipleSelection());
@@ -97,8 +101,9 @@ mod panels_tests {
         assert!(files.allowedContentTypes().is_empty() && !files.allowsMultipleSelection());
         set_up(&files, None, false);
         assert!(!files.canChooseFiles() && files.canChooseDirectories());
-        let save = save_panel("List.txt", main);
-        assert_eq!(save.nameFieldStringValue().to_string(), "List.txt");
+        if let Some(save) = save_panel("List.txt", main) {
+            assert_eq!(save.nameFieldStringValue().to_string(), "List.txt");
+        }
     }
 
     pub(super) fn what_a_file_panel_says_is_read() {

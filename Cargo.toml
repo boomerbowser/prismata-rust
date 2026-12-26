@@ -27,6 +27,8 @@ objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std"
 objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "FoundationErrors", "NSArray", "NSBundle", "NSDate", "NSDictionary", "NSDistributedNotificationCenter", "NSError", "NSGeometry", "NSNotification", "NSObject", "NSOperation", "NSProcessInfo", "NSRunLoop", "NSString", "NSTimer", "NSURL", "block2", "objc2-core-foundation"] }
 objc2-local-authentication = { version = "0.3.2", default-features = false, features = ["std", "LAContext", "LAError", "block2"] }
 objc2-pdf-kit = { version = "0.3.2", default-features = false, features = ["std", "PDFDocument", "objc2-app-kit"] }
+objc2-core-haptics = { version = "0.3.2", default-features = false, features = ["std", "CHHapticEngine", "CHHapticDeviceCapability", "CHHapticEvent", "CHHapticParameter", "CHHapticPattern", "CHHapticPatternPlayer", "block2"] }
+objc2-ui-kit = { version = "0.3.2", default-features = false, features = ["std", "UIAccessibility", "UIAccessibilityConstants", "UIContentSizeCategory", "UIDevice", "UIFeedbackGenerator", "UIFontMetrics", "UIImpactFeedbackGenerator", "UIInterface", "UINotificationFeedbackGenerator", "UIResponder", "UISelectionFeedbackGenerator", "UITrait", "UITraitCollection", "UIView", "block2", "objc2-core-foundation"] }
 objc2-uniform-type-identifiers = { version = "0.3.2", default-features = false, features = ["std", "UTCoreTypes", "UTType"] }
 objc2-user-notifications = { version = "0.3.2", default-features = false, features = ["std", "UNError", "UNUserNotificationCenter", "bitflags", "block2"] }
 serde_json = { version = "1.0.154", features = ["float_roundtrip", "preserve_order"] }
