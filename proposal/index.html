@@ -3585,10 +3585,10 @@ major version, and whether the register records a ruled technique for it
     fn capabilities(&amp;self) -&gt; Capabilities;
     fn settings(&amp;self) -&gt; &amp;dyn Settings;                 // §4.1, observable
     fn haptics(&amp;self) -&gt; &amp;dyn Haptics;                   // 07 §3
+    fn menus(&amp;self) -&gt; &amp;dyn SystemMenus;                 // §4.5: a menu bar outside the windows
     fn open(&amp;self, panel: Panel, answer: Answer);        // §4.5: every panel the system draws
     // to come, each with the entry that builds it:
     fn text_input(&amp;self) -&gt; &amp;dyn TextInput;              // 08 §4, F-11
-    fn menus(&amp;self) -&gt; &amp;dyn SystemMenus;                 // F-07
     fn media(&amp;self) -&gt; &amp;dyn MediaServices;               // §4.6
     fn window(&amp;self, id: WindowId) -&gt; &amp;dyn WindowServices; // §4.2, F-12
     fn sensors(&amp;self) -&gt; &amp;dyn Sensors;                   // §4.3, F-07
@@ -3599,7 +3599,8 @@ major version, and whether the register records a ruled technique for it
 <li><strong>One way to open a panel.</strong> Files, photos, sharing, printing, leave to notify and
 confirming the person are all a <code>Panel</code>, tried and answered once with an <code>Outcome</code> or
 a <code>Refusal</code>. S-09 found that they behave alike: each may take seconds, be cancelled,
-or be refused, and none can be trusted to say beforehand whether it exists.</li>
+or be refused, and none can be trusted to say beforehand whether it exists.
+Sharing takes the place that was pressed, because a Mac and an iPad open it beside that.</li>
 <li><strong>A setting the system lacks is <code>None</code></strong>, and never &quot;off&quot;. <code>SystemSettings::over</code> puts what
 the person asked for on top of the product's preferences, and can only take movement or
 transparency away.</li>
@@ -5035,7 +5036,7 @@ no audio stack and are expected on phones.</p>
 </tr>
 <tr>
 <td>Mac trackpad</td>
-<td>The feedback performer's three patterns</td>
+<td>The feedback performer's three patterns. Where core names two, the second comes at the strongest tap of core's own pattern after its first beat, because core gives no time between them</td>
 </tr>
 <tr>
 <td>Android</td>
@@ -11890,8 +11891,12 @@ baseline's pictures; the Review-focus device-loss test passes.</li>
 <li>Status: <strong>started (24 December 2026).</strong> Built: <code>SystemSettings</code> and how it lies over the
 product's preferences, <code>Watcher</code>, <code>Panel</code> with its answers and refusals, <code>Capabilities</code>,
 <code>NullPlatform</code>, and macOS's settings with their notices, compared with what the Mac's own
-<code>defaults</code> says. Left: macOS's haptics, panels and menu bar; iOS, Android, Windows and
-Linux; sensors; the Kotlin shim.</li>
+<code>defaults</code> says. Built on 26 December: core's haptic cues for every system
+(<code>prismata_core::haptics</code>); the Mac's trackpad, its menu bar, and its panels for files,
+folders, sharing, printing, leave to notify and confirming the person. The Mac's tests
+show nothing: the panels are set up and answered without opening. Left on the Mac: the
+photo picker, and each panel opened once and looked at, which needs Meridian's yes. Left
+elsewhere: iOS, Android, Windows and Linux; sensors; the Kotlin shim.</li>
 <li>Waits on: S-09.</li>
 <li>Does: the traits of design 04 §5; <code>NullPlatform</code>; the five backends for
 settings, window services, haptics, pickers, sharing, notifications, menus,
