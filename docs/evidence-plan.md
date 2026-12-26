@@ -38,7 +38,7 @@ stamp (§3). "Pipeline" is `development-plan.md` §6's.
 | `verify-targets` | Every target meets the minimum size at 100% to 200% scale and the largest text size, measured in the running catalogue | E2, E3, E4 | Pull request |
 | `verify-behaviour` | Springs match core; volume conserved; states change in the input's frame under every motion tier (S-07) | E2 | Commit |
 | `verify-idle` | No input and no pending work: zero frames drawn in ten seconds, on every host in hand | E2 to E4 | Nightly |
-| `verify-focus` | No ring after a pointer or touch press; a ring after keyboard, remote and programmatic focus | E2 | Commit |
+| `verify-focus` | No ring after a pointer or touch press; none when the program moves the focus after one; a ring after keyboard and remote | E2 | Commit |
 | `verify-keyboard`, `verify-touch`, `verify-remote` | Every component fully operable by that input alone, by script | E2, E3 | Pull request |
 | `verify-theme` | Each axis changes what it should and nothing else, per scope | E2 | Commit |
 | `verify-materials` | Every surface draws its recipe's layers and all four fallbacks through the Prismata path on every backend in reach; each reviewed native mapping passes design 02 §11.3's automatic checks | E2, E4 | Pull request |

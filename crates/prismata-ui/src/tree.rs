@@ -6,6 +6,7 @@ use std::collections::HashMap;
 use std::ops::Range;
 use std::rc::Rc;
 
+use crate::focus::{Spot, Stop, Walk};
 use crate::layer::{Float, Layer, LayerId, Limits};
 use crate::layout::{Arrange, Frame, Laid};
 use crate::list::{ListState, Rows};
@@ -108,6 +109,10 @@ pub struct Element {
     under: Change,
     laid: Laid,
     scope: ScopeId,
+    /// What a person can do with it.
+    stop: Option<Stop>,
+    /// How the focus goes through what it holds.
+    walk: Option<Walk>,
 }
 
 impl Element {
@@ -149,6 +154,18 @@ impl Element {
         &self.path
     }
 
+    /// What a person can do with it. Nothing where the focus never comes.
+    #[must_use]
+    pub fn stop(&self) -> Option<Stop> {
+        self.stop
+    }
+
+    /// How the focus goes through what it holds, where it says so.
+    #[must_use]
+    pub fn walk(&self) -> Option<Walk> {
+        self.walk
+    }
+
     /// What of its own has changed since the last frame.
     #[must_use]
     pub fn changed(&self) -> Change {
@@ -183,6 +200,12 @@ pub struct Tree {
     described_for: HashMap<ElementId, f64>,
     /// What is kept with each list.
     lists: HashMap<ElementId, ListState>,
+    /// What had the focus last, in each part it goes through in its own way.
+    remembered: HashMap<ElementId, Spot>,
+    /// The first generation of a new place. A tree made in the place of
+    /// another starts after all of that one's, so that no name of an old
+    /// element is a new one's.
+    first: u32,
     places: Vec<Place>,
     free: Vec<u32>,
     live: usize,
@@ -200,10 +223,23 @@ impl Tree {
             opened: 0,
             described_for: HashMap::new(),
             lists: HashMap::new(),
+            remembered: HashMap::new(),
+            first: 0,
             places: Vec::new(),
             free: Vec::new(),
             live: 0,
             writes: 0,
+        }
+    }
+
+    /// An empty one in the place of this, in which no element and no layer has
+    /// the name of one that was here.
+    pub(crate) fn anew(&self) -> Self {
+        let last = self.places.iter().map(|p| p.generation).max();
+        Self {
+            opened: self.opened,
+            first: last.unwrap_or(self.first).saturating_add(1),
+            ..Self::new(Rc::clone(&self.root))
         }
     }
 
@@ -500,9 +536,14 @@ impl Tree {
             under,
             laid: Laid::default(),
             scope,
+            stop: None,
+            walk: None,
         };
         let index = self.free.pop().unwrap_or_else(|| {
-            self.places.push(Place::default());
+            self.places.push(Place {
+                generation: self.first,
+                element: None,
+            });
             // Four thousand million elements do not fit in memory.
             u32::try_from(self.places.len().saturating_sub(1)).unwrap_or(u32::MAX)
         });
@@ -546,6 +587,7 @@ impl Tree {
         self.wrote();
         self.described_for.remove(&id);
         self.lists.remove(&id);
+        self.remembered.remove(&id);
         if let Some(place) = usize::try_from(id.index)
             .ok()
             .and_then(|i| self.places.get_mut(i))
@@ -591,6 +633,68 @@ impl Tree {
                 }
             }
         }
+    }
+
+    /// Changes what a person can do with an element.
+    pub(crate) fn set_stop(&mut self, id: ElementId, stop: Option<Stop>) {
+        if let Some(element) = self.get_mut(id)
+            && element.stop != stop
+        {
+            element.stop = stop;
+            self.wrote();
+            self.mark(id, Change::PAINT.and(Change::ACCESS));
+        }
+    }
+
+    /// Changes how the focus goes through what an element holds.
+    pub(crate) fn set_walk(&mut self, id: ElementId, walk: Option<Walk>) {
+        if let Some(element) = self.get_mut(id)
+            && element.walk != walk
+        {
+            element.walk = walk;
+            self.wrote();
+            self.mark(id, Change::ACCESS);
+        }
+    }
+
+    pub(crate) fn remembered(&self, id: ElementId) -> Option<&Spot> {
+        self.remembered.get(&id)
+    }
+
+    pub(crate) fn remember(&mut self, id: ElementId, spot: Spot) {
+        self.remembered.insert(id, spot);
+    }
+
+    /// The list an element is in, and the row it is in or is.
+    pub(crate) fn row_of(&self, id: ElementId) -> Option<(ElementId, usize)> {
+        let mut child = id;
+        while let Some(above) = self.get(child)?.parent {
+            if let Some((_, list)) = self.list(above) {
+                let children = self.get(above)?.children.iter();
+                let at = children.into_iter().position(|c| *c == child)?;
+                return Some((above, *list.rows.get(at)?));
+            }
+            child = above;
+        }
+        None
+    }
+
+    /// Whether an element is `above` or anywhere under it.
+    pub(crate) fn is_in(&self, id: ElementId, above: ElementId) -> bool {
+        let mut at = Some(id);
+        while let Some(id) = at {
+            if id == above {
+                return true;
+            }
+            at = self.get(id).and_then(Element::parent);
+        }
+        false
+    }
+
+    /// The layer an element is in. Nothing for one of the screen itself.
+    pub(crate) fn layer_of(&self, id: ElementId) -> Option<&Layer> {
+        let within = |l: &&Layer| l.element.is_some_and(|e| self.is_in(id, e));
+        self.layers.iter().find(within)
     }
 
     /// Changes the size of a mark.

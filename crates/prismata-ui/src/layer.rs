@@ -82,6 +82,8 @@ pub enum Why {
     Outside,
     /// All of its trigger has left the view (core's `floating` rule).
     Gone,
+    /// The focus has gone on to something outside it.
+    Left,
 }
 
 /// The name of a layer, which is never used again.

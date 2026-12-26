@@ -4,6 +4,8 @@ use std::any::Any;
 use std::ops::Range;
 use std::rc::Rc;
 
+use crate::focus::{Stop, Walk};
+use crate::input::KeyEvent;
 use crate::layer::{Float, LayerId, Why};
 use crate::layout::Arrange;
 use crate::list::Rows;
@@ -16,11 +18,15 @@ use crate::tree::{ElementId, Kind, ScopeId, Tree};
 pub struct ViewId(pub u64);
 
 /// Something that happened to an element.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
+#[non_exhaustive]
 pub enum ViewEvent {
     /// It was pressed: by a finger, a pointer, a key, a remote, or assistive
-    /// technology. Plan entry F-09 adds the others.
+    /// technology.
     Press,
+    /// A key was pressed while it had the focus, before the key does what it
+    /// usually does.
+    Key(KeyEvent),
     /// It floats, and the person wants it closed. It goes to the view that
     /// opened it.
     Dismiss(Why),
@@ -208,6 +214,21 @@ impl<'a> BuildCx<'a> {
     /// Changes the size of a mark.
     pub fn set_mark(&mut self, element: ElementId, size: f64) {
         self.tree.set_mark(element, size);
+    }
+
+    /// Changes what a person can do with an element.
+    pub fn set_stop(&mut self, element: ElementId, stop: Option<Stop>) {
+        self.tree.set_stop(element, stop);
+    }
+
+    /// Changes how the focus goes through what an element holds.
+    pub fn set_walk(&mut self, element: ElementId, walk: Option<Walk>) {
+        self.tree.set_walk(element, walk);
+    }
+
+    /// What a person can do with an element, as a view inside said.
+    pub(crate) fn stop(&self, element: ElementId) -> Option<Stop> {
+        self.tree.get(element)?.stop()
     }
 
     /// Changes what an element holds, or the order.

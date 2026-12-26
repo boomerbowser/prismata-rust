@@ -5,6 +5,7 @@ use std::rc::Rc;
 use crate::guard::Guard;
 use crate::layer::{Around, Layer, LayerId, Place, Why};
 use crate::layout::{self, Bounds, Measure, Raised, Viewport};
+use crate::route::Router;
 use crate::theme::{Axes, Theme};
 use crate::tree::{Change, Element, ElementId, ScopeId, Tree};
 use crate::view::{BuildCx, EventOutcome, View, ViewEvent, ViewId};
@@ -33,7 +34,9 @@ pub struct Root<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> {
     state: S,
     describe: F,
     guard: Guard,
-    tree: Tree,
+    pub(crate) tree: Tree,
+    /// What the person is doing with it.
+    pub(crate) router: Router,
     /// Nothing until a description has worked.
     shown: Option<Shown<S, V>>,
     /// What it was last laid out for, and which element.
@@ -61,6 +64,7 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
             describe,
             guard,
             tree: Tree::new(Rc::new(theme)),
+            router: Router::default(),
             shown: None,
             laid: None,
         };
@@ -129,6 +133,7 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
                 break;
             }
         }
+        self.laid_out();
         raised
     }
 
@@ -243,7 +248,7 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
     }
 
     /// Asks the view that opened a layer to close it.
-    fn dismiss(&mut self, layer: LayerId, why: Why) -> EventOutcome {
+    pub(crate) fn dismiss(&mut self, layer: LayerId, why: Why) -> EventOutcome {
         let owner = self.tree.layers().iter().find(|l| l.id() == layer);
         let Some(owner) = owner.map(|l| l.owner.clone()) else {
             return EventOutcome::Ignored;
@@ -304,6 +309,11 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
     /// anew from the last description, if the comparison did and may have left
     /// the elements half changed.
     pub fn refresh(&mut self) {
+        self.describe_again();
+        self.settle();
+    }
+
+    fn describe_again(&mut self) {
         let (state, describe) = (&mut self.state, &mut self.describe);
         let Some(view) = self.guard.run(|| describe(state)) else {
             return;
@@ -353,6 +363,11 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
     /// Goes through the views there are, for those that depend on something
     /// besides the state: what `changed` of the theme, or their room.
     fn compare_as_it_is(&mut self, changed: Axes) {
+        self.compare(changed);
+        self.settle();
+    }
+
+    fn compare(&mut self, changed: Axes) {
         let Some(Shown {
             view,
             mut memo,
@@ -405,8 +420,7 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
     }
 
     fn clear(&mut self) {
-        self.tree = Tree::new(Rc::clone(self.tree.scope(ScopeId::default())));
-        // An element of a new tree may have the name of an old one.
+        self.tree = self.tree.anew();
         self.laid = None;
     }
 

@@ -84,15 +84,24 @@ itself.
 Focus is one engine for keyboard, remote, game controller and switch access.
 
 - **Order** follows reading order and is the same for Tab and for the
-  accessibility tree.
-- **Direction.** Arrow keys and a remote move focus to the nearest focusable
-  element in that direction, within the current focus scope first. Scopes
-  remember their last focused child, so returning to a shelf lands where the
-  person left it.
-- **The ring** is CONTRACT §4's, and it shows only when the modality is
-  `keyboard` or `remote`, or focus was set by program. A click, a tap or a pen
-  press never draws it. This is the user's ruling of 17 November 2026, and it
-  is a gate (09 §6).
+  accessibility tree. What floats comes after what it floats beside, and going on
+  past its end closes it. Tab past the last stop is handed back to what is around
+  the library.
+- **Direction.** A remote moves the focus to the nearest thing in that direction,
+  in the part it is in first. Parts remember what had the focus last, so
+  returning to a shelf lands where the person left it. A keyboard's arrows go
+  through a part that is one stop, as a menu or a radio group is (CONTRACT §16),
+  and otherwise scroll, as they do on every desktop.
+- **The ring** is CONTRACT §4's, and it shows only when the last input was a
+  keyboard or a remote, or there was none yet. A click, a tap or a pen press never
+  draws it, and neither does focus the program moves after one: a dialog opened
+  with a finger has the focus and no ring (Meridian, 17 November 2026 and c80r2).
+  It is a gate (09 §6).
+- **The focus outlives its element.** A list row made anew, or a menu that becomes
+  a sheet, has other elements. The focus is kept as a place, by a name the
+  component gives or by the way to its view, and is found again after every change.
+  Where the thing is gone, someone with keys is at what is next to it, and someone
+  who points has no focus.
 - **Focus is never trapped** except in a modal, and a modal returns focus to
   what opened it.
 

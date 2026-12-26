@@ -156,7 +156,7 @@ name; the rest are this library's.
 | `verify-room` | Every component state that adds a sub-element widens the component while it is there and gives the room back, with frames in between; fails on a planted overlay (N-4) |
 | `verify-floors` | No text, icon or indicator crosses a spacing floor for its density, and every field keeps its rim (R-41, R-46, R-50), at every scale factor and text size |
 | `verify-idle` | With no input and no pending work, zero frames are drawn over ten seconds, on every host |
-| `verify-focus` | No focus ring after a pointer or touch press; a ring after keyboard, remote and programmatic focus |
+| `verify-focus` | No focus ring after a pointer or touch press; none when the program moves the focus after one; a ring after keyboard and remote |
 | `verify-keyboard`, `verify-touch`, `verify-remote` | Every component is fully operable by that input alone |
 | `verify-theme` | Each axis changes what it should and nothing else, per scope |
 | `verify-materials` | Every surface draws its recipe's layers and all four fallbacks, on each backend, through Prismata's own path on every system; every reviewed native mapping passes the automatic checks of 02 §11.3 |
