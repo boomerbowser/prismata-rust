@@ -106,7 +106,10 @@ mod probe {
             let _ = shown.notices.set(notices);
             let _ = shown.window.set(window);
             #[cfg(target_os = "ios")]
-            touch(view);
+            {
+                touch(view.clone());
+                panels(&view);
+            }
             println!("ready");
         }
     }
@@ -134,6 +137,71 @@ mod probe {
                 haptics.play(*cue)
             );
         }
+    }
+
+    /// Opens the panel named after `--open`, and says what comes back.
+    #[cfg(target_os = "ios")]
+    fn panels(view: &Retained<UIView>) {
+        use std::cell::Cell;
+        use std::ptr::NonNull;
+
+        use objc2_foundation::NSTimer;
+        use prismata_platform::apple::TouchPlatform;
+        use prismata_platform::service::{Item, Panel, Platform};
+        let Some(name) = std::env::args().skip_while(|a| a != "--open").nth(1) else {
+            return;
+        };
+        let words = || Item::Text("Bread and butter".into());
+        let panel = match name.as_str() {
+            "file" => Panel::OpenFile {
+                kinds: Vec::new(),
+                many: true,
+            },
+            "folder" => Panel::ChooseFolder,
+            "save" => Panel::SaveFile {
+                name: "List.txt".into(),
+            },
+            "photos" => Panel::ChoosePhotos { most: Some(2) },
+            "share" => Panel::Share {
+                items: vec![words()],
+                from: None,
+            },
+            "print" => Panel::Print { item: words() },
+            "notify" => Panel::LeaveToNotify,
+            _ => Panel::ConfirmPerson {
+                reason: "To see the list".into(),
+            },
+        };
+        let platform = TouchPlatform::new(view);
+        println!("has {}", platform.capabilities().has(&panel));
+        let asked = Cell::new(Some((platform, panel)));
+        // The window has to be up before anything is shown over it.
+        let block = block2::RcBlock::new(move |_: NonNull<NSTimer>| {
+            if let Some((platform, panel)) = asked.take() {
+                println!("opening {name}");
+                let name = name.clone();
+                platform.open(
+                    panel,
+                    Box::new(move |reply| {
+                        println!("reply {name} {reply:?}");
+                        if let Ok(prismata_platform::service::Outcome::Files(files)) = reply {
+                            for file in files {
+                                if name == "save" {
+                                    // The place is empty until the application writes to it.
+                                    println!("wrote {:?}", std::fs::write(&file, "Bread"));
+                                }
+                                let size = std::fs::metadata(&file).map(|m| m.len());
+                                println!("file {} {size:?}", file.display());
+                            }
+                        }
+                    }),
+                );
+            }
+        });
+        // SAFETY: the timer fires on the main run loop, where it was made.
+        #[allow(unsafe_code, reason = "a block that runs on the thread it was made on")]
+        let _ =
+            unsafe { NSTimer::scheduledTimerWithTimeInterval_repeats_block(1.0, false, &block) };
     }
 
     pub(super) fn run() {

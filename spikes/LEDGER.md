@@ -244,3 +244,6 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
   - Ruling: both are made for a view, not for the application, because two windows of one iPad application may differ. Cost if wrong: one argument.
   - Ruling: light or dark, text size and contrast are heard from the view's traits, which change once the new value is in force (S-09). The bindings lack the method, so it is called by name.
   - Ruling: each hum of a pattern has a player of its own, as Prismata SwiftUI does, because a curve bends everything in its pattern.
+- 2026-12-26 F-07, the panels of iPhone and iPad.
+  - Ruling: a file or folder outside the application stays reachable until the application ends, because a path cannot say when it is done with. Cost if wrong: `Outcome::Files` carries a handle that ends it.
+  - Ruling: a photo that cannot be written out is left out, and only when none can is it a failure. Cost if wrong: one line in `load`.

@@ -1,13 +1,11 @@
 //! The panels a Mac draws itself (design 04 §4.5). Each opens on the
 //! application's front window as a sheet, or on its own where there is none.
 
-use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use block2::RcBlock;
 use objc2::rc::Retained;
-use objc2::runtime::{AnyObject, Bool, NSObject, NSObjectProtocol, ProtocolObject};
+use objc2::runtime::{Bool, NSObject, NSObjectProtocol, ProtocolObject};
 use objc2::{
     AnyThread, ClassType, DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send,
     sel,
@@ -20,86 +18,14 @@ use objc2_app_kit::{
     NSWindow,
 };
 use objc2_foundation::{
-    NSArray, NSBundle, NSError, NSOperationQueue, NSPoint, NSRect, NSRectEdge, NSSize, NSString,
-    NSURL, NSUserCancelledError,
+    NSArray, NSError, NSPoint, NSRect, NSRectEdge, NSSize, NSString, NSUserCancelledError,
 };
-use objc2_local_authentication::{LAContext, LAError, LAPolicy};
 use objc2_pdf_kit::{PDFDocument, PDFPrintScalingMode};
-use objc2_uniform_type_identifiers::{UTType, UTTypeAudio, UTTypeImage, UTTypeMovie, UTTypeText};
-use objc2_user_notifications::{UNAuthorizationOptions, UNErrorCode, UNUserNotificationCenter};
 
+use super::asking::{
+    Reply, Ticket, confirm_person, file_url, leave_to_notify, paths, share_items, types,
+};
 use crate::service::{Answer, Item, Outcome, Panel, Place, Refusal};
-
-type Reply = Result<Outcome, Refusal>;
-
-struct Waiting {
-    answer: Answer,
-    /// What the panel needs and does not keep: its delegate, the picker.
-    kept: Vec<Retained<AnyObject>>,
-}
-
-thread_local! {
-    static WAITING: RefCell<HashMap<u64, Waiting>> = RefCell::default();
-    static NEXT: Cell<u64> = const { Cell::new(0) };
-}
-
-/// An open panel's place in the queue of answers.
-///
-/// Some panels answer on a thread of the system's own, where an [`Answer`]
-/// may not go. The number can go there and come back.
-#[derive(Debug, Clone, Copy)]
-pub(super) struct Ticket(u64);
-
-impl Ticket {
-    pub(super) fn new(answer: Answer) -> Self {
-        let id = NEXT.get();
-        NEXT.set(id.wrapping_add(1));
-        let kept = Vec::new();
-        WAITING.with_borrow_mut(|w| w.insert(id, Waiting { answer, kept }));
-        Self(id)
-    }
-
-    fn keep<T: objc2::Message>(self, object: Retained<T>) {
-        // SAFETY: every Objective-C object is an `AnyObject`; it is only kept.
-        #[allow(unsafe_code, reason = "keeping an object without its class")]
-        let object = unsafe { Retained::cast_unchecked::<AnyObject>(object) };
-        WAITING.with_borrow_mut(|w| {
-            if let Some(waiting) = w.get_mut(&self.0) {
-                waiting.kept.push(object);
-            }
-        });
-    }
-
-    /// Answers, on the main thread. A second answer is not heard.
-    fn answer(self, reply: Reply) {
-        let Some(waiting) = WAITING.with_borrow_mut(|w| w.remove(&self.0)) else {
-            return;
-        };
-        (waiting.answer)(reply);
-        for object in waiting.kept {
-            // This may be running inside the delegate's own method, so it goes
-            // when the event is over and not before.
-            let _ = Retained::autorelease_ptr(object);
-        }
-    }
-
-    /// Answers from a thread of the system's own.
-    pub(super) fn answer_on_main(self, reply: Reply) {
-        let block = RcBlock::new(move || self.answer(reply.clone()));
-        // SAFETY: the block holds a number and an answer, which are both
-        // `Send`, and is called on the main thread.
-        #[allow(unsafe_code, reason = "a block whose contents are Send")]
-        unsafe {
-            NSOperationQueue::mainQueue().addOperationWithBlock(&block);
-        }
-    }
-}
-
-/// Whether the application is in a bundle, which the system asks of anyone who
-/// wants to notify: outside one, asking for the centre stops the process.
-pub(super) fn bundled() -> bool {
-    NSBundle::mainBundle().bundleIdentifier().is_some()
-}
 
 /// Opens `panel`; `answer` is called once.
 pub(super) fn open(panel: Panel, answer: Answer, main: MainThreadMarker) {
@@ -126,32 +52,6 @@ pub(super) fn open(panel: Panel, answer: Answer, main: MainThreadMarker) {
         // The photo picker is still to come (F-07).
         Panel::ChoosePhotos { .. } => ticket.answer(Err(Refusal::Unsupported)),
     }
-}
-
-/// `image/png`, or `image/*` for every image. What the system does not know
-/// is left out.
-pub(super) fn types(kinds: &[String]) -> Vec<Retained<UTType>> {
-    kinds
-        .iter()
-        .filter_map(|kind| {
-            let Some(family) = kind.strip_suffix("/*") else {
-                return UTType::typeWithMIMEType(&NSString::from_str(kind));
-            };
-            // SAFETY: constant objects the framework exports for the life of
-            // the process.
-            #[allow(unsafe_code, reason = "reading the framework's constants")]
-            let whole = unsafe {
-                match family {
-                    "image" => UTTypeImage,
-                    "video" => UTTypeMovie,
-                    "audio" => UTTypeAudio,
-                    "text" => UTTypeText,
-                    _ => return None,
-                }
-            };
-            Some(objc2::Message::retain(whole))
-        })
-        .collect()
 }
 
 /// For files of `kinds`, or for a folder.
@@ -195,12 +95,6 @@ pub(super) fn save_panel(name: &str, _: MainThreadMarker) -> Option<Retained<NSS
     panel.setNameFieldStringValue(&NSString::from_str(name));
     panel.setCanCreateDirectories(true);
     Some(panel)
-}
-
-fn paths(urls: impl IntoIterator<Item = Retained<NSURL>>) -> Vec<PathBuf> {
-    urls.into_iter()
-        .filter_map(|url| Some(PathBuf::from(url.path()?.to_string())))
-        .collect()
 }
 
 /// What a file panel came back with.
@@ -288,25 +182,6 @@ impl Sharing {
         // SAFETY: `NSObject`'s own initialiser.
         unsafe { msg_send![super(this), init] }
     }
-}
-
-fn file_url(path: &Path) -> Retained<NSURL> {
-    NSURL::fileURLWithPath(&NSString::from_str(&path.to_string_lossy()))
-}
-
-fn share_items(items: &[Item]) -> Vec<Retained<AnyObject>> {
-    items
-        .iter()
-        .map(|item| match item {
-            Item::Text(text) => NSString::from_str(text).into(),
-            // An address the system cannot read is still words.
-            Item::Link(link) => match NSURL::URLWithString(&NSString::from_str(link)) {
-                Some(url) => url.into(),
-                None => NSString::from_str(link).into(),
-            },
-            Item::File(path) => file_url(path).into(),
-        })
-        .collect()
 }
 
 /// `place`, counted from the top left, in a view that may count from the
@@ -489,73 +364,5 @@ fn print(
             Some(sel!(printOperationDidRun:success:contextInfo:)),
             core::ptr::null_mut(),
         );
-    }
-}
-
-// ------------------------------------------------- notifying and confirming
-
-fn leave_to_notify(ticket: Ticket) {
-    if !bundled() {
-        return ticket.answer(Err(Refusal::Undeclared));
-    }
-    let block = RcBlock::new(move |granted: Bool, error: *mut NSError| {
-        // SAFETY: null, or an error that lives for the length of this call.
-        #[allow(unsafe_code, reason = "reading the error the system passes")]
-        let code = unsafe { error.as_ref() }.map(|e| UNErrorCode(e.code()));
-        ticket.answer_on_main(match (granted.as_bool(), code) {
-            (true, _) => Ok(Outcome::Done),
-            // A Mac that was told no before says so as an error.
-            (false, None | Some(UNErrorCode::NotificationsNotAllowed)) => Err(Refusal::Denied),
-            (false, Some(_)) => Err(Refusal::Failed),
-        });
-    });
-    UNUserNotificationCenter::currentNotificationCenter()
-        .requestAuthorizationWithOptions_completionHandler(
-            UNAuthorizationOptions::Alert
-                | UNAuthorizationOptions::Sound
-                | UNAuthorizationOptions::Badge,
-            &block,
-        );
-}
-
-fn confirm_person(reason: &str, ticket: Ticket) {
-    // SAFETY: a plain initialiser.
-    #[allow(unsafe_code, reason = "making the context")]
-    let context = unsafe { LAContext::new() };
-    ticket.keep(context.clone());
-    let block = RcBlock::new(move |confirmed: Bool, error: *mut NSError| {
-        // SAFETY: null, or an error that lives for the length of this call.
-        #[allow(unsafe_code, reason = "reading the error the system passes")]
-        let code = unsafe { error.as_ref() }.map(|e| LAError(e.code()));
-        ticket.answer_on_main(match (confirmed.as_bool(), code) {
-            (true, _) => Ok(Outcome::Done),
-            (false, code) => Err(code.map_or(Refusal::Failed, unconfirmed)),
-        });
-    });
-    // The Mac's password serves where there is no Touch ID.
-    // SAFETY: the reply holds a number, which may go to any thread.
-    #[allow(unsafe_code, reason = "asking the system to confirm")]
-    unsafe {
-        context.evaluatePolicy_localizedReason_reply(
-            LAPolicy::DeviceOwnerAuthentication,
-            &NSString::from_str(reason),
-            &block,
-        );
-    }
-}
-
-pub(super) fn unconfirmed(code: LAError) -> Refusal {
-    match code {
-        LAError::UserCancel
-        | LAError::UserFallback
-        | LAError::SystemCancel
-        | LAError::AppCancel => Refusal::Cancelled,
-        LAError::AuthenticationFailed | LAError::BiometryLockout => Refusal::Denied,
-        LAError::PasscodeNotSet
-        | LAError::BiometryNotAvailable
-        | LAError::BiometryNotEnrolled
-        | LAError::BiometryNotPaired
-        | LAError::BiometryDisconnected => Refusal::NothingSetUp,
-        _ => Refusal::Failed,
     }
 }

@@ -36,6 +36,10 @@ fn main() {
 #[cfg(target_os = "macos")]
 use prismata_platform::service;
 #[cfg(target_os = "macos")]
+#[path = "../src/apple/asking.rs"]
+#[allow(dead_code, unreachable_pub, reason = "only parts of it are tried")]
+mod asking;
+#[cfg(target_os = "macos")]
 #[path = "../src/apple/panels.rs"]
 #[allow(dead_code, reason = "the parts that show a panel are not called")]
 mod panels;
@@ -60,10 +64,8 @@ mod panels_tests {
     use prismata_platform::apple::MacPlatform;
     use prismata_platform::service::{Item, Outcome, Panel, Place, Platform, Refusal};
 
-    use super::panels::{
-        Sharing, Ticket, chosen, new_open_panel, place_in, printing, save_panel, set_up, types,
-        unconfirmed,
-    };
+    use super::asking::{Ticket, types, unconfirmed};
+    use super::panels::{Sharing, chosen, new_open_panel, place_in, printing, save_panel, set_up};
 
     type Replies = Rc<RefCell<Vec<Result<Outcome, Refusal>>>>;
 
