@@ -757,8 +757,10 @@ remaining work is what is listed.
   folders, sharing, printing, leave to notify and confirming the person. The Mac's tests
   show nothing: the panels are set up and answered without opening. Left on the Mac: the
   photo picker, and each panel opened once and looked at, which needs Meridian's yes. Left
-  elsewhere: the keyboard menu of an iPad; Android, Windows and Linux; sensors; the Kotlin
-  shim. iPhone, iPad and Apple TV are built: settings, touch and panels, checked by
+  elsewhere: the keyboard menu of an iPad; Android's panels, which need a file that is an
+  address and not a path; Windows and Linux; sensors. Android's settings and touch are built,
+  and `tools/emulator.sh` checks them. Its vibration envelopes (API 36) wait for a phone that
+  has them: core's waveform plays meanwhile. iPhone, iPad and Apple TV are built: settings, touch and panels, checked by
   `tools/simulator.sh` in simulators of its own. The iPhone's panels were pressed through
   (S-09 §3) and the iPad's were looked at. An Apple TV's settings are read there and not
   changed, because `simctl` cannot.
@@ -768,7 +770,7 @@ remaining work is what is listed.
 - Waits on: S-09.
 - Does: the traits of design 04 §5; `NullPlatform`; the five backends for
   settings, window services, haptics, pickers, sharing, notifications, menus,
-  authentication, sensors; the Kotlin shim. Each system setting maps to a
+  authentication, sensors; the Java shim. Each system setting maps to a
   core preference (reduced motion, reduced transparency, contrast, mode, text
   size, direction), and atmosphere and overlay are product settings.
 - Done when: each service's test passes at the strongest tier in hand per

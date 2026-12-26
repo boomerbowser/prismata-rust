@@ -38,6 +38,9 @@ objc2-photos-ui.workspace = true
 objc2-uniform-type-identifiers.workspace = true
 objc2-user-notifications.workspace = true
 
+[target.'cfg(target_os = "android")'.dependencies]
+jni.workspace = true
+
 # For the probe that tools/simulator.sh runs.
 [target.'cfg(any(target_os = "ios", target_os = "tvos"))'.dev-dependencies]
 objc2-ui-kit = { workspace = true, features = ["UIApplication", "UIScene", "UISceneDefinitions", "UISceneOptions", "UISceneSession", "UIViewController", "UIWindow", "UIWindowScene"] }
@@ -46,6 +49,11 @@ objc2-ui-kit = { workspace = true, features = ["UIApplication", "UIScene", "UISc
 [[test]]
 name = "mac"
 harness = false
+
+# The probe that tools/emulator.sh runs, which Java loads.
+[[example]]
+name = "android"
+crate-type = ["cdylib"]
 
 [lints]
 workspace = true

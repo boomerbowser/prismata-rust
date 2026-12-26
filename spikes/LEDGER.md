@@ -247,3 +247,7 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
 - 2026-12-26 F-07, the panels of iPhone and iPad.
   - Ruling: a file or folder outside the application stays reachable until the application ends, because a path cannot say when it is done with. Cost if wrong: `Outcome::Files` carries a handle that ends it.
   - Ruling: a photo that cannot be written out is left out, and only when none can is it a failure. Cost if wrong: one line in `load`.
+- 2026-12-26 F-07, Android's settings and touch.
+  - Ruling: the half that Android needs in the JVM is Java and not Kotlin, as design 04 §5 had it. It then needs no library but Android's own, and Kotlin calls it the same way. Cost if wrong: one file rewritten.
+  - Ruling: where the application has not declared `VIBRATE`, the view's own constant plays, which needs no permission. Cost if wrong: one branch of `play`.
+  - The emulator's record of vibrations shows core's times and strengths. It has no hand: the patterns were felt on the Pixel in U-8, through the web.

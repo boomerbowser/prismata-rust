@@ -22,7 +22,7 @@ plus platform services.
 
 **Stack:** Rust (edition 2024); wgpu; `vello_gpu` with `vello_cpu` as the content
 renderer (S-05); Taffy; Parley; AccessKit; ICU4X; winit in the standalone shell;
-the `objc2`, `jni`/`ndk` and `windows` binding crates; a small Kotlin shim and a
+the `objc2`, `jni`/`ndk` and `windows` binding crates; a small Java shim and a
 Swift package for embedding. Versions and licences are in
 [`dependencies.md`](dependencies.md) (F-00).
 
@@ -227,7 +227,7 @@ prismata-rust/
     prismata-a11y/
     prismata-platform/
       src/{apple,android,windows,linux,null}/
-      android/                the Kotlin shim, built into the AAR
+      android/                the Java shim, built into the AAR
     prismata-ui/
       src/{view,element,layout,focus,input,gesture,scroll,overlay,form,intl}/
       src/components/<category>/<entry>.rs      one file per model entry

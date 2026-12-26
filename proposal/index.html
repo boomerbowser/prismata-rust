@@ -1304,7 +1304,7 @@ the crate that wraps it.</p>
 </tr>
 <tr>
 <td>Android APIs</td>
-<td><code>jni</code>, <code>ndk</code>, plus the library's Kotlin shim</td>
+<td><code>jni</code>, <code>ndk</code>, plus the library's Java shim</td>
 <td><code>prismata-platform::android</code></td>
 <td>The shim exists because several APIs must be subclassed in the JVM</td>
 </tr>
@@ -3611,7 +3611,8 @@ that a <code>Select</code> becomes a sheet when the size class is compact and th
 modality is touch.</li>
 <li><strong>Backends call the system directly</strong>, through the binding crates of 01 §7.
 No backend shells out, links a web view or bundles a second UI toolkit.</li>
-<li><strong>Android's JVM side</strong> is a small Kotlin library in the published AAR. It
+<li><strong>Android's JVM side</strong> is a small Java library in the published AAR, called from Kotlin
+as easily, and in Java so that an application takes on no Kotlin runtime with it. It
 holds only what must be a JVM class: the input connection, the accessibility
 node provider, activity-result launchers and the biometric prompt.</li>
 </ul>
@@ -10032,7 +10033,7 @@ layout, its paint and its accessibility tree; a host supplies the surface and in
 plus platform services.</p>
 <p><strong>Stack:</strong> Rust (edition 2024); wgpu; <code>vello_gpu</code> with <code>vello_cpu</code> as the content
 renderer (S-05); Taffy; Parley; AccessKit; ICU4X; winit in the standalone shell;
-the <code>objc2</code>, <code>jni</code>/<code>ndk</code> and <code>windows</code> binding crates; a small Kotlin shim and a
+the <code>objc2</code>, <code>jni</code>/<code>ndk</code> and <code>windows</code> binding crates; a small Java shim and a
 Swift package for embedding. Versions and licences are in
 <span class="path"><code>dependencies.md</code></span> (F-00).</p>
 <p><strong>Spec:</strong> the Sketch baseline first (§13.1), then core 4.0.0, then the design in
@@ -10266,7 +10267,7 @@ entry that builds each crate.</p>
     prismata-a11y/
     prismata-platform/
       src/{apple,android,windows,linux,null}/
-      android/                the Kotlin shim, built into the AAR
+      android/                the Java shim, built into the AAR
     prismata-ui/
       src/{view,element,layout,focus,input,gesture,scroll,overlay,form,intl}/
       src/components/&lt;category&gt;/&lt;entry&gt;.rs      one file per model entry
@@ -11896,8 +11897,10 @@ product's preferences, <code>Watcher</code>, <code>Panel</code> with its answers
 folders, sharing, printing, leave to notify and confirming the person. The Mac's tests
 show nothing: the panels are set up and answered without opening. Left on the Mac: the
 photo picker, and each panel opened once and looked at, which needs Meridian's yes. Left
-elsewhere: the keyboard menu of an iPad; Android, Windows and Linux; sensors; the Kotlin
-shim. iPhone, iPad and Apple TV are built: settings, touch and panels, checked by
+elsewhere: the keyboard menu of an iPad; Android's panels, which need a file that is an
+address and not a path; Windows and Linux; sensors. Android's settings and touch are built,
+and <code>tools/emulator.sh</code> checks them. Its vibration envelopes (API 36) wait for a phone that
+has them: core's waveform plays meanwhile. iPhone, iPad and Apple TV are built: settings, touch and panels, checked by
 <code>tools/simulator.sh</code> in simulators of its own. The iPhone's panels were pressed through
 (S-09 §3) and the iPad's were looked at. An Apple TV's settings are read there and not
 changed, because <code>simctl</code> cannot.</li>
@@ -11907,7 +11910,7 @@ The Pencil's two canvas patterns wait for its input (F-11).</li>
 <li>Waits on: S-09.</li>
 <li>Does: the traits of design 04 §5; <code>NullPlatform</code>; the five backends for
 settings, window services, haptics, pickers, sharing, notifications, menus,
-authentication, sensors; the Kotlin shim. Each system setting maps to a
+authentication, sensors; the Java shim. Each system setting maps to a
 core preference (reduced motion, reduced transparency, contrast, mode, text
 size, direction), and atmosphere and overlay are product settings.</li>
 <li>Done when: each service's test passes at the strongest tier in hand per

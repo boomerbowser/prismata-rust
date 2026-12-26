@@ -54,6 +54,12 @@ fn nothing_core_names_is_lost() {
             silent("win"),
             "{cue:?}: Windows"
         );
+        // Either core's own pattern, or one tick.
+        assert_eq!(
+            cue.tick().is_none(),
+            text(record, "a30") == Some("*"),
+            "{cue:?}: tick"
+        );
         let named = text(record, "mac").map_or(0, |t| t.split(", ").count());
         assert_eq!(
             cue.mac().len(),

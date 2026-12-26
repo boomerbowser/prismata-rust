@@ -374,7 +374,7 @@ the crate that wraps it.
 | Accessibility protocol | AccessKit | `prismata-a11y`, hosts | UI Automation, AT-SPI, macOS: **stated**. Android and iOS: **stated** (S-02) |
 | Internationalisation | ICU4X: calendars, dates, numbers, plurals, collation, segmentation | `prismata-ui::intl` | Replaces `@internationalized/date` and `/number`; behaviour is checked against them (old plan, H-14) |
 | Apple APIs | the `objc2` crate family | `prismata-platform::apple` | Generated bindings to UIKit, AppKit, Core Haptics and the rest |
-| Android APIs | `jni`, `ndk`, plus the library's Kotlin shim | `prismata-platform::android` | The shim exists because several APIs must be subclassed in the JVM |
+| Android APIs | `jni`, `ndk`, plus the library's Java shim | `prismata-platform::android` | The shim exists because several APIs must be subclassed in the JVM |
 | Windows APIs | the `windows` crate | `prismata-platform::windows` | Win32 and WinRT |
 | Linux desktop | `ashpd` (XDG portals), Wayland protocol crates, `zbus` | `prismata-platform::linux` | Portal settings include colour scheme, accent colour, contrast and, newly, reduced motion (**reported**) |
 | Audio output | cpal, or the platform's own audio session | `prismata-sound` | S-10 |
