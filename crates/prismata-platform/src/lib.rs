@@ -15,6 +15,7 @@
 //! - `apple`: macOS, iPhone, iPad and Apple TV.
 //! - `android`: Android and Android TV.
 //! - `windows`: Windows, except touch.
+//! - `linux`: any desktop with portals.
 //!
 //! Plan entry F-07. Three rules came from asking the real systems (S-09), and
 //! the types hold them: a notice says that something changed and never what;
@@ -26,6 +27,8 @@
 pub mod android;
 pub mod capabilities;
 pub mod document;
+#[cfg(target_os = "linux")]
+pub mod linux;
 pub mod menus;
 pub mod null;
 pub mod service;

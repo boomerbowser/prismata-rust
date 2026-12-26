@@ -33,7 +33,6 @@ on every commit.
 | [`jni`](https://github.com/jni-rs/jni-rs) | 0.22.5 | MIT OR Apache-2.0 | 1.85.0 | 2026-12-15 | 114,071,608 | `prismata-platform::android` |  |
 | [`ndk`](https://github.com/rust-mobile/ndk) | 0.9.0 | MIT OR Apache-2.0 | 1.66 | 2024-04-26 | 26,979,956 | `prismata-platform::android` | **No release since 26 April 2024.** **Not needed** (S-02): the two calls it was for are declared directly |
 | [`windows`](https://github.com/microsoft/windows-rs) | 0.101.0 | MIT OR Apache-2.0 | 1.85 | 2026-11-30 | 125,869,220 | `prismata-platform::windows` |  |
-| [`ashpd`](https://github.com/bilelmoussaoui/ashpd) | 0.14.3 | MIT | 1.89 | 2026-11-21 | 9,293,050 | `prismata-platform::linux` (portals) |  |
 | [`wayland-client`](https://github.com/smithay/wayland-rs) | 0.31.15 | MIT | 1.71 | 2026-07-22 | 36,091,500 | `prismata-platform::linux` |  |
 | [`zbus`](https://github.com/z-galaxy/zbus/) | 6.6.0 | MIT | 1.89 | 2026-11-30 | 48,449,950 | `prismata-platform::linux` (D-Bus) |  |
 | [`cpal`](https://github.com/RustAudio/cpal) | 0.18.2 | Apache-2.0 | 1.85 | 2026-08-16 | 12,471,317 | `prismata-sound` |  |

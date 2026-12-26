@@ -354,6 +354,9 @@ pub trait Platform {
   modality is touch.
 - **Backends call the system directly**, through the binding crates of 01 §7.
   No backend shells out, links a web view or bundles a second UI toolkit.
+- **Linux comes home by a call.** Its portals answer on D-Bus in their own time, and Linux
+  has no main thread that every toolkit shares. So the application gives `LinuxPlatform` a
+  `wake`, and its loop then calls `deliver`.
 - **Android's JVM side** is a small Java library in the published AAR, called from Kotlin
   as easily, and in Java so that an application takes on no Kotlin runtime with it. It
   holds only what must be a JVM class: the input connection, the accessibility

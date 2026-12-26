@@ -376,7 +376,7 @@ the crate that wraps it.
 | Apple APIs | the `objc2` crate family | `prismata-platform::apple` | Generated bindings to UIKit, AppKit, Core Haptics and the rest |
 | Android APIs | `jni`, `ndk`, plus the library's Java shim | `prismata-platform::android` | The shim exists because several APIs must be subclassed in the JVM |
 | Windows APIs | the `windows` crate | `prismata-platform::windows` | Win32 and WinRT |
-| Linux desktop | `ashpd` (XDG portals), Wayland protocol crates, `zbus` | `prismata-platform::linux` | Portal settings include colour scheme, accent colour, contrast and, newly, reduced motion (**reported**) |
+| Linux desktop | `zbus`, on which the portals are called directly, and Wayland protocol crates | `prismata-platform::linux` | Portal settings include colour scheme, accent colour, contrast and, newly, reduced motion (**reported**) |
 | Audio output | cpal, or the platform's own audio session | `prismata-sound` | S-10 |
 | Charts geometry | kurbo for paths; scales and layouts ported from the algorithms React uses | `prismata-charts` | The d3 modules React depends on are small, published algorithms |
 | QR codes, syntax highlighting, Markdown | `qrcode`, `syntect` or tree-sitter, `pulldown-cmark` | their components | F-00 audits each |

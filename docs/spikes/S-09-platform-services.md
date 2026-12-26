@@ -113,8 +113,9 @@ components that need them:
 
 ## 5. Not known yet
 
-- **KDE's notice of a change.** The values could be read. No notice came in a
-  container without a whole Plasma session.
+- **KDE's notice of a change: found (F-07, 26 December 2026).** Its portal tells a changed
+  colour scheme and not a changed length of its animations. KDE's own `ConfigChanged`
+  signal tells that, so the library listens to both.
 - **Haptics, attitude and Face ID on iOS.** The simulator has none of them.
 - **Payment on Android.** Neither the emulator nor the Pixel 6 Pro has the wallet
   application the test asks for.

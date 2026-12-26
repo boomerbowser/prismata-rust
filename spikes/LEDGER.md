@@ -262,3 +262,9 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
   - Ruling: the library draws what is printed, with Windows' own font, picture reader and PDF reader, because the print panel gives back a printer to draw on and nothing more. A PDF is drawn at 288 dots to the inch. Cost if wrong: one number.
   - The settings and panels are changed and pressed only where `CI` is set, so a person's own PC is never touched by the test.
   - Found by looking at the pages: each line was measured with its line's end, so pages were half full. The test now counts pages.
+- 2026-12-26 F-07, Linux.
+  - Ruling: `zbus` alone, and not `ashpd` as design 01 had it. Seven calls do not need a second crate over the first. Cost if wrong: one module.
+  - Ruling: the settings are kept by a thread and read from memory, because a desktop that does not answer would hold the application for seconds. `LinuxPlatform::new` waits half a second at most. Cost if wrong: one number.
+  - Ruling: sharing is one link or one file, handed to an application the person picks. Linux has no panel for it. Words are refused, and the component copies them (design 04 §4.5).
+  - Ruling: "no preference" for light or dark reads as light, which is what both desktops then show.
+  - Leave to notify is always given: the portal asks nobody.
