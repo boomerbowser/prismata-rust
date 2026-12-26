@@ -380,6 +380,9 @@ const own = [shadowSets[1].panel, 'none', '', shadowSets[2].dipped, 5];
 motionRecipes.forEach((recipe, i) => frameCases.push([recipe, shadowSets[i % shadowSets.length], own[i % own.length]]));
 frameCases.push([pressRecipe, shadowSets[0], null], [pressRecipe, shadowSets[0], undefined], [{ tracks: { tint: [1] } }, shadowSets[0], own[0]],
   [{ tracks: { depth: ['flat', 'float', 'flat'] }, keyframes: [{}, {}, {}] }, shadowSets[1], own[0]], [{ tracks: { depth: ['float'] }, keyframes: [{}] }, shadowSets[1], own[0]], [{ tracks: { depth: ['flat', 'nowhere', 'float'] }, keyframes: [{}, {}, {}] }, shadowSets[1], own[0]]);
+// The shading an interrupted movement had reached (core 5.9), with and without the element's own.
+motionRecipes.forEach((recipe, i) => frameCases.push([recipe, shadowSets[i % shadowSets.length], i % 2 ? own[i % own.length] : null, own[(i + 1) % own.length]]));
+frameCases.push([pressRecipe, shadowSets[0], own[0], null], [pressRecipe, shadowSets[0], own[0], undefined], [{ tracks: { tint: [1, 0] }, keyframes: [{}, {}] }, shadowSets[0], own[0], own[3]]);
 files['presets.materialFrames'] = frameCases.map((c) => ({ input: enc(c), output: call(() => presets.materialFrames(...c)) }));
 files['presets.partWayFrame'] = [...motionRecipes, null, undefined, {}, 'press', { partWay: 0 }].map((recipe) => ({ input: enc(recipe), output: call(() => presets.partWayFrame(recipe)) }));
 

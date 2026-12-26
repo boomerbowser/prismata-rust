@@ -83,8 +83,16 @@ const NAMES: [&str; 7] = [
 /// `own` is the element's own shadow, as CSS text. Where the movement rests (an
 /// arrival's end, an exit's start, both for one that returns) the frame is
 /// exactly that, so nothing steps when the motion hands the element back.
+///
+/// `from` is the shading an interrupted movement had reached, where there was
+/// one: this movement starts there, and not at its own first frame.
 #[must_use]
-pub fn frames(recipe: &Recipe, shadows: &Shadows, own: Option<&str>) -> Option<Vec<MaterialFrame>> {
+pub fn frames(
+    recipe: &Recipe,
+    shadows: &Shadows,
+    own: Option<&str>,
+    from: Option<&str>,
+) -> Option<Vec<MaterialFrame>> {
     let tracks = recipe.tracks?;
     if tracks.bend.is_none() && tracks.depth.is_none() && tracks.tint.is_none() {
         return None;
@@ -102,6 +110,7 @@ pub fn frames(recipe: &Recipe, shadows: &Shadows, own: Option<&str>) -> Option<V
         .iter()
         .map(|n| css(n))
         .chain(own)
+        .chain(from)
         .map(|css| parse_shadow(&JsValue::String(css.into())))
         .collect();
     let aligned = align_shadows(&parsed);
@@ -112,22 +121,24 @@ pub fn frames(recipe: &Recipe, shadows: &Shadows, own: Option<&str>) -> Option<V
             .and_then(|i| aligned.get(i))
     };
     let rest = list("rest").cloned().unwrap_or_default();
-    let mine = own.map(|_| aligned.last().cloned().unwrap_or_default());
-    let end = recipe.keyframes.len().saturating_sub(1);
+    let mine = own.map(|_| aligned.get(NAMES.len()).cloned().unwrap_or_default());
+    let present = from.map(|_| aligned.last().cloned().unwrap_or_default());
+    let end = recipe.frames.len().saturating_sub(1);
     let flat = |i: usize| tracks.depth.and_then(|d| d.get(i)) == Some(&"flat");
     let (arrives, leaves) = (flat(0) && !flat(end), flat(end) && !flat(0));
     let mut out = Vec::new();
-    for (i, frame) in recipe.keyframes.iter().enumerate() {
+    for (i, frame) in recipe.frames.iter().enumerate() {
         let rests = (i == 0 && !arrives) || (i == end && !leaves);
         let level = tracks.depth.and_then(|d| d.get(i).copied());
-        let mut layers = mine
-            .as_ref()
-            .filter(|_| rests)
+        let interrupted = present.as_ref().filter(|_| i == 0);
+        let mut layers = interrupted
+            .or(mine.as_ref().filter(|_| rests))
             .or_else(|| level.filter(|l| !l.is_empty()).and_then(list))
             .or(mine.as_ref())
             .unwrap_or(&rest)
             .clone();
         if let Some(bend) = tracks.bend.and_then(|b| b.get(i))
+            && interrupted.is_none()
             && bend.state != "rest"
             && let Some(target) = list(bend.state)
         {

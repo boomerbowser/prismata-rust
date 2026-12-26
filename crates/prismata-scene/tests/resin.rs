@@ -182,10 +182,11 @@ fn text_cannot_make_what_code_cannot() {
 /// The Resin planes, derived from core's data: records made of Resin whose
 /// recipe samples a backdrop. Core's stylesheet drops a control's backdrop
 /// filter inside `.pr-resin`, `.pr-glass`, `.pr-resin-haze`, a dock and a
-/// group; `field`, `status` and `table` also sample Resin but are not on that
+/// group; `field` and `table` also sample Resin but are not on that
 /// list (recorded in `export-needs.md`, X-16). This pins the derived set, so
 /// a core release that changes it is noticed. Core 4.0.0 added `dialog`: its
-/// record became Resin that samples its backdrop.
+/// record became Resin that samples its backdrop. Core 5.9 took `status` out:
+/// a status badge is framed in Frost.
 #[test]
 fn the_resin_planes_are_those_core_s_data_describes() {
     let planes: Vec<&str> = recipes()
@@ -201,7 +202,6 @@ fn the_resin_planes_are_those_core_s_data_describes() {
             "field",
             "compact",
             "dialog",
-            "status",
             "table",
             "dock",
             "group"

@@ -591,8 +591,8 @@ says "beside the baseline", it means the baseline's pictures for the same board
 
 ### S-13 · Export needs
 
-- Status: **Done (23 December 2026)**, read again at core 5.8.0. Five rows are left that
-  block nothing, and three wait for a core release.
+- Status: **Done (23 December 2026)**, read again at core 5.11.0 on 26 December. Five rows are left
+  that block nothing, and X-3 waits for a core release.
 - Goal: `export-needs.md` made final.
 - Does: confirms or drops the remaining rows with evidence from S-01 to
   S-14; hands the file to P-1.
@@ -700,8 +700,7 @@ remaining work is what is listed.
 
 - Status: every module a library uses was ported against 3.2.1 (four
   slices, 1,131 vectors plus `resolve()`'s); U-1 carries them to 4.0.
-- Remaining: the tier and device-class models (X-5) and native fidelity
-  signals (X-12) when core publishes them; running the vectors on a `no_std`
+- Remaining: native fidelity signals (X-12) when core publishes them; running the vectors on a `no_std`
   target under an emulator.
 - Done when: `verify-conformance` passes every vector on a `no_std` target
   as well as a hosted one.
@@ -711,7 +710,8 @@ remaining work is what is listed.
 - Status: first slice done against 3.2.1 (closed-form motion, retargeting,
   finger release, reduced motion, the ceiling); tracks and timing rules added
   by U-5.
-- Waits on: X-5, for the tiers and budgets (with channels) as data.
+- Waits on: nothing. Core 5.10 published the tiers, their channels, the device classes and
+  the native recipes, and all are generated here; the budgets are measured by this entry.
 - Does: design 03 in full: closed-form springs, tracks and channels, the
   four tiers, budgets, gesture drive, presence, stagger, layout and
   shared-element motion, the `Pending` guard, the shared indicator phase.

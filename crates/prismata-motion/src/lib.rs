@@ -6,9 +6,10 @@
 //! a timer: it holds no clock and asks for nothing. The caller supplies the
 //! time, which is also how a tier-3 host drives it (design 03 §10).
 //!
-//! Brought in from spike S-07 by plan entry F-04. Tiers, budgets, typed tracks
-//! and device profiles wait on core publishing them (`export-needs.md` X-5,
-//! X-10); nothing is typed in meanwhile.
+//! Brought in from spike S-07 by plan entry F-04. The tiers, their channels and
+//! the device classes are generated from core
+//! (`prismata_core::generated::motion`); resolving one and measuring the
+//! budgets are the rest of that entry.
 #![no_std]
 #![forbid(unsafe_code)]
 

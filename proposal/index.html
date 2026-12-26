@@ -2488,8 +2488,8 @@ the same rule shape, so one mental model covers both:</p>
 change takes effect for motions that start afterwards.</p>
 <h2 id="motion--5-device-profiles">5. Device profiles</h2>
 <p>A profile is data: the tier request, the rules, and the tailoring below. The
-library ships one per device class, generated from a file this design asks core
-to own (<code>motion-profiles.json</code>, <code>export-needs.md</code> X-5), so a designer changes a
+library ships one per device class, generated from core's
+<code>native-recipes.json</code> (<code>export-needs.md</code> X-5, answered at 5.10), so a designer changes a
 platform's motion without touching Rust.</p>
 <div class="table"><table>
 <thead>
@@ -2720,12 +2720,11 @@ the resolver's own colour space, transforms). Outside the library's tree,
 <code>prismata_motion::Player</code> evaluates recipes against a clock the caller supplies,
 which is how a tier-3 host uses it.</p>
 <h2 id="motion--11-recipes-this-design-asks-core-for">11. Recipes this design asks core for</h2>
-<p>None of these is built until core publishes it with a fitted spring
-(<code>export-needs.md</code> X-4). Each is drawn in the baseline's <code>03 Motion</code> document
+<p>Core 5.10 publishes all of these, each with a fitted spring (<code>export-needs.md</code> X-4),
+and this library generates them as <code>NATIVE</code>, so no interim below is used. Each is drawn in the baseline's <code>03 Motion</code> document
 first and approved there (R-28, B-10); the agent draws them in plan entry U-8.
 Each names a signature and a material from core's existing sets, so no new
-signature is invented, and each must meet T-1 to T-5. Until then the library
-uses the nearest existing recipe, named in the last column.</p>
+signature is invented, and each meets T-1 to T-5.</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -6345,7 +6344,7 @@ releases through the same automation Prismata React uses.</p>
 <p><strong>Generated. Do not edit.</strong> Written by <code>tools/build-disposition.mjs</code> from
 <code>tools/disposition.txt</code> and core's catalogue. Change the text file and run the
 script. It fails if core has an entry this file lacks, or the reverse.</p>
-<p>Core read: <code>@prismata/core</code> 5.8.0, the npm tarball the workspace pins (integrity <code>sha512-8ZRS2ugE7C6auqLaaaZCjgcSye+Jk/2OoiHoAgYt3in0FeVXYGJjh5UGvSif2JXC3hpB97VSXKg4WGXGTXF8UA==</code>).</p>
+<p>Core read: <code>@prismata/core</code> 5.11.0, the npm tarball the workspace pins (integrity <code>sha512-CsoZAst7TcTgvejzDlltTayhAf+WB0iZTo79FWtgtkcF5kAxi4ym41OhfFuV3XiqIRTay32VZM24FoqtrK44oA==</code>).</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -6517,7 +6516,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td>Columns by width</td>
 <td>Rows with remembered focus</td>
 <td>—</td>
-<td>none · —</td>
+<td>none · reorder</td>
 </tr>
 <tr>
 <td><code>overflow-list</code></td>
@@ -7364,7 +7363,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td>Count or dot</td>
 <td>As regular</td>
 <td>—</td>
-<td>compact, control, haze · highlight, attention</td>
+<td>compact, control, haze, frost · highlight, attention</td>
 </tr>
 <tr>
 <td><code>status-badge</code></td>
@@ -7373,7 +7372,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td>Status pair with symbol and words</td>
 <td>As regular</td>
 <td>—</td>
-<td>status · success, attention</td>
+<td>status, frost · success, attention</td>
 </tr>
 <tr>
 <td><code>indicator</code></td>
@@ -7463,7 +7462,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td>Shows the platform's own key names and symbols</td>
 <td>Shows remote key glyphs</td>
 <td>Platform key names</td>
-<td>compact, resin · —</td>
+<td>compact, resin, frost · —</td>
 </tr>
 <tr>
 <td><code>theme-icon</code></td>
@@ -7616,7 +7615,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td>Signed change with its symbol</td>
 <td>As regular</td>
 <td>Locale number format</td>
-<td>haze, status · highlight</td>
+<td>haze, status, frost · highlight</td>
 </tr>
 </tbody>
 </table></div>
@@ -8583,7 +8582,7 @@ ruled disposition into B-8 terms is bookkeeping; changing one is Meridian's.</p>
 <td>A reduction stated in words and figures</td>
 <td>As regular</td>
 <td>—</td>
-<td>haze, control, status · attention</td>
+<td>haze, control, status, frost · attention</td>
 </tr>
 <tr>
 <td><code>quantity-stepper</code></td>
@@ -9631,7 +9630,7 @@ the first table, with its evidence; what it left is restated below. Since 4.0
 an addition is drawn in the Sketch baseline first, approved, then carried into
 the record and core (R-28, B-10): rows X-3 to X-8 and Q-7 are such additions,
 drawn by the agent in plan entry U-8 (plan §13.3, ruling 1).</p>
-<p><strong>At 5.4.0</strong> (22 December 2026; the library is generated from 5.8.0 since 23 December, and 5.6 answered X-6): each row
+<p><strong>At 5.4.0</strong> (22 December 2026; the library is generated from 5.11.0 since 26 December, 5.6 answered X-6 and 5.10 answered X-4 and X-5): each row
 below that says &quot;<strong>At 5.4:</strong>&quot; was read again in the published package. A row that is
 answered stays in the table with its answer, and blocks nothing.</p>
 <p><strong>Ruling:</strong> on 2 December 2026 Meridian accepted the native entries and blocks
@@ -9803,7 +9802,7 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <tr>
 <td>X-3</td>
 <td>30 native catalogue entries and 16 native blocks</td>
-<td>The guide says device things outside the catalogue are proposed upstream so every platform weighs them. <strong>At 4.0:</strong> not answered (still 284 entries). An addition to the baseline, drawn in U-8 <strong>At 5.4:</strong> drawn and approved, and not in the catalogue yet. Each entry now carries <code>classes</code>. <strong>At 5.8:</strong> still so.</td>
+<td>The guide says device things outside the catalogue are proposed upstream so every platform weighs them. <strong>At 4.0:</strong> not answered (still 284 entries). An addition to the baseline, drawn in U-8 <strong>At 5.4:</strong> drawn and approved, and not in the catalogue yet. Each entry now carries <code>classes</code>. <strong>At 5.11:</strong> still so.</td>
 <td>design 05 §5, 06 §3</td>
 <td>Entries in <code>tokens/catalogue/</code>, each with anatomy, states, an existing surface, geometry, semantics and motion; a <code>classes</code> field saying which device classes an entry applies to</td>
 <td>Slices NA, NB</td>
@@ -9811,7 +9810,7 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <tr>
 <td>X-4</td>
 <td>11 motion recipes for native interactions</td>
-<td>No existing recipe is authored for a sheet's detents, a swipe's reveal and commit, a pull to refresh, a focus move at room distance, a preview lift, an expanding detail or keyboard tracking. Using a neighbour is the interim, and is recorded as such. <strong>At 4.0:</strong> not answered; <code>window-resize</code> and <code>popover-reposition</code> may serve in part. Drawn in <code>03 Motion</code> in U-8, each meeting T-1 to T-5 <strong>At 5.4:</strong> drawn and approved, and not in <code>motion-recipes.json</code> yet. <strong>At 5.8:</strong> still so.</td>
+<td>No existing recipe is authored for a sheet's detents, a swipe's reveal and commit, a pull to refresh, a focus move at room distance, a preview lift, an expanding detail or keyboard tracking. Using a neighbour is the interim, and is recorded as such. <strong>At 4.0:</strong> not answered; <code>window-resize</code> and <code>popover-reposition</code> may serve in part. Drawn in <code>03 Motion</code> in U-8, each meeting T-1 to T-5 <strong>At 5.4:</strong> drawn and approved, and not in <code>motion-recipes.json</code> yet. <strong>At 5.10: answered</strong> by <code>tokens/native-recipes.json</code>: ten recipes as numeric frames with their tracks, part-way frame and spring (<code>NATIVE</code> here), and <code>keyboard-track</code>, which has no clock (<code>FOLLOWED</code>).</td>
 <td>design 03 §11</td>
 <td>Recipes in <code>motion-recipes.json</code> with fitted springs, using existing signatures and materials</td>
 <td>Slices NA, T</td>
@@ -9819,7 +9818,7 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <tr>
 <td>X-5</td>
 <td>Motion tiers and device profiles as data</td>
-<td>The tiers, the channel of each track, the budgets and the per-class defaults are values a designer must be able to change, so they are core's. <strong>At 4.0:</strong> not answered. Drawn in U-8 <strong>At 5.4:</strong> drawn and approved, and not published yet. <strong>At 5.8:</strong> still so.</td>
+<td>The tiers, the channel of each track, the budgets and the per-class defaults are values a designer must be able to change, so they are core's. <strong>At 4.0:</strong> not answered. Drawn in U-8 <strong>At 5.4:</strong> drawn and approved, and not published yet. <strong>At 5.10: answered</strong> by the same file: the four tiers with the channels each plays, and the four device classes with their starting tier (<code>Tier</code>, <code>Channel</code>, <code>CLASSES</code> here). The budgets are measured per device by F-04, as design 03 §4.1 says.</td>
 <td>design 03 §3–§5</td>
 <td><code>tokens/motion-profiles.json</code>: the four tiers and their channel masks; a <code>channel</code> on each recipe track; per-class defaults, rules and budgets; the per-class feedback profile</td>
 <td>F-04</td>
@@ -9899,7 +9898,7 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <tr>
 <td>X-16</td>
 <td>Which surfaces are Resin planes, as data</td>
-<td><strong>At 4.0, partly:</strong> <code>surfaces.json</code> gains <code>stacking</code>; no record carries a plane field. &quot;Resin never contains Resin&quot; is enforced structurally here (F-05): no Resin plane may open inside the stratum another opened. The library derives the planes from the data (a record made of Resin whose recipe names a backdrop blur): <code>resin</code>, <code>resin-panel</code>, <code>field</code>, <code>compact</code>, <code>dialog</code> (since 4.0), <code>status</code>, <code>table</code>, <code>dock</code>, <code>group</code>. The stylesheet drops a nested control's backdrop filter inside <code>.pr-resin</code>, <code>.pr-glass</code>, <code>.pr-resin-haze</code>, <code>.pr-dock</code> and <code>.pr-group</code> only, so <code>field</code>, <code>status</code> and <code>table</code> are Resin planes by the data that the stylesheet does not treat as one. This comes from reading <code>prismata.css</code> for the rules that set <code>backdrop-filter: none</code>. No browser check was made, and core says controls inside such surfaces wear <code>.pr-bare</code>, so in practice a sampling control there may never occur <strong>At 5.8:</strong> not answered. The planes derived here are the same.</td>
+<td><strong>At 4.0, partly:</strong> <code>surfaces.json</code> gains <code>stacking</code>; no record carries a plane field. &quot;Resin never contains Resin&quot; is enforced structurally here (F-05): no Resin plane may open inside the stratum another opened. The library derives the planes from the data (a record made of Resin whose recipe names a backdrop blur): <code>resin</code>, <code>resin-panel</code>, <code>field</code>, <code>compact</code>, <code>dialog</code> (since 4.0), <code>status</code>, <code>table</code>, <code>dock</code>, <code>group</code>. The stylesheet drops a nested control's backdrop filter inside <code>.pr-resin</code>, <code>.pr-glass</code>, <code>.pr-resin-haze</code>, <code>.pr-dock</code> and <code>.pr-group</code> only, so <code>field</code>, <code>status</code> and <code>table</code> are Resin planes by the data that the stylesheet does not treat as one. This comes from reading <code>prismata.css</code> for the rules that set <code>backdrop-filter: none</code>. No browser check was made, and core says controls inside such surfaces wear <code>.pr-bare</code>, so in practice a sampling control there may never occur <strong>At 5.9:</strong> <code>status</code> left the set, because a status badge is framed in Frost now. <strong>At 5.11:</strong> still not answered.</td>
 <td><code>surface-recipes.json</code>; <code>prismata.css</code>, <code>:is(.pr-resin,.pr-glass,.pr-resin-haze) :is(button,…)</code>; <code>crates/prismata-scene/tests/resin.rs</code>, <code>the_resin_planes_are_those_core_s_data_describes</code></td>
 <td>A <code>plane: true</code> (or a <code>contains</code> rule) per record, and the stylesheet's nested-control rule generated from it, so the two cannot drift</td>
 <td>F-05 (derived meanwhile; a core release that changes the set fails the test, as 4.0's <code>dialog</code> did)</td>
@@ -9914,9 +9913,9 @@ still <strong>missing</strong> until core's own release carries it.</p>
 </tr>
 </tbody>
 </table></div>
-<p><strong>What is left, 23 December 2026 (S-13).</strong> X-1, X-2 and X-6 to X-10 are answered. X-3, X-4 and
-X-5 are drawn and approved, and wait for a core release: slices NA, NB and T need them, and
-nothing before those does, except that X-5 also holds the motion tiers of F-04. X-15 waits on this library's own measurements at M2. X-11,
+<p><strong>What is left, 26 December 2026.</strong> X-1, X-2 and X-4 to X-10 are answered. X-3 is drawn and
+approved, and waits for a core release: slices NA, NB and T need it, and nothing before those
+does. X-15 waits on this library's own measurements at M2. X-11,
 X-12, X-13, X-16 and X-17 block nothing here. They are handed to the Core &amp; Baseline session as
 needs, which is how P-1 is carried since 22 December (c75t3).</p>
 <h2 id="exports--observations-confirmed-or-dropped">Observations confirmed or dropped</h2>
@@ -10047,7 +10046,7 @@ wherever it disagrees with them. What changed is in
 can carry it out with the entry, the design and the sources it names in front
 of it and nothing else.</p>
 <p><strong>Core read:</strong> <code>@prismata/core</code> 4.0.0, <code>v4.0.0</code> at <code>4c3769c</code> (20 December
-2026). The library is generated from 5.8.0 since 23 December 2026, and was from
+2026). The library is generated from 5.11.0 since 26 December 2026, and was first from
 5.0.1 (<code>v5.0.1</code> at <code>52818ff</code>) since entry U-9: 5.0 only renames, so what this plan says of 4.0 holds.</p>
 <h2 id="plan--global-constraints">Global constraints</h2>
 <p>Every entry's requirements include these.</p>
@@ -11737,8 +11736,8 @@ mapped into the model's availability terms by U-3.</li>
 </ul>
 <h3 id="entries--s-13-export-needs">S-13 · Export needs</h3>
 <ul>
-<li>Status: <strong>Done (23 December 2026)</strong>, read again at core 5.8.0. Five rows are left that
-block nothing, and three wait for a core release.</li>
+<li>Status: <strong>Done (23 December 2026)</strong>, read again at core 5.11.0 on 26 December. Five rows are left
+that block nothing, and X-3 waits for a core release.</li>
 <li>Goal: <code>export-needs.md</code> made final.</li>
 <li>Does: confirms or drops the remaining rows with evidence from S-01 to
 S-14; hands the file to P-1.</li>
@@ -11839,8 +11838,7 @@ changes the generated Rust and nothing else.</li>
 <ul>
 <li>Status: every module a library uses was ported against 3.2.1 (four
 slices, 1,131 vectors plus <code>resolve()</code>'s); U-1 carries them to 4.0.</li>
-<li>Remaining: the tier and device-class models (X-5) and native fidelity
-signals (X-12) when core publishes them; running the vectors on a <code>no_std</code>
+<li>Remaining: native fidelity signals (X-12) when core publishes them; running the vectors on a <code>no_std</code>
 target under an emulator.</li>
 <li>Done when: <code>verify-conformance</code> passes every vector on a <code>no_std</code> target
 as well as a hosted one.</li>
@@ -11850,7 +11848,8 @@ as well as a hosted one.</li>
 <li>Status: first slice done against 3.2.1 (closed-form motion, retargeting,
 finger release, reduced motion, the ceiling); tracks and timing rules added
 by U-5.</li>
-<li>Waits on: X-5, for the tiers and budgets (with channels) as data.</li>
+<li>Waits on: nothing. Core 5.10 published the tiers, their channels, the device classes and
+the native recipes, and all are generated here; the budgets are measured by this entry.</li>
 <li>Does: design 03 in full: closed-form springs, tracks and channels, the
 four tiers, budgets, gesture drive, presence, stagger, layout and
 shared-element motion, the <code>Pending</code> guard, the shared indicator phase.</li>

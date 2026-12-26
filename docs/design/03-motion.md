@@ -180,8 +180,8 @@ change takes effect for motions that start afterwards.
 ## 5. Device profiles
 
 A profile is data: the tier request, the rules, and the tailoring below. The
-library ships one per device class, generated from a file this design asks core
-to own (`motion-profiles.json`, `export-needs.md` X-5), so a designer changes a
+library ships one per device class, generated from core's
+`native-recipes.json` (`export-needs.md` X-5, answered at 5.10), so a designer changes a
 platform's motion without touching Rust.
 
 | Class | Default tier under `auto` | Tailoring |
@@ -316,12 +316,11 @@ which is how a tier-3 host uses it.
 
 ## 11. Recipes this design asks core for
 
-None of these is built until core publishes it with a fitted spring
-(`export-needs.md` X-4). Each is drawn in the baseline's `03 Motion` document
+Core 5.10 publishes all of these, each with a fitted spring (`export-needs.md` X-4),
+and this library generates them as `NATIVE`, so no interim below is used. Each is drawn in the baseline's `03 Motion` document
 first and approved there (R-28, B-10); the agent draws them in plan entry U-8.
 Each names a signature and a material from core's existing sets, so no new
-signature is invented, and each must meet T-1 to T-5. Until then the library
-uses the nearest existing recipe, named in the last column.
+signature is invented, and each meets T-1 to T-5.
 
 | Proposed recipe | For | Signature · material | Interim |
 |---|---|---|---|
