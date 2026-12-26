@@ -1925,7 +1925,7 @@ fn transform_expr(value: &Value) -> Result<String> {
             {
                 let x = t.get("x").and_then(Value::as_f64).unwrap_or(f64::NAN);
                 if let Some(y) = t.get("y").and_then(Value::as_f64)
-                    && !((x * y - 1.0).abs() < 0.001)
+                    && (x * y - 1.0).abs() >= 0.001
                 {
                     return Err(format!("a stretch of {x} by {y} does not keep its area"));
                 }
