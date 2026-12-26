@@ -1,0 +1,868 @@
+//! Where each input goes (design 04 §3): what is under a finger, what has the
+//! focus, and what a key does where no view wants it for itself.
+
+use crate::focus::{self, Spot, Toward, Walk, Way};
+use crate::input::{Button, InputEvent, Key, KeyEvent, Modality, Modifiers, Phase, PointerEvent};
+use crate::layer::{Layer, LayerId, Why};
+use crate::root::Root;
+use crate::tree::{Change, Element, ElementId, Kind, Tree};
+use crate::view::{EventOutcome, View, ViewEvent, ViewId};
+
+/// What a person is doing with an element, for what draws it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[allow(
+    clippy::struct_excessive_bools,
+    reason = "each is a state of its own, and any may be together"
+)]
+pub struct Interaction {
+    /// A pointer is over it, and nothing is pressed elsewhere.
+    pub hovered: bool,
+    /// It is held down, and letting go would press it.
+    pub pressed: bool,
+    /// Keys go to it.
+    pub focused: bool,
+    /// It shows the focus ring: it has the focus, and the last input was not a
+    /// finger, a pointer or a pen.
+    pub ring: bool,
+}
+
+/// What holds something down.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum By {
+    Pointer(u64),
+    Key(Key),
+}
+
+#[derive(Debug, Clone, Copy)]
+struct Pressing {
+    by: By,
+    target: ElementId,
+    /// It would be pressed if it were let go now.
+    over: bool,
+}
+
+/// Something that floats, and what had the focus before it did.
+#[derive(Debug)]
+struct Opener {
+    layer: LayerId,
+    /// The view that opened it.
+    owner: Vec<ViewId>,
+    before: Option<Spot>,
+    trigger: Option<Spot>,
+    /// The focus has come into it.
+    entered: bool,
+    /// It took the focus, even where nothing in it could have it.
+    took: bool,
+}
+
+/// A row that is to have the focus, once it is there.
+#[derive(Debug, Clone, Copy)]
+struct Wanted {
+    part: ElementId,
+    list: ElementId,
+    row: usize,
+    /// Where to look on, when nothing in the row can have it.
+    onward: bool,
+    chooses: bool,
+}
+
+/// What the person is doing with a screen.
+#[derive(Debug, Default)]
+pub(crate) struct Router {
+    /// Nothing until the first input: then the ring is drawn, as core has it.
+    modality: Option<Modality>,
+    focus: Option<Spot>,
+    /// The lists that keep a row for it.
+    keeping: Vec<ElementId>,
+    openers: Vec<Opener>,
+    pressing: Vec<Pressing>,
+    /// Where something that hovers is.
+    pointer: Option<(f64, f64)>,
+    hovered: Option<ElementId>,
+    wanted: Option<Wanted>,
+    /// What was last told to whatever draws.
+    shown: Vec<(ElementId, Interaction)>,
+}
+
+/// The topmost element at a point of the window. Nothing beneath something
+/// that floats there, or beneath something modal.
+fn at_point(tree: &Tree, root: ElementId, x: f64, y: f64) -> Option<ElementId> {
+    for layer in tree.layers().iter().rev() {
+        let found = layer.element.and_then(|e| deepest(tree, e, x, y));
+        if found.is_some() || layer.float.modal {
+            return found;
+        }
+    }
+    deepest(tree, root, x, y)
+}
+
+/// The deepest element at a point given in what holds `id`.
+fn deepest(tree: &Tree, id: ElementId, x: f64, y: f64) -> Option<ElementId> {
+    let element = tree.get(id)?;
+    let frame = element.frame();
+    let (x, y) = (x - frame.x, y - frame.y);
+    let inside = (0.0..frame.width).contains(&x) && (0.0..frame.height).contains(&y);
+    // Only a list has more in it than can be seen.
+    if !inside && matches!(element.kind(), Kind::Rows(_)) {
+        return None;
+    }
+    let children = element.children().iter().rev();
+    let found = children.into_iter().find_map(|c| deepest(tree, *c, x, y));
+    found.or(inside.then_some(id))
+}
+
+/// The nearest to `id`, from it outward, that `wants`.
+fn outward(tree: &Tree, id: ElementId, wants: impl Fn(&Element) -> bool) -> Option<ElementId> {
+    let mut at = Some(id);
+    while let Some(id) = at {
+        let element = tree.get(id)?;
+        if wants(element) {
+            return Some(id);
+        }
+        at = element.parent();
+    }
+    None
+}
+
+fn presses(e: &Element) -> bool {
+    e.stop().is_some_and(|s| s.presses)
+}
+
+impl Router {
+    fn at(&self) -> Option<ElementId> {
+        self.focus.as_ref().map(|f| f.element)
+    }
+
+    fn rings(&self) -> bool {
+        self.modality.is_none_or(Modality::rings)
+    }
+
+    fn interaction(&self, id: ElementId) -> Interaction {
+        let focused = self.at() == Some(id);
+        let elsewhere = self.pressing.iter().any(|p| p.target != id);
+        Interaction {
+            hovered: self.hovered == Some(id) && !elsewhere,
+            pressed: self.pressing.iter().any(|p| p.target == id && p.over),
+            focused,
+            ring: focused && self.rings(),
+        }
+    }
+}
+
+impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
+    /// How the last input came. Nothing before the first.
+    pub fn modality(&self) -> Option<Modality> {
+        self.router.modality
+    }
+
+    /// What has the focus.
+    pub fn focus(&self) -> Option<ElementId> {
+        self.router.at()
+    }
+
+    /// What a person is doing with an element.
+    pub fn interaction(&self, element: ElementId) -> Interaction {
+        self.router.interaction(element)
+    }
+
+    /// Gives the focus to an element, as the application or assistive
+    /// technology asks. It shows a ring only where the person was using keys
+    /// (Meridian, c80r2). Returns whether it can have it.
+    pub fn set_focus(&mut self, element: ElementId) -> bool {
+        let can = focus::holds(&self.tree, element);
+        if can {
+            self.take(element, true);
+            self.show_states();
+        }
+        can
+    }
+
+    /// Takes the focus from whatever has it.
+    pub fn blur(&mut self) {
+        self.drop_focus();
+        self.show_states();
+    }
+
+    /// The focus comes in from what is around the library, at its first stop
+    /// or, `back`, at its last. Returns whether there is one.
+    pub fn enter(&mut self, back: bool) -> bool {
+        let root = self.element();
+        let Some(to) = root.and_then(|r| focus::tab(&self.tree, r, None, back)) else {
+            return false;
+        };
+        self.take(to, true);
+        self.show_states();
+        true
+    }
+
+    /// Takes one input. `Ignored` says that it means nothing here and may mean
+    /// something to what is around the library: a Tab past the last stop, a
+    /// Back with nothing to close.
+    pub fn input(&mut self, event: &InputEvent) -> EventOutcome {
+        let outcome = match event {
+            InputEvent::Pointer(event) => self.pointer(event),
+            InputEvent::Key(event) => self.key(*event),
+            InputEvent::Away => {
+                self.router.pressing.clear();
+                self.router.pointer = None;
+                self.router.hovered = None;
+                EventOutcome::Handled
+            }
+        };
+        self.show_states();
+        outcome
+    }
+
+    // ------------------------------------------------------------- pointers
+
+    fn pointer(&mut self, event: &PointerEvent) -> EventOutcome {
+        let PointerEvent { id, kind, x, y, .. } = *event;
+        if kind.hovers() {
+            let gone = matches!(event.phase, Phase::Leave);
+            self.router.pointer = (!gone).then_some((x, y));
+            self.hover();
+        }
+        let by = By::Pointer(id);
+        match event.phase {
+            Phase::Down(button) => {
+                self.router.modality = Some(kind.modality());
+                self.router.wanted = None;
+                self.hover();
+                if button != Button::Primary {
+                    return EventOutcome::Ignored;
+                }
+                if self.press_outside(x, y) == EventOutcome::Handled {
+                    return EventOutcome::Handled;
+                }
+                let Some(under) = self.under(x, y) else {
+                    return EventOutcome::Ignored;
+                };
+                if kind.hovers() {
+                    self.focus_under(under);
+                }
+                match outward(&self.tree, under, presses) {
+                    Some(target) if self.enabled(target) => {
+                        let over = true;
+                        self.router.pressing.push(Pressing { by, target, over });
+                        EventOutcome::Handled
+                    }
+                    Some(_) => EventOutcome::Handled,
+                    None => EventOutcome::Ignored,
+                }
+            }
+            Phase::Move => {
+                let mut pressing = std::mem::take(&mut self.router.pressing);
+                for p in pressing.iter_mut().filter(|p| p.by == by) {
+                    p.over = self.is_over(p.target, x, y);
+                }
+                let held = pressing.iter().any(|p| p.by == by);
+                self.router.pressing = pressing;
+                if held {
+                    EventOutcome::Handled
+                } else {
+                    EventOutcome::Ignored
+                }
+            }
+            Phase::Up(Button::Primary) => {
+                let over = |p: &Pressing| self.is_over(p.target, x, y);
+                let pressed = self.router.pressing.iter().find(|p| p.by == by);
+                let pressed = pressed.filter(|p| over(p)).copied();
+                let held = self.release(by);
+                if !kind.hovers()
+                    && let Some(under) = self.under(x, y)
+                    && (pressed.is_some() || !held)
+                {
+                    self.focus_under(under);
+                }
+                match pressed {
+                    Some(p) => self.send(p.target, ViewEvent::Press),
+                    None if held => EventOutcome::Handled,
+                    None => EventOutcome::Ignored,
+                }
+            }
+            Phase::Up(_) | Phase::Leave => EventOutcome::Ignored,
+            Phase::Cancel => {
+                self.release(by);
+                EventOutcome::Handled
+            }
+        }
+    }
+
+    fn under(&self, x: f64, y: f64) -> Option<ElementId> {
+        at_point(&self.tree, self.element()?, x, y)
+    }
+
+    /// Whether a point is on an element, or on something in it.
+    fn is_over(&self, target: ElementId, x: f64, y: f64) -> bool {
+        self.under(x, y).is_some_and(|u| self.tree.is_in(u, target))
+    }
+
+    fn enabled(&self, id: ElementId) -> bool {
+        let stop = self.tree.get(id).and_then(Element::stop);
+        stop.is_some_and(|s| !s.disabled)
+    }
+
+    /// Lets go. Returns whether anything was held.
+    fn release(&mut self, by: By) -> bool {
+        let before = self.router.pressing.len();
+        self.router.pressing.retain(|p| p.by != by);
+        self.router.pressing.len() != before
+    }
+
+    /// What is under the pointer now, that something can be done with.
+    fn hover(&mut self) {
+        let under = self.router.pointer.and_then(|(x, y)| self.under(x, y));
+        let under = under.and_then(|u| outward(&self.tree, u, |e| e.stop().is_some()));
+        self.router.hovered = under.filter(|u| self.enabled(*u));
+    }
+
+    /// Moves the focus to what was pressed, or takes it away where nothing
+    /// there can have it.
+    fn focus_under(&mut self, under: ElementId) {
+        let can = |e: &Element| e.stop().is_some_and(|s| !s.disabled);
+        match outward(&self.tree, under, can) {
+            Some(to) => self.take(to, false),
+            None => self.drop_focus(),
+        }
+    }
+
+    // ----------------------------------------------------------------- keys
+
+    fn key(&mut self, event: KeyEvent) -> EventOutcome {
+        let by = By::Key(event.key);
+        if !event.down {
+            let pressing = self.router.pressing.iter().find(|p| p.by == by).copied();
+            self.release(by);
+            return match pressing {
+                Some(p) if p.over => self.send(p.target, ViewEvent::Press),
+                Some(_) => EventOutcome::Handled,
+                None => EventOutcome::Ignored,
+            };
+        }
+        let at = self.router.at();
+        let in_text = at.and_then(|at| self.tree.get(at)?.stop());
+        let in_text = in_text.is_some_and(|s| s.text);
+        if let Some(modality) = event.modality(in_text) {
+            self.router.modality = Some(modality);
+        }
+        // Escape while something is held lets go of it, and does no more.
+        if matches!(event.key, Key::Escape | Key::Back) && !self.router.pressing.is_empty() {
+            self.router.pressing.clear();
+            return EventOutcome::Handled;
+        }
+        if let Some(at) = at
+            && self.send(at, ViewEvent::Key(event)) == EventOutcome::Handled
+        {
+            return EventOutcome::Handled;
+        }
+        if event.with.command() {
+            return EventOutcome::Ignored;
+        }
+        match event.key {
+            Key::Tab => self.tab(event.with.shift),
+            Key::Escape | Key::Back => self.back(),
+            _ if in_text && !event.remote => EventOutcome::Ignored,
+            Key::Enter | Key::SPACE | Key::Select if event.with == Modifiers::NONE => {
+                self.press_by(event)
+            }
+            Key::Up => self.arrow(Toward::Up, event.remote),
+            Key::Down => self.arrow(Toward::Down, event.remote),
+            Key::Left => self.arrow(Toward::Left, event.remote),
+            Key::Right => self.arrow(Toward::Right, event.remote),
+            Key::Home => self.end(false),
+            Key::End => self.end(true),
+            _ => EventOutcome::Ignored,
+        }
+    }
+
+    /// Enter presses as it goes down, and the others as they come up.
+    fn press_by(&mut self, event: KeyEvent) -> EventOutcome {
+        let target = self.router.at();
+        let target = target.and_then(|at| outward(&self.tree, at, presses));
+        let Some(target) = target else {
+            return EventOutcome::Ignored;
+        };
+        if event.repeat || !self.enabled(target) {
+            return EventOutcome::Handled;
+        }
+        let by = By::Key(event.key);
+        self.release(by);
+        if event.key == Key::Enter {
+            return self.send(target, ViewEvent::Press);
+        }
+        let over = true;
+        self.router.pressing.push(Pressing { by, target, over });
+        EventOutcome::Handled
+    }
+
+    fn tab(&mut self, back: bool) -> EventOutcome {
+        let Some(root) = self.element() else {
+            return EventOutcome::Ignored;
+        };
+        let at = self.router.at();
+        let to = focus::tab(&self.tree, root, at, back);
+        let to = to.map(|to| Spot::of(&self.tree, to));
+        self.leave(to.as_ref());
+        // What is closed by it may have taken what was next away, too.
+        let to = to.and_then(|to| focus::find(&self.tree, self.element()?, &to, false));
+        match to {
+            Some(to) => {
+                self.take(to, true);
+                EventOutcome::Handled
+            }
+            None => EventOutcome::Ignored,
+        }
+    }
+
+    /// Asks what the focus goes out of, on its way to `to`, to close.
+    fn leave(&mut self, to: Option<&Spot>) {
+        // What holds it, and what that was opened from.
+        let mut left = Vec::new();
+        let mut at = self.router.at();
+        while let Some(layer) = at.and_then(|at| self.tree.layer_of(at)) {
+            let holds = to.is_some_and(|to| {
+                let mut inside = Some(to.element);
+                while let Some(l) = inside.and_then(|id| self.tree.layer_of(id)) {
+                    if l.id == layer.id {
+                        return true;
+                    }
+                    inside = l.trigger;
+                }
+                false
+            });
+            if holds || layer.float.modal {
+                break;
+            }
+            if layer.float.dismissible {
+                left.push(layer.id);
+            }
+            at = layer.trigger;
+        }
+        for layer in left {
+            let _ = self.dismiss(layer, Why::Left);
+        }
+    }
+
+    fn arrow(&mut self, way: Toward, remote: bool) -> EventOutcome {
+        let Some(root) = self.element() else {
+            return EventOutcome::Ignored;
+        };
+        let Some(at) = self.router.at() else {
+            // Someone with a remote has to be somewhere.
+            return if remote && self.enter(false) {
+                EventOutcome::Handled
+            } else {
+                EventOutcome::Ignored
+            };
+        };
+        // Through the part it is in, and where that ends, the one around it.
+        let parts = self.single_stops(at);
+        let (mut around, mut after) = (None, None);
+        for (part, walk) in parts.iter().copied() {
+            let turned = self.tree.theme(at).reads_right_to_left();
+            let onward = match (walk.way, way) {
+                (Way::Column, Toward::Down) => Some(true),
+                (Way::Column, Toward::Up) => Some(false),
+                (Way::Row, Toward::Right) => Some(!turned),
+                (Way::Row, Toward::Left) => Some(turned),
+                _ => None,
+            };
+            if let Some(onward) = onward {
+                if self.step(part, walk, at, onward) {
+                    return EventOutcome::Handled;
+                }
+                after = Some(part);
+                if walk.around && around.is_none() {
+                    around = Some((part, walk, !onward));
+                }
+            } else if let Some(to) = focus::toward(&self.tree, at, way, part, after) {
+                self.come_to(to, walk.chooses);
+                return EventOutcome::Handled;
+            }
+        }
+        if remote {
+            let layer = self.tree.layer_of(at);
+            let outermost = layer.and_then(|l| l.element).unwrap_or(root);
+            if let Some(to) = focus::toward(&self.tree, at, way, outermost, after) {
+                self.take(to, true);
+                return EventOutcome::Handled;
+            }
+        }
+        // Only where nothing around it goes on does one start again.
+        if let Some((part, walk, last)) = around
+            && self.reach_end(part, walk, at, last)
+        {
+            return EventOutcome::Handled;
+        }
+        // At its end the arrow is still the part's, and scrolls nothing.
+        if parts.is_empty() || remote {
+            EventOutcome::Ignored
+        } else {
+            EventOutcome::Handled
+        }
+    }
+
+    /// The focus comes to an item of a part that is one stop.
+    fn come_to(&mut self, to: ElementId, chooses: bool) {
+        self.take(to, true);
+        if chooses && self.enabled(to) {
+            let _ = self.send(to, ViewEvent::Press);
+        }
+    }
+
+    /// Goes to the next item of a part, or the one before. Returns whether
+    /// there is one, or a row that will be there.
+    fn step(&mut self, part: ElementId, walk: Walk, at: ElementId, onward: bool) -> bool {
+        let tree = &self.tree;
+        let items = focus::items(tree, part, Some(at));
+        let here = items.iter().position(|i| tree.is_in(at, *i));
+        let by = |i: usize| {
+            if onward {
+                i.checked_add(1)
+            } else {
+                i.checked_sub(1)
+            }
+        };
+        let next = here.and_then(by).and_then(|i| items.get(i)).copied();
+        // In a long list the row that is next may not be there.
+        if let Some((list, row)) = tree.row_of(at).filter(|(l, _)| tree.is_in(*l, part)) {
+            let next_row = next
+                .and_then(|n| tree.row_of(n))
+                .filter(|(l, _)| *l == list);
+            let missing = self.missing_row(list, row, onward, next_row.map(|(_, r)| r));
+            if let Some(row) = missing {
+                let chooses = walk.chooses;
+                return self.want(Wanted {
+                    part,
+                    list,
+                    row,
+                    onward,
+                    chooses,
+                });
+            }
+        }
+        match next {
+            Some(to) => self.come_to(to, walk.chooses),
+            None => return false,
+        }
+        true
+    }
+
+    /// The first row that is not there on the way from `row`, before `next`.
+    fn missing_row(
+        &self,
+        list: ElementId,
+        row: usize,
+        onward: bool,
+        next: Option<usize>,
+    ) -> Option<usize> {
+        let (rows, state) = self.tree.list(list)?;
+        let mut at = row;
+        loop {
+            at = if onward {
+                at.checked_add(1).filter(|r| *r < rows.count)?
+            } else {
+                at.checked_sub(1)?
+            };
+            if state.rows.binary_search(&at).is_err() {
+                return Some(at);
+            }
+            if Some(at) == next {
+                return None;
+            }
+        }
+    }
+
+    /// Home and End: the first or the last item of a part that is one stop.
+    fn end(&mut self, last: bool) -> EventOutcome {
+        let Some(at) = self.router.at() else {
+            return EventOutcome::Ignored;
+        };
+        let Some((part, walk)) = self.single_stops(at).first().copied() else {
+            return EventOutcome::Ignored;
+        };
+        self.reach_end(part, walk, at, last);
+        EventOutcome::Handled
+    }
+
+    /// The parts an element is in that are one stop each, the innermost first.
+    fn single_stops(&self, at: ElementId) -> Vec<(ElementId, Walk)> {
+        let parts = focus::parts(&self.tree, at);
+        let walked = parts.filter_map(|p| Some((p, self.tree.get(p)?.walk()?)));
+        walked.filter(|(_, w)| w.way != Way::Each).collect()
+    }
+
+    fn reach_end(&mut self, part: ElementId, walk: Walk, at: ElementId, last: bool) -> bool {
+        let tree = &self.tree;
+        let in_list = tree.row_of(at).filter(|(l, _)| tree.is_in(*l, part));
+        if let Some((list, _)) = in_list {
+            let count = tree.list(list).map_or(0, |(rows, _)| rows.count);
+            return self.want(Wanted {
+                part,
+                list,
+                row: if last { count.saturating_sub(1) } else { 0 },
+                onward: !last,
+                chooses: walk.chooses,
+            });
+        }
+        let items = focus::items(tree, part, Some(at));
+        let to = if last { items.last() } else { items.first() };
+        let to = to.copied().filter(|to| !tree.is_in(at, *to));
+        if let Some(to) = to {
+            self.come_to(to, walk.chooses);
+        }
+        to.is_some()
+    }
+
+    /// Gives the focus to a row, now or once it is there.
+    fn want(&mut self, mut wanted: Wanted) -> bool {
+        self.router.wanted = None;
+        let list = wanted.list;
+        loop {
+            let there = self.tree.list(list).map(|(rows, state)| {
+                let there = state.rows.binary_search(&wanted.row).is_ok();
+                (rows.count, there)
+            });
+            let Some((count, there)) = there else {
+                return false;
+            };
+            if !there {
+                self.reveal(list, wanted.row);
+                self.router.wanted = Some(wanted);
+                return true;
+            }
+            let items = focus::items(&self.tree, wanted.part, None);
+            let row = Some((list, wanted.row));
+            let found = items.into_iter().find(|i| self.tree.row_of(*i) == row);
+            if let Some(to) = found {
+                self.come_to(to, wanted.chooses);
+                return true;
+            }
+            let next = if wanted.onward {
+                wanted.row.checked_add(1).filter(|r| *r < count)
+            } else {
+                wanted.row.checked_sub(1)
+            };
+            let Some(next) = next else {
+                return false;
+            };
+            wanted.row = next;
+        }
+    }
+
+    // ------------------------------------------------------------ the focus
+
+    /// Gives the focus to an element. `bring` also brings it into view, which
+    /// something that was pressed is.
+    fn take(&mut self, to: ElementId, bring: bool) {
+        if self.router.at() != Some(to) {
+            // A key that was held on another thing does not press this.
+            self.router
+                .pressing
+                .retain(|p| matches!(p.by, By::Pointer(_)));
+        }
+        self.router.wanted = None;
+        let spot = Spot::of(&self.tree, to);
+        let parts: Vec<_> = focus::parts(&self.tree, to).collect();
+        for part in parts {
+            self.tree.remember(part, spot.clone());
+        }
+        self.router.focus = Some(spot);
+        self.keep_rows();
+        if bring {
+            let mut at = to;
+            while let Some((list, row)) = self.tree.row_of(at) {
+                self.reveal(list, row);
+                at = list;
+            }
+        }
+    }
+
+    fn drop_focus(&mut self) {
+        self.router.focus = None;
+        self.router.wanted = None;
+        self.router
+            .pressing
+            .retain(|p| matches!(p.by, By::Pointer(_)));
+        self.keep_rows();
+    }
+
+    /// Lists keep the row that has the focus, and no longer one that had it.
+    fn keep_rows(&mut self) {
+        let mut rows = Vec::new();
+        let mut at = self.router.at();
+        while let Some((list, row)) = at.and_then(|at| self.tree.row_of(at)) {
+            rows.push((list, row));
+            at = Some(list);
+        }
+        let lists = rows.iter().map(|(list, _)| *list).collect();
+        for list in std::mem::replace(&mut self.router.keeping, lists) {
+            if rows.iter().all(|(l, _)| *l != list) {
+                self.keep_row(list, None);
+            }
+        }
+        for (list, row) in rows {
+            self.keep_row(list, Some(row));
+        }
+    }
+
+    // ------------------------------------------------ after the tree changed
+
+    /// Finds everything again after the state was described: what has the
+    /// focus, what is held, and what has opened or closed.
+    pub(crate) fn settle(&mut self) {
+        let Some(root) = self.element() else {
+            self.router.pressing.clear();
+            return;
+        };
+        let tree = &self.tree;
+        let live = |p: &Pressing| tree.get(p.target).is_some_and(presses);
+        self.router.pressing.retain(live);
+        self.closed();
+        self.opened();
+        if let Some(spot) = self.router.focus.clone() {
+            // A finger does not need what is beside it, and a field that took
+            // the focus by itself would raise the keyboard.
+            let near = self.router.rings();
+            match focus::find(&self.tree, root, &spot, near) {
+                Some(id) if id == spot.element => self.keep_rows(),
+                Some(id) => self.take(id, false),
+                None => self.drop_focus(),
+            }
+        }
+        self.show_states();
+    }
+
+    /// Where what had the focus has closed, it goes back to what had it before.
+    fn closed(&mut self) {
+        let open = |tree: &Tree, id: LayerId| tree.layers().iter().any(|l| l.id == id);
+        while let Some(at) = self
+            .router
+            .openers
+            .iter()
+            .rposition(|o| !open(&self.tree, o.layer))
+        {
+            let opener = self.router.openers.remove(at);
+            let had = self.router.focus.as_ref().map(|f| f.layer);
+            // Something modal takes the focus even where nothing in it can
+            // have it.
+            let had = had.map_or(opener.took, |l| l == Some(opener.layer));
+            if !had {
+                continue;
+            }
+            // A menu that became a sheet: another view of the same place has
+            // opened one in its stead.
+            let known = |id| self.router.openers.iter().any(|o| o.layer == id);
+            let layers = self.tree.layers().iter();
+            let heir = layers
+                .rev()
+                .find(|l| l.owner == opener.owner && !known(l.id));
+            if let Some(heir) = heir.map(Layer::id) {
+                let focus = self.router.focus.clone();
+                let spot = focus.map(|spot| spot.in_layer(heir));
+                let root = self.element();
+                let find = |spot: &Spot| focus::find(&self.tree, root?, spot, false);
+                let found = spot.as_ref().and_then(find);
+                self.router.openers.push(Opener {
+                    layer: heir,
+                    entered: found.is_some(),
+                    ..opener
+                });
+                self.router.focus = spot.filter(|_| found.is_some());
+                continue;
+            }
+            let rings = self.router.rings();
+            self.router.focus = opener.before.or(opener.trigger.filter(|_| rings));
+        }
+    }
+
+    /// The focus goes into what has opened, where that asks for it.
+    fn opened(&mut self) {
+        for i in 0..self.tree.layers().len() {
+            let Some(layer) = self.tree.layers().get(i).cloned() else {
+                break;
+            };
+            let known = self.router.openers.iter().position(|o| o.layer == layer.id);
+            let known = known.unwrap_or_else(|| {
+                let trigger = layer.trigger.and_then(|t| {
+                    let all = focus::all_in(&self.tree, t);
+                    Some(Spot::of(&self.tree, *all.first()?))
+                });
+                self.router.openers.push(Opener {
+                    layer: layer.id,
+                    owner: layer.owner.clone(),
+                    before: self.router.focus.clone(),
+                    trigger,
+                    entered: false,
+                    took: false,
+                });
+                self.router.openers.len().saturating_sub(1)
+            });
+            let waits = |o: &Opener| !o.entered;
+            if !self.router.openers.get(known).is_some_and(waits) {
+                continue;
+            }
+            let modal = layer.float.modal;
+            let to = layer.element;
+            let touch = self.router.modality == Some(Modality::Touch);
+            let to = to.and_then(|e| focus::opening(&self.tree, e, modal, touch));
+            let to = to.filter(|to| focus::holds(&self.tree, *to));
+            // The person was there first.
+            let there = self.router.focus.as_ref();
+            let there = there.is_some_and(|f| f.layer == Some(layer.id));
+            if to.is_some() || modal {
+                if let Some(opener) = self.router.openers.get_mut(known) {
+                    opener.entered = there || to.is_some();
+                    opener.took = true;
+                }
+                match to {
+                    _ if there => {}
+                    Some(to) => self.take(to, true),
+                    None => self.drop_focus(),
+                }
+            }
+        }
+    }
+
+    /// After laying out: other things may be under the pointer, and a row that
+    /// was waited for may be there.
+    pub(crate) fn laid_out(&mut self) {
+        if let Some(wanted) = self.router.wanted.take() {
+            let there = self
+                .tree
+                .list(wanted.list)
+                .is_some_and(|(_, state)| state.rows.binary_search(&wanted.row).is_ok());
+            // One look is enough: laying out has brought it, or cannot.
+            if there {
+                self.want(wanted);
+            }
+        }
+        self.hover();
+        self.show_states();
+    }
+
+    /// Notes what looks different for what the person is doing.
+    fn show_states(&mut self) {
+        let router = &self.router;
+        let focus = router.at();
+        let mut all: Vec<_> = router.pressing.iter().map(|p| p.target).collect();
+        all.extend(router.hovered.into_iter().chain(focus));
+        all.sort_unstable();
+        all.dedup();
+        let now = all.into_iter().map(|id| (id, router.interaction(id)));
+        let now: Vec<_> = now.filter(|(_, i)| *i != Interaction::default()).collect();
+        let was = std::mem::replace(&mut self.router.shown, now.clone());
+        let of = |all: &[(ElementId, Interaction)], id| {
+            let found = all.iter().find(|(i, _)| *i == id);
+            found.map_or_default(|(_, i)| *i)
+        };
+        for (id, _) in was.iter().chain(&now) {
+            let (before, after) = (of(&was, *id), of(&now, *id));
+            if before.focused != after.focused {
+                self.tree.mark(*id, Change::PAINT.and(Change::ACCESS));
+            } else if before != after {
+                self.tree.mark(*id, Change::PAINT);
+            }
+        }
+    }
+}

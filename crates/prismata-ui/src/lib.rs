@@ -12,29 +12,40 @@
 //! - [`layer`]: what stands over the rest.
 //! - [`list`]: long lists, of which only the rows in view are there.
 //! - [`audit`]: measures core's floors on what came out.
+//! - [`input`]: what a host tells of fingers, pointers, keys and remotes.
+//! - [`act`]: views that hear a press or a key, and how the focus goes.
+//! - [`focus`]: what has the focus, and what is next.
+//! - [`route`]: where each input goes.
 //! - [`theme`]: what each part of the screen is drawn with.
 //! - [`guard`]: what happens when the application's own code panics.
 //!
-//! Plan entry F-08.
+//! Plan entries F-08 and F-09.
 #![forbid(unsafe_code)]
 
+pub mod act;
 pub mod audit;
 pub mod basic;
 pub mod fit;
+pub mod focus;
 pub mod guard;
+pub mod input;
 pub mod layer;
 pub mod layout;
 pub mod list;
 pub mod root;
+pub mod route;
 pub mod space;
 pub mod theme;
 pub mod tree;
 pub mod view;
 
+pub use focus::{Stop, Walk};
 pub use guard::{Guard, OnPanic};
+pub use input::{InputEvent, Key, KeyEvent, Modality};
 pub use layer::{Float, Place, Why};
 pub use layout::{Measure, Raised, Room, Viewport, Words};
 pub use root::Root;
+pub use route::Interaction;
 pub use space::{Floors, Space};
 pub use theme::{Axes, Local, Reading, Theme};
 pub use tree::{Change, Element, ElementId, Tree};

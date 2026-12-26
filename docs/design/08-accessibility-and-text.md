@@ -18,7 +18,7 @@ designed as a first-class output of every frame, beside the scene.
   "How each contract lands").
 - **Comfortable.** Accessibility is balanced against the comfort of people who
   do not need a given signal (17 November 2026). Focus rings appear only for
-  keyboard, remote, switch or programmatic focus. Announcements say what a
+  someone using a keyboard, a remote or a switch (04 §3.3). Announcements say what a
   non-visual user lacks and no more. Nothing is chatty.
 
 ## 2. The tree

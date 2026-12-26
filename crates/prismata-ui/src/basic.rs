@@ -6,6 +6,7 @@ use std::collections::hash_map::Entry;
 
 use prismata_core::model::Sizing;
 
+pub use crate::act::{OnPress, on_press};
 use crate::layout::{Align, Arrange, Direction, Justify, Surface};
 use crate::space::Space;
 use crate::tree::{ElementId, Kind};
@@ -256,61 +257,6 @@ impl<S: 'static, V: ViewSeq<S>> View<S> for Group<V> {
         state: &mut S,
     ) -> EventOutcome {
         self.views.event_seq(memos, path, event, state)
-    }
-}
-
-/// Hears a press on the view inside it.
-#[derive(Debug, Clone)]
-pub struct OnPress<V, F> {
-    view: V,
-    press: F,
-}
-
-/// Calls `press` with the application's state when `view` is pressed. A press
-/// that something inside it wanted is that one's alone.
-pub fn on_press<S: 'static, V: View<S>, F: Fn(&mut S) + 'static>(
-    view: V,
-    press: F,
-) -> OnPress<V, F> {
-    OnPress { view, press }
-}
-
-impl<S: 'static, V: View<S>, F: Fn(&mut S) + 'static> View<S> for OnPress<V, F> {
-    type Memo = V::Memo;
-
-    fn build(&self, state: &S, cx: &mut BuildCx<'_>) -> (ElementId, V::Memo) {
-        self.view.build(state, cx)
-    }
-
-    fn rebuild(
-        &self,
-        prev: &Self,
-        state: &S,
-        memo: &mut V::Memo,
-        cx: &mut BuildCx<'_>,
-        element: ElementId,
-    ) -> ElementId {
-        self.view.rebuild(&prev.view, state, memo, cx, element)
-    }
-
-    fn teardown(&self, memo: &mut V::Memo, cx: &mut BuildCx<'_>, element: ElementId) {
-        self.view.teardown(memo, cx, element);
-    }
-
-    fn event(
-        &self,
-        memo: &mut V::Memo,
-        path: &[ViewId],
-        event: ViewEvent,
-        state: &mut S,
-    ) -> EventOutcome {
-        match (self.view.event(memo, path, event, state), event) {
-            (EventOutcome::Ignored, ViewEvent::Press) => {
-                (self.press)(state);
-                EventOutcome::Handled
-            }
-            (outcome, _) => outcome,
-        }
     }
 }
 
