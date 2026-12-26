@@ -4,6 +4,8 @@
 use std::collections::HashMap;
 use std::collections::hash_map::Entry;
 
+use crate::layout::{Align, Arrange, Direction, Justify, Surface};
+use crate::space::Space;
 use crate::tree::{ElementId, Kind};
 use crate::view::{BuildCx, EventOutcome, View, ViewEvent, ViewId, ViewSeq};
 
@@ -46,13 +48,138 @@ impl<S: 'static> View<S> for Text {
     }
 }
 
-/// Holds several views.
-#[derive(Debug, Clone)]
-pub struct Group<V>(V);
+/// An icon or an indicator, before it has a picture (F-10).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Mark(f64);
 
-/// Holds several views: a tuple, a `Vec`, or an `Option`.
-pub fn group<V>(views: V) -> Group<V> {
-    Group(views)
+/// An icon or an indicator, a square `size` points wide. The size is core's:
+/// a component reads it and passes it on.
+#[must_use]
+pub const fn mark(size: f64) -> Mark {
+    Mark(size)
+}
+
+impl<S: 'static> View<S> for Mark {
+    type Memo = ();
+
+    fn build(&self, _: &S, cx: &mut BuildCx<'_>) -> (ElementId, ()) {
+        (cx.insert(Kind::Mark(self.0), Vec::new()), ())
+    }
+
+    fn rebuild(
+        &self,
+        prev: &Self,
+        _: &S,
+        (): &mut (),
+        cx: &mut BuildCx<'_>,
+        element: ElementId,
+    ) -> ElementId {
+        if self != prev {
+            cx.set_mark(element, self.0);
+        }
+        element
+    }
+
+    fn teardown(&self, (): &mut (), cx: &mut BuildCx<'_>, element: ElementId) {
+        cx.remove(element);
+    }
+
+    fn event(&self, (): &mut (), _: &[ViewId], _: ViewEvent, _: &mut S) -> EventOutcome {
+        EventOutcome::Ignored
+    }
+}
+
+/// Holds several views, one after another.
+#[derive(Debug, Clone)]
+pub struct Group<V> {
+    views: V,
+    arrange: Arrange,
+}
+
+/// Several views from the top down: a tuple, a `Vec`, or an `Option`.
+pub fn column<V>(views: V) -> Group<V> {
+    Group {
+        views,
+        arrange: Arrange::default(),
+    }
+}
+
+/// Several views side by side, in reading order, level with each other.
+pub fn row<V>(views: V) -> Group<V> {
+    Group {
+        views,
+        arrange: Arrange {
+            direction: Direction::Row,
+            align: Align::Center,
+            ..Arrange::default()
+        },
+    }
+}
+
+impl<V> Group<V> {
+    /// The room between them. Never less than core's floors.
+    #[must_use]
+    pub fn gap(mut self, gap: Space) -> Self {
+        self.arrange.gap = gap;
+        self
+    }
+
+    /// The room around them, across and up and down. Never less than core's
+    /// floors, on a surface.
+    #[must_use]
+    pub fn padding(mut self, inline: Space, block: Space) -> Self {
+        (self.arrange.inline, self.arrange.block) = (inline, block);
+        self
+    }
+
+    /// Where they stand across the way they follow.
+    #[must_use]
+    pub fn align(mut self, align: Align) -> Self {
+        self.arrange.align = align;
+        self
+    }
+
+    /// Where they stand along it, when there is room left.
+    #[must_use]
+    pub fn justify(mut self, justify: Justify) -> Self {
+        self.arrange.justify = justify;
+        self
+    }
+
+    /// Those that do not fit go to a new line.
+    #[must_use]
+    pub fn wrap(mut self) -> Self {
+        self.arrange.wrap = true;
+        self
+    }
+
+    /// It takes the room that is left beside its neighbours.
+    #[must_use]
+    pub fn grow(mut self) -> Self {
+        self.arrange.grow = true;
+        self
+    }
+
+    /// The narrowest and the widest it may be, in points of core's sizing.
+    #[must_use]
+    pub fn width(mut self, min: Option<f64>, max: Option<f64>) -> Self {
+        (self.arrange.min_width, self.arrange.max_width) = (min, max);
+        self
+    }
+
+    /// The lowest it may be: a control's height, in points of core's sizing.
+    #[must_use]
+    pub fn height(mut self, min: f64) -> Self {
+        self.arrange.min_height = Some(min);
+        self
+    }
+
+    /// It has an edge of its own, from which core's floors are measured.
+    #[must_use]
+    pub fn surface(mut self, surface: Surface) -> Self {
+        self.arrange.surface = Some(surface);
+        self
+    }
 }
 
 impl<S: 'static, V: ViewSeq<S>> View<S> for Group<V> {
@@ -60,8 +187,8 @@ impl<S: 'static, V: ViewSeq<S>> View<S> for Group<V> {
 
     fn build(&self, state: &S, cx: &mut BuildCx<'_>) -> (ElementId, Self::Memo) {
         let mut elements = Vec::new();
-        let memos = self.0.build_seq(state, cx, &mut elements);
-        let element = cx.insert(Kind::Group, elements.clone());
+        let memos = self.views.build_seq(state, cx, &mut elements);
+        let element = cx.insert(Kind::Group(self.arrange), elements.clone());
         (element, (memos, elements))
     }
 
@@ -73,9 +200,18 @@ impl<S: 'static, V: ViewSeq<S>> View<S> for Group<V> {
         cx: &mut BuildCx<'_>,
         element: ElementId,
     ) -> ElementId {
+        if self.arrange != prev.arrange {
+            cx.set_arrange(element, self.arrange);
+        }
         let mut new = Vec::with_capacity(elements.len());
-        self.0
-            .rebuild_seq(&prev.0, state, memos, cx, &mut elements.iter(), &mut new);
+        self.views.rebuild_seq(
+            &prev.views,
+            state,
+            memos,
+            cx,
+            &mut elements.iter(),
+            &mut new,
+        );
         if new != *elements {
             cx.set_children(element, new.clone());
             *elements = new;
@@ -89,7 +225,7 @@ impl<S: 'static, V: ViewSeq<S>> View<S> for Group<V> {
         cx: &mut BuildCx<'_>,
         element: ElementId,
     ) {
-        self.0.teardown_seq(memos, cx, &mut elements.iter());
+        self.views.teardown_seq(memos, cx, &mut elements.iter());
         cx.remove(element);
     }
 
@@ -100,7 +236,7 @@ impl<S: 'static, V: ViewSeq<S>> View<S> for Group<V> {
         event: ViewEvent,
         state: &mut S,
     ) -> EventOutcome {
-        self.0.event_seq(memos, path, event, state)
+        self.views.event_seq(memos, path, event, state)
     }
 }
 
@@ -161,20 +297,24 @@ impl<S: 'static, V: View<S>, F: Fn(&mut S) + 'static> View<S> for OnPress<V, F> 
 
 /// Views that keep their own elements wherever they move to.
 #[derive(Debug, Clone)]
-pub struct Keyed<V>(Vec<(ViewId, V)>);
+pub struct Keyed<V> {
+    rows: Vec<(ViewId, V)>,
+    arrange: Arrange,
+}
 
 /// Views that are told apart by a key: a row's own number, and not its place.
 /// Where two have the same key, the first is shown and the others are not,
 /// because an event could not tell them apart.
 pub fn keyed<V>(views: impl IntoIterator<Item = (u64, V)>) -> Keyed<V> {
     let mut seen = std::collections::HashSet::new();
-    Keyed(
-        views
+    Keyed {
+        rows: views
             .into_iter()
             .filter(|(key, _)| seen.insert(*key))
             .map(|(key, view)| (ViewId(key), view))
             .collect(),
-    )
+        arrange: Arrange::default(),
+    }
 }
 
 /// What one keyed view keeps, and where it was.
@@ -185,18 +325,27 @@ pub struct Kept<M> {
     element: ElementId,
 }
 
+impl<V> Keyed<V> {
+    /// How they are arranged. From the top down, unless this says otherwise.
+    #[must_use]
+    pub fn arrange(mut self, arrange: Arrange) -> Self {
+        self.arrange = arrange;
+        self
+    }
+}
+
 impl<S: 'static, V: View<S>> View<S> for Keyed<V> {
     type Memo = HashMap<ViewId, Kept<V::Memo>>;
 
     fn build(&self, state: &S, cx: &mut BuildCx<'_>) -> (ElementId, Self::Memo) {
-        let mut memos = HashMap::with_capacity(self.0.len());
-        let mut elements = Vec::with_capacity(self.0.len());
-        for (at, (key, view)) in self.0.iter().enumerate() {
+        let mut memos = HashMap::with_capacity(self.rows.len());
+        let mut elements = Vec::with_capacity(self.rows.len());
+        for (at, (key, view)) in self.rows.iter().enumerate() {
             let (element, memo) = cx.inside(*key, |cx| view.build(state, cx));
             elements.push(element);
             memos.insert(*key, Kept { at, memo, element });
         }
-        (cx.insert(Kind::Group, elements), memos)
+        (cx.insert(Kind::Group(self.arrange), elements), memos)
     }
 
     fn rebuild(
@@ -207,22 +356,25 @@ impl<S: 'static, V: View<S>> View<S> for Keyed<V> {
         cx: &mut BuildCx<'_>,
         element: ElementId,
     ) -> ElementId {
+        if self.arrange != prev.arrange {
+            cx.set_arrange(element, self.arrange);
+        }
         // Those that are gone go first, so that their places are free.
-        let mut moved = prev.0.len() != self.0.len();
-        let here: std::collections::HashSet<_> = self.0.iter().map(|(key, _)| *key).collect();
-        for (key, view) in prev.0.iter().filter(|(key, _)| !here.contains(key)) {
+        let mut moved = prev.rows.len() != self.rows.len();
+        let here: std::collections::HashSet<_> = self.rows.iter().map(|(key, _)| *key).collect();
+        for (key, view) in prev.rows.iter().filter(|(key, _)| !here.contains(key)) {
             if let Some(mut kept) = memos.remove(key) {
                 view.teardown(&mut kept.memo, cx, kept.element);
                 moved = true;
             }
         }
-        let mut elements = Vec::with_capacity(self.0.len());
-        for (at, (key, view)) in self.0.iter().enumerate() {
+        let mut elements = Vec::with_capacity(self.rows.len());
+        for (at, (key, view)) in self.rows.iter().enumerate() {
             let now = cx.inside(*key, |cx| match memos.entry(*key) {
                 Entry::Occupied(mut kept) => {
                     let kept = kept.get_mut();
                     let was = (kept.at, kept.element);
-                    if let Some((_, before)) = prev.0.get(kept.at) {
+                    if let Some((_, before)) = prev.rows.get(kept.at) {
                         kept.element =
                             view.rebuild(before, state, &mut kept.memo, cx, kept.element);
                     }
@@ -245,7 +397,7 @@ impl<S: 'static, V: View<S>> View<S> for Keyed<V> {
     }
 
     fn teardown(&self, memos: &mut Self::Memo, cx: &mut BuildCx<'_>, element: ElementId) {
-        for (key, view) in &self.0 {
+        for (key, view) in &self.rows {
             if let Some(mut kept) = memos.remove(key) {
                 view.teardown(&mut kept.memo, cx, kept.element);
             }
@@ -266,7 +418,7 @@ impl<S: 'static, V: View<S>> View<S> for Keyed<V> {
         let Some(kept) = memos.get_mut(key) else {
             return EventOutcome::Ignored;
         };
-        match self.0.get(kept.at) {
+        match self.rows.get(kept.at) {
             Some((_, view)) => view.event(&mut kept.memo, rest, event, state),
             None => EventOutcome::Ignored,
         }

@@ -1,6 +1,7 @@
 //! One screen of an application: its state, its views and its tree.
 
 use crate::guard::Guard;
+use crate::layout::{self, Measure, Metrics, Raised};
 use crate::tree::{Change, Element, ElementId, Tree};
 use crate::view::{BuildCx, EventOutcome, View, ViewEvent};
 
@@ -19,6 +20,8 @@ pub struct Root<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> {
     tree: Tree,
     /// Nothing until a description has worked.
     shown: Option<Shown<S, V>>,
+    /// What it was last laid out for, and which element.
+    laid: Option<(Metrics, ElementId)>,
 }
 
 impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> core::fmt::Debug for Root<S, V, F> {
@@ -38,6 +41,7 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
             guard,
             tree: Tree::default(),
             shown: None,
+            laid: None,
         };
         root.refresh();
         root
@@ -71,6 +75,18 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         self.element().map_or_default(|e| self.tree.take_changes(e))
     }
 
+    /// Lays out what has changed, or all of it where `metrics` have. Returns
+    /// the room that was raised to one of core's floors.
+    pub fn lay_out(&mut self, metrics: &Metrics, measure: &dyn Measure) -> Vec<Raised> {
+        let Some(element) = self.element() else {
+            return Vec::new();
+        };
+        let now = Some((*metrics, element));
+        let anew = self.laid != now;
+        self.laid = now;
+        layout::lay_out(&mut self.tree, element, metrics, measure, anew)
+    }
+
     /// Describes the state again, and changes what differs.
     ///
     /// The last good screen stays where the application's code panics and that
@@ -84,6 +100,7 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
             guard,
             tree,
             shown,
+            laid,
         } = self;
         let Some(view) = guard.run(|| describe(state)) else {
             return;
@@ -113,6 +130,8 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         }
         for view in std::iter::once(view).chain(last) {
             *tree = Tree::default();
+            // An element of a new tree may have the name of an old one.
+            *laid = None;
             let built = guard.run(|| view.build(state, &mut BuildCx::new(tree)));
             if let Some((element, memo)) = built {
                 *shown = Some(Shown {

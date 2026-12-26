@@ -2,6 +2,7 @@
 //! (design 01 §6). The tree is not generic: nothing in it knows the
 //! application's types.
 
+use crate::layout::{Arrange, Frame, Laid};
 use crate::view::ViewId;
 
 /// An element of a [`Tree`].
@@ -12,6 +13,21 @@ use crate::view::ViewId;
 pub struct ElementId {
     index: u32,
     generation: u32,
+}
+
+impl ElementId {
+    /// As one number, for a tree that names its nodes by number.
+    pub(crate) fn to_bits(self) -> u64 {
+        (u64::from(self.generation) << u32::BITS) | u64::from(self.index)
+    }
+
+    pub(crate) fn from_bits(bits: u64) -> Self {
+        let half = |bits: u64| u32::try_from(bits & u64::from(u32::MAX)).unwrap_or(u32::MAX);
+        Self {
+            index: half(bits),
+            generation: half(bits >> u32::BITS),
+        }
+    }
 }
 
 /// What about an element has changed since the last frame.
@@ -42,6 +58,12 @@ impl Change {
         self.0 & other.0 == other.0
     }
 
+    /// This without any part of `other`.
+    #[must_use]
+    pub const fn without(self, other: Self) -> Self {
+        Self(self.0 & !other.0)
+    }
+
     /// Whether it is nothing.
     #[must_use]
     pub const fn is_none(self) -> bool {
@@ -50,12 +72,14 @@ impl Change {
 }
 
 /// What an element is.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Kind {
-    /// It holds others.
-    Group,
+    /// It holds others, arranged like this.
+    Group(Arrange),
     /// Words.
     Text(String),
+    /// An icon or an indicator: a square this many points wide.
+    Mark(f64),
 }
 
 /// One element.
@@ -69,9 +93,20 @@ pub struct Element {
     own: Change,
     /// What has changed anywhere under it.
     under: Change,
+    laid: Laid,
 }
 
 impl Element {
+    pub(crate) fn laid(&self) -> &Laid {
+        &self.laid
+    }
+
+    /// Where it stands in what holds it, since it was last laid out.
+    #[must_use]
+    pub fn frame(&self) -> Frame {
+        self.laid.frame
+    }
+
     /// What it is.
     #[must_use]
     pub fn kind(&self) -> &Kind {
@@ -184,6 +219,7 @@ impl Tree {
             path,
             own: Change::ALL,
             under,
+            laid: Laid::default(),
         };
         let index = self.free.pop().unwrap_or_else(|| {
             self.places.push(Place::default());
@@ -246,6 +282,42 @@ impl Tree {
             now.push_str(words);
             self.wrote();
             self.mark(id, Change::ALL);
+        }
+    }
+
+    /// Changes how a group arranges what it holds.
+    pub(crate) fn set_arrange(&mut self, id: ElementId, arrange: Arrange) {
+        let Some(element) = self.get_mut(id) else {
+            return;
+        };
+        if let Kind::Group(now) = &mut element.kind {
+            *now = arrange;
+            self.wrote();
+            self.mark(id, Change::ALL);
+        }
+    }
+
+    /// Changes the size of a mark.
+    pub(crate) fn set_mark(&mut self, id: ElementId, size: f64) {
+        let Some(element) = self.get_mut(id) else {
+            return;
+        };
+        if let Kind::Mark(now) = &mut element.kind {
+            *now = size;
+            self.wrote();
+            self.mark(id, Change::ALL);
+        }
+    }
+
+    pub(crate) fn laid_mut(&mut self, id: ElementId) -> Option<&mut Laid> {
+        self.get_mut(id).map(|e| &mut e.laid)
+    }
+
+    /// Notes that an element's layout, and that of all under it, is dealt with.
+    pub(crate) fn laid_out(&mut self, id: ElementId) {
+        if let Some(element) = self.get_mut(id) {
+            element.own = element.own.without(Change::LAYOUT);
+            element.under = element.under.without(Change::LAYOUT);
         }
     }
 

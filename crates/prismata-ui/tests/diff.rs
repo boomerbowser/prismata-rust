@@ -11,7 +11,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use prismata_ui::basic::{group, keyed, on_press, text};
+use prismata_ui::basic::{column, keyed, on_press, text};
 use prismata_ui::tree::{Kind, Tree};
 use prismata_ui::{
     AnyView, Change, ElementId, EventOutcome, Guard, OnPanic, Root, View, ViewEvent, ViewId,
@@ -38,9 +38,9 @@ struct State {
 fn view(desc: &Desc) -> AnyView<State> {
     match desc {
         Desc::Words(n) => text(n.to_string()).any(),
-        Desc::Row(all) => group(all.iter().map(view).collect::<Vec<_>>()).any(),
+        Desc::Row(all) => column(all.iter().map(view).collect::<Vec<_>>()).any(),
         Desc::List(all) => keyed(all.iter().map(|(k, d)| (*k, view(d)))).any(),
-        Desc::Maybe(one) => group(one.as_deref().map(view)).any(),
+        Desc::Maybe(one) => column(one.as_deref().map(view)).any(),
         Desc::Press(n, inside) => {
             let n = *n;
             on_press(view(inside), move |s: &mut State| s.pressed.push(n)).any()
@@ -393,7 +393,7 @@ fn shaky(s: &mut Shaky) -> AnyView<Shaky> {
         assert!(s.fails != "press", "it will not be pressed");
     };
     let trap = Trap(if s.fails == "build" { "wild" } else { "calm" });
-    group((
+    column((
         text(s.count.to_string()),
         on_press(text("add"), press),
         trap,
@@ -413,7 +413,7 @@ fn a_panic_of_the_application_s_leaves_the_last_good_screen_and_is_reported() {
         all.iter()
             .filter_map(|id| match s.tree().get(*id)?.kind() {
                 Kind::Text(words) => Some(words.clone()),
-                Kind::Group => None,
+                Kind::Group(_) | Kind::Mark(_) => None,
             })
             .collect::<Vec<_>>()
     };

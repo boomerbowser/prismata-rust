@@ -12,5 +12,9 @@ readme = "README.md"
 keywords = ["prismata", "gui", "interface", "view"]
 categories = ["gui"]
 
+[dependencies]
+prismata-core.workspace = true
+taffy.workspace = true
+
 [lints]
 workspace = true
