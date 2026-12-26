@@ -13,6 +13,7 @@ public final class Probe extends Activity {
 
     static native void start(Services services);
     static native void play(int which);
+    static native void open(String panel, String folder);
     static native void stop();
 
     static void say(String text) { Log.i("prismata", text); }
@@ -25,6 +26,7 @@ public final class Probe extends Activity {
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         if (intent.hasExtra("play")) next(0);
+        if (intent.hasExtra("open")) open(intent.getStringExtra("open"), getFilesDir().getPath());
         if (intent.hasExtra("stop")) { stop(); say("stopped"); }
     }
 

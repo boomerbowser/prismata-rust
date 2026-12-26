@@ -20,8 +20,9 @@ use objc2_ui_kit::{
 use objc2_uniform_type_identifiers::{UTType, UTTypeFolder, UTTypeImage, UTTypeItem, UTTypeMovie};
 
 use super::asking::{
-    Reply, Ticket, confirm_person, file_url, leave_to_notify, paths, share_items, types,
+    Reply, Ticket, confirm_person, file_url, leave_to_notify, path_of, paths, share_items, types,
 };
+use crate::document::Document;
 use crate::service::{Answer, Item, Outcome, Panel, Place, Refusal};
 
 /// Whether this device can print.
@@ -164,7 +165,7 @@ impl Picking {
     }
 }
 
-fn files(files: Vec<PathBuf>) -> Reply {
+fn files(files: Vec<Document>) -> Reply {
     if files.is_empty() {
         Err(Refusal::Failed)
     } else {
@@ -303,7 +304,9 @@ fn load(results: &[Retained<PHPickerResult>], ticket: Ticket) {
             }
             now.left = now.left.saturating_sub(1);
             if now.left == 0 {
-                ticket.answer_on_main(files(now.files.drain(..).flatten().collect()));
+                ticket.answer_on_main(files(
+                    now.files.drain(..).flatten().map(Document::from).collect(),
+                ));
             }
         });
         // SAFETY: the block holds paths, a lock and a number, which may go to
@@ -374,7 +377,8 @@ fn print(item: &Item, ticket: Ticket, view: &UIView) {
         controller.setPrintingItem(None);
         let words = match item {
             Item::Text(text) | Item::Link(text) => Some(text.clone()),
-            Item::File(path) => {
+            Item::File(file) => {
+                let path = path_of(file);
                 let url = file_url(path);
                 if UIPrintInteractionController::canPrintURL(&url, main) {
                     controller.setPrintingItem(Some(&url));

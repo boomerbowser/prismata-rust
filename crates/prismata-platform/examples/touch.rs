@@ -188,10 +188,12 @@ mod probe {
                             for file in files {
                                 if name == "save" {
                                     // The place is empty until the application writes to it.
-                                    println!("wrote {:?}", std::fs::write(&file, "Bread"));
+                                    let to = file.path().map(|p| std::fs::write(p, "Bread"));
+                                    println!("wrote {to:?}");
                                 }
-                                let size = std::fs::metadata(&file).map(|m| m.len());
-                                println!("file {} {size:?}", file.display());
+                                let size =
+                                    file.path().map(|p| std::fs::metadata(p).map(|m| m.len()));
+                                println!("file {file:?} {size:?}");
                             }
                         }
                     }),

@@ -340,6 +340,10 @@ pub trait Platform {
   a `Refusal`. S-09 found that they behave alike: each may take seconds, be cancelled,
   or be refused, and none can be trusted to say beforehand whether it exists.
   Sharing takes the place that was pressed, because a Mac and an iPad open it beside that.
+- **A file is a `Document`, and has no path on Android.** `open_file` and `list` work for a
+  path and for an address, so an application is written once. To share files of its own on
+  Android, an application declares the library's `Lender`, which lends one file to one
+  application and nothing else.
 - **A setting the system lacks is `None`**, and never "off". `SystemSettings::over` puts what
   the person asked for on top of the product's preferences, and can only take movement or
   transparency away.

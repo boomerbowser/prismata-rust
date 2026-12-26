@@ -34,7 +34,7 @@ fn main() {
 // The panels' own code, built again here so that what is private to it can be
 // tried on the main thread. Nothing here is ever shown.
 #[cfg(target_os = "macos")]
-use prismata_platform::service;
+use prismata_platform::{document, service};
 #[cfg(target_os = "macos")]
 #[path = "../src/apple/asking.rs"]
 #[allow(dead_code, unreachable_pub, reason = "only parts of it are tried")]
@@ -109,7 +109,7 @@ mod panels_tests {
     }
 
     pub(super) fn what_a_file_panel_says_is_read() {
-        let files = vec![PathBuf::from("/list.txt")];
+        let files = vec![PathBuf::from("/list.txt").into()];
         assert_eq!(
             chosen(NSModalResponseOK, files.clone()),
             Ok(Outcome::Files(files))
@@ -220,16 +220,16 @@ mod panels_tests {
         let (words, again, picture) = (dir.join("1.pdf"), dir.join("2.pdf"), dir.join("3.pdf"));
         assert!(print_to(&Item::Text("Bread\n".repeat(200)), &words));
         assert!(pages(&words) > 0);
-        assert!(print_to(&Item::File(words.clone()), &again));
+        assert!(print_to(&Item::File(words.clone().into()), &again));
         assert!(pages(&again) > 0);
         let icon = PathBuf::from(
             "/System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericDocumentIcon.icns",
         );
-        assert!(print_to(&Item::File(icon), &picture));
+        assert!(print_to(&Item::File(icon.into()), &picture));
         assert!(pages(&picture) > 0);
         // What no Mac draws is refused, not printed blank.
         assert!(!print_to(
-            &Item::File(PathBuf::from("/bin/ls")),
+            &Item::File(PathBuf::from("/bin/ls").into()),
             &dir.join("4.pdf")
         ));
         std::fs::remove_dir_all(&dir).expect("the folder goes");

@@ -13,6 +13,7 @@ use objc2_local_authentication::{LAContext, LAError, LAPolicy};
 use objc2_uniform_type_identifiers::{UTType, UTTypeAudio, UTTypeImage, UTTypeMovie, UTTypeText};
 use objc2_user_notifications::{UNAuthorizationOptions, UNErrorCode, UNUserNotificationCenter};
 
+use crate::document::Document;
 use crate::service::{Answer, Item, Outcome, Refusal};
 
 pub(crate) type Reply = Result<Outcome, Refusal>;
@@ -112,10 +113,16 @@ pub(crate) fn types(kinds: &[String]) -> Vec<Retained<UTType>> {
         .collect()
 }
 
-pub(crate) fn paths(urls: impl IntoIterator<Item = Retained<NSURL>>) -> Vec<PathBuf> {
+pub(crate) fn paths(urls: impl IntoIterator<Item = Retained<NSURL>>) -> Vec<Document> {
     urls.into_iter()
-        .filter_map(|url| Some(PathBuf::from(url.path()?.to_string())))
+        .filter_map(|url| Some(PathBuf::from(url.path()?.to_string()).into()))
         .collect()
+}
+
+/// Every document has a path on Apple's systems. One from elsewhere is
+/// nowhere here, and what is asked of it fails as for a file that is gone.
+pub(crate) fn path_of(file: &Document) -> &Path {
+    file.path().unwrap_or(Path::new("/nowhere"))
 }
 
 pub(crate) fn file_url(path: &Path) -> Retained<NSURL> {
@@ -132,7 +139,7 @@ pub(crate) fn share_items(items: &[Item]) -> Vec<Retained<AnyObject>> {
                 Some(url) => url.into(),
                 None => NSString::from_str(link).into(),
             },
-            Item::File(path) => file_url(path).into(),
+            Item::File(file) => file_url(path_of(file)).into(),
         })
         .collect()
 }
