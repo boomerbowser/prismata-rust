@@ -14,6 +14,7 @@
 //!   test runs against it.
 //! - `apple`: macOS, iPhone, iPad and Apple TV.
 //! - `android`: Android and Android TV.
+//! - `windows`: Windows, except touch.
 //!
 //! Plan entry F-07. Three rules came from asking the real systems (S-09), and
 //! the types hold them: a notice says that something changed and never what;
@@ -32,6 +33,8 @@ pub mod settings;
 
 #[cfg(any(target_os = "macos", target_os = "ios", target_os = "tvos"))]
 pub mod apple;
+#[cfg(windows)]
+pub mod windows;
 
 pub use capabilities::{Capabilities, System};
 pub use document::{Access, Document};

@@ -256,3 +256,9 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
   - Ruling: what an activity comes back with is heard by a fragment of the library's own, so an application forwards nothing. The class is deprecated and works up to Android 17. Cost if wrong: the application forwards two calls.
   - Ruling: printed words keep an inch from the edge of the paper, about what a Mac leaves by itself, because "Save as PDF" asks for none. Cost if wrong: one number in `Printing.java`.
   - A chooser answers "cancelled" whatever was done, so sharing is done once an application was chosen. Whether it was then sent, Android does not say.
+- 2026-12-26 F-07, Windows.
+  - Ruling: a panel opens from the thread's message queue and not inside `open`, because a file dialog runs the thread's messages until it closes. Cost if wrong: one call.
+  - Ruling: `Capabilities.confirm_person` and `share` are false with no window, because Windows shows both only over one.
+  - Ruling: the library draws what is printed, with Windows' own font, picture reader and PDF reader, because the print panel gives back a printer to draw on and nothing more. A PDF is drawn at 288 dots to the inch. Cost if wrong: one number.
+  - The settings and panels are changed and pressed only where `CI` is set, so a person's own PC is never touched by the test.
+  - Found by looking at the pages: each line was measured with its line's end, so pages were half full. The test now counts pages.

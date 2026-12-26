@@ -38,6 +38,14 @@ objc2-photos-ui.workspace = true
 objc2-uniform-type-identifiers.workspace = true
 objc2-user-notifications.workspace = true
 
+[target.'cfg(windows)'.dependencies]
+windows.workspace = true
+windows-collections.workspace = true
+windows-future.workspace = true
+
+[target.'cfg(windows)'.dev-dependencies]
+windows = { workspace = true, features = ["Win32_System_Threading"] }
+
 [target.'cfg(target_os = "android")'.dependencies]
 jni.workspace = true
 
@@ -48,6 +56,11 @@ objc2-ui-kit = { workspace = true, features = ["UIApplication", "UIScene", "UISc
 # Runs on the main thread, where AppKit has to be asked.
 [[test]]
 name = "mac"
+harness = false
+
+# Needs a window, and one thread that runs its messages.
+[[test]]
+name = "windows"
 harness = false
 
 # The probe that tools/emulator.sh runs, which Java loads.

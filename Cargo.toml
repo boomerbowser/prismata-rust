@@ -23,6 +23,9 @@ prismata-core = { path = "crates/prismata-core", version = "=0.1.0-alpha.0" }
 prismata-motion = { path = "crates/prismata-motion", version = "=0.1.0-alpha.0" }
 block2 = "0.6.2"
 jni = { version = "0.22.5", default-features = false }
+windows = { version = "0.101.0", features = ["ApplicationModel_DataTransfer", "Data_Pdf", "Foundation", "Foundation_Collections", "Security_Credentials_UI", "Storage", "Storage_Streams", "System_Power", "System_Profile", "UI", "UI_Notifications", "UI_ViewManagement", "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Graphics_Imaging", "Win32_Storage_Xps", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Variant", "Win32_System_LibraryLoader", "Win32_System_Power", "Win32_System_Registry", "Win32_System_SystemServices", "Win32_System_WinRT", "Win32_UI_Controls", "Win32_UI_Controls_Dialogs", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_UI_Shell_PropertiesSystem", "Win32_UI_WindowsAndMessaging"] }
+windows-collections = "0.101.0"
+windows-future = "0.101.0"
 objc2 = "0.6.5"
 objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSAccessibility", "NSAppearance", "NSApplication", "NSCell", "NSColor", "NSColorSpace", "NSControl", "NSEvent", "NSHapticFeedback", "NSImage", "NSImageView", "NSMenu", "NSMenuItem", "NSOpenPanel", "NSPanel", "NSPrintInfo", "NSPrintOperation", "NSResponder", "NSSavePanel", "NSSharingService", "NSText", "NSTextView", "NSView", "NSWindow", "NSWorkspace", "block2", "objc2-core-foundation", "objc2-uniform-type-identifiers"] }
 objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "FoundationErrors", "NSArray", "NSBundle", "NSDate", "NSDictionary", "NSDistributedNotificationCenter", "NSError", "NSGeometry", "NSItemProvider", "NSNotification", "NSObject", "NSOperation", "NSProcessInfo", "NSProgress", "NSRunLoop", "NSString", "NSTimer", "NSURL", "block2", "objc2-core-foundation"] }
