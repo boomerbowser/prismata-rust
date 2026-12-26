@@ -270,7 +270,7 @@ fn a_press_reaches_the_innermost_view_that_wants_it() {
     }
     fn words(tree: &Tree, id: ElementId, out: &mut Vec<ElementId>) {
         let e = tree.get(id).expect("it lives");
-        if matches!(e.kind(), Kind::Text(_)) {
+        if matches!(e.kind(), Kind::Text(..)) {
             out.push(id);
         }
         e.children().iter().for_each(|c| words(tree, *c, out));
@@ -338,7 +338,7 @@ fn a_change_is_told_as_what_it_is_and_nothing_beside_it() {
     };
     assert_eq!(
         s.tree().get(*id).expect("it lives").kind(),
-        &Kind::Text("3".into())
+        &Kind::Text("3".into(), prismata_ui::Type::default())
     );
     assert!(what.has(Change::LAYOUT.and(Change::PAINT)) && what.has(Change::ACCESS));
 }
@@ -412,7 +412,7 @@ fn a_panic_of_the_application_s_leaves_the_last_good_screen_and_is_reported() {
         assert_eq!(all.len(), s.tree().len());
         all.iter()
             .filter_map(|id| match s.tree().get(*id)?.kind() {
-                Kind::Text(words) => Some(words.clone()),
+                Kind::Text(words, _) => Some(words.clone()),
                 Kind::Group(_) | Kind::Mark(_) | Kind::Scroll(_) | Kind::Rows(_) => None,
             })
             .collect::<Vec<_>>()

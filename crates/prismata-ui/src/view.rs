@@ -4,6 +4,8 @@ use std::any::Any;
 use std::ops::Range;
 use std::rc::Rc;
 
+use prismata_text::Type;
+
 use crate::act::Grip;
 use crate::focus::{Stop, Walk};
 use crate::gesture::{Gesture, Wants};
@@ -214,9 +216,9 @@ impl<'a> BuildCx<'a> {
         self.tree.remove(element);
     }
 
-    /// Changes the words of a text.
-    pub fn set_text(&mut self, element: ElementId, words: &str) {
-        self.tree.set_text(element, words);
+    /// Changes the words of a text, and how they ask to be set.
+    pub fn set_text(&mut self, element: ElementId, words: &str, kind: Type) {
+        self.tree.set_text(element, words, kind);
     }
 
     /// Changes how a group arranges what it holds.

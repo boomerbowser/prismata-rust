@@ -18,7 +18,7 @@ use prismata_ui::{
 struct Type;
 
 impl Measure for Type {
-    fn words(&self, words: &str, _: Room, _: &Theme) -> Words {
+    fn words(&self, words: &str, _: prismata_ui::Type, _: Room, _: &Theme) -> Words {
         Words {
             width: f64::from(u32::try_from(words.len()).expect("short")) * 8.0,
             height: 20.0,

@@ -39,7 +39,7 @@ fn words<S, V: View<S>, F: FnMut(&mut S) -> V>(root: &Root<S, V, F>) -> Vec<Stri
     let mut waiting: Vec<ElementId> = root.element().into_iter().collect();
     while let Some(id) = waiting.pop() {
         let e = root.tree().get(id).expect("it lives");
-        if let Kind::Text(words) = e.kind() {
+        if let Kind::Text(words, _) = e.kind() {
             out.push(words.clone());
         }
         waiting.extend(e.children().iter().rev());

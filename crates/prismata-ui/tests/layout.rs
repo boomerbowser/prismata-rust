@@ -37,7 +37,7 @@ struct Type {
 const LINE: f64 = 20.0;
 
 impl Measure for Type {
-    fn words(&self, words: &str, room: Room, _: &Theme) -> Words {
+    fn words(&self, words: &str, _: prismata_ui::Type, room: Room, _: &Theme) -> Words {
         self.asked.set(self.asked.get() + 1);
         let wide = |w: &str| w.chars().count() as f64 * LINE / 2.0;
         let limit = match room {

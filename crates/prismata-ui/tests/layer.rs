@@ -29,7 +29,7 @@ use prismata_ui::{
 struct Type;
 
 impl Measure for Type {
-    fn words(&self, words: &str, _: Room, _: &Theme) -> Words {
+    fn words(&self, words: &str, _: prismata_ui::Type, _: Room, _: &Theme) -> Words {
         Words {
             width: words.chars().count() as f64 * 10.0,
             height: 20.0,
@@ -337,7 +337,7 @@ fn find(root: &Page, name: &str) -> ElementId {
     let mut waiting: Vec<_> = root.element().into_iter().chain(floating).collect();
     while let Some(id) = waiting.pop() {
         let e = tree.get(id).expect("it lives");
-        if matches!(e.kind(), Kind::Text(w) if w == name) {
+        if matches!(e.kind(), Kind::Text(w, _) if w == name) {
             return e.parent().expect("a button");
         }
         waiting.extend(e.children());
@@ -516,7 +516,10 @@ fn a_part_has_the_theme_of_the_place_it_was_written_in() {
     let panel = root.tree().layers()[0].element().expect("it is there");
     let words = root.tree().get(panel).expect("it lives").children()[0];
     let words = root.tree().get(words).expect("it lives");
-    assert_eq!(words.kind(), &Kind::Text("dark".into()));
+    assert_eq!(
+        words.kind(),
+        &Kind::Text("dark".into(), prismata_ui::Type::default())
+    );
     // Compact's own floor for text at the sides.
     assert_eq!(words.frame().x, 12.0);
     assert_eq!(audit(root.tree(), panel), []);

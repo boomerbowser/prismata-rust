@@ -30,7 +30,7 @@ use prismata_ui::{
 struct Type;
 
 impl Measure for Type {
-    fn words(&self, words: &str, room: Room, _: &Theme) -> Words {
+    fn words(&self, words: &str, _: prismata_ui::Type, room: Room, _: &Theme) -> Words {
         let whole = words.chars().count() as f64 * 10.0;
         let limit = match room {
             Room::Widest => f64::INFINITY,

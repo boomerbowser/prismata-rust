@@ -15,6 +15,7 @@ categories = ["gui"]
 [dependencies]
 prismata-core.workspace = true
 prismata-platform.workspace = true
+prismata-text.workspace = true
 taffy.workspace = true
 
 [lints]

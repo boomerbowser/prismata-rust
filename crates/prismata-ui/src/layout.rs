@@ -10,6 +10,7 @@ use std::rc::Rc;
 
 use prismata_core::model::{self, Below, Sizing, SizingKind};
 use prismata_core::preferences::Density;
+use prismata_text::{Fonts, Room, Type};
 use taffy::prelude::{
     AlignItems, AlignSelf, AvailableSpace, Dimension, Display, FlexDirection, FlexWrap,
     JustifyContent, LengthPercentage, LengthPercentageAuto, NodeId, Rect, Size,
@@ -134,17 +135,6 @@ impl Arrange {
     }
 }
 
-/// The width text may take.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub enum Room {
-    /// All it wants: no line is broken.
-    Widest,
-    /// As little as it can: every line is broken where it may be.
-    Narrowest,
-    /// This many points.
-    Within(f64),
-}
-
 /// The size of words that were measured, in points.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct Words {
@@ -158,15 +148,27 @@ pub struct Words {
     pub below: f64,
 }
 
-/// Measures words. `prismata-text` does it with real fonts (F-10); a test
-/// answers by itself.
+/// Measures words. [`Fonts`] does it with real ones; a test may answer by
+/// itself.
 pub trait Measure {
-    /// How much room `words` take in `room`, in the typeface and at the size
-    /// that `theme` says.
+    /// How much room `words` take in `room`, set as `kind` asks and in the
+    /// typeface and at the size that `theme` says.
     ///
     /// `above` and `below` are the same in every `room`: core's floors are
     /// measured to the capital letters, and not to the line around them.
-    fn words(&self, words: &str, room: Room, theme: &Theme) -> Words;
+    fn words(&self, words: &str, kind: Type, room: Room, theme: &Theme) -> Words;
+}
+
+impl Measure for Fonts {
+    fn words(&self, words: &str, kind: Type, room: Room, theme: &Theme) -> Words {
+        let block = self.block(words, &theme.style(kind), room);
+        Words {
+            width: block.width(),
+            height: block.height(),
+            above: block.above(),
+            below: block.below(),
+        }
+    }
 }
 
 /// Where an element stands, in points, from the top left of what holds it,
@@ -487,10 +489,10 @@ fn prepare(
     };
     let theme = Rc::clone(tree.scope(element.scope()));
     let mut letters = (0.0, 0.0);
-    if let Kind::Text(words) = &kind
+    if let Kind::Text(words, asked) = &kind
         && !words.is_empty()
     {
-        let size = task.measure.words(words, Room::Widest, &theme);
+        let size = task.measure.words(words, *asked, Room::Widest, &theme);
         letters = (size.above, size.below);
     }
     let arrange = match &kind {
@@ -508,7 +510,7 @@ fn prepare(
     }
     let mut inline = 0.0;
     let (holds, mut style, given) = match kind {
-        Kind::Text(_) => (
+        Kind::Text(..) => (
             Holds {
                 text: Some(letters.0.min(letters.1)),
                 ..Holds::default()
@@ -1140,9 +1142,9 @@ impl taffy::LayoutPartialTree for Engine<'_> {
                 Some(Kind::Rows(_)) => rows_in(engine, id, input),
                 Some(Kind::Scroll(axis)) => scroll_in(engine, id, *axis, input),
                 kind => {
-                    let words = match kind {
-                        Some(Kind::Text(words)) => words.as_str(),
-                        _ => "",
+                    let (words, asked) = match kind {
+                        Some(Kind::Text(words, asked)) => (words.as_str(), *asked),
+                        _ => ("", Type::default()),
                     };
                     let measure = engine.measure;
                     let theme = engine.tree.theme(element(id));
@@ -1150,7 +1152,7 @@ impl taffy::LayoutPartialTree for Engine<'_> {
                         input,
                         engine.style(id),
                         |_, _| 0.0,
-                        |known, room| words_in(measure, theme, words, known, room),
+                        |known, room| words_in(measure, theme, (words, asked), known, room),
                     )
                 }
             };
@@ -1549,7 +1551,7 @@ fn width_of(engine: &mut Engine<'_>, id: NodeId, input: LayoutInput, room: Avail
 fn words_in(
     measure: &dyn Measure,
     theme: &Theme,
-    words: &str,
+    (words, asked): (&str, Type),
     known: Size<Option<f32>>,
     room: Size<AvailableSpace>,
 ) -> Size<f32> {
@@ -1565,7 +1567,7 @@ fn words_in(
     let size = if words.is_empty() {
         Words::default()
     } else {
-        measure.words(words, within, theme)
+        measure.words(words, asked, within, theme)
     };
     Size {
         width: known.width.unwrap_or(single(size.width)),
