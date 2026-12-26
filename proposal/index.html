@@ -9925,12 +9925,20 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <td>A conformance picture, hashed, for every model entry in each palette and mode the boards draw, in the release bundle (X-11)</td>
 <td><code>verify-appearance</code> for most entries (U-7)</td>
 </tr>
+<tr>
+<td>X-18</td>
+<td>The room a floating part leaves to the window's edge</td>
+<td>Core 5.11 gives the gap to its trigger (one column in the model, so the density's floor), how it follows and closes (<code>floating</code>), and how wide it may be (<code>sizing.max</code>). It does not say how near the window's edge a menu, a dialog or a sheet may come. Every library places its own, so each would pick a number (F-08)</td>
+<td><code>tokens/components/index.json</code> (<code>floating</code>), <code>sizing</code></td>
+<td>One value, drawn, or the rule that gives it, for each kind that differs</td>
+<td>Slices with a menu, a popover, a tooltip, a dialog or a sheet</td>
+</tr>
 </tbody>
 </table></div>
 <p><strong>What is left, 26 December 2026.</strong> X-1, X-2 and X-4 to X-10 are answered. X-3 is drawn and
 approved, and waits for a core release: slices NA, NB and T need it, and nothing before those
 does. X-15 waits on this library's own measurements at M2. X-11,
-X-12, X-13, X-16 and X-17 block nothing here. They are handed to the Core &amp; Baseline session as
+X-12, X-13, X-16, X-17 and X-18 block nothing here yet. They are handed to the Core &amp; Baseline session as
 needs, which is how P-1 is carried since 22 December (c75t3).</p>
 <h2 id="exports--observations-confirmed-or-dropped">Observations confirmed or dropped</h2>
 <div class="table"><table>
@@ -11953,7 +11961,14 @@ product's choices with the person's on top, <code>themed</code> changes some of 
 <code>reads</code> describes a view again only for the axes it read. No part can give movement or
 transparency back to somebody who asked for less. In 4,000 random screens with six changes
 of state or theme each, the result is as if made anew. <code>motion_tier</code> and <code>feedback</code> join
-with what uses them. Left: overlays, virtual lists and <code>verify-idle</code>; and for <code>verify-floors</code>, the <code>mark</code> floor (S-8) and <code>fieldRim</code>,
+with what uses them. Then the overlay layer: <code>floating</code> opens a menu, a dialog or a sheet
+from the view it belongs to. It turns to the side with room, stays in the window, follows
+its trigger and closes once that has left the view (core's <code>floating</code> rule). Back closes
+the topmost, and nothing beneath a modal part can be reached. Core does not say how near
+the window's edge it may come (X-18). Its overlay is painted by F-06's scene, its entrance and exit wait for motion on
+elements, and one taller than its room scrolls with F-09. Left: core's sizing contract
+(<code>sizing</code>: how a component takes width, and what it does below its minimum), virtual lists
+and <code>verify-idle</code>; and for <code>verify-floors</code>, the <code>mark</code> floor (S-8) and <code>fieldRim</code>,
 which only components have, and the gutter of a page (S-12).</li>
 <li>Waits on: S-08, U-6.</li>
 <li>Does: <code>View</code>, the element tree and its diff, the frame of design 01 §6,

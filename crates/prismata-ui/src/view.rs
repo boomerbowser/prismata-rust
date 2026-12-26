@@ -3,6 +3,7 @@
 use std::any::Any;
 use std::rc::Rc;
 
+use crate::layer::{Float, LayerId, Why};
 use crate::layout::Arrange;
 use crate::theme::{Axes, Theme};
 use crate::tree::{ElementId, Kind, ScopeId, Tree};
@@ -18,6 +19,9 @@ pub enum ViewEvent {
     /// It was pressed: by a finger, a pointer, a key, a remote, or assistive
     /// technology. Plan entry F-09 adds the others.
     Press,
+    /// It floats, and the person wants it closed. It goes to the view that
+    /// opened it.
+    Dismiss(Why),
 }
 
 /// What a view did with an event.
@@ -108,6 +112,24 @@ impl<'a> BuildCx<'a> {
         let done = work(self);
         (self.scope, self.changed) = was;
         done
+    }
+
+    pub(crate) fn open_layer(&mut self, float: Float) -> LayerId {
+        self.tree.open_layer(self.path.clone(), float)
+    }
+
+    pub(crate) fn set_layer(
+        &mut self,
+        layer: LayerId,
+        element: ElementId,
+        trigger: ElementId,
+        float: Float,
+    ) {
+        self.tree.set_layer(layer, element, trigger, float);
+    }
+
+    pub(crate) fn close_layer(&mut self, layer: LayerId) {
+        self.tree.close_layer(layer);
     }
 
     /// Works on a view inside this one. Every view that holds others calls

@@ -4,6 +4,7 @@
 
 use std::rc::Rc;
 
+use crate::layer::{Float, Layer, LayerId, Limits};
 use crate::layout::{Arrange, Frame, Laid};
 use crate::theme::{Axes, Theme};
 use crate::view::ViewId;
@@ -168,6 +169,9 @@ pub struct Tree {
     /// The theme of each part. The first is always there.
     root: Rc<Theme>,
     scopes: Vec<Option<Rc<Theme>>>,
+    /// What stands over the rest, the topmost last.
+    layers: Vec<Layer>,
+    opened: u64,
     places: Vec<Place>,
     free: Vec<u32>,
     live: usize,
@@ -180,11 +184,92 @@ impl Tree {
         Self {
             root: theme,
             scopes: Vec::new(),
+            layers: Vec::new(),
+            opened: 0,
             places: Vec::new(),
             free: Vec::new(),
             live: 0,
             writes: 0,
         }
+    }
+
+    /// What stands over the rest, the topmost last.
+    #[must_use]
+    pub fn layers(&self) -> &[Layer] {
+        &self.layers
+    }
+
+    /// Adds a layer over all there are.
+    pub(crate) fn open_layer(&mut self, owner: Vec<ViewId>, float: Float) -> LayerId {
+        self.wrote();
+        self.opened = self.opened.wrapping_add(1);
+        let id = LayerId(self.opened);
+        self.layers.push(Layer {
+            id,
+            owner,
+            element: None,
+            trigger: None,
+            float,
+            limits: None,
+        });
+        id
+    }
+
+    pub(crate) fn set_layer(
+        &mut self,
+        id: LayerId,
+        element: ElementId,
+        trigger: ElementId,
+        float: Float,
+    ) {
+        let Some(layer) = self.layers.iter_mut().find(|l| l.id == id) else {
+            return;
+        };
+        let now = (Some(element), Some(trigger), float);
+        if (layer.element, layer.trigger, layer.float) != now {
+            (layer.element, layer.trigger, layer.float) = now;
+            self.wrote();
+        }
+    }
+
+    pub(crate) fn close_layer(&mut self, id: LayerId) {
+        self.wrote();
+        self.layers.retain(|l| l.id != id);
+    }
+
+    pub(crate) fn set_limits(&mut self, id: LayerId, limits: Limits) {
+        if let Some(layer) = self.layers.iter_mut().find(|l| l.id == id) {
+            layer.limits = Some(limits);
+        }
+    }
+
+    /// Where an element stands in the window.
+    #[must_use]
+    pub fn in_window(&self, id: ElementId) -> Frame {
+        let mut frame = self.get(id).map_or_default(Element::frame);
+        let mut above = self.get(id).and_then(Element::parent);
+        while let Some(element) = above.and_then(|id| self.get(id)) {
+            frame.x += element.frame().x;
+            frame.y += element.frame().y;
+            above = element.parent();
+        }
+        frame
+    }
+
+    /// Whether an element can be reached: nothing modal is open over it.
+    #[must_use]
+    pub fn reachable(&self, id: ElementId) -> bool {
+        let Some(modal) = self.layers.iter().rposition(|l| l.float.modal) else {
+            return true;
+        };
+        let mut outermost = id;
+        while let Some(above) = self.get(outermost).and_then(Element::parent) {
+            outermost = above;
+        }
+        self.layers
+            .iter()
+            .skip(modal)
+            .any(|l| l.element == Some(outermost))
     }
 
     /// The theme of a part, or of the whole where it is gone.

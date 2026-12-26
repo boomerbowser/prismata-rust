@@ -3,10 +3,11 @@
 use std::rc::Rc;
 
 use crate::guard::Guard;
-use crate::layout::{self, Measure, Raised, Viewport};
+use crate::layer::{Around, Layer, LayerId, Place, Why};
+use crate::layout::{self, Bounds, Measure, Raised, Viewport};
 use crate::theme::Theme;
-use crate::tree::{Change, Element, ElementId, ScopeId, Tree};
-use crate::view::{BuildCx, EventOutcome, View, ViewEvent};
+use crate::tree::{Change, ElementId, ScopeId, Tree};
+use crate::view::{BuildCx, EventOutcome, View, ViewEvent, ViewId};
 
 /// A view that was described, and what it keeps.
 struct Shown<S: 'static, V: View<S>> {
@@ -78,21 +79,140 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         self.shown.as_ref().map(|s| s.element)
     }
 
-    /// What has changed since this was last asked, parents first.
+    /// What has changed since this was last asked, parents first, and what
+    /// floats after what is beneath it.
     pub fn take_changes(&mut self) -> Vec<(ElementId, Change)> {
-        self.element().map_or_default(|e| self.tree.take_changes(e))
+        let floating = self.tree.layers().iter().filter_map(Layer::element);
+        let outermost: Vec<_> = self.element().into_iter().chain(floating).collect();
+        let mut changes = Vec::new();
+        for element in outermost {
+            changes.extend(self.tree.take_changes(element));
+        }
+        changes
     }
 
-    /// Lays out what has changed, or all of it where `viewport` has. Returns
-    /// the room that was raised to one of core's floors.
+    /// Lays out what has changed, or all of it where `viewport` has, and puts
+    /// everything that floats in its place. Returns the room that was raised
+    /// to one of core's floors.
+    ///
+    /// What floats beside a trigger that has left the view is told to close
+    /// (core's `floating` rule), and the screen without it is laid out.
     pub fn lay_out(&mut self, viewport: &Viewport, measure: &dyn Measure) -> Vec<Raised> {
+        // Closing one part can take another's trigger away, but not for ever.
+        const ROUNDS: u32 = 4;
+        let mut raised = Vec::new();
+        for _ in 0..ROUNDS {
+            let (more, gone) = self.lay_out_once(viewport, measure);
+            raised.extend(more);
+            let mut heard = false;
+            for layer in gone {
+                heard |= self.dismiss(layer, Why::Gone) == EventOutcome::Handled;
+            }
+            if !heard {
+                break;
+            }
+        }
+        raised
+    }
+
+    /// Also returns the layers whose trigger is out of view.
+    fn lay_out_once(
+        &mut self,
+        viewport: &Viewport,
+        measure: &dyn Measure,
+    ) -> (Vec<Raised>, Vec<LayerId>) {
         let Some(element) = self.element() else {
-            return Vec::new();
+            return (Vec::new(), Vec::new());
         };
         let now = Some((*viewport, element));
         let anew = self.laid != now;
         self.laid = now;
-        layout::lay_out(&mut self.tree, element, viewport, measure, anew)
+        let tree = &mut self.tree;
+        let screen = Bounds::Screen(*viewport);
+        let mut raised = layout::lay_out(tree, element, screen, measure, anew);
+        let mut gone = Vec::new();
+        // From the lowest up: what a part was opened from may float itself.
+        for layer in tree.layers().to_vec() {
+            let Some(element) = layer.element else {
+                continue;
+            };
+            let around = Around {
+                width: viewport.width,
+                height: viewport.height,
+                trigger: layer.trigger.map_or_default(|t| tree.in_window(t)),
+                gap: layout::floors_of(tree.theme(element), false).gap,
+                right_to_left: tree.theme(element).reads_right_to_left(),
+            };
+            if matches!(layer.float.place, Place::Beside { .. }) && !around.sees_trigger() {
+                gone.push(layer.id);
+            }
+            let limits = around.limits(layer.float);
+            if layer.limits != Some(limits) {
+                tree.set_limits(layer.id, limits);
+                tree.mark(element, Change::LAYOUT);
+            }
+            let bounds = Bounds::Float(limits);
+            raised.extend(layout::lay_out(tree, element, bounds, measure, false));
+            layout::put(tree, element, |width, height| {
+                around.place(layer.float, width, height)
+            });
+        }
+        (raised, gone)
+    }
+
+    /// Asks the view that opened a layer to close it.
+    fn dismiss(&mut self, layer: LayerId, why: Why) -> EventOutcome {
+        let owner = self.tree.layers().iter().find(|l| l.id() == layer);
+        let Some(owner) = owner.map(|l| l.owner.clone()) else {
+            return EventOutcome::Ignored;
+        };
+        self.tell(&owner, ViewEvent::Dismiss(why))
+    }
+
+    /// The system's Back, or Escape. The topmost part that can be closed is
+    /// asked to. A modal one that cannot be is not passed by.
+    pub fn back(&mut self) -> EventOutcome {
+        let layers = self.tree.layers().iter().rev();
+        let mut top = layers.filter(|l| l.float.dismissible || l.float.modal);
+        match top.next().map(|l| (l.id, l.float.dismissible)) {
+            Some((layer, true)) => self.dismiss(layer, Why::Back),
+            Some((_, false)) => EventOutcome::Handled,
+            None => EventOutcome::Ignored,
+        }
+    }
+
+    /// A press at a point of the window, before it goes to what is there. What
+    /// floats, and has the point outside it, is asked to close. Returns
+    /// `Handled` where something modal keeps the press from what is beneath.
+    ///
+    /// A press on a part's own trigger is not outside it: the trigger closes
+    /// what it opened by itself.
+    pub fn press_outside(&mut self, x: f64, y: f64) -> EventOutcome {
+        let holds = |id: Option<ElementId>| {
+            id.is_some_and(|id| {
+                let f = self.tree.in_window(id);
+                (f.x..f.x + f.width).contains(&x) && (f.y..f.y + f.height).contains(&y)
+            })
+        };
+        let mut close = Vec::new();
+        let mut outcome = EventOutcome::Ignored;
+        for layer in self.tree.layers().iter().rev() {
+            if holds(layer.element) {
+                break;
+            }
+            let own = !layer.float.modal && holds(layer.trigger);
+            if layer.float.dismissible && !own {
+                close.push(layer.id);
+            }
+            if layer.float.modal {
+                outcome = EventOutcome::Handled;
+                break;
+            }
+        }
+        for layer in close {
+            let _ = self.dismiss(layer, Why::Outside);
+        }
+        outcome
     }
 
     /// Describes the state again, and changes what differs.
@@ -200,22 +320,24 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
     }
 
     /// Sends an event to the view that made `element`, and describes the state
-    /// again if a view wanted it.
+    /// again if a view wanted it. Nothing is sent beneath a modal part: a
+    /// screen reader can name an element that a finger cannot reach.
     pub fn send(&mut self, element: ElementId, event: ViewEvent) -> EventOutcome {
-        let Self {
-            state,
-            guard,
-            tree,
-            shown,
-            ..
-        } = self;
-        let (Some(shown), Some(path)) = (shown.as_mut(), tree.get(element).map(Element::path))
-        else {
+        match self.tree.get(element).map(|e| e.path().to_vec()) {
+            Some(path) if self.tree.reachable(element) => self.tell(&path, event),
+            _ => EventOutcome::Ignored,
+        }
+    }
+
+    fn tell(&mut self, path: &[ViewId], event: ViewEvent) -> EventOutcome {
+        let Some(shown) = &mut self.shown else {
             return EventOutcome::Ignored;
         };
+        let state = &mut self.state;
         // A callback that panicked had the event, and may have changed the
         // state before it did.
-        let outcome = guard
+        let outcome = self
+            .guard
             .run(|| shown.view.event(&mut shown.memo, path, event, state))
             .unwrap_or(EventOutcome::Handled);
         if outcome == EventOutcome::Handled {
