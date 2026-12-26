@@ -322,11 +322,12 @@ whichever style the application uses (S-08 §4). S-08 settled this shape.
 or generated), mode, density, radius, atmosphere intensity and style, Frost
 tint, elevation, font, effects, fidelity, motion speed and reduced motion, plus
 the two this library adds: `motion_tier` (03) and `feedback` (07). Scopes nest
-with `Themed::new(theme, child)`. Reading is per axis (`cx.palette()`,
-`cx.density()`), so a view that reads the density is not rebuilt when the mode
-changes. The system's settings feed the scope through the platform backend
-(04 §4.1), and the product's own setting always wins where CONTRACT says it
-does.
+with `themed(Local { density, ..}, child)`. Reading is per axis, inside
+`reads(|state, theme| ..)` (`theme.palette()`, `theme.density()`), so a view that reads
+the density is not described again when the mode changes. A change of theme does not
+describe the application's state again at all. The system's settings feed the scope
+through the platform backend (04 §4.1). They go on top of the product's choices in every
+part, and can only take movement and transparency away.
 
 ## 6. The element tree and the frame
 

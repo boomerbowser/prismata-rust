@@ -2,7 +2,7 @@
 //! baseline's own audit does: from where things stand, and never from the room
 //! that was asked for.
 
-use crate::layout::{Frame, HAIR, Metrics, Surface, round};
+use crate::layout::{Frame, HAIR, Surface, floors_of, round};
 use crate::space::Floors;
 use crate::tree::{ElementId, Kind, Tree};
 
@@ -40,7 +40,7 @@ pub(crate) struct Thing {
 
 /// Every distance under a floor, on every surface at and under `root`.
 #[must_use]
-pub fn audit(tree: &Tree, root: ElementId, metrics: &Metrics) -> Vec<Finding> {
+pub fn audit(tree: &Tree, root: ElementId) -> Vec<Finding> {
     let mut findings = Vec::new();
     let mut waiting = vec![root];
     while let Some(id) = waiting.pop() {
@@ -51,7 +51,7 @@ pub fn audit(tree: &Tree, root: ElementId, metrics: &Metrics) -> Vec<Finding> {
         if let Kind::Group(arrange) = element.kind()
             && let Some(surface) = arrange.surface
         {
-            on_surface(tree, id, surface, metrics, &mut findings);
+            on_surface(tree, id, surface, &mut findings);
         }
     }
     findings
@@ -96,18 +96,13 @@ fn collect(tree: &Tree, id: ElementId, x: f64, y: f64, out: &mut Vec<Thing>) {
     }
 }
 
-fn on_surface(
-    tree: &Tree,
-    id: ElementId,
-    surface: Surface,
-    metrics: &Metrics,
-    findings: &mut Vec<Finding>,
-) {
+fn on_surface(tree: &Tree, id: ElementId, surface: Surface, findings: &mut Vec<Finding>) {
     let Some(whole) = tree.get(id).map(crate::tree::Element::frame) else {
         return;
     };
-    let small = Floors::small(whole.width, whole.height, metrics.text_scale);
-    let floors = Floors::of(metrics.density, small, metrics.text_scale);
+    let theme = tree.theme(id);
+    let small = Floors::small(whole.width, whole.height, theme.text_scale());
+    let floors = floors_of(theme, small);
     let mut found = |rule, element, to, measured: f64, floor: f64| {
         if measured < floor - HAIR {
             findings.push(Finding {

@@ -2,7 +2,10 @@
 //! (design 01 §6). The tree is not generic: nothing in it knows the
 //! application's types.
 
+use std::rc::Rc;
+
 use crate::layout::{Arrange, Frame, Laid};
+use crate::theme::{Axes, Theme};
 use crate::view::ViewId;
 
 /// An element of a [`Tree`].
@@ -29,6 +32,10 @@ impl ElementId {
         }
     }
 }
+
+/// A part of the screen with a theme of its own. The first is the whole of it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct ScopeId(usize);
 
 /// What about an element has changed since the last frame.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -94,9 +101,14 @@ pub struct Element {
     /// What has changed anywhere under it.
     under: Change,
     laid: Laid,
+    scope: ScopeId,
 }
 
 impl Element {
+    pub(crate) fn scope(&self) -> ScopeId {
+        self.scope
+    }
+
     pub(crate) fn laid(&self) -> &Laid {
         &self.laid
     }
@@ -151,8 +163,11 @@ struct Place {
 }
 
 /// The retained tree.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone)]
 pub struct Tree {
+    /// The theme of each part. The first is always there.
+    root: Rc<Theme>,
+    scopes: Vec<Option<Rc<Theme>>>,
     places: Vec<Place>,
     free: Vec<u32>,
     live: usize,
@@ -160,6 +175,83 @@ pub struct Tree {
 }
 
 impl Tree {
+    /// An empty one, drawn with `theme`.
+    pub(crate) fn new(theme: Rc<Theme>) -> Self {
+        Self {
+            root: theme,
+            scopes: Vec::new(),
+            places: Vec::new(),
+            free: Vec::new(),
+            live: 0,
+            writes: 0,
+        }
+    }
+
+    /// The theme of a part, or of the whole where it is gone.
+    pub(crate) fn scope(&self, id: ScopeId) -> &Rc<Theme> {
+        id.0.checked_sub(1)
+            .and_then(|i| self.scopes.get(i)?.as_ref())
+            .unwrap_or(&self.root)
+    }
+
+    /// The theme an element is drawn with.
+    #[must_use]
+    pub fn theme(&self, id: ElementId) -> &Theme {
+        self.scope(self.get(id).map_or_default(|e| e.scope))
+    }
+
+    /// Adds a part with a theme of its own.
+    pub(crate) fn add_scope(&mut self, theme: Rc<Theme>) -> ScopeId {
+        let at = self.scopes.iter().position(Option::is_none);
+        let at = at.unwrap_or_else(|| {
+            self.scopes.push(None);
+            self.scopes.len().saturating_sub(1)
+        });
+        if let Some(place) = self.scopes.get_mut(at) {
+            *place = Some(theme);
+        }
+        ScopeId(at.saturating_add(1))
+    }
+
+    /// Forgets a part, once its elements are gone.
+    pub(crate) fn remove_scope(&mut self, id: ScopeId) {
+        if let Some(place) = id.0.checked_sub(1).and_then(|i| self.scopes.get_mut(i)) {
+            *place = None;
+        }
+    }
+
+    /// Gives a part another theme, and marks what is drawn with it. Returns
+    /// what differs.
+    pub(crate) fn set_scope(&mut self, id: ScopeId, theme: Rc<Theme>) -> Axes {
+        let changed = theme.differs(self.scope(id));
+        if changed.is_none() {
+            return changed;
+        }
+        match id.0.checked_sub(1) {
+            None => self.root = theme,
+            Some(i) => {
+                if let Some(place) = self.scopes.get_mut(i) {
+                    *place = Some(theme);
+                }
+            }
+        }
+        let touches = changed.touches();
+        if !touches.is_none() {
+            let drawn: Vec<_> = (0_u32..)
+                .zip(&self.places)
+                .filter(|(_, p)| p.element.as_ref().is_some_and(|e| e.scope == id))
+                .map(|(index, p)| ElementId {
+                    index,
+                    generation: p.generation,
+                })
+                .collect();
+            for element in drawn {
+                self.mark(element, touches);
+            }
+        }
+        changed
+    }
+
     /// An element, while it lives.
     #[must_use]
     pub fn get(&self, id: ElementId) -> Option<&Element> {
@@ -206,6 +298,7 @@ impl Tree {
         kind: Kind,
         children: Vec<ElementId>,
         path: Vec<ViewId>,
+        scope: ScopeId,
     ) -> ElementId {
         self.wrote();
         let under = children
@@ -220,6 +313,7 @@ impl Tree {
             own: Change::ALL,
             under,
             laid: Laid::default(),
+            scope,
         };
         let index = self.free.pop().unwrap_or_else(|| {
             self.places.push(Place::default());

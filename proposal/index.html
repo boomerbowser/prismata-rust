@@ -1208,11 +1208,12 @@ whichever style the application uses (S-08 §4). S-08 settled this shape.</p>
 or generated), mode, density, radius, atmosphere intensity and style, Frost
 tint, elevation, font, effects, fidelity, motion speed and reduced motion, plus
 the two this library adds: <code>motion_tier</code> (03) and <code>feedback</code> (07). Scopes nest
-with <code>Themed::new(theme, child)</code>. Reading is per axis (<code>cx.palette()</code>,
-<code>cx.density()</code>), so a view that reads the density is not rebuilt when the mode
-changes. The system's settings feed the scope through the platform backend
-(04 §4.1), and the product's own setting always wins where CONTRACT says it
-does.</p>
+with <code>themed(Local { density, ..}, child)</code>. Reading is per axis, inside
+<code>reads(|state, theme| ..)</code> (<code>theme.palette()</code>, <code>theme.density()</code>), so a view that reads
+the density is not described again when the mode changes. A change of theme does not
+describe the application's state again at all. The system's settings feed the scope
+through the platform backend (04 §4.1). They go on top of the product's choices in every
+part, and can only take movement and transparency away.</p>
 <h2 id="architecture--6-the-element-tree-and-the-frame">6. The element tree and the frame</h2>
 <p>The retained tree is what persists. Each element owns its layout node, its
 interaction state (from core's state machine), its motion values, its
@@ -11947,8 +11948,12 @@ something changed, in core's spacing steps. Room under a floor is raised to it a
 (core's S-10), and an audit measures the finished layout (S-13). In 6,000 random screens at
 both densities and four text sizes no floor is crossed, and in 2,500 more, laying out what
 changed ends where laying out everything does. Read here, not ruled: core's <code>smallUnder</code>
-grows with enlarged text, as the floors do (S-11). Left: the theme scope, overlays, virtual
-lists and <code>verify-idle</code>; and for <code>verify-floors</code>, the <code>mark</code> floor (S-8) and <code>fieldRim</code>,
+grows with enlarged text, as the floors do (S-11). Then the theme scope: <code>Theme</code> holds the
+product's choices with the person's on top, <code>themed</code> changes some of it for a part, and
+<code>reads</code> describes a view again only for the axes it read. No part can give movement or
+transparency back to somebody who asked for less. In 4,000 random screens with six changes
+of state or theme each, the result is as if made anew. <code>motion_tier</code> and <code>feedback</code> join
+with what uses them. Left: overlays, virtual lists and <code>verify-idle</code>; and for <code>verify-floors</code>, the <code>mark</code> floor (S-8) and <code>fieldRim</code>,
 which only components have, and the gutter of a page (S-12).</li>
 <li>Waits on: S-08, U-6.</li>
 <li>Does: <code>View</code>, the element tree and its diff, the frame of design 01 §6,

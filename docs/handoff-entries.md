@@ -796,8 +796,12 @@ remaining work is what is listed.
   (core's S-10), and an audit measures the finished layout (S-13). In 6,000 random screens at
   both densities and four text sizes no floor is crossed, and in 2,500 more, laying out what
   changed ends where laying out everything does. Read here, not ruled: core's `smallUnder`
-  grows with enlarged text, as the floors do (S-11). Left: the theme scope, overlays, virtual
-  lists and `verify-idle`; and for `verify-floors`, the `mark` floor (S-8) and `fieldRim`,
+  grows with enlarged text, as the floors do (S-11). Then the theme scope: `Theme` holds the
+  product's choices with the person's on top, `themed` changes some of it for a part, and
+  `reads` describes a view again only for the axes it read. No part can give movement or
+  transparency back to somebody who asked for less. In 4,000 random screens with six changes
+  of state or theme each, the result is as if made anew. `motion_tier` and `feedback` join
+  with what uses them. Left: overlays, virtual lists and `verify-idle`; and for `verify-floors`, the `mark` floor (S-8) and `fieldRim`,
   which only components have, and the gutter of a page (S-12).
 - Waits on: S-08, U-6.
 - Does: `View`, the element tree and its diff, the frame of design 01 §6,

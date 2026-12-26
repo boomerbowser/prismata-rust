@@ -1,9 +1,11 @@
 //! What every component is (design 01 §5, as spike S-08 settled it).
 
 use std::any::Any;
+use std::rc::Rc;
 
 use crate::layout::Arrange;
-use crate::tree::{ElementId, Kind, Tree};
+use crate::theme::{Axes, Theme};
+use crate::tree::{ElementId, Kind, ScopeId, Tree};
 
 /// One step from a view to a view inside it: its place in a row of views, or
 /// its key in a list.
@@ -33,6 +35,12 @@ pub enum EventOutcome {
 pub struct BuildCx<'a> {
     tree: &'a mut Tree,
     path: Vec<ViewId>,
+    /// The part of the screen at work.
+    scope: ScopeId,
+    /// What has changed of its theme.
+    changed: Axes,
+    /// The view at work was described again, and is not the one there was.
+    described: bool,
 }
 
 impl<'a> BuildCx<'a> {
@@ -40,7 +48,66 @@ impl<'a> BuildCx<'a> {
         Self {
             tree,
             path: Vec::new(),
+            scope: ScopeId::default(),
+            changed: Axes::NONE,
+            described: true,
         }
+    }
+
+    /// For a screen that is the same, whose theme has changed.
+    pub(crate) fn themed(tree: &'a mut Tree, changed: Axes) -> Self {
+        Self {
+            changed,
+            described: false,
+            ..Self::new(tree)
+        }
+    }
+
+    pub(crate) fn theme(&self) -> Rc<Theme> {
+        Rc::clone(self.tree.scope(self.scope))
+    }
+
+    pub(crate) fn changed(&self) -> Axes {
+        self.changed
+    }
+
+    pub(crate) fn described(&self) -> bool {
+        self.described
+    }
+
+    /// Works on a view that has just been described.
+    pub(crate) fn describing<R>(&mut self, work: impl FnOnce(&mut Self) -> R) -> R {
+        let was = std::mem::replace(&mut self.described, true);
+        let done = work(self);
+        self.described = was;
+        done
+    }
+
+    pub(crate) fn add_scope(&mut self, theme: Theme) -> ScopeId {
+        self.tree.add_scope(Rc::new(theme))
+    }
+
+    pub(crate) fn set_scope(&mut self, scope: ScopeId, theme: Theme) -> Axes {
+        self.tree.set_scope(scope, Rc::new(theme))
+    }
+
+    pub(crate) fn remove_scope(&mut self, scope: ScopeId) {
+        self.tree.remove_scope(scope);
+    }
+
+    /// Works on what is in a part with a theme of its own, of which `changed`
+    /// has.
+    pub(crate) fn in_scope<R>(
+        &mut self,
+        scope: ScopeId,
+        changed: Axes,
+        work: impl FnOnce(&mut Self) -> R,
+    ) -> R {
+        let was = (self.scope, self.changed);
+        (self.scope, self.changed) = (scope, changed);
+        let done = work(self);
+        (self.scope, self.changed) = was;
+        done
     }
 
     /// Works on a view inside this one. Every view that holds others calls
@@ -54,7 +121,8 @@ impl<'a> BuildCx<'a> {
 
     /// Adds an element for the view at work.
     pub fn insert(&mut self, kind: Kind, children: Vec<ElementId>) -> ElementId {
-        self.tree.insert(kind, children, self.path.clone())
+        self.tree
+            .insert(kind, children, self.path.clone(), self.scope)
     }
 
     /// Removes an element of the view at work.

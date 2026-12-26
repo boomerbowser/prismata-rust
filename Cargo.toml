@@ -20,6 +20,7 @@ authors = ["Meridian Digital"]
 [workspace.dependencies]
 # The workspace's own crates, at the one version they are published together at.
 prismata-core = { path = "crates/prismata-core", version = "=0.1.0-alpha.0" }
+prismata-platform = { path = "crates/prismata-platform", version = "=0.1.0-alpha.0" }
 prismata-motion = { path = "crates/prismata-motion", version = "=0.1.0-alpha.0" }
 block2 = "0.6.2"
 futures-core = { version = "0.3.34", default-features = false }

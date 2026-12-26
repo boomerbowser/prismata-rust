@@ -14,14 +14,16 @@
 use std::cell::Cell;
 use std::collections::HashMap;
 
-use prismata_core::preferences::Density;
+use prismata_core::preferences::{Density, Preferences};
+use prismata_platform::SystemSettings;
 use prismata_ui::audit::audit;
 use prismata_ui::basic::{column, mark, row, text};
 use prismata_ui::layout::{Align, Frame, Justify, Surface};
+use prismata_ui::theme::themed;
 use prismata_ui::tree::Kind;
 use prismata_ui::{
-    AnyView, Change, ElementId, Floors, Guard, Measure, Metrics, OnPanic, Room, Root, Space, View,
-    Words,
+    AnyView, Change, ElementId, Floors, Guard, Local, Measure, OnPanic, Room, Root, Space, Theme,
+    View, Viewport, Words,
 };
 
 /// Every letter is half as wide as a line is tall, and lines break at spaces.
@@ -33,7 +35,7 @@ struct Type {
 const LINE: f64 = 20.0;
 
 impl Measure for Type {
-    fn words(&self, words: &str, room: Room) -> Words {
+    fn words(&self, words: &str, room: Room, _: &Theme) -> Words {
         self.asked.set(self.asked.get() + 1);
         let wide = |w: &str| w.chars().count() as f64 * LINE / 2.0;
         let limit = match room {
@@ -61,14 +63,20 @@ impl Measure for Type {
     }
 }
 
-fn metrics(density: Density, text_scale: f64) -> Metrics {
-    Metrics {
-        width: 4000.0,
-        height: None,
+const WIDE: Viewport = Viewport {
+    width: 4000.0,
+    height: None,
+};
+
+fn theme(density: Density, text_scale: f64) -> Theme {
+    Theme::new(Preferences {
         density,
-        text_scale,
-        right_to_left: false,
-    }
+        ..Preferences::defaults()
+    })
+    .system(SystemSettings {
+        text_scale: Some(text_scale),
+        ..SystemSettings::default()
+    })
 }
 
 const COMFORTABLE: Density = Density::Comfortable;
@@ -78,6 +86,8 @@ enum Desc {
     Words(usize),
     Mark(f64),
     Group(Vec<Desc>, Look),
+    /// A part with a density of its own.
+    Part(Density, Box<Desc>),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -95,6 +105,13 @@ fn view(desc: &Desc) -> AnyView<Desc> {
     match desc {
         Desc::Words(n) => text(vec!["word"; *n].join(" ")).any(),
         Desc::Mark(size) => mark(*size).any(),
+        Desc::Part(density, inside) => {
+            let local = Local {
+                density: Some(*density),
+                ..Local::default()
+            };
+            themed(local, view(inside)).any()
+        }
         Desc::Group(all, look) => {
             let all: Vec<_> = all.iter().map(view).collect();
             let group = if look.across { row(all) } else { column(all) };
@@ -119,6 +136,10 @@ type Screen = Root<Desc, AnyView<Desc>, fn(&mut Desc) -> AnyView<Desc>>;
 
 fn screen(desc: Desc) -> Screen {
     Root::new(desc, |d| view(d), Guard::new(OnPanic::Propagate))
+}
+
+fn themed_screen(desc: Desc, theme: Theme) -> Screen {
+    Root::with_theme(desc, |d| view(d), Guard::new(OnPanic::Propagate), theme)
 }
 
 struct Dice(u64);
@@ -148,9 +169,13 @@ impl Dice {
     }
 
     fn desc(&mut self, deep: usize) -> Desc {
-        match self.roll(if deep == 0 { 3 } else { 7 }) {
+        match self.roll(if deep == 0 { 3 } else { 8 }) {
             0 | 1 => Desc::Words(self.roll(4)),
             2 => Desc::Mark([16.0, 18.0, 24.0][self.roll(3)]),
+            6 => {
+                let density = [COMFORTABLE, Density::Compact][self.roll(2)];
+                Desc::Part(density, Box::new(self.group(deep, true)))
+            }
             n => self.group(deep, n > 4),
         }
     }
@@ -176,9 +201,32 @@ impl Dice {
                 }
                 Desc::Group(all, look)
             }
+            Desc::Part(density, inside) => match self.roll(3) {
+                0 => Desc::Part(
+                    [COMFORTABLE, Density::Compact][self.roll(2)],
+                    inside.clone(),
+                ),
+                _ => Desc::Part(*density, Box::new(self.near(inside))),
+            },
             _ => self.desc(1),
         }
     }
+}
+
+/// How far left and right anything on the screen reaches, from its own corner.
+fn reach(s: &Screen) -> (f64, f64) {
+    let (mut left, mut right) = (0.0_f64, 0.0_f64);
+    let mut waiting: Vec<_> = vec![(root(s), 0.0)];
+    while let Some((id, from)) = waiting.pop() {
+        let element = s.tree().get(id).expect("it lives");
+        let from = from + element.frame().x;
+        if id != root(s) {
+            left = left.min(from);
+            right = right.max(from + element.frame().width);
+        }
+        waiting.extend(element.children().iter().map(|c| (*c, from)));
+    }
+    (left, right)
 }
 
 fn root(s: &Screen) -> ElementId {
@@ -205,15 +253,14 @@ fn whatever_room_is_asked_for_every_floor_is_kept() {
         let desc = dice.group(4, true);
         let density = [COMFORTABLE, Density::Compact][dice.roll(2)];
         let scale = [0.8, 1.0, 1.0, 1.3, 2.0][dice.roll(5)];
-        let metrics = metrics(density, scale);
-        let mut s = screen(desc.clone());
-        let told = s.lay_out(&metrics, &Type::default());
+        let mut s = themed_screen(desc.clone(), theme(density, scale));
+        let told = s.lay_out(&WIDE, &Type::default());
         raised += told.len();
         for one in &told {
             assert!(one.given > one.asked);
             *rules.entry(one.rule).or_default() += 1;
         }
-        let found = audit(s.tree(), root(&s), &metrics);
+        let found = audit(s.tree(), root(&s));
         assert!(
             found.is_empty(),
             "seed {seed}: {found:#?}\n{desc:#?}\n{:#?}",
@@ -232,6 +279,58 @@ fn whatever_room_is_asked_for_every_floor_is_kept() {
     }
 }
 
+/// Text wraps where there is less room, in whatever it is nested, and only a
+/// screen narrower than its longest words and its marks is left.
+#[test]
+fn a_narrow_screen_wraps_and_still_keeps_every_floor() {
+    let mut narrowed = 0;
+    for seed in 0..3000 {
+        let mut dice = Dice(seed);
+        let density = [COMFORTABLE, Density::Compact][dice.roll(2)];
+        let mut s = themed_screen(dice.group(3, true), theme(density, 1.0));
+        let mut far = |width: f64| {
+            s.lay_out(&Viewport { width, ..WIDE }, &Type::default());
+            (reach(&s), audit(s.tree(), root(&s)))
+        };
+        let ((_, widest), _) = far(4000.0);
+        // As narrow as it goes. What is squeezed has pushed out of the room at
+        // its sides, which is at most 48 points for each surface around it.
+        let ((left, right), _) = far(1.0);
+        let least = right - left + 200.0;
+        for part in [0.0, 0.3, 0.7] {
+            let width = least + (widest - least).max(0.0) * part;
+            let ((left, right), found) = far(width);
+            assert!(
+                left >= 0.0 && right <= width,
+                "seed {seed}: {left} to {right} in {width}"
+            );
+            assert_eq!(found, [], "seed {seed} in {width}");
+            narrowed += usize::from(width < widest);
+        }
+    }
+    assert!(narrowed > 2500, "{narrowed}");
+}
+
+/// A surface is never narrower than its longest word and the room around it.
+#[test]
+fn a_surface_holds_its_longest_word_whatever_the_room() {
+    let card = row((text("word incomprehensible"),)).surface(Surface {
+        corner: 0.0,
+        small: false,
+    });
+    let all = only(column((card,)).align(Align::Start).any(), 100.0);
+    assert_eq!(all[1].width, 16.0 * LINE / 2.0 + 2.0 * 24.0);
+}
+
+/// Beside a long text, a short one keeps its word whole.
+#[test]
+fn a_short_label_is_not_broken_to_make_room() {
+    let long = ["word"; 40].join(" ");
+    let all = only(row((text("Save"), text(long))).gap(Space::Md).any(), 320.0);
+    assert_eq!((all[1].width, all[1].height), (40.0, LINE));
+    assert!(all[2].x + all[2].width <= 320.0);
+}
+
 /// The audit has to find what layout is there to prevent. So each rule is
 /// broken on purpose, by laying out for floors of nothing like core's.
 #[test]
@@ -239,10 +338,12 @@ fn the_audit_finds_every_rule_that_is_broken() {
     let mut found = HashMap::<&str, u32>::new();
     for seed in 0..2000 {
         let mut dice = Dice(seed);
-        let mut s = screen(dice.group(4, true));
+        let desc = dice.group(4, true);
         // Laid out for compact, and measured as comfortable with large text.
-        s.lay_out(&metrics(Density::Compact, 1.0), &Type::default());
-        for one in audit(s.tree(), root(&s), &metrics(COMFORTABLE, 2.0)) {
+        let mut s = themed_screen(desc, theme(Density::Compact, 1.0));
+        s.lay_out(&WIDE, &Type::default());
+        s.set_theme(theme(COMFORTABLE, 2.0));
+        for one in audit(s.tree(), root(&s)) {
             assert!(one.measured < one.floor);
             *found.entry(one.rule).or_default() += 1;
         }
@@ -261,19 +362,18 @@ fn laying_out_what_changed_ends_where_laying_out_all_of_it_does() {
     for seed in 0..2500 {
         let mut dice = Dice(seed);
         let mut now = dice.group(4, true);
-        let metrics = metrics(COMFORTABLE, 1.0);
         let type_ = Type::default();
         let mut s = screen(now.clone());
-        s.lay_out(&metrics, &type_);
+        s.lay_out(&WIDE, &type_);
         for step in 0..5 {
             now = dice.near(&now);
             s.update(|d| *d = now.clone());
             type_.asked.set(0);
-            s.lay_out(&metrics, &type_);
+            s.lay_out(&WIDE, &type_);
             part += type_.asked.get();
             let mut fresh = screen(now.clone());
             type_.asked.set(0);
-            fresh.lay_out(&metrics, &type_);
+            fresh.lay_out(&WIDE, &type_);
             whole += type_.asked.get();
             assert_eq!(frames(&s), frames(&fresh), "seed {seed}, step {step}");
         }
@@ -303,13 +403,13 @@ fn what_moved_is_painted_and_read_again() {
         let mut dice = Dice(seed);
         let first = dice.group(4, true);
         let second = dice.near(&first);
-        let (metrics, type_) = (metrics(COMFORTABLE, 1.0), Type::default());
+        let type_ = Type::default();
         let mut s = screen(first);
-        s.lay_out(&metrics, &type_);
+        s.lay_out(&WIDE, &type_);
         s.take_changes();
         let before = stand(&s);
         s.update(|d| *d = second);
-        s.lay_out(&metrics, &type_);
+        s.lay_out(&WIDE, &type_);
         let after = stand(&s);
         let told: HashMap<_, _> = s.take_changes().into_iter().collect();
         for (id, _) in after.iter().filter(|(id, now)| before.get(id) != Some(now)) {
@@ -330,21 +430,25 @@ fn what_moved_is_painted_and_read_again() {
 
 #[test]
 fn a_screen_at_rest_is_not_laid_out_or_measured() {
-    let (metrics, type_) = (metrics(COMFORTABLE, 1.0), Type::default());
+    let type_ = Type::default();
     let mut s = screen(Dice(5).group(4, true));
-    s.lay_out(&metrics, &type_);
+    s.lay_out(&WIDE, &type_);
     s.take_changes();
     type_.asked.set(0);
     s.refresh();
-    assert_eq!(s.lay_out(&metrics, &type_), []);
+    assert_eq!(s.lay_out(&WIDE, &type_), []);
     assert_eq!((type_.asked.get(), s.take_changes()), (0, Vec::new()));
 }
 
-fn only(desc: AnyView<()>, metrics: &Metrics) -> Vec<Frame> {
+fn only(desc: AnyView<()>, width: f64) -> Vec<Frame> {
+    only_in(desc, &Viewport { width, ..WIDE }, Theme::default())
+}
+
+fn only_in(desc: AnyView<()>, viewport: &Viewport, theme: Theme) -> Vec<Frame> {
     let desc = Cell::new(Some(desc));
     let describe = move |(): &mut ()| desc.take().expect("described once");
-    let mut s = Root::new((), describe, Guard::new(OnPanic::Propagate));
-    s.lay_out(metrics, &Type::default());
+    let mut s = Root::with_theme((), describe, Guard::new(OnPanic::Propagate), theme);
+    s.lay_out(viewport, &Type::default());
     let root = s.element().expect("a screen");
     let mut out = Vec::new();
     let mut waiting = vec![root];
@@ -377,19 +481,38 @@ fn the_floors_are_cores_and_grow_with_the_text() {
     assert!(small(87.0, 2.0) && !small(88.0, 2.0));
 }
 
+/// A part with a density of its own keeps that density's floors, and what is
+/// around it keeps its own.
+#[test]
+fn a_part_has_the_room_of_its_own_density() {
+    let card = || {
+        column((text("word"),)).surface(Surface {
+            corner: 0.0,
+            small: false,
+        })
+    };
+    let local = Local {
+        density: Some(Density::Compact),
+        ..Local::default()
+    };
+    let screen = column((card(), themed(local, card()))).gap(Space::Md);
+    let all = only(screen.any(), WIDE.width);
+    let edge = |density| Floors::of(density, false, 1.0).text_edge;
+    assert_eq!(
+        (all[2].x, all[4].x),
+        (edge(COMFORTABLE), edge(Density::Compact))
+    );
+}
+
 /// Read from right to left, everything stands where it did in a mirror.
 #[test]
 fn right_to_left_is_the_mirror_of_left_to_right() {
     for seed in 0..1500 {
         let desc = Dice(seed).group(4, true);
-        let there = metrics(COMFORTABLE, 1.0);
-        let back = Metrics {
-            right_to_left: true,
-            ..there
-        };
-        let (mut one, mut other) = (screen(desc.clone()), screen(desc));
-        one.lay_out(&there, &Type::default());
-        other.lay_out(&back, &Type::default());
+        let back = Theme::default().right_to_left(true);
+        let (mut one, mut other) = (screen(desc.clone()), themed_screen(desc, back));
+        one.lay_out(&WIDE, &Type::default());
+        other.lay_out(&WIDE, &Type::default());
         let mut waiting = vec![root(&one)];
         while let Some(id) = waiting.pop() {
             let get = |s: &Screen, id| s.tree().get(id).expect("it lives").frame();
@@ -403,7 +526,7 @@ fn right_to_left_is_the_mirror_of_left_to_right() {
                 waiting.push(*child);
             }
         }
-        assert_eq!(audit(other.tree(), root(&other), &back), []);
+        assert_eq!(audit(other.tree(), root(&other)), []);
     }
 }
 
@@ -421,7 +544,7 @@ fn a_button_gets_the_room_core_gives_it() {
     };
     let floors = Floors::of(COMFORTABLE, true, 1.0);
     let screen = column((button(true),)).align(Align::Start);
-    let all = only(screen.any(), &metrics(COMFORTABLE, 1.0));
+    let all = only(screen.any(), WIDE.width);
     let [_, surface, icon, label] = all.as_slice() else {
         panic!("{all:?}");
     };
@@ -442,11 +565,7 @@ fn text_wraps_grows_its_surface_and_never_leaves_it() {
     };
     let mut before = 0.0;
     for width in [1600.0, 800.0, 400.0, 320.0] {
-        let metrics = Metrics {
-            width,
-            ..metrics(COMFORTABLE, 1.0)
-        };
-        let all = only(card().any(), &metrics);
+        let all = only(card().any(), width);
         let [surface, words] = all.as_slice() else {
             panic!("{all:?}");
         };
@@ -464,24 +583,21 @@ fn text_wraps_grows_its_surface_and_never_leaves_it() {
 
 #[test]
 fn a_row_shares_grows_and_wraps() {
-    let narrow = Metrics {
-        width: 400.0,
-        ..metrics(COMFORTABLE, 1.0)
-    };
+    let narrow = 400.0;
     let field = column((text("a"),)).grow();
-    let all = only(row((field, mark(24.0))).gap(Space::Md).any(), &narrow);
+    let all = only(row((field, mark(24.0))).gap(Space::Md).any(), narrow);
     assert_eq!(
         (all[1].width, all[3].x),
         (400.0 - 24.0 - 16.0, 400.0 - 24.0)
     );
 
     let apart = row((mark(24.0), mark(24.0))).justify(Justify::Between);
-    assert_eq!(only(apart.any(), &narrow)[2].x, 400.0 - 24.0);
+    assert_eq!(only(apart.any(), narrow)[2].x, 400.0 - 24.0);
 
     let chips = row((0..12).map(|_| mark(40.0)).collect::<Vec<_>>())
         .gap(Space::Md)
         .wrap();
-    let all = only(chips.any(), &narrow);
+    let all = only(chips.any(), narrow);
     // Seven of 40 with 16 between fit in 400; the rest go below.
     assert_eq!((all[7].y, all[8].x, all[8].y), (0.0, 0.0, 40.0 + 16.0));
 }
@@ -493,20 +609,15 @@ fn no_number_a_component_gives_breaks_layout() {
             corner: wrong,
             small: false,
         });
-        let odd = Metrics {
+        let odd = Viewport {
             width: wrong,
             height: Some(wrong),
-            density: COMFORTABLE,
-            text_scale: wrong,
-            right_to_left: true,
         };
-        for metrics in [odd, metrics(COMFORTABLE, 1.0)] {
-            for f in only(
-                column((desc.clone(),))
-                    .width(Some(wrong), Some(wrong))
-                    .any(),
-                &metrics,
-            ) {
+        for viewport in [odd, WIDE] {
+            let desc = column((desc.clone(),))
+                .width(Some(wrong), Some(wrong))
+                .height(wrong);
+            for f in only_in(desc.any(), &viewport, theme(COMFORTABLE, wrong)) {
                 assert!(
                     [f.x, f.y, f.width, f.height].iter().all(|v| v.is_finite()),
                     "{f:?}"
