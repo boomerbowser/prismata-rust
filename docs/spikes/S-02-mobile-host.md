@@ -24,8 +24,8 @@ version 0.3.0, of 6 December 2026, includes text editing. Two small gaps on Andr
 in our own view (§3).
 
 **Done-when, against the entry.** An accessible view that takes text exists on
-both systems, and its cost is in §6: met. The runs on an older system version and on
-the Pixel were not done (§7).
+both systems, and its cost is in §6: met. The run on an older system version was not
+done (§7).
 
 ## 1. Why not winit
 
@@ -132,6 +132,9 @@ crate is not needed: the two calls it was for are declared directly.
   dictation and one-time codes.
 - **An older system version.** Only iOS 27.2 and 27.3 and Android 17 are on this
   Mac. Older ones have to be downloaded.
-- **The Pixel.** It was not attached. The emulator has the same TalkBack.
+- **TalkBack on the Pixel.** The screen itself ran there on 25 December 2026: it drew,
+  took text from the phone's own keyboard, showed Arabic and Japanese, and every
+  control had its name in the tree. TalkBack was not turned on, because that changes
+  the phone's settings. The emulator has the same TalkBack.
 - **Swiping out of the open dialog with TalkBack.** The attempt failed to open it.
   The tree shows the rest of the page is still there, so §2's second rule stands.

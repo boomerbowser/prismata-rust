@@ -134,7 +134,9 @@ impl Shaper {
             // Manrope's name table calls its default instance "Manrope
             // ExtraLight"; core's @font-face calls the family Manrope.
             ("manrope.ttf", Some("Manrope")),
-            ("NotoSansArabic-Regular.ttf", None),
+            // A phone's own Arabic face may stand in for the pinned one, under
+            // another name; the family asked for is always this.
+            ("NotoSansArabic-Regular.ttf", Some("Noto Sans Arabic")),
             ("NotoSansCJK-Regular.ttc", None),
         ] {
             let bytes = std::fs::read(dir.join(file))?;

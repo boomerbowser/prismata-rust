@@ -10398,7 +10398,7 @@ owns every risk.</p>
 </tr>
 <tr>
 <td>R-3</td>
-<td><s>No single content renderer meets all five criteria</s> Settled by S-05 (<code>vello_gpu</code> + <code>vello_cpu</code>, Q-S05-1) except the Pixel's runs</td>
+<td><s>No single content renderer meets all five criteria</s> Settled by S-05 (<code>vello_gpu</code> + <code>vello_cpu</code>, Q-S05-1), the Pixel's runs included</td>
 <td>Low</td>
 <td>Text quality</td>
 <td><code>ContentRasterizer</code> stays a trait</td>
@@ -10409,7 +10409,7 @@ owns every risk.</p>
 <td>The material stack, now with glass refraction and depth, is too slow on stick-class televisions and low-end phones</td>
 <td>High</td>
 <td>Those devices</td>
-<td>They resolve to <code>lite</code> by rule; S-04 confirms <code>lite</code> holds the frame rate</td>
+<td>They resolve to <code>lite</code> by rule. On the Pixel 6 Pro <code>lite</code> holds 60 Hz only with outer shadows cached (S-04 §8), so F-06 builds the caches first</td>
 <td>Engine</td>
 </tr>
 <tr>
@@ -11574,7 +11574,8 @@ a native view the library writes, and not winit: iOS 27 stops a winit applicatio
 as it opens. AccessKit's adapters are ready on both systems, so neither branch of
 design 08 §3 is needed. TalkBack reads every control. F-07 draws Android's
 selection handles; F-11 announces dialogs and adds headings and list positions there.
-Not run: VoiceOver on a device, an older version of each system, and the Pixel.</li>
+The same screen ran on the Pixel 6 Pro. Not run: VoiceOver on a device, TalkBack on
+the Pixel, and an older version of each system.</li>
 <li>Evidence: iOS and iPadOS in the simulator (E3); Android on the Pixel 6 Pro
 (E4) with TalkBack. VoiceOver speech on hardware, dictation and one-time codes
 are TestFlight checklist items.</li>
@@ -11615,11 +11616,11 @@ stick-class device cannot do.</li>
 </ul>
 <h3 id="entries--s-04-the-materials-against-the-baseline">S-04 · The materials, against the baseline</h3>
 <ul>
-<li>Status (21 December 2026): <strong>run on Metal, llvmpipe and WARP; open on the Pixel.</strong> Findings in
+<li>Status: <strong>Done, 25 December 2026</strong>, with the phone's rule provisional. Findings in
 <span class="path"><code>spikes/S-04-materials.md</code></span>. All five materials and
 five overlays are drawn, 254 of 256 regions within 1.5 levels of 255. Design 02
-is corrected: each pane blurs its own pixels. <strong>Open:</strong> the Pixel's Vulkan and
-OpenGL ES runs, and with them the fidelity rule of each device class. The
+is corrected: each pane blurs its own pixels. The Pixel draws the same pictures as
+Metal and is too slow at <code>baseline</code> with nothing cached, so F-06 settles its rule. The
 single-pane fallbacks have no board and go to F-06.</li>
 <li>Evidence: E4 on this Mac (Metal) and the Pixel 6 Pro (Vulkan, OpenGL ES);
 E2 through WARP and lavapipe.</li>
@@ -11650,9 +11651,9 @@ fidelity rule that holds its frame rate.</li>
 (option 3; glyph tests (a) and (b) a known deviation, linebender/vello#2036
 followed, its drafted comment unposted). Findings in
 <span class="path"><code>spikes/S-05-content-renderer.md</code></span>. Stands
-under 4.0: nothing in 4.0 changes the criteria. <strong>Open:</strong> the Pixel's Vulkan
-and OpenGL ES runs; the low-end phone's frame time (S-04).</li>
-<li>Done when: the open runs are recorded at E4.</li>
+under 4.0: nothing in 4.0 changes the criteria. <strong>Done, 25 December 2026:</strong> the
+Pixel draws the same pictures. Its Vulkan driver crashes on <code>vello_gpu</code>'s shaders
+(<code>open-issues.md</code> N-8), so it runs there through OpenGL ES.</li>
 </ul>
 <h3 id="entries--s-06-tokens-generation-and-the-ports">S-06 · Tokens, generation and the ports</h3>
 <ul>
@@ -11875,6 +11876,11 @@ for native techniques, with the Prismata path always built.</li>
 are cached; a pane's plain middle takes a shader with no edge in it; a group
 with an opacity is faded as one picture; the single-pane fallbacks are drawn
 here, from the scene's branch.</li>
+<li>From the Pixel (S-04 §8, S-05 §10): on a Mali GPU it asks for OpenGL ES, once the
+library's view is shown to work with it. Outer shadows are cached first, then blurs and
+each stratum's content. No shader calls <code>textureLoad</code> on a texture passed as an argument,
+and a check says so. The phone is then timed again at <code>baseline</code> and <code>lite</code>, and
+Meridian sees both on it before its rule is fixed.</li>
 <li>Done when: <code>verify-materials</code> and <code>verify-appearance</code> are green on Metal
 (E4), and on Direct3D 12 through WARP and Vulkan through lavapipe (E2); the
 Pixel's Vulkan and OpenGL ES at E4; M2's captures are taken beside the

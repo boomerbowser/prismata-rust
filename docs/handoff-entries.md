@@ -428,7 +428,8 @@ says "beside the baseline", it means the baseline's pictures for the same board
   as it opens. AccessKit's adapters are ready on both systems, so neither branch of
   design 08 §3 is needed. TalkBack reads every control. F-07 draws Android's
   selection handles; F-11 announces dialogs and adds headings and list positions there.
-  Not run: VoiceOver on a device, an older version of each system, and the Pixel.
+  The same screen ran on the Pixel 6 Pro. Not run: VoiceOver on a device, TalkBack on
+  the Pixel, and an older version of each system.
 - Evidence: iOS and iPadOS in the simulator (E3); Android on the Pixel 6 Pro
   (E4) with TalkBack. VoiceOver speech on hardware, dictation and one-time codes
   are TestFlight checklist items.
@@ -469,11 +470,11 @@ says "beside the baseline", it means the baseline's pictures for the same board
 
 ### S-04 · The materials, against the baseline
 
-- Status (21 December 2026): **run on Metal, llvmpipe and WARP; open on the Pixel.** Findings in
+- Status: **Done, 25 December 2026**, with the phone's rule provisional. Findings in
   [`spikes/S-04-materials.md`](spikes/S-04-materials.md). All five materials and
   five overlays are drawn, 254 of 256 regions within 1.5 levels of 255. Design 02
-  is corrected: each pane blurs its own pixels. **Open:** the Pixel's Vulkan and
-  OpenGL ES runs, and with them the fidelity rule of each device class. The
+  is corrected: each pane blurs its own pixels. The Pixel draws the same pictures as
+  Metal and is too slow at `baseline` with nothing cached, so F-06 settles its rule. The
   single-pane fallbacks have no board and go to F-06.
 - Evidence: E4 on this Mac (Metal) and the Pixel 6 Pro (Vulkan, OpenGL ES);
   E2 through WARP and lavapipe.
@@ -504,9 +505,9 @@ says "beside the baseline", it means the baseline's pictures for the same board
   (option 3; glyph tests (a) and (b) a known deviation, linebender/vello#2036
   followed, its drafted comment unposted). Findings in
   [`spikes/S-05-content-renderer.md`](spikes/S-05-content-renderer.md). Stands
-  under 4.0: nothing in 4.0 changes the criteria. **Open:** the Pixel's Vulkan
-  and OpenGL ES runs; the low-end phone's frame time (S-04).
-- Done when: the open runs are recorded at E4.
+  under 4.0: nothing in 4.0 changes the criteria. **Done, 25 December 2026:** the
+  Pixel draws the same pictures. Its Vulkan driver crashes on `vello_gpu`'s shaders
+  (`open-issues.md` N-8), so it runs there through OpenGL ES.
 
 ### S-06 · Tokens, generation and the ports
 
@@ -736,6 +737,11 @@ remaining work is what is listed.
   are cached; a pane's plain middle takes a shader with no edge in it; a group
   with an opacity is faded as one picture; the single-pane fallbacks are drawn
   here, from the scene's branch.
+- From the Pixel (S-04 §8, S-05 §10): on a Mali GPU it asks for OpenGL ES, once the
+  library's view is shown to work with it. Outer shadows are cached first, then blurs and
+  each stratum's content. No shader calls `textureLoad` on a texture passed as an argument,
+  and a check says so. The phone is then timed again at `baseline` and `lite`, and
+  Meridian sees both on it before its rule is fixed.
 - Done when: `verify-materials` and `verify-appearance` are green on Metal
   (E4), and on Direct3D 12 through WARP and Vulkan through lavapipe (E2); the
   Pixel's Vulkan and OpenGL ES at E4; M2's captures are taken beside the

@@ -100,8 +100,8 @@ components that need them:
 - **KDE's notice of a change.** The values could be read. No notice came in a
   container without a whole Plasma session.
 - **Haptics, attitude and Face ID on iOS.** The simulator has none of them.
-- **Refresh rates above 60 Hz** outside this Mac, which reported 120.
-- **Payment on Android.** The emulator has no wallet application.
+- **Payment on Android.** Neither the emulator nor the Pixel 6 Pro has the wallet
+  application the test asks for.
 - **Panels on macOS and Windows, opened.** Beta testers' checklist.
 - **Inertia after two fingers leave a touchpad on Linux.** No desktop with a touchpad was
   in reach.
@@ -136,6 +136,15 @@ What follows for the library:
    into a texture and read back through it, so nothing inside is laid out again.
 4. **The constants are the systems' own.** They go into `prismata-ui` as named physics
    and never into Prismata's tokens.
+
+**On a Pixel 6 Pro**, at 120 Hz and a density of 3.5, the Android rows hold. Flings were within
+1.4 pixels of the model up to 20,000 a second, and the stretched picture within 0.02. The
+spring was within 0.009 of the full stretch, apart from one frame the phone showed late at
+the start of each fling into the edge.
+
+The phone also answered the services. It has haptic primitives, amplitude control, and the
+tick and the thud, but no haptic envelopes (API 36). So the Android backend plays core's
+primitives and waveforms and does not count on envelopes.
 
 Not seen: the finger's speed on a real phone, which the simulator estimates from a
 few points. The third row's fifth case is the one where that estimate was least steady.

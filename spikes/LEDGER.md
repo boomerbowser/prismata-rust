@@ -232,3 +232,8 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
 - 2026-12-24 F-07 started: the platform crate's types, its test platform and macOS's settings.
   - Ruling: one `Panel` for every panel the system draws, in place of a trait for each, because S-09 found that they behave alike. Cost if wrong: a panel that needs more splits off.
   - macOS's test compares with `defaults` and changes nothing. Three planted faults were caught. Cost: a setting that was never touched on this Mac compares "off" with "no key".
+- 2026-12-25 S-04 and S-05 closed on the Pixel 6 Pro, with S-02's screen and S-09's services and scrolling.
+  - Ruling: OpenGL ES on Mali, in place of a patched `vello_gpu` on Vulkan. Cost if wrong: the ES surface fails in the library's view, and the rewritten shaders are carried instead.
+  - Ruling: the phone's `lite` is provisional until F-06 has caches. Cost if wrong: one more run on the phone.
+  - Found and corrected: Arabic had drawn nothing, because the phone's font has another name than the one asked for. The spring's fit assumed a 60 Hz frame. Times without the GPU's clock had made Vulkan look slower cool than hot.
+  - The phone's USB link drops now and then, so the retakes ran from a script on the phone. Everything was removed from it afterwards.

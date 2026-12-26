@@ -13,13 +13,14 @@ through git objects, read only. **Spike code** (throwaway):
 | Can the surfaces of a stratum share one blur, as design 02 §3 had it? | **No.** The baseline's glass blurs only the pixels under its own pane and repeats that pane's edge. A shared blur is up to 8.1 levels off (§3) | **stated** |
 | Can a pane's own blur be cheap? | Yes. Reduced first, it stays within 0.27 of a level of the full-size one, in 7.2 ms against 16.9 for the dialog scene | **stated** |
 | Can shadows and feathers be drawn without blur passes? | Yes, with one correction for Haze's edge (§4) | **stated** |
-| What does a frame cost? | 4.3 to 7.5 ms for three of four full-window scenes at 2x on this Mac, 13 to 13.6 ms for a list of nine Resin cards. Outer shadows are more than half of the list's cost (§5) | this Mac **stated**; other devices **unknown** |
-| Does `lite` rescue a slow device? | Little on this Mac: it saves 0.8 to 2.4 ms, because the blur is the smaller cost. A lot without a GPU: 2.4 to 3.5 times faster (§6) | **stated** for both |
+| What does a frame cost? | 4.3 to 7.5 ms for three of four full-window scenes at 2x on this Mac, 13 to 13.6 ms for a list of nine Resin cards. Outer shadows are more than half of the list's cost (§5) | this Mac **stated**; a Pixel 6 Pro takes 14 to 102 ms (§8) **stated** |
+| Does `lite` rescue a slow device? | Little on this Mac: it saves 0.8 to 2.4 ms, because the blur is the smaller cost. A lot without a GPU: 2.4 to 3.5 times faster (§6). On the Pixel it helps most once outer shadows are cached (§8) | **stated** |
 
 **Done-when, against the entry.** Every material and overlay is drawn, and each
 difference is measured: met. "Each device class has a fidelity rule that
-holds its frame rate": **not met**. Only this Mac's class was measured. S-04 stays
-open on the Pixel 6 Pro, which was not attached.
+holds its frame rate": met for this Mac, which holds `baseline`. The Pixel 6 Pro was run on
+25 December 2026 (§8). Its rule is provisional, because the spike keeps nothing from one
+frame to the next and F-06 will.
 
 ## 1. How it was drawn and compared
 
@@ -183,7 +184,7 @@ it was not looked into.
 
 ## 7. What is not covered
 
-- **The Pixel 6 Pro** (Vulkan, OpenGL ES), and so any phone or television. No real GPU driver on Linux or Windows either.
+- **Any phone but the Pixel 6 Pro**, and any television. No real GPU driver on Linux or Windows either.
 - **Fallbacks for single panes** (`forcedColors`, `opaque`, `reducedTransparency`,
   `noBackdropFilter`). Only the overlays' and the dialog's were drawn, because only they have
   boards. F-06 draws the rest from the scene's own branch.
@@ -192,3 +193,53 @@ it was not looked into.
   shadows.
 - **The `full` tier**, and the case of a popover above a dialog above a panel.
 - **The two layouts of a compositor's blur outside the window** (design 02 §7.2).
+
+## 8. The Pixel 6 Pro
+
+Run on 24 and 25 December 2026: Android 17, a Mali-G78 with driver v1.r54p2, through Vulkan
+and OpenGL ES 3.2. `spikes/pixel.sh` holds the runs.
+
+**The pictures are right.** Vulkan and OpenGL ES give the same table as each other, and every
+region is within 0.01 of a level of Metal's. Over 172 regions the mean is 0.69, 145 are within
+1 level and the worst is 1.52.
+
+**The time is not.** Whole frames at the phone's 1440 × 3120 pixels' worth of area, with
+nothing kept from the last one. The first run started cool, at 34.6 °C:
+
+| Scene | Vulkan | OpenGL ES | Vulkan, `lite` | OpenGL ES, `lite` |
+|---|---|---|---|---|
+| App at rest | 38.7 ms | 16.3 ms | 9.8 ms | 8.0 ms |
+| Dialog over Glimmer | 80.8 ms | 33.7 ms | 14.8 ms | 12.0 ms |
+| Frost menu over a Resin toolbar | 59.4 ms | 30.7 ms | 13.5 ms | 11.0 ms |
+| Nine Resin cards under a Frost bar | 101.7 ms | 43.8 ms | 27.2 ms | 25.5 ms |
+
+The display runs at 120 Hz, which is 8.3 ms a frame, or at 60 Hz, which is 16.7 ms.
+
+The phone sets its own GPU clock, so a time means little without it. The second run read
+the clock 20 times a second. The phone was at 39.4 to 40.4 °C and holding its clocks down:
+
+| Scene | Path | All of it | Outer shadows left out |
+|---|---|---|---|
+| App at rest | Vulkan | 28 ms at 471 MHz | 22.2 ms at 471 MHz |
+| | OpenGL ES | 17.6 ms at 572 MHz | 13.3 ms at 572 MHz |
+| | OpenGL ES, `lite` | 15.0 ms at 400 MHz | 7.5 ms at 510 MHz |
+| Nine Resin cards | Vulkan | 87.3 ms at 471 MHz | 52.8 ms at 471 MHz |
+| | OpenGL ES | 57.2 ms at 572 MHz | 34.0 ms at 572 MHz |
+| | OpenGL ES, `lite` | 40.6 ms at 471 MHz | 12.8 ms at 510 MHz |
+
+What follows:
+
+1. **OpenGL ES is the faster path on this phone.** It takes a fifth to a quarter fewer GPU
+   cycles for the same picture, and the phone also gives it a higher clock.
+2. **The shadow cache is needed before anything else.** Outer shadows are 40% of the card
+   list at `baseline` and about two thirds of it at `lite`.
+3. **No tier holds 120 Hz for a whole new frame of the card list**, and only `lite` with its
+   shadows cached holds 60.
+
+**The rule for this class.** Design 02 §8 gives `lite` to a device that misses its interval
+at `baseline`, so this phone takes `lite`. That is provisional. `lite` removes the blur,
+which people would see, and these frames redraw every pane where F-06 redraws only what
+changed. F-06 measures the phone again with its caches, and Meridian sees both tiers on it
+before `lite` becomes the rule for phones.
+
+Not measured: a frame shown on the screen through the library's own view, and power.
