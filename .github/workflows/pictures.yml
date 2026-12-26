@@ -1,0 +1,32 @@
+# Keeps core's reference pictures in a cache that every pull request can read.
+# A pull request reads only its own caches and those of main, and the commit
+# pipeline does not run on main. Without this each one fetches the pictures
+# again, and fails when the file host is busy.
+name: Pictures
+
+# The pictures change with the pinned version of core, which is in Cargo.toml.
+on:
+  push:
+    branches: [main]
+    paths: [Cargo.toml, .github/workflows/pictures.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pictures:
+    name: Core's pictures
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: target/baseline
+          key: baseline-${{ hashFiles('Cargo.toml') }}
+          restore-keys: baseline-
+          enableCrossOsArchive: true
+      - name: Fetch them, and check them against core's hashes
+        run: |
+          rustup toolchain install
+          cargo xtask verify-appearance

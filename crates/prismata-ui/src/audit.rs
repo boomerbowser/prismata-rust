@@ -83,6 +83,25 @@ fn collect(tree: &Tree, id: ElementId, x: f64, y: f64, out: &mut Vec<Thing>) {
                 collect(tree, *child, at.x, at.y, out);
                 continue;
             }
+            // Its rows pass under its edges, so it is measured itself, for
+            // each thing they hold.
+            Kind::Rows(_) => {
+                let (text, mark, surface) = element.laid().holds();
+                let letters = text.unwrap_or_default();
+                let held = [
+                    (text.is_some(), What::Text),
+                    (mark, What::Mark),
+                    (surface, What::Surface),
+                ];
+                let held = held.into_iter().filter(|(holds, _)| *holds);
+                out.extend(held.map(|(_, what)| Thing {
+                    id: *child,
+                    what,
+                    at,
+                    letters: (letters, letters),
+                }));
+                continue;
+            }
         };
         // Words that are not there take no room and are not seen.
         if at.width > 0.0 && at.height > 0.0 {
@@ -143,6 +162,9 @@ fn on_surface(tree: &Tree, id: ElementId, surface: Surface, findings: &mut Vec<F
     }
     for (i, a) in all.iter().enumerate() {
         for b in all.iter().skip(i.saturating_add(1)) {
+            if a.id == b.id {
+                continue;
+            }
             let across = apart(a.at.x, a.at.width, b.at.x, b.at.width);
             let down = apart(a.at.y, a.at.height, b.at.y, b.at.height);
             match (a.what, b.what) {

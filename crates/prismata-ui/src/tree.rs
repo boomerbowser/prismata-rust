@@ -3,10 +3,12 @@
 //! application's types.
 
 use std::collections::HashMap;
+use std::ops::Range;
 use std::rc::Rc;
 
 use crate::layer::{Float, Layer, LayerId, Limits};
 use crate::layout::{Arrange, Frame, Laid};
+use crate::list::{ListState, Rows};
 use crate::theme::{Axes, Theme};
 use crate::view::ViewId;
 
@@ -89,6 +91,8 @@ pub enum Kind {
     Text(String),
     /// An icon or an indicator: a square this many points wide.
     Mark(f64),
+    /// Rows, of which those in view are there.
+    Rows(Rows),
 }
 
 /// One element.
@@ -172,9 +176,13 @@ pub struct Tree {
     scopes: Vec<Option<Rc<Theme>>>,
     /// What stands over the rest, the topmost last.
     layers: Vec<Layer>,
+    /// One has opened, closed or changed since the last frame.
+    layers_differ: bool,
     opened: u64,
     /// The elements described for a width, and which.
     described_for: HashMap<ElementId, f64>,
+    /// What is kept with each list.
+    lists: HashMap<ElementId, ListState>,
     places: Vec<Place>,
     free: Vec<u32>,
     live: usize,
@@ -188,8 +196,10 @@ impl Tree {
             root: theme,
             scopes: Vec::new(),
             layers: Vec::new(),
+            layers_differ: false,
             opened: 0,
             described_for: HashMap::new(),
+            lists: HashMap::new(),
             places: Vec::new(),
             free: Vec::new(),
             live: 0,
@@ -203,9 +213,19 @@ impl Tree {
         &self.layers
     }
 
+    /// Whether a layer has opened, closed or changed since the last frame.
+    pub(crate) fn layers_differ(&self) -> bool {
+        self.layers_differ
+    }
+
+    pub(crate) fn see_layers(&mut self) {
+        self.layers_differ = false;
+    }
+
     /// Adds a layer over all there are.
     pub(crate) fn open_layer(&mut self, owner: Vec<ViewId>, float: Float) -> LayerId {
         self.wrote();
+        self.layers_differ = true;
         self.opened = self.opened.wrapping_add(1);
         let id = LayerId(self.opened);
         self.layers.push(Layer {
@@ -232,12 +252,14 @@ impl Tree {
         let now = (Some(element), Some(trigger), float);
         if (layer.element, layer.trigger, layer.float) != now {
             (layer.element, layer.trigger, layer.float) = now;
+            self.layers_differ = true;
             self.wrote();
         }
     }
 
     pub(crate) fn close_layer(&mut self, id: LayerId) {
         self.wrote();
+        self.layers_differ = true;
         self.layers.retain(|l| l.id != id);
     }
 
@@ -267,9 +289,59 @@ impl Tree {
         self.described_for.insert(id, width);
     }
 
-    /// Whether any element has another width than it was described for.
+    /// A list, and what is kept with it.
+    pub(crate) fn list(&self, id: ElementId) -> Option<(Rows, &ListState)> {
+        match self.get(id)?.kind {
+            Kind::Rows(rows) => Some((rows, self.lists.get(&id)?)),
+            _ => None,
+        }
+    }
+
+    pub(crate) fn list_mut(&mut self, id: ElementId) -> Option<(Rows, &mut ListState)> {
+        match self.get(id)?.kind {
+            Kind::Rows(rows) => Some((rows, self.lists.get_mut(&id)?)),
+            _ => None,
+        }
+    }
+
+    /// The rows a list should have, where it needs others than it has.
+    pub(crate) fn wanted_rows(&self, id: ElementId) -> Option<Range<usize>> {
+        let (rows, list) = self.list(id)?;
+        list.wanted(rows, self.get(id)?.frame().height)
+    }
+
+    /// Changes what a list says of itself.
+    pub(crate) fn set_rows(&mut self, id: ElementId, rows: Rows) {
+        let Some(element) = self.get_mut(id) else {
+            return;
+        };
+        element.kind = Kind::Rows(rows);
+        self.wrote();
+        self.mark(id, Change::ALL);
+    }
+
+    /// Changes which rows of a list are there, and their elements.
+    pub(crate) fn set_row_elements(
+        &mut self,
+        id: ElementId,
+        rows: Vec<usize>,
+        elements: Vec<ElementId>,
+    ) {
+        let same = self.get(id).is_some_and(|e| e.children == elements);
+        if let Some(list) = self.lists.get_mut(&id) {
+            if same && list.rows == rows {
+                return;
+            }
+            list.rows = rows;
+        }
+        self.set_children(id, elements);
+    }
+
+    /// Whether any element has another width than it was described for, or a
+    /// list needs other rows than it has.
     pub(crate) fn any_misfit(&self) -> bool {
         self.described_for.keys().any(|id| self.width_for(*id).1)
+            || self.lists.keys().any(|id| self.wanted_rows(*id).is_some())
     }
 
     /// Where an element stands in the window.
@@ -446,6 +518,12 @@ impl Tree {
             place.element = Some(element);
             self.live = self.live.saturating_add(1);
         }
+        if self
+            .get(id)
+            .is_some_and(|e| matches!(e.kind, Kind::Rows(_)))
+        {
+            self.lists.insert(id, ListState::default());
+        }
         self.adopt(id);
         id
     }
@@ -467,6 +545,7 @@ impl Tree {
         }
         self.wrote();
         self.described_for.remove(&id);
+        self.lists.remove(&id);
         if let Some(place) = usize::try_from(id.index)
             .ok()
             .and_then(|i| self.places.get_mut(i))

@@ -788,7 +788,7 @@ remaining work is what is listed.
 
 ### F-08 · `prismata-ui`: the runtime
 
-- Status: **started (26 December 2026).** Built: `View`, `AnyView`, several views in a row,
+- Status: **done (26 December 2026),** but for what is named at the end. Built: `View`, `AnyView`, several views in a row,
   keyed views, the element tree with what about each element has changed, the comparison,
   and the guard. Its tests go from 4,000 random screens through six changes each, and eight
   planted bugs were caught. Then layout: Taffy over the element tree itself, only where
@@ -815,8 +815,15 @@ remaining work is what is listed.
   `truncate` with F-10. All 284 components, holding a label and two fields, stay inside
   core's smallest screen, and 200,000 random screens of nine sizings keep every floor. A
   thousand rows (6,001 elements) are laid out in 14 ms and one changed word in 0.5 ms, on
-  this Mac. Left: virtual lists and `verify-idle`; and for `verify-floors`, the `mark` floor (S-8) and `fieldRim`,
-  which only components have, and the gutter of a page (S-12).
+  this Mac. Then long lists: `list` has the rows in view and half a
+  screen to either side, so a million cost what thirty do. It hangs on a row that is in view,
+  so nothing there moves when rows above it are measured, arrive or leave. A row that has the
+  focus is kept, and one that was never seen can be brought into view. On this Mac a scroll
+  of 40 points through a million rows takes 0.02 ms, and 0.26 ms at worst. Last, `needs_frame`
+  says whether anything is to be laid out or painted, and ten seconds at rest ask for none.
+  Left to the entries that bring what they need: `verify-idle` on each host (F-12); for
+  `verify-floors`, the `mark` floor (S-8), `fieldRim` and a page's gutter (S-12), with the
+  components; and scrolling by hand, by wheel and by key (F-09).
 - Waits on: S-08, U-6.
 - Does: `View`, the element tree and its diff, the frame of design 01 §6,
   the theme scope with every axis (palette, mode, density, effects, atmosphere,

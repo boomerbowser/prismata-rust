@@ -358,6 +358,9 @@ input ─► route ─► state ─► rebuild views ─► diff elements
   and marks paint dirty. This is React's "zero re-renders" rule.
 - **Layout runs only for dirty subtrees**, and a motion that does not change
   layout does not run it.
+- **A long list has the rows in view and no others.** Where it is scrolled to is kept as a
+  row and a distance from it, never as a distance from the top. So what is in view stays
+  where it is while rows above it turn out taller than was thought, arrive or leave.
 - **How a component takes width is core's to say** (CONTRACT §10). A component hands its
   `sizing` from the model to its group, and adds no width of its own. Core's minimums and
   maximums give way to what a component holds, because nothing is clipped, and a minimum

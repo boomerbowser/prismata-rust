@@ -10,11 +10,12 @@
 //! - [`layout`] and [`space`]: where everything stands, in core's spacing.
 //! - [`fit`]: views that depend on the room they get.
 //! - [`layer`]: what stands over the rest.
+//! - [`list`]: long lists, of which only the rows in view are there.
 //! - [`audit`]: measures core's floors on what came out.
 //! - [`theme`]: what each part of the screen is drawn with.
 //! - [`guard`]: what happens when the application's own code panics.
 //!
-//! Plan entry F-08, in slices. Virtual lists follow.
+//! Plan entry F-08.
 #![forbid(unsafe_code)]
 
 pub mod audit;
@@ -23,6 +24,7 @@ pub mod fit;
 pub mod guard;
 pub mod layer;
 pub mod layout;
+pub mod list;
 pub mod root;
 pub mod space;
 pub mod theme;

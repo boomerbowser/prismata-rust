@@ -1,10 +1,12 @@
 //! What every component is (design 01 §5, as spike S-08 settled it).
 
 use std::any::Any;
+use std::ops::Range;
 use std::rc::Rc;
 
 use crate::layer::{Float, LayerId, Why};
 use crate::layout::Arrange;
+use crate::list::Rows;
 use crate::theme::{Axes, Theme};
 use crate::tree::{ElementId, Kind, ScopeId, Tree};
 
@@ -120,6 +122,39 @@ impl<'a> BuildCx<'a> {
 
     pub(crate) fn set_described_for(&mut self, element: ElementId, width: f64) {
         self.tree.set_described_for(element, width);
+    }
+
+    pub(crate) fn set_rows(&mut self, list: ElementId, rows: Rows) {
+        self.tree.set_rows(list, rows);
+    }
+
+    pub(crate) fn wanted_rows(&self, list: ElementId) -> Option<Range<usize>> {
+        self.tree.wanted_rows(list)
+    }
+
+    /// The row a list keeps, though it is out of view.
+    pub(crate) fn kept_row(&self, list: ElementId) -> Option<usize> {
+        self.tree.list(list)?.1.kept
+    }
+
+    pub(crate) fn moved_rows(
+        &mut self,
+        list: ElementId,
+        moves: &[(usize, usize)],
+        kept: Option<usize>,
+    ) {
+        if let Some((rows, list)) = self.tree.list_mut(list) {
+            list.moved(rows, moves, kept);
+        }
+    }
+
+    pub(crate) fn set_row_elements(
+        &mut self,
+        list: ElementId,
+        rows: Vec<usize>,
+        elements: Vec<ElementId>,
+    ) {
+        self.tree.set_row_elements(list, rows, elements);
     }
 
     pub(crate) fn open_layer(&mut self, float: Float) -> LayerId {

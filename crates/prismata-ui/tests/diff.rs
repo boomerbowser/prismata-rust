@@ -413,7 +413,7 @@ fn a_panic_of_the_application_s_leaves_the_last_good_screen_and_is_reported() {
         all.iter()
             .filter_map(|id| match s.tree().get(*id)?.kind() {
                 Kind::Text(words) => Some(words.clone()),
-                Kind::Group(_) | Kind::Mark(_) => None,
+                Kind::Group(_) | Kind::Mark(_) | Kind::Rows(_) => None,
             })
             .collect::<Vec<_>>()
     };
