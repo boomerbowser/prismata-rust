@@ -129,7 +129,11 @@ application, as each platform requires.
 
 Recognisers are the library's own, so a gesture can hand its velocity to the
 motion engine (03 §6): tap, double tap, long press, pan, edge pan, swipe,
-pinch, rotate and hover. Where the system owns a gesture, the library asks it
+pinch, rotate and hover. A finger that is down may mean several of them. The first
+it does enough for has it, the innermost view first, and it means nothing else
+until it is up. A swipe is a pan and its speed at the end. How far and how long
+"enough" is, each system says itself: UIKit's 10 points and half a second, Android's
+8 and 0.4. Where the system owns a gesture, the library asks it
 and does not compete:
 
 | Gesture | System | How the library takes part |
@@ -154,6 +158,11 @@ platform's:
 | Android | The system's fling spline | Stretch over-scroll: a map over the drawn scroll area, and a spring at 24.657 |
 | Windows, Linux | Wheel and precision-touchpad deltas as delivered | No over-scroll with a wheel; the touchpad's own inertia where the system supplies it |
 | Television | Focus-driven: the list scrolls to keep the focused row inside the safe area | None |
+
+What reaches its end stays there, by finger, trackpad and wheel alike: none of it
+goes on to what is around it. Keys scroll where they mean nothing else: an arrow by
+one touch target, a page by the view less its fade. No recipe moves them, because the
+baseline draws none.
 
 The curves are the platforms' constants, implemented as named physics models.
 S-09 §6 has each formula, and how far it is from the system's own view: under

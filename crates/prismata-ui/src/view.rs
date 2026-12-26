@@ -5,10 +5,12 @@ use std::ops::Range;
 use std::rc::Rc;
 
 use crate::focus::{Stop, Walk};
+use crate::gesture::{Gesture, Wants};
 use crate::input::KeyEvent;
 use crate::layer::{Float, LayerId, Why};
 use crate::layout::Arrange;
 use crate::list::Rows;
+use crate::scroll::Axis;
 use crate::theme::{Axes, Theme};
 use crate::tree::{ElementId, Kind, ScopeId, Tree};
 
@@ -24,6 +26,8 @@ pub enum ViewEvent {
     /// It was pressed: by a finger, a pointer, a key, a remote, or assistive
     /// technology.
     Press,
+    /// It was dragged, pinched or pressed twice, or its menu was asked for.
+    Gesture(Gesture),
     /// A key was pressed while it had the focus, before the key does what it
     /// usually does.
     Key(KeyEvent),
@@ -134,6 +138,10 @@ impl<'a> BuildCx<'a> {
         self.tree.set_rows(list, rows);
     }
 
+    pub(crate) fn set_axis(&mut self, element: ElementId, axis: Axis) {
+        self.tree.set_axis(element, axis);
+    }
+
     pub(crate) fn wanted_rows(&self, list: ElementId) -> Option<Range<usize>> {
         self.tree.wanted_rows(list)
     }
@@ -224,6 +232,18 @@ impl<'a> BuildCx<'a> {
     /// Changes how the focus goes through what an element holds.
     pub fn set_walk(&mut self, element: ElementId, walk: Option<Walk>) {
         self.tree.set_walk(element, walk);
+    }
+
+    /// Changes the gestures an element takes.
+    pub fn set_wants(&mut self, element: ElementId, wants: Wants) {
+        self.tree.set_wants(element, wants);
+    }
+
+    /// The gestures an element takes, as the views inside said.
+    pub(crate) fn wants(&self, element: ElementId) -> Wants {
+        self.tree
+            .get(element)
+            .map_or_default(crate::tree::Element::wants)
     }
 
     /// What a person can do with an element, as a view inside said.

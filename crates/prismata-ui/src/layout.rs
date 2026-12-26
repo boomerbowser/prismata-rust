@@ -19,6 +19,7 @@ use taffy::{Cache, CacheTree, Layout, LayoutInput, LayoutOutput, RunMode, Style}
 use crate::audit::things;
 use crate::layer::Limits;
 use crate::list::Rows;
+use crate::scroll::Axis;
 use crate::space::{Floors, Space};
 use crate::theme::Theme;
 use crate::tree::{Change, Element, ElementId, Kind, Tree};
@@ -526,8 +527,9 @@ fn prepare(
         ),
         Kind::Rows(rows) => {
             let raised = row_gap(tree, id, rows, inside, &theme);
-            (inside, scrolls(), raised)
+            (inside, scrolls(Axis::Down), raised)
         }
+        Kind::Scroll(axis) => (inside, scrolls(axis), Vec::new()),
         Kind::Group(arrange) => {
             let small = arrange.surface.is_some_and(|s| s.small) && !found.large;
             let floors = floors_of(&theme, small);
@@ -781,14 +783,17 @@ fn row_gap(
     raised
 }
 
-/// A list's style: it has the height that is left, and scrolls inside it.
-fn scrolls() -> Style {
+/// The style of what scrolls inside its place. Up and down it has the height
+/// that is left.
+fn scrolls(axis: Axis) -> Style {
+    let (hidden, shown) = (taffy::Overflow::Scroll, taffy::Overflow::Visible);
+    let down = axis == Axis::Down;
     Style {
         overflow: taffy::Point {
-            x: taffy::Overflow::Visible,
-            y: taffy::Overflow::Scroll,
+            x: if down { shown } else { hidden },
+            y: if down { hidden } else { shown },
         },
-        flex_grow: 1.0,
+        flex_grow: if down { 1.0 } else { 0.0 },
         ..Style::default()
     }
 }
@@ -1133,6 +1138,7 @@ impl taffy::LayoutPartialTree for Engine<'_> {
             let mut output = match kind {
                 Some(Kind::Group(_)) => group_in(engine, id, input),
                 Some(Kind::Rows(_)) => rows_in(engine, id, input),
+                Some(Kind::Scroll(axis)) => scroll_in(engine, id, *axis, input),
                 kind => {
                     let words = match kind {
                         Some(Kind::Text(words)) => words.as_str(),
@@ -1229,6 +1235,7 @@ fn group_in(engine: &mut Engine<'_>, id: NodeId, input: LayoutInput) -> LayoutOu
 /// it is scrolled to.
 fn rows_in(engine: &mut Engine<'_>, id: NodeId, input: LayoutInput) -> LayoutOutput {
     let list = element(id);
+    let input = as_screen(engine, list, input);
     let children = engine
         .tree
         .get(list)
@@ -1316,9 +1323,167 @@ fn rows_in(engine: &mut Engine<'_>, id: NodeId, input: LayoutInput) -> LayoutOut
     LayoutOutput::from_outer_size(Size { width, height })
 }
 
+/// The size of the screen, for something that scrolls and is all of it. Taffy
+/// leaves what is not a box of its own to say so itself.
+fn as_screen(engine: &Engine<'_>, id: ElementId, input: LayoutInput) -> LayoutInput {
+    let Some(style) = engine.tree.get(id).map(|e| &e.laid().ready.style) else {
+        return input;
+    };
+    let own = |size: Dimension| (!size.is_auto()).then(|| size.value());
+    LayoutInput {
+        known_dimensions: Size {
+            width: input.known_dimensions.width.or(own(style.size.width)),
+            height: input.known_dimensions.height.or(own(style.size.height)),
+        },
+        ..input
+    }
+}
+
+/// Lays out what scrolls: what it holds is as long as it likes.
+fn scroll_in(engine: &mut Engine<'_>, id: NodeId, axis: Axis, input: LayoutInput) -> LayoutOutput {
+    let scroller = element(id);
+    let input = as_screen(engine, scroller, input);
+    let held = engine.tree.get(scroller).map(Element::children);
+    let Some(child) = held.and_then(|c| c.first().copied()) else {
+        return LayoutOutput::HIDDEN;
+    };
+    let long = AvailableSpace::MaxContent;
+    let (known, room) = (input.known_dimensions, input.available_space);
+    let ask = |engine: &mut Engine<'_>, known: Size<Option<f32>>, room: Size<AvailableSpace>| {
+        let inner = LayoutInput {
+            sizing_mode: taffy::SizingMode::InherentSize,
+            axis: taffy::RequestedAxis::Both,
+            known_dimensions: known,
+            parent_size: known,
+            available_space: room,
+            ..input
+        };
+        taffy::LayoutPartialTree::compute_child_layout(engine, node(child), inner).size
+    };
+    // As much as it wants, up to the room; and as little as anyone likes,
+    // because it scrolls.
+    let fits = |known: Option<f32>, room: AvailableSpace, whole: f32| match (known, room) {
+        (Some(size), _) => size,
+        (None, AvailableSpace::Definite(room)) => whole.min(room),
+        (None, AvailableSpace::MinContent) => 0.0,
+        (None, AvailableSpace::MaxContent) => whole,
+    };
+    let (size, whole) = match axis {
+        Axis::Down => {
+            let width = match (known.width, room.width) {
+                (Some(width), _) | (None, AvailableSpace::Definite(width)) => width,
+                (None, _) => {
+                    let room = Size {
+                        height: long,
+                        ..room
+                    };
+                    ask(engine, Size::NONE, room).width
+                }
+            };
+            let inner = Size {
+                width: Some(width),
+                height: None,
+            };
+            let held = Size {
+                width: AvailableSpace::Definite(width),
+                height: long,
+            };
+            let whole = ask(engine, inner, held).height;
+            let height = fits(known.height, room.height, whole);
+            (Size { width, height }, whole)
+        }
+        Axis::Across => {
+            let inner = Size {
+                width: None,
+                height: known.height,
+            };
+            let held = Size {
+                width: long,
+                ..room
+            };
+            // At least as wide as its place: what is short fills it.
+            let wide = ask(engine, inner, held);
+            let width = fits(known.width, room.width, wide.width);
+            let whole = wide.width.max(width);
+            let inner = Size {
+                width: Some(whole),
+                ..inner
+            };
+            let height = ask(engine, inner, held).height;
+            let height = known.height.unwrap_or(height);
+            (Size { width, height }, whole)
+        }
+    };
+    if input.run_mode == RunMode::PerformLayout {
+        put_held(engine, (scroller, child), axis, size, whole);
+    }
+    LayoutOutput::from_outer_size(size)
+}
+
+/// Puts what a scroller holds where it is scrolled to, once both have a size.
+fn put_held(
+    engine: &mut Engine<'_>,
+    (scroller, child): (ElementId, ElementId),
+    axis: Axis,
+    size: Size<f32>,
+    whole: f32,
+) {
+    let mut inner = size;
+    match axis {
+        Axis::Down => inner.height = whole,
+        Axis::Across => inner.width = whole,
+    }
+    if let Some(state) = engine.tree.scroller_mut(scroller) {
+        let room = match axis {
+            Axis::Down => size.height,
+            Axis::Across => size.width,
+        };
+        state.whole = whole.into();
+        state.down = state.down.min((whole - room).max(0.0).into());
+    }
+    let turned = engine.tree.theme(scroller).reads_right_to_left();
+    let down = engine
+        .tree
+        .scroller(scroller)
+        .map_or(0.0, |s| single(s.down));
+    let location = match axis {
+        Axis::Down => taffy::Point { x: 0.0, y: -down },
+        Axis::Across if turned => taffy::Point {
+            x: size.width - whole + down,
+            y: 0.0,
+        },
+        Axis::Across => taffy::Point { x: -down, y: 0.0 },
+    };
+    let layout = Layout {
+        location,
+        size: inner,
+        ..Layout::default()
+    };
+    taffy::LayoutPartialTree::set_unrounded_layout(engine, node(child), &layout);
+}
+
+/// Where what is in a scroller stands, for where that is scrolled to.
+fn stands(tree: &Tree, id: ElementId, state: crate::scroll::Scroller) -> (f64, f64) {
+    let room = tree.get(id).map_or_default(|e| e.frame().width);
+    match crate::scroll::axis(tree, id) {
+        Some(Axis::Across) if tree.theme(id).reads_right_to_left() => {
+            (room - state.whole + state.down, 0.0)
+        }
+        Some(Axis::Across) => (-state.down, 0.0),
+        _ => (0.0, -state.down),
+    }
+}
+
 /// Puts the rows of a list where they stand now that it was scrolled. No
 /// row is laid out for that.
-pub(crate) fn put_rows(tree: &mut Tree, id: ElementId) {
+pub(crate) fn put_scrolled(tree: &mut Tree, id: ElementId) {
+    if let Some(state) = tree.scroller(id) {
+        let at = stands(tree, id, state);
+        if let Some(child) = tree.get(id).and_then(|e| e.children().first().copied()) {
+            put(tree, child, |_, _| at);
+        }
+        return;
+    }
     let Some(room) = tree.get(id).map(|e| e.frame().height) else {
         return;
     };
@@ -1343,6 +1508,13 @@ fn width_of(engine: &mut Engine<'_>, id: NodeId, input: LayoutInput, room: Avail
         run_mode: RunMode::ComputeSize,
         // Whoever asked may have wanted the height alone.
         axis: taffy::RequestedAxis::Horizontal,
+        // What was given its width does not take one by itself as well: a part
+        // that fills would say it cannot be narrower than it was told to be.
+        sizing_mode: if input.known_dimensions.width.is_some() {
+            taffy::SizingMode::ContentSize
+        } else {
+            input.sizing_mode
+        },
         known_dimensions: Size::NONE,
         available_space: Size {
             width: room,

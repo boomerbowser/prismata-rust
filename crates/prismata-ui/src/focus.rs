@@ -12,6 +12,7 @@
 
 use crate::layer::{Layer, LayerId};
 use crate::layout::Frame;
+use crate::scroll::has_more;
 use crate::tree::{Element, ElementId, Tree};
 use crate::view::ViewId;
 
@@ -137,7 +138,7 @@ impl Spot {
         Self {
             element,
             path: e.map_or_default(|e| e.path().to_vec()),
-            name: e.and_then(Element::stop).and_then(|s| s.name),
+            name: stop(tree, element).and_then(|s| s.name),
             layer: tree.layer_of(element).map(Layer::id),
         }
     }
@@ -151,8 +152,20 @@ impl Spot {
     }
 }
 
-fn stop(tree: &Tree, id: ElementId) -> Option<Stop> {
-    tree.get(id)?.stop()
+/// What an element is to the focus. What scrolls and holds nothing the focus
+/// can come to is a stop itself, or a keyboard could not read it. What does hold
+/// something is none, because one stop more is a nuisance (CONTRACT §9).
+pub(crate) fn stop(tree: &Tree, id: ElementId) -> Option<Stop> {
+    let element = tree.get(id)?;
+    let said = element.stop();
+    let scrolls = said.is_none() && has_more(tree, id);
+    let alone = || {
+        element
+            .children()
+            .iter()
+            .all(|c| all_in(tree, *c).is_empty())
+    };
+    said.or_else(|| (scrolls && alone()).then(Stop::default))
 }
 
 fn goes_through(tree: &Tree, id: ElementId) -> Option<Walk> {
@@ -189,7 +202,7 @@ impl Order<'_> {
         let Some(element) = self.tree.get(id) else {
             return;
         };
-        if element.stop().is_some() {
+        if stop(self.tree, id).is_some() {
             self.out.push(id);
             if self.flat {
                 return;
@@ -209,7 +222,7 @@ impl Order<'_> {
         let Some(element) = self.tree.get(id) else {
             return;
         };
-        if element.stop().is_some() {
+        if stop(self.tree, id).is_some() {
             self.out.push(id);
         }
         let one = element.walk().is_some_and(Walk::one);
@@ -506,7 +519,7 @@ fn units(tree: &Tree, part: ElementId) -> Vec<ElementId> {
         let Some(element) = tree.get(id) else {
             continue;
         };
-        if element.stop().is_some() {
+        if stop(tree, id).is_some() {
             units.push(id);
         } else if element.walk().is_some() {
             if !all_in(tree, id).is_empty() {

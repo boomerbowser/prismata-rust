@@ -7,9 +7,11 @@ use std::ops::Range;
 use std::rc::Rc;
 
 use crate::focus::{Spot, Stop, Walk};
+use crate::gesture::Wants;
 use crate::layer::{Float, Layer, LayerId, Limits};
 use crate::layout::{Arrange, Frame, Laid};
 use crate::list::{ListState, Rows};
+use crate::scroll::{Axis, Scroller};
 use crate::theme::{Axes, Theme};
 use crate::view::ViewId;
 
@@ -94,6 +96,8 @@ pub enum Kind {
     Mark(f64),
     /// Rows, of which those in view are there.
     Rows(Rows),
+    /// It holds one that may be longer than it is this way.
+    Scroll(Axis),
 }
 
 /// One element.
@@ -113,6 +117,8 @@ pub struct Element {
     stop: Option<Stop>,
     /// How the focus goes through what it holds.
     walk: Option<Walk>,
+    /// The gestures it takes.
+    wants: Wants,
 }
 
 impl Element {
@@ -166,6 +172,12 @@ impl Element {
         self.walk
     }
 
+    /// The gestures it takes.
+    #[must_use]
+    pub fn wants(&self) -> Wants {
+        self.wants
+    }
+
     /// What of its own has changed since the last frame.
     #[must_use]
     pub fn changed(&self) -> Change {
@@ -200,6 +212,8 @@ pub struct Tree {
     described_for: HashMap<ElementId, f64>,
     /// What is kept with each list.
     lists: HashMap<ElementId, ListState>,
+    /// Where each view that scrolls is scrolled to.
+    scrollers: HashMap<ElementId, Scroller>,
     /// What had the focus last, in each part it goes through in its own way.
     remembered: HashMap<ElementId, Spot>,
     /// The first generation of a new place. A tree made in the place of
@@ -223,6 +237,7 @@ impl Tree {
             opened: 0,
             described_for: HashMap::new(),
             lists: HashMap::new(),
+            scrollers: HashMap::new(),
             remembered: HashMap::new(),
             first: 0,
             places: Vec::new(),
@@ -338,6 +353,25 @@ impl Tree {
             Kind::Rows(rows) => Some((rows, self.lists.get_mut(&id)?)),
             _ => None,
         }
+    }
+
+    pub(crate) fn scroller(&self, id: ElementId) -> Option<Scroller> {
+        self.scrollers.get(&id).copied()
+    }
+
+    pub(crate) fn scroller_mut(&mut self, id: ElementId) -> Option<&mut Scroller> {
+        self.scrollers.get_mut(&id)
+    }
+
+    /// Changes which way something scrolls. It is then at its start.
+    pub(crate) fn set_axis(&mut self, id: ElementId, axis: Axis) {
+        let Some(element) = self.get_mut(id) else {
+            return;
+        };
+        element.kind = Kind::Scroll(axis);
+        self.scrollers.insert(id, Scroller::default());
+        self.wrote();
+        self.mark(id, Change::ALL);
     }
 
     /// The rows a list should have, where it needs others than it has.
@@ -538,6 +572,7 @@ impl Tree {
             scope,
             stop: None,
             walk: None,
+            wants: Wants::default(),
         };
         let index = self.free.pop().unwrap_or_else(|| {
             self.places.push(Place {
@@ -559,11 +594,14 @@ impl Tree {
             place.element = Some(element);
             self.live = self.live.saturating_add(1);
         }
-        if self
-            .get(id)
-            .is_some_and(|e| matches!(e.kind, Kind::Rows(_)))
-        {
-            self.lists.insert(id, ListState::default());
+        match self.get(id).map(Element::kind) {
+            Some(Kind::Rows(_)) => {
+                self.lists.insert(id, ListState::default());
+            }
+            Some(Kind::Scroll(_)) => {
+                self.scrollers.insert(id, Scroller::default());
+            }
+            _ => {}
         }
         self.adopt(id);
         id
@@ -587,6 +625,7 @@ impl Tree {
         self.wrote();
         self.described_for.remove(&id);
         self.lists.remove(&id);
+        self.scrollers.remove(&id);
         self.remembered.remove(&id);
         if let Some(place) = usize::try_from(id.index)
             .ok()
@@ -643,6 +682,18 @@ impl Tree {
             element.stop = stop;
             self.wrote();
             self.mark(id, Change::PAINT.and(Change::ACCESS));
+        }
+    }
+
+    /// Changes the gestures an element takes.
+    pub(crate) fn set_wants(&mut self, id: ElementId, wants: Wants) {
+        if let Some(element) = self.get_mut(id)
+            && element.wants != wants
+        {
+            element.wants = wants;
+            self.wrote();
+            // Assistive technology names each as an action.
+            self.mark(id, Change::ACCESS);
         }
     }
 

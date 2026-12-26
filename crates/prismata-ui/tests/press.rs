@@ -29,6 +29,8 @@ impl Measure for Type {
     }
 }
 
+/// Nothing here depends on when.
+const NOW: std::time::Duration = std::time::Duration::ZERO;
 const WINDOW: Viewport = Viewport {
     width: 800.0,
     height: Some(600.0),
@@ -104,14 +106,17 @@ fn point(
     phase: Phase,
     (x, y): (f64, f64),
 ) -> EventOutcome {
-    root.input(&InputEvent::Pointer(PointerEvent {
-        id,
-        kind,
-        phase,
-        x,
-        y,
-        pressure: None,
-    }))
+    root.input(
+        &InputEvent::Pointer(PointerEvent {
+            id,
+            kind,
+            phase,
+            x,
+            y,
+            pressure: None,
+        }),
+        NOW,
+    )
 }
 
 const MOUSE: (u64, PointerKind) = (0, PointerKind::Mouse);
@@ -151,7 +156,7 @@ fn letting_go_presses_and_sliding_off_does_not() {
         let _ = point(&mut root, with, Phase::Cancel, on);
         let _ = point(&mut root, with, UP, on);
         let _ = point(&mut root, with, DOWN, on);
-        let _ = root.input(&InputEvent::Away);
+        let _ = root.input(&InputEvent::Away, NOW);
         assert!(!state(&root, 3).pressed);
         let _ = point(&mut root, with, UP, on);
         assert_eq!(root.state().pressed, [3]);
@@ -263,36 +268,36 @@ fn enter_presses_at_once_and_the_others_as_they_come_up() {
     let to = find(&root, 3);
     assert!(root.set_focus(to));
     let enter = KeyEvent::down(Key::Enter);
-    let _ = root.input(&InputEvent::Key(enter));
+    let _ = root.input(&InputEvent::Key(enter), NOW);
     assert_eq!(root.state().pressed, [3]);
     // Held, it presses once.
     let repeat = KeyEvent {
         repeat: true,
         ..enter
     };
-    let _ = root.input(&InputEvent::Key(repeat));
-    let _ = root.input(&InputEvent::Key(enter.up()));
+    let _ = root.input(&InputEvent::Key(repeat), NOW);
+    let _ = root.input(&InputEvent::Key(enter.up()), NOW);
     assert_eq!(root.state().pressed, [3]);
     for key in [
         KeyEvent::down(Key::SPACE),
         KeyEvent::down(Key::Select).on_remote(),
     ] {
-        let _ = root.input(&InputEvent::Key(key));
+        let _ = root.input(&InputEvent::Key(key), NOW);
         assert!(state(&root, 3).pressed);
         let before = root.state().pressed.len();
-        let _ = root.input(&InputEvent::Key(key.up()));
+        let _ = root.input(&InputEvent::Key(key.up()), NOW);
         assert!(!state(&root, 3).pressed);
         assert_eq!(root.state().pressed.len(), before + 1);
         // Escape lets go of it, and closes nothing.
-        let _ = root.input(&InputEvent::Key(key));
-        let _ = root.input(&InputEvent::Key(KeyEvent::down(Key::Escape)));
-        let _ = root.input(&InputEvent::Key(key.up()));
+        let _ = root.input(&InputEvent::Key(key), NOW);
+        let _ = root.input(&InputEvent::Key(KeyEvent::down(Key::Escape)), NOW);
+        let _ = root.input(&InputEvent::Key(key.up()), NOW);
         assert_eq!(root.state().pressed.len(), before + 1);
         // Nor does it press what the focus has gone on to.
-        let _ = root.input(&InputEvent::Key(key));
-        let _ = root.input(&InputEvent::Key(KeyEvent::down(Key::Tab)));
+        let _ = root.input(&InputEvent::Key(key), NOW);
+        let _ = root.input(&InputEvent::Key(KeyEvent::down(Key::Tab)), NOW);
         let _ = root.enter(false);
-        let _ = root.input(&InputEvent::Key(key.up()));
+        let _ = root.input(&InputEvent::Key(key.up()), NOW);
         assert_eq!(root.state().pressed.len(), before + 1);
         assert!(root.set_focus(to));
     }
@@ -308,8 +313,11 @@ fn a_shortcut_presses_nothing() {
     };
     for key in [Key::Enter, Key::SPACE, Key::Tab] {
         let key = KeyEvent::down(key).with(control);
-        assert_eq!(root.input(&InputEvent::Key(key)), EventOutcome::Ignored);
-        let _ = root.input(&InputEvent::Key(key.up()));
+        assert_eq!(
+            root.input(&InputEvent::Key(key), NOW),
+            EventOutcome::Ignored
+        );
+        let _ = root.input(&InputEvent::Key(key.up()), NOW);
     }
     assert_eq!(root.state().pressed, NONE);
 }

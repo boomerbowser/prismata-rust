@@ -20,6 +20,7 @@ use prismata_platform::SystemSettings;
 use prismata_ui::audit::audit;
 use prismata_ui::basic::{column, mark, row, text};
 use prismata_ui::layout::{Align, Frame, Justify, Surface};
+use prismata_ui::scroll::{Axis, scroll, scroll_across};
 use prismata_ui::theme::themed;
 use prismata_ui::tree::Kind;
 use prismata_ui::{
@@ -90,6 +91,8 @@ enum Desc {
     Group(Vec<Desc>, Look),
     /// A part with a density of its own.
     Part(Density, Box<Desc>),
+    /// It scrolls, across or down.
+    Scroll(bool, Box<Desc>),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -116,6 +119,8 @@ fn view(desc: &Desc) -> AnyView<Desc> {
             };
             themed(local, view(inside)).any()
         }
+        Desc::Scroll(true, inside) => scroll_across(view(inside)).any(),
+        Desc::Scroll(false, inside) => scroll(view(inside)).any(),
         Desc::Group(all, look) => {
             let all: Vec<_> = all.iter().map(view).collect();
             let group = if look.across { row(all) } else { column(all) };
@@ -200,13 +205,14 @@ impl Dice {
     }
 
     fn desc(&mut self, deep: usize) -> Desc {
-        match self.roll(if deep == 0 { 3 } else { 8 }) {
+        match self.roll(if deep == 0 { 3 } else { 9 }) {
             0 | 1 => Desc::Words(self.roll(4)),
             2 => Desc::Mark([16.0, 18.0, 24.0][self.roll(3)]),
             6 => {
                 let density = [COMFORTABLE, Density::Compact][self.roll(2)];
                 Desc::Part(density, Box::new(self.group(deep, true)))
             }
+            8 => Desc::Scroll(self.roll(2) == 0, Box::new(self.group(deep, true))),
             n => self.group(deep, n > 4),
         }
     }
@@ -239,6 +245,10 @@ impl Dice {
                 ),
                 _ => Desc::Part(*density, Box::new(self.near(inside))),
             },
+            Desc::Scroll(across, inside) => match self.roll(4) {
+                0 => Desc::Scroll(!across, inside.clone()),
+                _ => Desc::Scroll(*across, Box::new(self.near(inside))),
+            },
             _ => self.desc(1),
         }
     }
@@ -255,7 +265,10 @@ fn reach(s: &Screen) -> (f64, f64) {
             left = left.min(from);
             right = right.max(from + element.frame().width);
         }
-        waiting.extend(element.children().iter().map(|c| (*c, from)));
+        // What scrolls across passes under its edges.
+        if !matches!(element.kind(), Kind::Scroll(Axis::Across)) {
+            waiting.extend(element.children().iter().map(|c| (*c, from)));
+        }
     }
     (left, right)
 }
