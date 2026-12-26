@@ -25,6 +25,19 @@ objc2-pdf-kit.workspace = true
 objc2-uniform-type-identifiers.workspace = true
 objc2-user-notifications.workspace = true
 
+[target.'cfg(any(target_os = "ios", target_os = "tvos"))'.dependencies]
+block2.workspace = true
+objc2.workspace = true
+objc2-foundation.workspace = true
+objc2-ui-kit.workspace = true
+
+[target.'cfg(target_os = "ios")'.dependencies]
+objc2-core-haptics.workspace = true
+
+# For the probe that tools/simulator.sh runs.
+[target.'cfg(any(target_os = "ios", target_os = "tvos"))'.dev-dependencies]
+objc2-ui-kit = { workspace = true, features = ["UIApplication", "UIScene", "UISceneDefinitions", "UISceneOptions", "UISceneSession", "UIViewController", "UIWindow", "UIWindowScene"] }
+
 # Runs on the main thread, where AppKit has to be asked.
 [[test]]
 name = "mac"

@@ -9,7 +9,8 @@ use block2::RcBlock;
 use objc2::rc::Retained;
 use objc2::runtime::{AnyObject, Bool, NSObject, NSObjectProtocol, ProtocolObject};
 use objc2::{
-    AnyThread, DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send, sel,
+    AnyThread, ClassType, DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send,
+    sel,
 };
 use objc2_app_kit::{
     NSAppearance, NSAppearanceCustomization, NSAppearanceNameAqua, NSApplication, NSImage,
@@ -108,10 +109,10 @@ pub(super) fn open(panel: Panel, answer: Answer, main: MainThreadMarker) {
     let ticket = Ticket::new(answer);
     match panel {
         Panel::OpenFile { kinds, many } => {
-            choose(&open_panel(Some(&kinds), many, main), ticket, window);
+            choose(open_panel(Some(&kinds), many, main), ticket, window);
         }
-        Panel::ChooseFolder => choose(&open_panel(None, false, main), ticket, window),
-        Panel::SaveFile { name } => save(&save_panel(&name, main), ticket, window),
+        Panel::ChooseFolder => choose(open_panel(None, false, main), ticket, window),
+        Panel::SaveFile { name } => save(save_panel(&name, main), ticket, window),
         Panel::Share { items, from } => match window {
             Some(window) => share(&items, from, ticket, window, main),
             None => ticket.answer(Err(Refusal::Failed)),
@@ -157,14 +158,23 @@ pub(super) fn types(kinds: &[String]) -> Vec<Retained<UTType>> {
 ///
 /// `AppKit` makes the panel in a process of its own and holds the main thread
 /// until that answers, which a busy Mac can make seconds of. No call avoids it.
+/// Where it never answers there is no panel, though the bindings promise one,
+/// so both kinds are asked for by name.
 fn open_panel(
     kinds: Option<&[String]>,
     many: bool,
     main: MainThreadMarker,
-) -> Retained<NSOpenPanel> {
-    let panel = NSOpenPanel::openPanel(main);
+) -> Option<Retained<NSOpenPanel>> {
+    let panel = new_open_panel(main)?;
     set_up(&panel, kinds, many);
-    panel
+    Some(panel)
+}
+
+#[allow(unsafe_code, reason = "the bindings leave out that there may be none")]
+pub(super) fn new_open_panel(_: MainThreadMarker) -> Option<Retained<NSOpenPanel>> {
+    // SAFETY: `+openPanel` takes nothing and gives a panel or nil; the marker
+    // is the proof of the main thread.
+    unsafe { msg_send![NSOpenPanel::class(), openPanel] }
 }
 
 pub(super) fn set_up(panel: &NSOpenPanel, kinds: Option<&[String]>, many: bool) {
@@ -176,11 +186,15 @@ pub(super) fn set_up(panel: &NSOpenPanel, kinds: Option<&[String]>, many: bool) 
     panel.setAllowedContentTypes(&NSArray::from_retained_slice(&types));
 }
 
-pub(super) fn save_panel(name: &str, main: MainThreadMarker) -> Retained<NSSavePanel> {
-    let panel = NSSavePanel::savePanel(main);
+pub(super) fn save_panel(name: &str, _: MainThreadMarker) -> Option<Retained<NSSavePanel>> {
+    // SAFETY: as `new_open_panel`.
+    #[allow(unsafe_code, reason = "the bindings leave out that there may be none")]
+    let panel: Option<Retained<NSSavePanel>> =
+        unsafe { msg_send![NSSavePanel::class(), savePanel] };
+    let panel = panel?;
     panel.setNameFieldStringValue(&NSString::from_str(name));
     panel.setCanCreateDirectories(true);
-    panel
+    Some(panel)
 }
 
 fn paths(urls: impl IntoIterator<Item = Retained<NSURL>>) -> Vec<PathBuf> {
@@ -200,16 +214,22 @@ pub(super) fn chosen(response: NSModalResponse, files: Vec<PathBuf>) -> Reply {
     }
 }
 
-fn choose(panel: &Retained<NSOpenPanel>, ticket: Ticket, window: Option<&NSWindow>) {
+fn choose(panel: Option<Retained<NSOpenPanel>>, ticket: Ticket, window: Option<&NSWindow>) {
+    let Some(panel) = panel else {
+        return ticket.answer(Err(Refusal::Failed));
+    };
     let own = panel.clone();
-    begin(panel, window, move |response| {
+    begin(&panel, window, move |response| {
         ticket.answer(chosen(response, paths(own.URLs().to_vec())));
     });
 }
 
-fn save(panel: &Retained<NSSavePanel>, ticket: Ticket, window: Option<&NSWindow>) {
+fn save(panel: Option<Retained<NSSavePanel>>, ticket: Ticket, window: Option<&NSWindow>) {
+    let Some(panel) = panel else {
+        return ticket.answer(Err(Refusal::Failed));
+    };
     let own = panel.clone();
-    begin(panel, window, move |response| {
+    begin(&panel, window, move |response| {
         ticket.answer(chosen(response, paths(own.URL())));
     });
 }

@@ -1,0 +1,145 @@
+//! Says what `apple::TouchSettings` and `apple::TouchHaptics` read on an
+//! iPhone, an iPad or an Apple TV, and again at every change. Run by
+//! `tools/simulator.sh`, which changes the settings and checks what is said.
+#![allow(
+    clippy::print_stdout,
+    clippy::expect_used,
+    reason = "a probe: what it prints is its result"
+)]
+
+#[cfg(not(any(target_os = "ios", target_os = "tvos")))]
+fn main() {}
+
+#[cfg(any(target_os = "ios", target_os = "tvos"))]
+fn main() {
+    probe::run();
+}
+
+#[cfg(any(target_os = "ios", target_os = "tvos"))]
+mod probe {
+    use std::cell::{OnceCell, RefCell};
+    use std::rc::Rc;
+
+    use objc2::rc::Retained;
+    use objc2::runtime::NSObjectProtocol;
+    use objc2::{
+        ClassType, DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_send,
+    };
+    use objc2_foundation::NSString;
+    use objc2_ui_kit::{
+        UIApplication, UIApplicationDelegate, UIResponder, UIScene, UISceneConnectionOptions,
+        UISceneDelegate, UISceneSession, UIView, UIViewController, UIWindow, UIWindowScene,
+    };
+    use prismata_platform::Watcher;
+    use prismata_platform::apple::TouchSettings;
+    use prismata_platform::settings::{Notices, Settings, SystemSettings};
+
+    #[derive(Default)]
+    struct Shown {
+        window: OnceCell<Retained<UIWindow>>,
+        notices: OnceCell<Notices>,
+    }
+
+    define_class!(
+        // SAFETY: a responder that adds nothing its class forbids.
+        #[unsafe(super(UIResponder))]
+        #[thread_kind = MainThreadOnly]
+        #[name = "PrismataProbeApp"]
+        struct App;
+
+        unsafe impl NSObjectProtocol for App {}
+
+        unsafe impl UIApplicationDelegate for App {}
+    );
+
+    define_class!(
+        // SAFETY: a responder that adds nothing its class forbids.
+        #[unsafe(super(UIResponder))]
+        #[thread_kind = MainThreadOnly]
+        #[name = "PrismataProbeScene"]
+        #[ivars = Shown]
+        struct Scene;
+
+        impl Scene {
+            #[unsafe(method_id(init))]
+            #[allow(unsafe_code, reason = "making an Objective-C object")]
+            fn init(this: objc2::rc::Allocated<Self>) -> Retained<Self> {
+                let this = this.set_ivars(Shown::default());
+                // SAFETY: the responder's own initialiser.
+                unsafe { msg_send![super(this), init] }
+            }
+        }
+
+        unsafe impl NSObjectProtocol for Scene {}
+
+        unsafe impl UISceneDelegate for Scene {
+            #[unsafe(method(scene:willConnectToSession:options:))]
+            fn connected(&self, scene: &UIScene, _: &UISceneSession, _: &UISceneConnectionOptions) {
+                self.show(scene);
+            }
+        }
+    );
+
+    impl Scene {
+        fn show(&self, scene: &UIScene) {
+            let main = self.mtm();
+            let scene = scene
+                .downcast_ref::<UIWindowScene>()
+                .expect("a window scene");
+            let window = UIWindow::initWithWindowScene(UIWindow::alloc(main), scene);
+            let controller = UIViewController::new(main);
+            let view = UIView::new(main);
+            controller.setView(Some(&view));
+            window.setRootViewController(Some(&controller));
+            window.makeKeyAndVisible();
+
+            let settings = Rc::new(TouchSettings::new(view.clone()));
+            say("settings", &settings.read());
+            let watcher = RefCell::new(Watcher::new(&*settings));
+            let asked = Rc::clone(&settings);
+            let notices = settings.on_notice(Box::new(move || {
+                if let Some(now) = watcher.borrow_mut().look(&*asked) {
+                    say("changed", &now);
+                }
+            }));
+            let shown = self.ivars();
+            let _ = shown.notices.set(notices);
+            let _ = shown.window.set(window);
+            #[cfg(target_os = "ios")]
+            touch(view);
+            println!("ready");
+        }
+    }
+
+    fn say(what: &str, now: &SystemSettings) {
+        println!("{what} {now:?}");
+    }
+
+    /// No simulator has a motor, so what is shown is that the system takes
+    /// every one of core's patterns, and that a cue is refused, not failed.
+    #[cfg(target_os = "ios")]
+    fn touch(view: Retained<UIView>) {
+        use prismata_core::haptics::Cue;
+        use prismata_platform::apple::{TouchHaptics, taps::patterns};
+        use prismata_platform::service::Haptics;
+        let haptics = TouchHaptics::new(view);
+        println!("available {}", haptics.available());
+        for cue in Cue::ALL {
+            println!(
+                "cue {} {:?} {:?}",
+                cue.as_str(),
+                patterns(&cue.pattern())
+                    .map(|p| p.len())
+                    .map_err(|e| e.code()),
+                haptics.play(*cue)
+            );
+        }
+    }
+
+    pub(super) fn run() {
+        let main = MainThreadMarker::new().expect("the main thread");
+        // The scene's class is named in the property list, so it has to exist.
+        let _ = Scene::class();
+        UIApplication::main(None, Some(&NSString::from_class(App::class())), main);
+    }
+}
