@@ -749,7 +749,7 @@ remaining work is what is listed.
 
 ### F-07 · `prismata-platform`
 
-- Status: **started (24 December 2026).** Built: `SystemSettings` and how it lies over the
+- Status: **built on every system (26 December 2026)**, with what is left named here. Built: `SystemSettings` and how it lies over the
   product's preferences, `Watcher`, `Panel` with its answers and refusals, `Capabilities`,
   `NullPlatform`, and macOS's settings with their notices, compared with what the Mac's own
   `defaults` says. Built on 26 December: core's haptic cues for every system
@@ -788,6 +788,11 @@ remaining work is what is listed.
 
 ### F-08 · `prismata-ui`: the runtime
 
+- Status: **started (26 December 2026).** Built: `View`, `AnyView`, several views in a row,
+  keyed views, the element tree with what about each element has changed, the comparison,
+  and the guard. Its tests go from 4,000 random screens through six changes each, and eight
+  planted bugs were caught. Left: layout, the theme scope, overlays, virtual lists,
+  `verify-idle` and `verify-floors`.
 - Waits on: S-08, U-6.
 - Does: `View`, the element tree and its diff, the frame of design 01 §6,
   the theme scope with every axis (palette, mode, density, effects, atmosphere,

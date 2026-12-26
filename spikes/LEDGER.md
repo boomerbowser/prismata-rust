@@ -268,3 +268,7 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
   - Ruling: sharing is one link or one file, handed to an application the person picks. Linux has no panel for it. Words are refused, and the component copies them (design 04 §4.5).
   - Ruling: "no preference" for light or dark reads as light, which is what both desktops then show.
   - Leave to notify is always given: the portal asks nobody.
+- 2026-12-26 F-08 started: views, the element tree and the comparison.
+  - Ruling: keyed views that share a key show the first and leave out the others, because an event could not tell them apart. Cost if wrong: a report in a debug build as well.
+  - Ruling: where the comparison of two screens panics and that is contained, the elements are made anew, from the new description if it can be built and from the last one if not. Half of a changed tree is never shown. Cost if wrong: one function, `Root::refresh`.
+  - A press goes to the innermost view that wants it, and to no other.

@@ -334,6 +334,11 @@ The retained tree is what persists. Each element owns its layout node, its
 interaction state (from core's state machine), its motion values, its
 accessibility node and its paint.
 
+An element also knows what about it has changed (`Change`: its layout, its paint, or what
+assistive technology reads), and whether anything under it has. So each stage below visits
+the changed parts of the tree and no others. Its name carries a generation: the name of an
+element that is gone finds nothing, even once its place is used again.
+
 ```
 input ─► route ─► state ─► rebuild views ─► diff elements
                                                │
