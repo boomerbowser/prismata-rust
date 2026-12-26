@@ -65,7 +65,8 @@ pub(crate) fn download(url: &str, to: &std::path::Path) -> crate::Result<()> {
             "--show-error",
             "--location",
             "--retry",
-            "3",
+            // The waits double from a second, so this rides out about a minute.
+            "6",
             "--output",
         ])
         .arg(to)

@@ -135,7 +135,8 @@ docker run --rm -v "$PWD:/work" -w /work \
   debian:trixie-slim sh spikes/S-05/container/nocompute.sh
 ```
 
-CI runs the same tasks on x86_64 (`.github/workflows/s05-spike.yml`).
+CI ran the same tasks on x86_64 until the spike closed; its workflow is in the
+history before 25 December 2026.
 
 ## 2. Backends (criterion 1)
 
