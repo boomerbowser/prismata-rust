@@ -1316,7 +1316,7 @@ the crate that wraps it.</p>
 </tr>
 <tr>
 <td>Linux desktop</td>
-<td><code>ashpd</code> (XDG portals), Wayland protocol crates, <code>zbus</code></td>
+<td><code>zbus</code>, on which the portals are called directly, and Wayland protocol crates</td>
 <td><code>prismata-platform::linux</code></td>
 <td>Portal settings include colour scheme, accent colour, contrast and, newly, reduced motion (<strong>reported</strong>)</td>
 </tr>
@@ -3615,6 +3615,9 @@ that a <code>Select</code> becomes a sheet when the size class is compact and th
 modality is touch.</li>
 <li><strong>Backends call the system directly</strong>, through the binding crates of 01 §7.
 No backend shells out, links a web view or bundles a second UI toolkit.</li>
+<li><strong>Linux comes home by a call.</strong> Its portals answer on D-Bus in their own time, and Linux
+has no main thread that every toolkit shares. So the application gives <code>LinuxPlatform</code> a
+<code>wake</code>, and its loop then calls <code>deliver</code>.</li>
 <li><strong>Android's JVM side</strong> is a small Java library in the published AAR, called from Kotlin
 as easily, and in Java so that an application takes on no Kotlin runtime with it. It
 holds only what must be a JVM class: the input connection, the accessibility
@@ -11901,7 +11904,11 @@ product's preferences, <code>Watcher</code>, <code>Panel</code> with its answers
 folders, sharing, printing, leave to notify and confirming the person. The Mac's tests
 show nothing: the panels are set up and answered without opening. Left on the Mac: the
 photo picker, and each panel opened once and looked at, which needs Meridian's yes. Left
-elsewhere: the keyboard menu of an iPad; Linux; sensors. Windows is built, and its test
+elsewhere: the keyboard menu of an iPad; sensors; printing words and pictures on Linux,
+whose portal takes a PDF only, so it waits for F-06 to draw one. Linux is built. Its test
+answers as the portals do, on a bus of its own, in every pull request;
+<code>tools/linux-desktop.sh</code> checks the settings against GNOME's and KDE's own portals in a
+container. No real desktop's file, print or open panel was pressed. Windows is built, and its test
 runs on GitHub's machine in every pull request: six settings changed, the file panels
 opened and pressed, and words, a picture and a PDF printed. Its sharing, its print panel
 and Windows Hello need a person's own PC. Its touch feedback waits for F-11, because

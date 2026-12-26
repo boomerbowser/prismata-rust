@@ -38,10 +38,18 @@ objc2-photos-ui.workspace = true
 objc2-uniform-type-identifiers.workspace = true
 objc2-user-notifications.workspace = true
 
+[target.'cfg(target_os = "linux")'.dependencies]
+futures-core.workspace = true
+serde.workspace = true
+zbus.workspace = true
+
 [target.'cfg(windows)'.dependencies]
 windows.workspace = true
 windows-collections.workspace = true
 windows-future.workspace = true
+
+[target.'cfg(target_os = "linux")'.dev-dependencies]
+zbus = { workspace = true, features = ["service"] }
 
 [target.'cfg(windows)'.dev-dependencies]
 windows = { workspace = true, features = ["Win32_System_Threading"] }
@@ -61,6 +69,11 @@ harness = false
 # Needs a window, and one thread that runs its messages.
 [[test]]
 name = "windows"
+harness = false
+
+# Starts itself again on a bus of its own.
+[[test]]
+name = "linux"
 harness = false
 
 # The probe that tools/emulator.sh runs, which Java loads.

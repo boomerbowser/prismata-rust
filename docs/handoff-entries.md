@@ -757,7 +757,11 @@ remaining work is what is listed.
   folders, sharing, printing, leave to notify and confirming the person. The Mac's tests
   show nothing: the panels are set up and answered without opening. Left on the Mac: the
   photo picker, and each panel opened once and looked at, which needs Meridian's yes. Left
-  elsewhere: the keyboard menu of an iPad; Linux; sensors. Windows is built, and its test
+  elsewhere: the keyboard menu of an iPad; sensors; printing words and pictures on Linux,
+  whose portal takes a PDF only, so it waits for F-06 to draw one. Linux is built. Its test
+  answers as the portals do, on a bus of its own, in every pull request;
+  `tools/linux-desktop.sh` checks the settings against GNOME's and KDE's own portals in a
+  container. No real desktop's file, print or open panel was pressed. Windows is built, and its test
   runs on GitHub's machine in every pull request: six settings changed, the file panels
   opened and pressed, and words, a picture and a PDF printed. Its sharing, its print panel
   and Windows Hello need a person's own PC. Its touch feedback waits for F-11, because
