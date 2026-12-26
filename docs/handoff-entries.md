@@ -834,6 +834,36 @@ remaining work is what is listed.
 
 ### F-09 · `prismata-ui`: input, focus, gestures, scroll, forms
 
+- Status: **done (26 December 2026).** `Root::input` takes what a host tells of fingers, pointers,
+  keys, remotes, wheels and trackpads, and when. Focus is one engine for all of them: Tab
+  in reading order, arrows through a part that is one stop, and a remote to what is nearest
+  on the screen. It is kept as a place and not as an element, so a menu that becomes a sheet
+  keeps it (Review focus 2). The ring follows the last input (c80r2). Scroll areas and lists
+  move as each system's own view does, held to S-09's recordings, and what reaches its end
+  moves nothing around it. A finger's drag, menu, double tap and pinch are the library's
+  own. A component's form follows the window's width, the last input and the distance,
+  while the application runs, and a theme can pin it for a part. `on_grip` is the remote's
+  hold of P3-3. `look` gives the one state a component is drawn in, with core's family for
+  it, and the rise across a room. It never gives one that core's model does not have for
+  that component (X-19). `Walk::of_pattern` is the way through each of core's keyboard
+  patterns (`Component::keyboard`); what the 14 rules say besides, as that Backspace removes
+  the last chip, is their slices'. `PrismataForm` checks, sends once, and puts a server's
+  answer on the same field as a rule's; the first field that is wrong has the focus.
+  `verify-focus`, `verify-keyboard`, `verify-touch` and `verify-remote` work one test
+  component with one input alone, on four classes of device, and find what is planted. Each
+  component's slice hands its own screens to `operable::missed`.
+  On random screens nested four deep a remote misses something on one in about 7,500, so
+  no real screen goes without that check.
+  Left to the entries that bring what they need: drawing the states, the scrollbar, the
+  fading edge and Android's stretch (F-06); movement of the focus and of what is brought
+  into view (`focus-move`; no recipe scrolls by key, because the baseline draws none);
+  editing in a field (F-10, F-11); each host's own events, the predictive back's progress
+  and the spawner that runs a form's `Mutation` (F-12, F-11).
+- **To ask with the menu's slice:** core rules that a checkbox item toggles and the menu stays
+  open, and that a disabled item can have the focus. A Mac's own menus close when an item is
+  chosen and pass a disabled one by. Whether Prismata's menu on a desktop follows core or the
+  system there is Meridian's to say.
+
 - Does: input routing; the modality tracker; the focus engine; gesture
   recognisers; scroll physics per system and CONTRACT §9; `Form::Auto`; the
   `PrismataForm` model; states drawn by family (`states.json`) on the material.

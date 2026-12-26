@@ -803,6 +803,35 @@ fn a_remote_goes_into_a_card_and_out_of_it() {
     }
 }
 
+/// A menu that is not modal, and asks for nothing: a remote has no other way
+/// into it than that it has the focus when it opens.
+#[test]
+fn a_remote_goes_into_what_it_opens_and_out_again() {
+    let mut root = show(|s| opens(s, MENU));
+    let _ = remote(&mut root, Key::Down);
+    assert_eq!(at(&root), Some(1));
+    let _ = remote(&mut root, Key::Select);
+    draw(&mut root, &WINDOW);
+    assert_eq!(at(&root), Some(9));
+    let mut go = |k: Key| {
+        let _ = remote(&mut root, k);
+        draw(&mut root, &WINDOW);
+        (at(&root).expect("something"), root.state().open)
+    };
+    assert_eq!(go(Key::Down), (10, true));
+    assert_eq!(go(Key::Up), (9, true));
+    assert_eq!(go(Key::Up), (1, false), "out of it, and it is closed");
+    assert_eq!(go(Key::Select), (9, true));
+    assert_eq!(go(Key::Back), (1, false));
+    // Opened by the program, it is still in the way of what is beneath it.
+    root.update(|s| s.open = true);
+    draw(&mut root, &WINDOW);
+    let trigger = find(&root, 1);
+    assert!(root.set_focus(trigger));
+    let _ = remote(&mut root, Key::Down);
+    assert_eq!(at(&root), Some(9));
+}
+
 // ------------------------------------------------------------ over all screens
 
 struct Dice(u64);
