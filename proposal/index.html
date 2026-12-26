@@ -5652,7 +5652,7 @@ backend's bridge, on the native view the host supplied.</p>
 </tr>
 <tr>
 <td>Sharpness</td>
-<td>Glyphs are positioned on device pixels at every scale factor and hinted or not as the system does for its own text. Checked at five scale factors in three scripts (02 §4.1)</td>
+<td>Every baseline is on a device pixel at every scale factor, and letters keep the typeface's distances across (F-10). They are hinted or not as the system does for its own text. Checked at five scale factors in three scripts (02 §4.1)</td>
 </tr>
 <tr>
 <td>Line length</td>
@@ -9968,12 +9968,20 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <td><code>hover</code> on those that have it in the baseline, or a rule that says <code>stateFamilyFor</code> is enough</td>
 <td>Slices with an input or a choice</td>
 </tr>
+<tr>
+<td>X-20</td>
+<td>The weights of the type scale, and the <code>label</code> step</td>
+<td>The model names <code>label</code> as the step of 292 parts, and <code>typography.scale</code> has no such step: its size, line height and tracking are nowhere in the npm package. The scale has no weights either. <code>geometry.json</code> gives <code>control.labelWeight</code> (750), and core's Swift package alone gives the rest: <code>PrismataPaint.bodyWeight</code> 400 and <code>headingWeight</code> 700, and 600 for a subheading in <code>PrismataTextStep.weight</code>. The baseline's builder sets a label at 16 with a leading of 1.3. This library uses the Swift package's weights by name, and sets a label at the reading size with Manrope's own line height (1.366), as Prismata SwiftUI does (F-10)</td>
+<td><code>tokens/prismata.json</code> (<code>typography.scale</code>), <code>tokens/geometry.json</code>; <code>packages/swift/Sources/PrismataCore/PrismataPaint.swift</code>, <code>PrismataResolver.swift</code></td>
+<td>A weight for each step and a <code>label</code> step, in the file every library reads</td>
+<td><code>prismata-text::style</code>; every slice with a label</td>
+</tr>
 </tbody>
 </table></div>
 <p><strong>What is left, 26 December 2026.</strong> X-1, X-2 and X-4 to X-10 are answered. X-3 is drawn and
 approved, and waits for a core release: slices NA, NB and T need it, and nothing before those
 does. X-15 waits on this library's own measurements at M2. X-11,
-X-12, X-13 and X-16 to X-19 block nothing here yet. They are handed to the Core &amp; Baseline session as
+X-12, X-13 and X-16 to X-20 block nothing here yet. They are handed to the Core &amp; Baseline session as
 needs, which is how P-1 is carried since 22 December (c75t3).</p>
 <h2 id="exports--observations-confirmed-or-dropped">Observations confirmed or dropped</h2>
 <div class="table"><table>
@@ -11991,7 +11999,10 @@ something changed, in core's spacing steps. Room under a floor is raised to it a
 (core's S-10), and an audit measures the finished layout (S-13). In 6,000 random screens at
 both densities and four text sizes no floor is crossed, and in 2,500 more, laying out what
 changed ends where laying out everything does. Read here, not ruled: core's <code>smallUnder</code>
-grows with enlarged text, as the floors do (S-11). Then the theme scope: <code>Theme</code> holds the
+grows with enlarged text, as the floors do (S-11). (Ruled otherwise on 26 December 2026,
+RS-1: floors and steps stay as they are when text is enlarged, and a component takes its
+narrower arrangement sooner. This library follows with core 5.12.0, which carries it:
+<code>Floors::small</code> and <code>Floors::of</code> stop reading the text scale.) Then the theme scope: <code>Theme</code> holds the
 product's choices with the person's on top, <code>themed</code> changes some of it for a part, and
 <code>reads</code> describes a view again only for the axes it read. No part can give movement or
 transparency back to somebody who asked for less. In 4,000 random screens with six changes
@@ -12006,8 +12017,8 @@ elements, and one taller than its room scrolls with F-09. Then core's sizing con
 the six kinds, the named minimums and maximums, and <code>stack</code>, <code>reflow</code>, <code>wrap</code> and <code>grow</code>.
 Nothing is clipped: a minimum rises to what the parts need, and a maximum gives way to
 them. <code>by_room</code> describes a view for the width it gets, for the rules that turn one
-component into another (<code>select</code>, <code>collapse</code>, <code>simplify</code>). <code>scroll</code> comes with F-09 and
-<code>truncate</code> with F-10. All 284 components, holding a label and two fields, stay inside
+component into another (<code>select</code>, <code>collapse</code>, <code>simplify</code>). <code>scroll</code> came with F-09. <code>truncate</code>
+is the rule of one component alone, whose text says how many lines it has (<code>lines</code>, F-10). All 284 components, holding a label and two fields, stay inside
 core's smallest screen, and 200,000 random screens of nine sizings keep every floor. A
 thousand rows (6,001 elements) are laid out in 14 ms and one changed word in 0.5 ms, on
 this Mac. Then long lists: <code>list</code> has the rows in view and half a
@@ -12084,6 +12095,34 @@ here follow them too, unless the system's own habit differs; then ask.</p>
 </ul>
 <h3 id="entries--f-10-prismata-text">F-10 · <code>prismata-text</code></h3>
 <ul>
+<li>Status: <strong>done (26 December 2026).</strong> <code>Fonts</code> has Manrope and the system's faces. <code>Fonts::block</code>
+sets words in lines, and <code>Fonts::runs</code> gives their glyphs on a screen of any scale. The
+golden set passes in Latin, Arabic and Japanese at 100, 125, 150, 175 and 200 per cent.
+Lines are broken in points, so a text breaks in the same places on every screen, and each
+baseline is on a whole pixel. A letter may stand between two pixels across: rounding that as
+well would change the distances the typeface gives. Manrope is taken out of core's own file
+by <code>cargo xtask generate</code> and is, byte for byte, the file the baseline is drawn with.
+A text can be cut to a number of lines by whole letters, or balanced, and its figures can all
+be as wide. <code>Editor</code> is a field's words: selecting, typing, composing, undoing, and passwords. The
+caret, the arrow keys and the selection are the library's own, because Parley's lose a
+line read from the right that another follows.
+In <code>prismata-ui</code> a view says <code>text(&quot;Save&quot;).step(Step::Label)</code>, and <code>Fonts</code> is the <code>Measure</code>
+that layout asks. A theme has a language, because Chinese, Japanese and Korean draw the same
+letter differently.
+On this Mac a text new to it takes 16 us in three rooms and one seen before 4 us, a key in a
+text of 20,000 letters about 1.5 ms, and reading the system's fonts 54 ms once.</li>
+<li>Provisional: the weights and the <code>label</code> step (X-20).</li>
+<li>Left to the entries that bring what they need: drawing, with strokes thickened where a face
+has no weight that heavy (<code>Run::embolden</code>) and hinting on Windows (F-06); the systems'
+keyboards, and what a screen reader is told of a text (F-11); reading the
+fonts beside the first frame and not before it (F-12); the person's language from the system,
+which the application gives until then; several styles in one text, for a link or a
+highlight (the typography slice). A field that is one line long and longer than its room has
+to follow its caret (F-11).</li>
+<li>For upstream, if Meridian agrees to report it: in Parley 0.14.0 <code>Cursor::geometry</code>,
+<code>next_visual</code>, <code>previous_visual</code> and <code>from_point</code> give the next line for a caret at the
+edge of a line that is read from the right and ends with a return. A test here holds two of
+them, and fails when Parley mends it (<code>parleys_caret_loses_a_line_read_from_the_right</code>).</li>
 <li>Does: shaping, bidirectional layout, editing and selection; Manrope and
 system fonts with fallback; glyph placement at fractional scales.</li>
 <li>Done when: the text golden set passes at five scale factors in three
