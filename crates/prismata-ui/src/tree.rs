@@ -1,0 +1,317 @@
+//! The elements that persist between two descriptions of a screen
+//! (design 01 §6). The tree is not generic: nothing in it knows the
+//! application's types.
+
+use crate::view::ViewId;
+
+/// An element of a [`Tree`].
+///
+/// It names one element for as long as that lives, and nothing afterwards: the
+/// place may be used again, under another generation.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct ElementId {
+    index: u32,
+    generation: u32,
+}
+
+/// What about an element has changed since the last frame.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Change(u8);
+
+impl Change {
+    /// Nothing.
+    pub const NONE: Self = Self(0);
+    /// Its size or place may be another.
+    pub const LAYOUT: Self = Self(1);
+    /// It looks different.
+    pub const PAINT: Self = Self(1 << 1);
+    /// Assistive technology reads it differently.
+    pub const ACCESS: Self = Self(1 << 2);
+    /// All of these.
+    pub const ALL: Self = Self(Self::LAYOUT.0 | Self::PAINT.0 | Self::ACCESS.0);
+
+    /// Both.
+    #[must_use]
+    pub const fn and(self, other: Self) -> Self {
+        Self(self.0 | other.0)
+    }
+
+    /// Whether every part of `other` is in this.
+    #[must_use]
+    pub const fn has(self, other: Self) -> bool {
+        self.0 & other.0 == other.0
+    }
+
+    /// Whether it is nothing.
+    #[must_use]
+    pub const fn is_none(self) -> bool {
+        self.0 == 0
+    }
+}
+
+/// What an element is.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Kind {
+    /// It holds others.
+    Group,
+    /// Words.
+    Text(String),
+}
+
+/// One element.
+#[derive(Debug, Clone)]
+pub struct Element {
+    kind: Kind,
+    parent: Option<ElementId>,
+    children: Vec<ElementId>,
+    path: Vec<ViewId>,
+    /// What of its own has changed.
+    own: Change,
+    /// What has changed anywhere under it.
+    under: Change,
+}
+
+impl Element {
+    /// What it is.
+    #[must_use]
+    pub fn kind(&self) -> &Kind {
+        &self.kind
+    }
+
+    /// The element that holds it. The root has none.
+    #[must_use]
+    pub fn parent(&self) -> Option<ElementId> {
+        self.parent
+    }
+
+    /// The elements it holds, in order.
+    #[must_use]
+    pub fn children(&self) -> &[ElementId] {
+        &self.children
+    }
+
+    /// The way from the root view to the view that made it, for an event.
+    #[must_use]
+    pub fn path(&self) -> &[ViewId] {
+        &self.path
+    }
+
+    /// What of its own has changed since the last frame.
+    #[must_use]
+    pub fn changed(&self) -> Change {
+        self.own
+    }
+
+    /// What has changed anywhere under it, so that a walk may pass it by.
+    #[must_use]
+    pub fn changed_under(&self) -> Change {
+        self.under
+    }
+}
+
+#[derive(Debug, Clone, Default)]
+struct Place {
+    generation: u32,
+    element: Option<Element>,
+}
+
+/// The retained tree.
+#[derive(Debug, Clone, Default)]
+pub struct Tree {
+    places: Vec<Place>,
+    free: Vec<u32>,
+    live: usize,
+    writes: u64,
+}
+
+impl Tree {
+    /// An element, while it lives.
+    #[must_use]
+    pub fn get(&self, id: ElementId) -> Option<&Element> {
+        let place = self.places.get(usize::try_from(id.index).ok()?)?;
+        (place.generation == id.generation)
+            .then_some(place.element.as_ref())
+            .flatten()
+    }
+
+    fn get_mut(&mut self, id: ElementId) -> Option<&mut Element> {
+        let place = self.places.get_mut(usize::try_from(id.index).ok()?)?;
+        (place.generation == id.generation)
+            .then_some(place.element.as_mut())
+            .flatten()
+    }
+
+    /// How many elements live.
+    #[must_use]
+    pub fn len(&self) -> usize {
+        self.live
+    }
+
+    /// Whether none do.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.live == 0
+    }
+
+    /// How often the tree was written to, since it was made. A test reads the
+    /// difference: a view that says what it said before writes nothing.
+    #[must_use]
+    pub fn writes(&self) -> u64 {
+        self.writes
+    }
+
+    fn wrote(&mut self) {
+        self.writes = self.writes.wrapping_add(1);
+    }
+
+    /// Adds an element that holds `children`, which had no parent. It has none
+    /// itself until it is made another's child.
+    pub(crate) fn insert(
+        &mut self,
+        kind: Kind,
+        children: Vec<ElementId>,
+        path: Vec<ViewId>,
+    ) -> ElementId {
+        self.wrote();
+        let under = children
+            .iter()
+            .filter_map(|c| self.get(*c))
+            .fold(Change::NONE, |all, c| all.and(c.own).and(c.under));
+        let element = Element {
+            kind,
+            parent: None,
+            children,
+            path,
+            own: Change::ALL,
+            under,
+        };
+        let index = self.free.pop().unwrap_or_else(|| {
+            self.places.push(Place::default());
+            // Four thousand million elements do not fit in memory.
+            u32::try_from(self.places.len().saturating_sub(1)).unwrap_or(u32::MAX)
+        });
+        let mut id = ElementId {
+            index,
+            generation: 0,
+        };
+        if let Some(place) = usize::try_from(index)
+            .ok()
+            .and_then(|i| self.places.get_mut(i))
+        {
+            id.generation = place.generation;
+            place.element = Some(element);
+            self.live = self.live.saturating_add(1);
+        }
+        self.adopt(id);
+        id
+    }
+
+    /// Tells `id`'s children who holds them.
+    fn adopt(&mut self, id: ElementId) {
+        let children = self.get(id).map_or_default(|e| e.children.clone());
+        for child in children {
+            if let Some(child) = self.get_mut(child) {
+                child.parent = Some(id);
+            }
+        }
+    }
+
+    /// Removes one element. The views under it remove their own.
+    pub(crate) fn remove(&mut self, id: ElementId) {
+        if self.get(id).is_none() {
+            return;
+        }
+        self.wrote();
+        if let Some(place) = usize::try_from(id.index)
+            .ok()
+            .and_then(|i| self.places.get_mut(i))
+        {
+            place.element = None;
+            // A place whose generations are used up is never used again.
+            if let Some(next) = place.generation.checked_add(1) {
+                place.generation = next;
+                self.free.push(id.index);
+            }
+            self.live = self.live.saturating_sub(1);
+        }
+    }
+
+    /// Changes the words of a text.
+    pub(crate) fn set_text(&mut self, id: ElementId, words: &str) {
+        let Some(element) = self.get_mut(id) else {
+            return;
+        };
+        if let Kind::Text(now) = &mut element.kind {
+            now.clear();
+            now.push_str(words);
+            self.wrote();
+            self.mark(id, Change::ALL);
+        }
+    }
+
+    /// Changes what an element holds, or the order.
+    pub(crate) fn set_children(&mut self, id: ElementId, children: Vec<ElementId>) {
+        let Some(element) = self.get_mut(id) else {
+            return;
+        };
+        element.children = children;
+        self.wrote();
+        self.adopt(id);
+        // What is new under it has changed too, and a walk has to find it.
+        let under = self
+            .get(id)
+            .map_or_default(|e| e.children.as_slice())
+            .iter()
+            .filter_map(|c| self.get(*c))
+            .fold(Change::NONE, |all, c| all.and(c.own).and(c.under));
+        if let Some(element) = self.get_mut(id) {
+            element.under = element.under.and(under);
+        }
+        self.mark(id, Change::ALL);
+    }
+
+    /// Notes a change of `id`, and that everything above holds one.
+    pub(crate) fn mark(&mut self, id: ElementId, what: Change) {
+        let Some(element) = self.get_mut(id) else {
+            return;
+        };
+        element.own = element.own.and(what);
+        let mut all = element.own.and(element.under);
+        let mut above = element.parent;
+        while let Some(id) = above {
+            let Some(element) = self.get_mut(id) else {
+                break;
+            };
+            if element.under.has(all) {
+                // Everything above it was told then.
+                break;
+            }
+            element.under = element.under.and(all);
+            all = all.and(element.under);
+            above = element.parent;
+        }
+    }
+
+    /// The elements at and under `from` that have changed, parents first, and
+    /// what about each. They count as seen from here on.
+    ///
+    /// Only the parts of the tree that hold a change are visited.
+    pub fn take_changes(&mut self, from: ElementId) -> Vec<(ElementId, Change)> {
+        let mut changes = Vec::new();
+        let mut waiting = vec![from];
+        while let Some(id) = waiting.pop() {
+            let Some(element) = self.get_mut(id) else {
+                continue;
+            };
+            let own = std::mem::take(&mut element.own);
+            let under = std::mem::take(&mut element.under);
+            if !under.is_none() {
+                waiting.extend(element.children.iter().rev());
+            }
+            if !own.is_none() {
+                changes.push((id, own));
+            }
+        }
+        changes
+    }
+}
