@@ -103,7 +103,7 @@ pub(crate) struct Key {
 pub(crate) struct Cast {
     kind: crate::style::Type,
     family: Family,
-    numbers: [u64; 3],
+    numbers: [u64; 2],
     right_to_left: bool,
     language: Option<String>,
 }
@@ -272,11 +272,8 @@ impl Style {
         Cast {
             kind,
             family: self.family,
-            numbers: [
-                self.size.to_bits(),
-                self.weight.to_bits(),
-                self.leading_bits(),
-            ],
+            // Its weight and tracking are its step's.
+            numbers: [self.size.to_bits(), self.leading_bits()],
             right_to_left: self.right_to_left,
             language: self.language.clone(),
         }

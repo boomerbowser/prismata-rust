@@ -19,7 +19,7 @@ use icu_segmenter::GraphemeClusterSegmenter;
 use parley::editing::{Cursor, Selection};
 use parley::layout::{Affinity, Cluster};
 
-use crate::block::{Block, Rect, Room, single};
+use crate::block::{Block, Rect, Room};
 use crate::fonts::Fonts;
 use crate::style::{Style, Wrap};
 
@@ -458,10 +458,18 @@ impl Editor {
     /// The end of a line, before the return where it has one.
     fn line_end(&self, line: usize) -> Cursor {
         let layout = self.block.layout();
-        let end = layout.get(line).map_or(0, |l| l.text_range().end);
-        let before = self.block.shown().get(..end).unwrap_or_default();
-        match before.strip_suffix('\n') {
-            Some(before) => Cursor::from_byte_index(layout, before.len(), Affinity::Downstream),
+        let text = layout.get(line).map_or(0..0, |l| l.text_range());
+        let end = text.end;
+        // An empty last line has no return: the one before it is the line
+        // above's.
+        match self
+            .block
+            .shown()
+            .get(text)
+            .unwrap_or_default()
+            .strip_suffix('\n')
+        {
+            Some(_) => Cursor::from_byte_index(layout, end.saturating_sub(1), Affinity::Downstream),
             None => Cursor::from_byte_index(layout, end, Affinity::Upstream),
         }
     }
@@ -714,7 +722,7 @@ impl Editor {
         if to.start < from.start {
             self.span(from.end, to.start);
         } else {
-            self.span(from.start, to.end.max(from.end));
+            self.span(from.start, to.end);
         }
     }
 

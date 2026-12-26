@@ -54,7 +54,7 @@ const SCRIPTS: [Script; 3] = [
         right_to_left: true,
         language: "ar",
         heading: "الإعدادات",
-        label: "حفظ التغييرات",
+        label: "مُحَمَّد حفظ",
         body: "مرحبا بالعالم، هذا نص عربي للاختبار (Wi-Fi) تم حفظ التغييرات بنجاح.",
         caption: "الإعدادات والخصوصية — ١٢٣ 0123",
     },

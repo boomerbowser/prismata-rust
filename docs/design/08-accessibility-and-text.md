@@ -115,7 +115,7 @@ backend's bridge, on the native view the host supplied.
 | Fallback | The system's font fallback for scripts Manrope lacks, through the platform's font services, so every language the device can show, the library can |
 | Shaping and bidirectional text | The maintained text stack. Mixed-direction rows are reordered; the caret moves visually and the selection is logical |
 | Scale | Core's type scale by ratio from the reading size. The system's text-size setting multiplies it; layouts reflow (04 §4.1) |
-| Sharpness | Glyphs are positioned on device pixels at every scale factor and hinted or not as the system does for its own text. Checked at five scale factors in three scripts (02 §4.1) |
+| Sharpness | Every baseline is on a device pixel at every scale factor, and letters keep the typeface's distances across (F-10). They are hinted or not as the system does for its own text. Checked at five scale factors in three scripts (02 §4.1) |
 | Line length | `Prose` holds the reading measure token |
 | Truncation | By grapheme, with the whole text reachable by assistive technology and by the form's own reveal (tooltip, long press, focus dwell) |
 | Selection | The platform's own selection handles, loupe and edit menu on touch; the platform's caret shape and blink setting everywhere |
