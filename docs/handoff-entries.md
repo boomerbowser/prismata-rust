@@ -878,6 +878,33 @@ remaining work is what is listed.
 
 ### F-10 · `prismata-text`
 
+- Status: **done (26 December 2026).** `Fonts` has Manrope and the system's faces. `Fonts::block`
+  sets words in lines, and `Fonts::runs` gives their glyphs on a screen of any scale. The
+  golden set passes in Latin, Arabic and Japanese at 100, 125, 150, 175 and 200 per cent.
+  Lines are broken in points, so a text breaks in the same places on every screen, and each
+  baseline is on a whole pixel. A letter may stand between two pixels across: rounding that as
+  well would change the distances the typeface gives. Manrope is taken out of core's own file
+  by `cargo xtask generate` and is, byte for byte, the file the baseline is drawn with.
+  A text can be cut to a number of lines by whole letters, balanced, or have figures of one
+  width. `Editor` holds what a person selects, types, composes and undoes, and passwords. The
+  caret, the arrow keys and the selection are the library's own, because Parley's lose a
+  line read from the right that another follows.
+  In `prismata-ui` a view says `text("Save").step(Step::Label)`, and `Fonts` is the `Measure`
+  that layout asks. A theme has a language, because Chinese, Japanese and Korean draw the same
+  letter differently.
+  On this Mac a text new to it takes 16 us in three rooms and one seen before 4 us, a key in a
+  text of 20,000 letters about 1.5 ms, and reading the system's fonts 54 ms once.
+- Provisional: the weights and the `label` step (X-20).
+- Left to the entries that bring what they need: drawing, with strokes thickened where a face
+  has no weight that heavy (`Run::embolden`) and hinting on Windows (F-06); the systems'
+  keyboards and what a screen reader is told of letters, words and lines (F-11); reading the
+  fonts beside the first frame and not before it (F-12); the person's language from the system,
+  which the application gives until then; several styles in one text, for links, emphasis and a
+  highlight (the typography slice). A field that is one line long and longer than its room has
+  to follow its caret (F-11).
+- For upstream, if Meridian agrees to report it: in Parley 0.14.0 `Cursor::geometry`,
+  `next_visual`, `previous_visual` and `from_point` give the next line for a caret at the
+  edge of a line that is read from the right and ends with a return.
 - Does: shaping, bidirectional layout, editing and selection; Manrope and
   system fonts with fallback; glyph placement at fractional scales.
 - Done when: the text golden set passes at five scale factors in three

@@ -135,6 +135,7 @@ fn a_cut_text_shows_all_there_is_room_for() {
         cut += 1;
         let places = letters(&words);
         assert!(places.contains(&kept), "{why}: half a letter");
+        assert!(!words[..kept].ends_with(char::is_whitespace), "{why}");
         assert_eq!(block.shown(), format!("{}…", &words[..kept]), "{why}");
         if kept > 0 {
             assert!(block.lines().count() <= lines, "{why}");
@@ -186,16 +187,16 @@ fn balanced_lines_are_as_many_and_no_wider() {
         assert!(b.width() < a.width() + NEAR, "{why}");
         better += usize::from(b.width() < a.width() - 4.0);
         // They keep to the same edge, or to the same middle.
-        let edges = |block: &Block| {
-            let first = block.lines().next().unwrap().area;
-            match (balance.kind().align, round) {
-                (Align::Centre, _) => first.x + first.width / 2.0,
-                _ if first.x < NEAR => 0.0,
-                _ => first.x + first.width,
-            }
-        };
         if a.lines().count() > 1 {
-            assert!((edges(&a) - edges(&b)).abs() < 1.0, "{why}");
+            let first = |block: &Block| block.lines().next().unwrap().area;
+            let (a, b) = (first(&a), first(&b));
+            let left = b.x - a.x;
+            let right = b.x + b.width - a.x - a.width;
+            let apart = match balance.kind().align {
+                Align::Centre => f64::midpoint(left, right).abs(),
+                _ => left.abs().min(right.abs()),
+            };
+            assert!(apart < 1.0, "{why}");
         }
     }
     assert!(better > 100, "{better}");
@@ -416,6 +417,16 @@ fn no_words_and_no_room_and_no_font_are_all_answered() {
         Room::Within(0.0),
     );
     assert_eq!((none.shown(), none.cut()), ("…", Some(0)));
+    let least = fonts.block(
+        "Save it",
+        &Style::new(cut, &Setting::default()),
+        Room::Narrowest,
+    );
+    assert_eq!(
+        least.shown(),
+        "…",
+        "one that may be cut is as narrow as that"
+    );
     assert_eq!(fonts.add(b"not a font".to_vec()), Vec::<String>::new());
     for scale in [f64::NAN, 0.0, -1.0, f64::INFINITY] {
         let setting = Setting {
@@ -476,4 +487,20 @@ fn the_room_above_is_to_the_capitals_and_the_room_below_to_their_foot() {
             assert_eq!(step == Step::Label, extra.abs() < 0.01, "{step:?} {extra}");
         }
     }
+}
+
+#[test]
+fn a_text_is_the_same_whenever_it_is_asked_for() {
+    let fonts = Fonts::bundled();
+    let body = style(Step::Body);
+    let wide = |words: &str| fonts.block(words, &body, Room::Widest).width();
+    let (first, arabic) = (wide("Settings"), wide("حفظ"));
+    // More than are kept, and then more again.
+    for n in 0..2500 {
+        assert!(wide(&n.to_string()) > 0.0);
+    }
+    assert_eq!(wide("Settings"), first);
+    // A font that comes later draws what was an empty box before.
+    fonts.add(common::ARABIC.to_vec());
+    assert_ne!(wide("حفظ"), arabic);
 }

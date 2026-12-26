@@ -18,7 +18,8 @@ exclude = ["tests/fonts"]
 [features]
 default = ["complex-scripts"]
 # Lines and words of Thai, Khmer, Lao, Burmese, Chinese and Japanese are found
-# with a dictionary. Without it those scripts break between any two letters.
+# with a dictionary. Without it those scripts break between any two letters, and
+# an application is about 3 MB smaller.
 complex-scripts = ["parley/complex-scripts"]
 
 [dependencies]

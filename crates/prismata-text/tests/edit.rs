@@ -321,6 +321,38 @@ fn up_and_down_keep_to_their_column() {
     assert_eq!(e.ends(), (12, 12));
     e.go(Go::Up, true);
     assert_eq!(e.selected(), 0..12);
+    // Another key gives it another column.
+    e.select(12, 12);
+    e.go(Go::Down, false);
+    e.go(Go::LineStart, false);
+    e.go(Go::Down, false);
+    assert_eq!(e.ends().1, 21);
+}
+
+#[test]
+fn a_key_leaves_what_was_selected_by_the_side_it_goes_to() {
+    let fonts = fonts();
+    for (words, left, right) in [("one two", 1, 5), ("حفظ التغييرات", 9, 2)] {
+        let mut e = field(&fonts, words);
+        for (go, to) in [(Go::Left, left), (Go::Right, right)] {
+            e.select(left, right);
+            e.go(go, false);
+            assert_eq!(e.ends(), (to, to), "{words} {go:?}");
+        }
+    }
+}
+
+#[test]
+fn after_a_return_the_caret_is_on_the_line_it_made() {
+    let fonts = fonts();
+    let mut e = area(&fonts, "one\n");
+    for go in [Go::End, Go::LineEnd, Go::LineStart] {
+        e.go(go, false);
+        let caret = e.caret().unwrap();
+        assert!(caret.x == 0.0 && caret.y > 20.0, "{go:?} {caret:?}");
+    }
+    e.go(Go::Left, false);
+    assert!(e.caret().unwrap().y < 1.0 && e.ends().1 == 3);
 }
 
 #[test]
@@ -449,6 +481,8 @@ fn words_begin_and_end_as_the_system_has_it() {
     let mut e = e.past_spaces(true);
     e.go(Go::Start, false);
     assert_eq!(stops(&mut e, Go::WordRight), [4, 9, 14]);
+    assert_eq!(stops(&mut e, Go::WordLeft), [9, 4, 0]);
+    e.go(Go::End, false);
     assert_eq!(e.word(5), 4..7);
     assert_eq!(e.word(0), 0..3);
     assert_eq!(e.word(99), 9..14);
@@ -514,7 +548,23 @@ fn a_word_typed_is_undone_at_once() {
     e.insert(&fonts, "y");
     e.undo(&fonts);
     assert_eq!(e.words(), "one twox");
-    assert!(!e.redo(&fonts) || e.words() == "one twoyx");
+    assert!(e.redo(&fonts) && e.undo(&fonts), "and forth and back");
+    assert_eq!(e.words(), "one twox");
+    assert!(e.redo(&fonts) && e.undo(&fonts) && e.undo(&fonts));
+    assert_eq!(e.words(), "one two");
+    e.redo(&fonts);
+    // Also where it came back to the same place.
+    e.insert(&fonts, "z");
+    e.go(Go::Left, false);
+    e.go(Go::Right, false);
+    e.insert(&fonts, "z");
+    e.undo(&fonts);
+    assert_eq!(e.words(), "one twoxz");
+    e.insert(&fonts, "z");
+    assert!(
+        !e.redo(&fonts),
+        "after another change there is nothing to do again"
+    );
 }
 
 #[test]
@@ -539,9 +589,18 @@ fn a_password_shows_and_gives_nothing_away() {
         e.select(place, place);
         assert_eq!(e.ends().1, place);
     }
+    e.press((40.0, 10.0), Unit::Word);
+    assert_eq!(e.selected(), 0..e.words().len());
+    e.select(5, 8);
+    e.go(Go::Right, false);
+    e.erase(&fonts, Erase::Back);
+    assert_eq!(e.words(), "pass 🇫🇷 worD", "a dot goes whole");
     e.set_secret(&fonts, false);
     assert_eq!(e.block().shown(), e.words());
     assert!(!e.undo(&fonts));
+    e.insert(&fonts, "x");
+    e.set_secret(&fonts, true);
+    assert!(!e.undo(&fonts), "what was typed while it could be read");
 }
 
 #[test]
@@ -565,6 +624,49 @@ fn a_field_takes_as_many_letters_as_it_may() {
     e.commit(&fonts);
     assert_eq!(e.words(), "にy🇫🇷c\u{327}");
     assert_eq!(e.selected(), 3..3);
+}
+
+#[test]
+fn a_field_that_has_too_many_letters_already_can_still_be_changed() {
+    let fonts = fonts();
+    let mut e = field(&fonts, "abcd").most(Some(2));
+    e.insert(&fonts, "\u{327}");
+    assert_eq!(e.words(), "abcd\u{327}");
+    e.select(0, 1);
+    e.insert(&fonts, "x");
+    assert_eq!((e.words(), e.selected()), ("abcd\u{327}", 0..1));
+    e.erase(&fonts, Erase::Back);
+    assert_eq!(e.words(), "bcd\u{327}");
+}
+
+#[test]
+fn a_correction_leaves_the_caret_where_it_was_in_the_words() {
+    let fonts = fonts();
+    for (caret, after) in [(3, 3), (7, 8), (11, 12)] {
+        let mut e = field(&fonts, "the teh end");
+        e.select(caret, caret);
+        e.replace(&fonts, 4..7, "then");
+        assert_eq!((e.words(), e.ends()), ("the then end", (after, after)));
+    }
+}
+
+#[test]
+fn an_area_goes_on_to_the_next_line_and_a_field_does_not() {
+    let fonts = fonts();
+    let long = "More words than there is room for on one line of it";
+    assert_eq!(field(&fonts, long).block().lines().count(), 1);
+    let mut e = area(&fonts, long);
+    assert!(e.block().lines().count() > 1);
+    // Spaces go past the edge, and the caret stays.
+    e.set_words(&fonts, &" ".repeat(200));
+    e.go(Go::End, false);
+    assert_eq!(e.caret().unwrap().x, 240.0);
+    // A line with nothing on it shows that it is selected.
+    e.set_words(&fonts, "a\n\nb");
+    e.select_all();
+    let parts = e.highlights();
+    assert_eq!(parts.len(), 3);
+    assert!(parts[1].width > 2.0, "{parts:?}");
 }
 
 #[test]

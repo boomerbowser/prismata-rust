@@ -14,6 +14,10 @@
 //! scale, and it stands every baseline on a whole pixel.
 #![forbid(unsafe_code)]
 
+#[cfg(doctest)]
+#[doc = include_str!("../README.md")]
+struct Readme;
+
 pub mod block;
 pub mod edit;
 pub mod fonts;
