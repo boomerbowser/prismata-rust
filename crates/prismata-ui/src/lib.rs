@@ -8,16 +8,18 @@
 //! - [`root`]: [`Root`], one screen of an application: its state, its views
 //!   and its tree.
 //! - [`layout`] and [`space`]: where everything stands, in core's spacing.
+//! - [`layer`]: what stands over the rest.
 //! - [`audit`]: measures core's floors on what came out.
 //! - [`theme`]: what each part of the screen is drawn with.
 //! - [`guard`]: what happens when the application's own code panics.
 //!
-//! Plan entry F-08, in slices. Overlays and virtual lists follow.
+//! Plan entry F-08, in slices. Virtual lists follow.
 #![forbid(unsafe_code)]
 
 pub mod audit;
 pub mod basic;
 pub mod guard;
+pub mod layer;
 pub mod layout;
 pub mod root;
 pub mod space;
@@ -26,6 +28,7 @@ pub mod tree;
 pub mod view;
 
 pub use guard::{Guard, OnPanic};
+pub use layer::{Float, Place, Why};
 pub use layout::{Measure, Raised, Room, Viewport, Words};
 pub use root::Root;
 pub use space::{Floors, Space};

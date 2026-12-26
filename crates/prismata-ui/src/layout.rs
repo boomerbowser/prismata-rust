@@ -15,6 +15,7 @@ use taffy::prelude::{
 use taffy::{Cache, CacheTree, Layout, LayoutInput, LayoutOutput, RunMode, Style};
 
 use crate::audit::things;
+use crate::layer::Limits;
 use crate::space::{Floors, Space};
 use crate::theme::Theme;
 use crate::tree::{Change, ElementId, Kind, Tree};
@@ -170,6 +171,56 @@ pub struct Viewport {
     pub height: Option<f64>,
 }
 
+/// The room for an outermost element.
+#[derive(Debug, Clone, Copy)]
+pub(crate) enum Bounds {
+    /// It is the screen, and takes all of it.
+    Screen(Viewport),
+    /// It floats, and takes what it needs.
+    Float(Limits),
+}
+
+impl Bounds {
+    fn width(self) -> f64 {
+        match self {
+            Self::Screen(v) => v.width,
+            Self::Float(l) => l.width,
+        }
+    }
+
+    fn height(self) -> Option<f64> {
+        match self {
+            Self::Screen(v) => v.height,
+            Self::Float(l) => l.height,
+        }
+    }
+}
+
+/// Keeps an outermost element in its room. `widest` is what it asked for
+/// itself.
+fn within(style: &mut Style, bounds: Bounds, widest: Option<f64>) {
+    match bounds {
+        // A screen is as wide as it is, whatever is on it.
+        Bounds::Screen(viewport) => {
+            style.size.width = Dimension::length(single(viewport.width));
+            if let Some(height) = viewport.height {
+                style.size.height = Dimension::length(single(height));
+            }
+        }
+        Bounds::Float(limits) => {
+            let widest = widest.map_or(limits.width, |w| w.min(limits.width));
+            style.max_size.width = LengthPercentageAuto::length(single(widest));
+            if limits.least_width > 0.0 {
+                let least = limits.least_width.min(widest);
+                style.min_size.width = LengthPercentageAuto::length(single(least));
+            }
+            if let Some(height) = limits.height {
+                style.max_size.height = LengthPercentageAuto::length(single(height));
+            }
+        }
+    }
+}
+
 /// What an element holds, down to the next surface.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 struct Holds {
@@ -225,10 +276,10 @@ pub(crate) struct Laid {
 /// element is then looked at. Otherwise only what is marked is, and what it
 /// moves. An element that ends somewhere else, or at another size, is marked
 /// as to be painted and read again.
-pub fn lay_out(
+pub(crate) fn lay_out(
     tree: &mut Tree,
     root: ElementId,
-    viewport: &Viewport,
+    bounds: Bounds,
     measure: &dyn Measure,
     anew: bool,
 ) -> Vec<Raised> {
@@ -254,7 +305,7 @@ pub fn lay_out(
     for round in 0..=ROUNDS {
         let task = Task {
             root,
-            viewport,
+            bounds,
             measure,
             whole,
             again: round > 0,
@@ -263,9 +314,16 @@ pub fn lay_out(
         for id in compute(tree, &task) {
             if let Some(laid) = tree.laid_mut(id) {
                 before.entry(id).or_insert(laid.frame);
+                // The outermost stays where whoever laid it out puts it.
+                let (x, y) = if id == root {
+                    (laid.frame.x, laid.frame.y)
+                } else {
+                    let at = laid.layout.location;
+                    (at.x.into(), at.y.into())
+                };
                 laid.frame = Frame {
-                    x: laid.layout.location.x.into(),
-                    y: laid.layout.location.y.into(),
+                    x,
+                    y,
                     width: laid.layout.size.width.into(),
                     height: laid.layout.size.height.into(),
                 };
@@ -284,10 +342,21 @@ pub fn lay_out(
     raised
 }
 
+/// Puts an outermost element where `place` says one of its size stands.
+pub(crate) fn put(tree: &mut Tree, id: ElementId, place: impl FnOnce(f64, f64) -> (f64, f64)) {
+    if let Some(laid) = tree.laid_mut(id) {
+        let was = laid.frame;
+        (laid.frame.x, laid.frame.y) = place(was.width, was.height);
+        if laid.frame != was {
+            tree.mark(id, Change::PAINT.and(Change::ACCESS));
+        }
+    }
+}
+
 /// One round of laying out.
 struct Task<'a> {
     root: ElementId,
-    viewport: &'a Viewport,
+    bounds: Bounds,
     measure: &'a dyn Measure,
     /// Every element, and not only those that are marked.
     whole: bool,
@@ -306,10 +375,10 @@ fn compute(tree: &mut Tree, task: &Task<'_>) -> Vec<ElementId> {
         },
     };
     let screen = Size {
-        width: AvailableSpace::Definite(single(task.viewport.width)),
+        width: AvailableSpace::Definite(single(task.bounds.width())),
         height: task
-            .viewport
-            .height
+            .bounds
+            .height()
             .map_or(AvailableSpace::MaxContent, |h| {
                 AvailableSpace::Definite(single(h))
             }),
@@ -346,6 +415,10 @@ fn prepare(tree: &mut Tree, id: ElementId, task: &Task<'_>, raised: &mut Vec<Rai
         let size = task.measure.words(words, Room::Widest, &theme);
         letters = (size.above, size.below);
     }
+    let widest = match &kind {
+        Kind::Group(arrange) => arrange.max_width,
+        _ => None,
+    };
     let mut inside = Holds::default();
     for child in element.children().to_vec() {
         inside = inside.and(prepare(tree, child, task, raised));
@@ -396,11 +469,7 @@ fn prepare(tree: &mut Tree, id: ElementId, task: &Task<'_>, raised: &mut Vec<Rai
         style.direction = taffy::Direction::Rtl;
     }
     if id == task.root {
-        // A screen is as wide as it is, whatever is on it.
-        style.size.width = Dimension::length(single(task.viewport.width));
-        if let Some(height) = task.viewport.height {
-            style.size.height = Dimension::length(single(height));
-        }
+        within(&mut style, task.bounds, widest);
     }
     tree.laid_out(id);
     if let Some(laid) = tree.laid_mut(id) {

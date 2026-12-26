@@ -801,7 +801,14 @@ remaining work is what is listed.
   `reads` describes a view again only for the axes it read. No part can give movement or
   transparency back to somebody who asked for less. In 4,000 random screens with six changes
   of state or theme each, the result is as if made anew. `motion_tier` and `feedback` join
-  with what uses them. Left: overlays, virtual lists and `verify-idle`; and for `verify-floors`, the `mark` floor (S-8) and `fieldRim`,
+  with what uses them. Then the overlay layer: `floating` opens a menu, a dialog or a sheet
+  from the view it belongs to. It turns to the side with room, stays in the window, follows
+  its trigger and closes once that has left the view (core's `floating` rule). Back closes
+  the topmost, and nothing beneath a modal part can be reached. Core does not say how near
+  the window's edge it may come (X-18). Its overlay is painted by F-06's scene, its entrance and exit wait for motion on
+  elements, and one taller than its room scrolls with F-09. Left: core's sizing contract
+  (`sizing`: how a component takes width, and what it does below its minimum), virtual lists
+  and `verify-idle`; and for `verify-floors`, the `mark` floor (S-8) and `fieldRim`,
   which only components have, and the gutter of a page (S-12).
 - Waits on: S-08, U-6.
 - Does: `View`, the element tree and its diff, the frame of design 01 §6,
