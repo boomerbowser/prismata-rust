@@ -33,6 +33,10 @@ objc2-ui-kit.workspace = true
 
 [target.'cfg(target_os = "ios")'.dependencies]
 objc2-core-haptics.workspace = true
+objc2-local-authentication.workspace = true
+objc2-photos-ui.workspace = true
+objc2-uniform-type-identifiers.workspace = true
+objc2-user-notifications.workspace = true
 
 # For the probe that tools/simulator.sh runs.
 [target.'cfg(any(target_os = "ios", target_os = "tvos"))'.dev-dependencies]

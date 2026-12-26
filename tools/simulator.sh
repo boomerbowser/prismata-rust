@@ -4,6 +4,9 @@
 #
 #   tools/simulator.sh            all three
 #   tools/simulator.sh iphone     one of: iphone ipad tv
+#
+# The probe also opens one panel: xcrun simctl launch DEVICE test.prismata.probe --open file
+# (file folder save photos share print notify confirm).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT=target/simulator; mkdir -p "$OUT"

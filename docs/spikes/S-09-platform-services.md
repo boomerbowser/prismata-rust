@@ -63,13 +63,22 @@ every setting again and compare.**
 | Panel | iOS | Android |
 |---|---|---|
 | Open a file | Opened | Opened. Back gives "cancelled" |
-| Save a file | Not opened | Opened, the same |
-| Choose a folder | Not opened | Opened, the same |
+| Save a file | Opened by F-07 | Opened, the same |
+| Choose a folder | Opened by F-07 | Opened, the same |
 | Choose photos | Opened, after more than 11 seconds the first time | Opened, the same |
 | Share | Opened | Opened |
 | Print | Opened | Opened, with a preview |
 | Leave to notify | Asked | Asked. Back gives "refused" |
-| Confirm it is you | Not opened: no face is enrolled | Refused at once: nothing is enrolled |
+| Confirm it is you | Opened by F-07, asking for the passcode | Refused at once: nothing is enrolled |
+
+F-07 pressed through the iPhone's panels on 26 December 2026. Two photos came back as files in
+the order chosen; the saved file could be written; a file panel pulled down with a finger was
+a cancel. Two rules came with it:
+
+- **iOS moves a file and does not name a place for one to come.** So the library makes an
+  empty one, has it moved, and the application writes to where it went.
+- **An application that asks for a face without saying why is refused as undeclared** by the
+  library, before the system can stop it.
 
 On macOS the panels' classes and methods are there. On Windows the file dialogs, the
 share and print contracts and the media controls were made for a hidden window. The
@@ -95,7 +104,7 @@ components that need them:
 | Need | iOS | Android |
 |---|---|---|
 | Notifications | The person is asked | `POST_NOTIFICATIONS`, and the person is asked |
-| Confirming it is you | A usage sentence in the property list (**reported**) | `USE_BIOMETRIC`. Without it even asking whether it is possible fails |
+| Confirming it is you | `NSFaceIDUsageDescription`, a sentence in the property list | `USE_BIOMETRIC`. Without it even asking whether it is possible fails |
 | Choosing photos or files | Nothing | Nothing |
 
 ## 5. Not known yet

@@ -1,6 +1,7 @@
-//! Apple's systems: macOS, and the settings and touch of iPhone, iPad and
-//! Apple TV. Their panels follow in F-07.
+//! Apple's systems: the Mac, the iPhone and iPad, and the Apple TV.
 
+#[cfg(any(target_os = "macos", target_os = "ios"))]
+mod asking;
 mod shared;
 
 #[cfg(target_os = "macos")]
@@ -15,9 +16,13 @@ pub mod menus;
 mod panels;
 
 #[cfg(target_os = "ios")]
+mod sheets;
+#[cfg(target_os = "ios")]
 pub mod taps;
 #[cfg(any(target_os = "ios", target_os = "tvos"))]
 pub mod touch;
+#[cfg(any(target_os = "ios", target_os = "tvos"))]
+mod touch_platform;
 
 #[cfg(target_os = "macos")]
 pub use haptics::MacHaptics;
@@ -31,3 +36,5 @@ pub use menus::MacMenus;
 pub use taps::TouchHaptics;
 #[cfg(any(target_os = "ios", target_os = "tvos"))]
 pub use touch::TouchSettings;
+#[cfg(any(target_os = "ios", target_os = "tvos"))]
+pub use touch_platform::TouchPlatform;

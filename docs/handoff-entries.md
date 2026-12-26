@@ -757,12 +757,14 @@ remaining work is what is listed.
   folders, sharing, printing, leave to notify and confirming the person. The Mac's tests
   show nothing: the panels are set up and answered without opening. Left on the Mac: the
   photo picker, and each panel opened once and looked at, which needs Meridian's yes. Left
-  elsewhere: the panels of iPhone and iPad; Android, Windows and Linux; sensors; the Kotlin
-  shim. The settings of iPhone, iPad and Apple TV and their touch are built, and
-  `tools/simulator.sh` checks them in simulators of its own. An Apple TV's settings are read there and not
-  changed, because `simctl` cannot. No simulator has a motor, so
-  core's patterns are still to be felt on an iPhone, and the Pencil's two canvas patterns
-  wait for its input (F-11).
+  elsewhere: the keyboard menu of an iPad; Android, Windows and Linux; sensors; the Kotlin
+  shim. iPhone, iPad and Apple TV are built: settings, touch and panels, checked by
+  `tools/simulator.sh` in simulators of its own. The iPhone's panels were pressed through
+  (S-09 §3) and the iPad's were looked at. An Apple TV's settings are read there and not
+  changed, because `simctl` cannot.
+- Needs a real iPhone: core's patterns felt; writing to a file saved outside the
+  application, because a simulator does not hold an application to its own files; Face ID.
+  The Pencil's two canvas patterns wait for its input (F-11).
 - Waits on: S-09.
 - Does: the traits of design 04 §5; `NullPlatform`; the five backends for
   settings, window services, haptics, pickers, sharing, notifications, menus,

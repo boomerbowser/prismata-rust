@@ -3,7 +3,7 @@
 use objc2::MainThreadMarker;
 use objc2_foundation::NSProcessInfo;
 
-use super::{MacHaptics, MacMenus, MacSettings, panels};
+use super::{MacHaptics, MacMenus, MacSettings, asking, panels};
 use crate::capabilities::{Capabilities, System};
 use crate::menus::SystemMenus;
 use crate::service::{Answer, Haptics, Panel, Platform};
@@ -45,7 +45,7 @@ impl Platform for MacPlatform {
             choose_photos: false,
             share: true,
             print: true,
-            notify: panels::bundled(),
+            notify: asking::bundled(),
             confirm_person: true,
             menu_bar: true,
         }
