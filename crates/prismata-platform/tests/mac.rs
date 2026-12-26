@@ -49,8 +49,9 @@ mod panels_tests {
     use objc2::rc::Retained;
     use objc2::{AnyThread, MainThreadMarker};
     use objc2_app_kit::{
-        NSModalResponseCancel, NSModalResponseOK, NSPrintInfo, NSPrintJobSavingURL, NSPrintSaveJob,
-        NSSharingServiceDelegate, NSSharingServicePicker, NSSharingServicePickerDelegate,
+        NSModalResponseCancel, NSModalResponseOK, NSOpenPanel, NSPrintInfo, NSPrintJobSavingURL,
+        NSPrintSaveJob, NSSharingServiceDelegate, NSSharingServicePicker,
+        NSSharingServicePickerDelegate,
     };
     use objc2_foundation::{
         NSArray, NSCocoaErrorDomain, NSError, NSInteger, NSPoint, NSRect, NSSize, NSString, NSURL,
@@ -61,7 +62,7 @@ mod panels_tests {
     use prismata_platform::service::{Item, Outcome, Panel, Place, Platform, Refusal};
 
     use super::panels::{
-        Sharing, Ticket, chosen, open_panel, place_in, printing, save_panel, types, unconfirmed,
+        Sharing, Ticket, chosen, place_in, printing, save_panel, set_up, types, unconfirmed,
     };
 
     type Replies = Rc<RefCell<Vec<Result<Outcome, Refusal>>>>;
@@ -86,14 +87,16 @@ mod panels_tests {
             .collect();
         assert_eq!(names, ["public.png", "public.movie"]);
 
-        let files = open_panel(Some(&kinds), true, main);
+        // One panel, set up three ways: each new one waits for the system.
+        let files = NSOpenPanel::openPanel(main);
+        set_up(&files, Some(&kinds), true);
         assert!(files.canChooseFiles() && !files.canChooseDirectories());
         assert!(files.allowsMultipleSelection());
         assert_eq!(files.allowedContentTypes().len(), 2);
-        let any = open_panel(Some(&[]), false, main);
-        assert!(any.allowedContentTypes().is_empty() && !any.allowsMultipleSelection());
-        let folder = open_panel(None, false, main);
-        assert!(!folder.canChooseFiles() && folder.canChooseDirectories());
+        set_up(&files, Some(&[]), false);
+        assert!(files.allowedContentTypes().is_empty() && !files.allowsMultipleSelection());
+        set_up(&files, None, false);
+        assert!(!files.canChooseFiles() && files.canChooseDirectories());
         let save = save_panel("List.txt", main);
         assert_eq!(save.nameFieldStringValue().to_string(), "List.txt");
     }
@@ -441,15 +444,17 @@ mod mac {
         let pair = Cue::Attention.mac();
         haptics.play(Cue::Attention).expect("a Mac has it");
         assert_eq!(felt.borrow().len(), 1, "the second waits");
-        run(0.4);
+        // The system may hold back a timer of a process that is not in front,
+        // and more so on a busy Mac, so how late it comes proves nothing.
+        let patience = Instant::now();
+        while felt.borrow().len() < 2 && patience.elapsed().as_secs() < 5 {
+            run(0.05);
+        }
         let times: Vec<_> = felt.take();
         assert_eq!(times.len(), 2);
         let apart = times[1].0 - times[0].0;
-        // A timer is never early, and a busy Mac may be late.
-        assert!(
-            apart >= pair[1].0 && apart < pair[1].0 + 100.0,
-            "{apart} ms"
-        );
+        assert!(apart >= pair[1].0, "{apart} ms");
+        assert_eq!([times[0].1, times[1].1], [pair[0].1, pair[1].1]);
 
         haptics.play(Cue::Attention).expect("a Mac has it");
         haptics.play(Cue::Drop).expect("a Mac has it");
