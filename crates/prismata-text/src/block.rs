@@ -365,6 +365,10 @@ impl Fonts {
 }
 
 impl Block {
+    pub(crate) fn layout(&self) -> &Layout<()> {
+        &self.layout
+    }
+
     /// How wide its widest line is, in points.
     #[must_use]
     pub fn width(&self) -> f64 {
