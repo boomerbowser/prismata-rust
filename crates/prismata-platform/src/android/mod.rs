@@ -4,8 +4,12 @@
 //! this is `android/java/prismata/platform/Services.java`. That half asks and
 //! passes on; everything that is decided is decided here.
 
+mod panels;
+
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
+use std::fs::File;
+use std::io;
 use std::rc::Rc;
 use std::time::Instant;
 
@@ -15,6 +19,7 @@ use jni::{Env, EnvUnowned, JavaVM, jni_sig, jni_str};
 use prismata_core::haptics::{Cue, Plays};
 
 use crate::capabilities::{Capabilities, System};
+use crate::document::{Access, Document};
 use crate::menus::{Chosen, Menu, SystemMenus};
 use crate::service::{Answer, Haptics, Panel, Platform, Refusal, Spacing};
 use crate::settings::{Accent, Heat, Notices, Scheme, Settings, SystemSettings};
@@ -35,6 +40,7 @@ struct Device {
 /// An Android device's services, for one activity. Made and asked on the main
 /// thread only.
 pub struct AndroidPlatform {
+    java: Rc<Java>,
     device: Device,
     settings: AndroidSettings,
     haptics: AndroidHaptics,
@@ -101,10 +107,11 @@ impl AndroidPlatform {
                 java: Rc::clone(&java),
             },
             haptics: AndroidHaptics {
-                java,
+                java: Rc::clone(&java),
                 device,
                 spacing: Spacing::default(),
             },
+            java,
             device,
         })
     }
@@ -112,15 +119,26 @@ impl AndroidPlatform {
 
 impl Platform for AndroidPlatform {
     fn capabilities(&self) -> Capabilities {
+        // A television has none of the panels: it has no files or photos of
+        // the person's to show, and no one to share with.
+        let phone = !self.device.television;
         Capabilities {
+            system: if phone {
+                System::Android
+            } else {
+                System::AndroidTv
+            },
             major: u32::try_from(self.device.version).ok(),
             haptics: self.device.vibrates,
-            // The panels are still to come (F-07).
-            ..Capabilities::none(if self.device.television {
-                System::AndroidTv
-            } else {
-                System::Android
-            })
+            open_file: phone,
+            save_file: phone,
+            choose_folder: phone,
+            choose_photos: phone,
+            share: phone,
+            print: phone,
+            notify: phone,
+            confirm_person: phone,
+            menu_bar: false,
         }
     }
 
@@ -136,8 +154,20 @@ impl Platform for AndroidPlatform {
         self
     }
 
-    fn open(&self, _: Panel, answer: Answer) {
-        answer(Err(Refusal::Unsupported));
+    fn open(&self, panel: Panel, answer: Answer) {
+        if self.capabilities().has(&panel) {
+            panels::open(&self.java, &panel, answer);
+        } else {
+            answer(Err(Refusal::Unsupported));
+        }
+    }
+
+    fn open_file(&self, file: &Document, access: Access) -> io::Result<File> {
+        panels::open_file(&self.java, file, access)
+    }
+
+    fn list(&self, folder: &Document) -> io::Result<Vec<Document>> {
+        panels::list(&self.java, folder)
     }
 }
 

@@ -7,7 +7,9 @@ use std::rc::Rc;
 use prismata_core::haptics::Cue;
 use prismata_platform::menus::{Action, Chosen, Key, Menu, MenuItem, Shortcut};
 use prismata_platform::service::{Item, Outcome};
-use prismata_platform::{Capabilities, NullPlatform, Panel, Platform, Refusal, System};
+use prismata_platform::{
+    Access, Capabilities, Document, NullPlatform, Panel, Platform, Refusal, System,
+};
 
 type Told = Rc<RefCell<Vec<Result<Outcome, Refusal>>>>;
 
@@ -64,7 +66,7 @@ fn a_panel_answers_as_written_and_is_cancelled_otherwise() {
         kinds: Vec::new(),
         many: false,
     };
-    let chosen = Outcome::Files(vec![PathBuf::from("/list.txt")]);
+    let chosen = Outcome::Files(vec![PathBuf::from("/list.txt").into()]);
     platform.will_answer(Ok(chosen.clone()));
     assert_eq!(*ask(&platform, open()).borrow(), [Ok(chosen)]);
     assert_eq!(*ask(&platform, open()).borrow(), [Err(Refusal::Cancelled)]);
@@ -137,4 +139,31 @@ fn a_menu_bar_tells_what_was_chosen_where_there_is_one() {
     assert_eq!(with.menu_bar(), menus);
     assert!(with.choose(7));
     assert_eq!(*told.borrow(), [7]);
+}
+
+#[test]
+fn a_document_with_a_path_is_written_read_and_listed() -> std::io::Result<()> {
+    use std::io::{Read as _, Write as _};
+    let platform = NullPlatform::default();
+    let dir = std::env::temp_dir().join(format!("prismata-documents-{}", std::process::id()));
+    std::fs::create_dir_all(&dir)?;
+    let file = Document::from(dir.join("List.txt"));
+    assert_eq!(file.name(), "List.txt");
+    for words in ["Bread and butter", "Bread"] {
+        platform
+            .open_file(&file, Access::Write)?
+            .write_all(words.as_bytes())?;
+        let mut said = String::new();
+        platform
+            .open_file(&file, Access::Read)?
+            .read_to_string(&mut said)?;
+        assert_eq!(said, words, "nothing is left of what was there");
+    }
+    assert_eq!(platform.list(&dir.clone().into())?, [file]);
+    std::fs::remove_dir_all(&dir)?;
+
+    let elsewhere = Document::at_address("Photo".into(), "content://photos/1".into());
+    assert!(elsewhere.path().is_none());
+    assert!(platform.open_file(&elsewhere, Access::Read).is_err());
+    Ok(())
 }

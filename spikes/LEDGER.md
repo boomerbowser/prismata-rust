@@ -251,3 +251,8 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
   - Ruling: the half that Android needs in the JVM is Java and not Kotlin, as design 04 §5 had it. It then needs no library but Android's own, and Kotlin calls it the same way. Cost if wrong: one file rewritten.
   - Ruling: where the application has not declared `VIBRATE`, the view's own constant plays, which needs no permission. Cost if wrong: one branch of `play`.
   - The emulator's record of vibrations shows core's times and strengths. It has no hand: the patterns were felt on the Pixel in U-8, through the web.
+- 2026-12-26 F-07, Android's panels.
+  - Ruling: `Outcome::Files` and `Item::File` carry a `Document` in place of a path, on every system, because Android has no path to give. Cost if wrong: two conversions at each use.
+  - Ruling: what an activity comes back with is heard by a fragment of the library's own, so an application forwards nothing. The class is deprecated and works up to Android 17. Cost if wrong: the application forwards two calls.
+  - Ruling: printed words keep an inch from the edge of the paper, about what a Mac leaves by itself, because "Save as PDF" asks for none. Cost if wrong: one number in `Printing.java`.
+  - A chooser answers "cancelled" whatever was done, so sharing is done once an application was chosen. Whether it was then sent, Android does not say.

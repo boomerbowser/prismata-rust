@@ -3601,6 +3601,10 @@ confirming the person are all a <code>Panel</code>, tried and answered once with
 a <code>Refusal</code>. S-09 found that they behave alike: each may take seconds, be cancelled,
 or be refused, and none can be trusted to say beforehand whether it exists.
 Sharing takes the place that was pressed, because a Mac and an iPad open it beside that.</li>
+<li><strong>A file is a <code>Document</code>, and has no path on Android.</strong> <code>open_file</code> and <code>list</code> work for a
+path and for an address, so an application is written once. To share files of its own on
+Android, an application declares the library's <code>Lender</code>, which lends one file to one
+application and nothing else.</li>
 <li><strong>A setting the system lacks is <code>None</code></strong>, and never &quot;off&quot;. <code>SystemSettings::over</code> puts what
 the person asked for on top of the product's preferences, and can only take movement or
 transparency away.</li>
@@ -11897,13 +11901,15 @@ product's preferences, <code>Watcher</code>, <code>Panel</code> with its answers
 folders, sharing, printing, leave to notify and confirming the person. The Mac's tests
 show nothing: the panels are set up and answered without opening. Left on the Mac: the
 photo picker, and each panel opened once and looked at, which needs Meridian's yes. Left
-elsewhere: the keyboard menu of an iPad; Android's panels, which need a file that is an
-address and not a path; Windows and Linux; sensors. Android's settings and touch are built,
-and <code>tools/emulator.sh</code> checks them. Its vibration envelopes (API 36) wait for a phone that
+elsewhere: the keyboard menu of an iPad; Windows and Linux; sensors. Android and Android TV
+are built, and <code>tools/emulator.sh</code> checks them; folders, photos and a finished print were
+pressed through by hand. Its vibration envelopes (API 36) wait for a phone that
 has them: core's waveform plays meanwhile. iPhone, iPad and Apple TV are built: settings, touch and panels, checked by
 <code>tools/simulator.sh</code> in simulators of its own. The iPhone's panels were pressed through
 (S-09 §3) and the iPad's were looked at. An Apple TV's settings are read there and not
 changed, because <code>simctl</code> cannot.</li>
+<li>A chosen file or folder is a <code>Document</code>, with a path or, on Android, an address. It is
+read, written and listed through <code>Platform</code>, which works for both.</li>
 <li>Needs a real iPhone: core's patterns felt; writing to a file saved outside the
 application, because a simulator does not hold an application to its own files; Face ID.
 The Pencil's two canvas patterns wait for its input (F-11).</li>

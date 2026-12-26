@@ -1,12 +1,14 @@
 //! The services a component asks the system for (design 04 §4.4 and §4.5).
 
 use std::cell::Cell;
-use std::path::PathBuf;
+use std::fs::File;
+use std::io;
 use std::time::{Duration, Instant};
 
 use prismata_core::haptics::{Cue, repeat_gap};
 
 use crate::capabilities::Capabilities;
+use crate::document::{self, Access, Document};
 use crate::menus::SystemMenus;
 use crate::settings::Settings;
 
@@ -55,7 +57,7 @@ pub enum Item {
     /// An address.
     Link(String),
     /// A file.
-    File(PathBuf),
+    File(Document),
 }
 
 /// A rectangle in the window, in points from its top left.
@@ -120,7 +122,7 @@ pub enum Panel {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Outcome {
     /// Files or folders the person chose.
-    Files(Vec<PathBuf>),
+    Files(Vec<Document>),
     /// It was done: shared, printed, allowed or confirmed.
     Done,
 }
@@ -184,4 +186,23 @@ pub trait Platform {
     /// One may take ten seconds to appear, so what opened it shows that it is
     /// working until the answer comes.
     fn open(&self, panel: Panel, answer: Answer);
+
+    /// Opens a file the person chose. One that was saved is empty until it is
+    /// written to.
+    ///
+    /// # Errors
+    ///
+    /// The system's own. A document can go, or its owner take it back.
+    fn open_file(&self, file: &Document, access: Access) -> io::Result<File> {
+        document::open_file(file, access)
+    }
+
+    /// What is in a folder the person chose, in the order of its names.
+    ///
+    /// # Errors
+    ///
+    /// The system's own, and where it is not a folder.
+    fn list(&self, folder: &Document) -> io::Result<Vec<Document>> {
+        document::list(folder)
+    }
 }

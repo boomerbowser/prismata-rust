@@ -1,8 +1,6 @@
 //! The panels a Mac draws itself (design 04 §4.5). Each opens on the
 //! application's front window as a sheet, or on its own where there is none.
 
-use std::path::PathBuf;
-
 use block2::RcBlock;
 use objc2::rc::Retained;
 use objc2::runtime::{Bool, NSObject, NSObjectProtocol, ProtocolObject};
@@ -23,8 +21,9 @@ use objc2_foundation::{
 use objc2_pdf_kit::{PDFDocument, PDFPrintScalingMode};
 
 use super::asking::{
-    Reply, Ticket, confirm_person, file_url, leave_to_notify, paths, share_items, types,
+    Reply, Ticket, confirm_person, file_url, leave_to_notify, path_of, paths, share_items, types,
 };
+use crate::document::Document;
 use crate::service::{Answer, Item, Outcome, Panel, Place, Refusal};
 
 /// Opens `panel`; `answer` is called once.
@@ -98,7 +97,7 @@ pub(super) fn save_panel(name: &str, _: MainThreadMarker) -> Option<Retained<NSS
 }
 
 /// What a file panel came back with.
-pub(super) fn chosen(response: NSModalResponse, files: Vec<PathBuf>) -> Reply {
+pub(super) fn chosen(response: NSModalResponse, files: Vec<Document>) -> Reply {
     if response == NSModalResponseOK && !files.is_empty() {
         Ok(Outcome::Files(files))
     } else if response == NSModalResponseCancel {
@@ -287,7 +286,7 @@ pub(super) fn printing(
 ) -> Option<Retained<NSPrintOperation>> {
     let path = match item {
         Item::Text(text) | Item::Link(text) => return Some(printing_text(text, info, main)),
-        Item::File(path) => path,
+        Item::File(file) => path_of(file),
     };
     let url = file_url(path);
     // SAFETY: a file's address; PDFKit gives nothing for what is not a PDF.

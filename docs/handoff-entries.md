@@ -757,13 +757,15 @@ remaining work is what is listed.
   folders, sharing, printing, leave to notify and confirming the person. The Mac's tests
   show nothing: the panels are set up and answered without opening. Left on the Mac: the
   photo picker, and each panel opened once and looked at, which needs Meridian's yes. Left
-  elsewhere: the keyboard menu of an iPad; Android's panels, which need a file that is an
-  address and not a path; Windows and Linux; sensors. Android's settings and touch are built,
-  and `tools/emulator.sh` checks them. Its vibration envelopes (API 36) wait for a phone that
+  elsewhere: the keyboard menu of an iPad; Windows and Linux; sensors. Android and Android TV
+  are built, and `tools/emulator.sh` checks them; folders, photos and a finished print were
+  pressed through by hand. Its vibration envelopes (API 36) wait for a phone that
   has them: core's waveform plays meanwhile. iPhone, iPad and Apple TV are built: settings, touch and panels, checked by
   `tools/simulator.sh` in simulators of its own. The iPhone's panels were pressed through
   (S-09 §3) and the iPad's were looked at. An Apple TV's settings are read there and not
   changed, because `simctl` cannot.
+- A chosen file or folder is a `Document`, with a path or, on Android, an address. It is
+  read, written and listed through `Platform`, which works for both.
 - Needs a real iPhone: core's patterns felt; writing to a file saved outside the
   application, because a simulator does not hold an application to its own files; Face ID.
   The Pencil's two canvas patterns wait for its input (F-11).

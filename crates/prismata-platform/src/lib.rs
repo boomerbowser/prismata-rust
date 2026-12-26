@@ -8,11 +8,12 @@
 //!   the [`Refusal`] each may answer with.
 //! - [`capabilities`]: what the system has, so that a component can choose its
 //!   form before it asks.
+//! - [`document`]: a file or folder, which on Android has no path.
 //! - [`menus`]: the menu bar a system draws outside the windows.
 //! - [`null`]: [`NullPlatform`], whose answers a test writes. Every component
 //!   test runs against it.
 //! - `apple`: macOS, iPhone, iPad and Apple TV.
-//! - `android`: the settings and touch of Android and Android TV.
+//! - `android`: Android and Android TV.
 //!
 //! Plan entry F-07. Three rules came from asking the real systems (S-09), and
 //! the types hold them: a notice says that something changed and never what;
@@ -23,6 +24,7 @@
 #[cfg(target_os = "android")]
 pub mod android;
 pub mod capabilities;
+pub mod document;
 pub mod menus;
 pub mod null;
 pub mod service;
@@ -32,6 +34,7 @@ pub mod settings;
 pub mod apple;
 
 pub use capabilities::{Capabilities, System};
+pub use document::{Access, Document};
 pub use null::NullPlatform;
 pub use service::{Panel, Platform, Refusal};
 pub use settings::{SystemSettings, Watcher};

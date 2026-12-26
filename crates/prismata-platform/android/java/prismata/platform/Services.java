@@ -42,6 +42,14 @@ public final class Services {
             : activity.getSystemService(Vibrator.class);
     }
 
+    /** The panels Android draws. */
+    Panels panels() { return new Panels(activity); }
+
+    /** See `Printing.print`. */
+    void print(long ticket, String name, String words, int file, String kind) {
+        Printing.print(activity, ticket, name, words, file, kind);
+    }
+
     /** Something may have changed. `listener` is the number `listen` was given. */
     private static native void notice(long listener);
 
