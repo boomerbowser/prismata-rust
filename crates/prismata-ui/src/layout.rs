@@ -18,6 +18,7 @@ use taffy::{Cache, CacheTree, Layout, LayoutInput, LayoutOutput, RunMode, Style}
 
 use crate::audit::things;
 use crate::layer::Limits;
+use crate::list::Rows;
 use crate::space::{Floors, Space};
 use crate::theme::Theme;
 use crate::tree::{Change, Element, ElementId, Kind, Tree};
@@ -311,6 +312,14 @@ pub(crate) struct Laid {
     pub(crate) frame: Frame,
 }
 
+impl Laid {
+    /// Whether it holds text, a mark and a surface, down to the next surface,
+    /// and the least there is above and below the letters of a text.
+    pub(crate) fn holds(&self) -> (Option<f64>, bool, bool) {
+        (self.holds.text, self.holds.mark, self.holds.surface)
+    }
+}
+
 /// An element, ready for Taffy.
 #[derive(Debug, Clone, Default)]
 struct Ready {
@@ -485,6 +494,11 @@ fn prepare(
     }
     let arrange = match &kind {
         Kind::Group(arrange) => *arrange,
+        // A list is as wide as it can be.
+        Kind::Rows(_) => Arrange {
+            fills: true,
+            ..Arrange::default()
+        },
         _ => Arrange::default(),
     };
     let mut inside = Holds::default();
@@ -510,6 +524,10 @@ fn prepare(
             square(size),
             Vec::new(),
         ),
+        Kind::Rows(rows) => {
+            let raised = row_gap(tree, id, rows, inside, &theme);
+            (inside, scrolls(), raised)
+        }
         Kind::Group(arrange) => {
             let small = arrange.surface.is_some_and(|s| s.small) && !found.large;
             let floors = floors_of(&theme, small);
@@ -741,6 +759,37 @@ fn ready(
         most,
         limited,
         fixed: taken.kind == Some(SizingKind::Fixed),
+    }
+}
+
+/// Gives a list the room between its rows, raised to the floors.
+fn row_gap(
+    tree: &mut Tree,
+    id: ElementId,
+    rows: Rows,
+    inside: Holds,
+    theme: &Theme,
+) -> Vec<Raised> {
+    let arrange = Arrange {
+        gap: rows.gap,
+        ..Arrange::default()
+    };
+    let (given, raised) = room(id, &arrange, inside, &floors_of(theme, false), 0.0);
+    if let Some((_, list)) = tree.list_mut(id) {
+        list.gap = given.gap;
+    }
+    raised
+}
+
+/// A list's style: it has the height that is left, and scrolls inside it.
+fn scrolls() -> Style {
+    Style {
+        overflow: taffy::Point {
+            x: taffy::Overflow::Visible,
+            y: taffy::Overflow::Scroll,
+        },
+        flex_grow: 1.0,
+        ..Style::default()
     }
 }
 
@@ -1083,6 +1132,7 @@ impl taffy::LayoutPartialTree for Engine<'_> {
             let kind = engine.tree.get(element(id)).map(crate::tree::Element::kind);
             let mut output = match kind {
                 Some(Kind::Group(_)) => group_in(engine, id, input),
+                Some(Kind::Rows(_)) => rows_in(engine, id, input),
                 kind => {
                     let words = match kind {
                         Some(Kind::Text(words)) => words.as_str(),
@@ -1173,6 +1223,118 @@ fn group_in(engine: &mut Engine<'_>, id: NodeId, input: LayoutInput) -> LayoutOu
         }
     }
     taffy::compute_flexbox_layout(engine, id, fits)
+}
+
+/// Lays out the rows of a list that are there, one under the other from where
+/// it is scrolled to.
+fn rows_in(engine: &mut Engine<'_>, id: NodeId, input: LayoutInput) -> LayoutOutput {
+    let list = element(id);
+    let children = engine
+        .tree
+        .get(list)
+        .map_or_default(|e| e.children().to_vec());
+    let widest = |engine: &mut Engine<'_>, room: AvailableSpace| {
+        let alone = LayoutInput {
+            run_mode: RunMode::ComputeSize,
+            sizing_mode: taffy::SizingMode::InherentSize,
+            axis: taffy::RequestedAxis::Horizontal,
+            known_dimensions: Size::NONE,
+            available_space: Size {
+                width: room,
+                height: AvailableSpace::MaxContent,
+            },
+            ..input
+        };
+        children.iter().fold(0.0_f32, |widest, child| {
+            let output =
+                taffy::LayoutPartialTree::compute_child_layout(engine, node(*child), alone);
+            widest.max(output.size.width)
+        })
+    };
+    let width = match (input.known_dimensions.width, input.available_space.width) {
+        (Some(width), _) | (None, AvailableSpace::Definite(width)) => width,
+        (None, room) => widest(engine, room),
+    };
+    let done = input.run_mode == RunMode::PerformLayout;
+    let mut outputs = Vec::new();
+    if done {
+        if let Some((_, list)) = engine.tree.list_mut(list) {
+            list.set_width(width.into());
+        }
+        let row = LayoutInput {
+            sizing_mode: taffy::SizingMode::InherentSize,
+            axis: taffy::RequestedAxis::Both,
+            known_dimensions: Size {
+                width: Some(width),
+                height: None,
+            },
+            parent_size: Size {
+                width: Some(width),
+                height: None,
+            },
+            available_space: Size {
+                width: AvailableSpace::Definite(width),
+                height: AvailableSpace::MaxContent,
+            },
+            ..input
+        };
+        for child in &children {
+            let output = taffy::LayoutPartialTree::compute_child_layout(engine, node(*child), row);
+            outputs.push(output.size);
+        }
+    }
+    let Some((rows, state)) = engine.tree.list_mut(list) else {
+        return LayoutOutput::HIDDEN;
+    };
+    let there = state.rows.clone();
+    for (row, size) in there.iter().zip(&outputs) {
+        state.measured(*row, size.height.into());
+    }
+    let whole = single(state.whole(rows));
+    let height = match (input.known_dimensions.height, input.available_space.height) {
+        (Some(height), _) => height,
+        (None, AvailableSpace::Definite(room)) => whole.min(room),
+        // It scrolls, so what holds it can be as low as it likes.
+        (None, AvailableSpace::MinContent) => 0.0,
+        (None, AvailableSpace::MaxContent) => whole,
+    };
+    if done {
+        state.settle(rows, height.into());
+        let stand: Vec<_> = there
+            .iter()
+            .map(|row| single(state.stands(rows, *row)))
+            .collect();
+        for ((child, size), y) in children.iter().zip(outputs).zip(stand) {
+            let layout = Layout {
+                location: taffy::Point { x: 0.0, y },
+                size,
+                ..Layout::default()
+            };
+            taffy::LayoutPartialTree::set_unrounded_layout(engine, node(*child), &layout);
+        }
+    }
+    LayoutOutput::from_outer_size(Size { width, height })
+}
+
+/// Puts the rows of a list where they stand now that it was scrolled. No
+/// row is laid out for that.
+pub(crate) fn put_rows(tree: &mut Tree, id: ElementId) {
+    let Some(room) = tree.get(id).map(|e| e.frame().height) else {
+        return;
+    };
+    let Some((rows, list)) = tree.list_mut(id) else {
+        return;
+    };
+    list.settle(rows, room);
+    let stand: Vec<_> = list
+        .rows
+        .iter()
+        .map(|row| single(list.stands(rows, *row)))
+        .collect();
+    let children = tree.get(id).map_or_default(|e| e.children().to_vec());
+    for (child, y) in children.into_iter().zip(stand) {
+        put(tree, child, |_, _| (0.0, y.into()));
+    }
 }
 
 /// The width a group has as it stands, at its narrowest or its widest.

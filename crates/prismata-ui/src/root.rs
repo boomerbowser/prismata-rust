@@ -6,8 +6,20 @@ use crate::guard::Guard;
 use crate::layer::{Around, Layer, LayerId, Place, Why};
 use crate::layout::{self, Bounds, Measure, Raised, Viewport};
 use crate::theme::{Axes, Theme};
-use crate::tree::{Change, ElementId, ScopeId, Tree};
+use crate::tree::{Change, Element, ElementId, ScopeId, Tree};
 use crate::view::{BuildCx, EventOutcome, View, ViewEvent, ViewId};
+
+/// Where a list is scrolled to, in points. Rows that were never in view count
+/// as tall as the others are on average.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Scrolled {
+    /// How much of it is above what is in view.
+    pub down: f64,
+    /// How tall all of it is.
+    pub whole: f64,
+    /// How much of it is in view.
+    pub room: f64,
+}
 
 /// A view that was described, and what it keeps.
 struct Shown<S: 'static, V: View<S>> {
@@ -84,6 +96,7 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
     pub fn take_changes(&mut self) -> Vec<(ElementId, Change)> {
         let floating = self.tree.layers().iter().filter_map(Layer::element);
         let outermost: Vec<_> = self.element().into_iter().chain(floating).collect();
+        self.tree.see_layers();
         let mut changes = Vec::new();
         for element in outermost {
             changes.extend(self.tree.take_changes(element));
@@ -162,6 +175,71 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
             });
         }
         (raised, gone)
+    }
+
+    /// Scrolls a list by so many points, down where that is more than nothing.
+    /// Returns how far it went, which is less at either end: the rest is for
+    /// what is around it.
+    ///
+    /// The rows it has are moved at once. [`lay_out`](Self::lay_out) then
+    /// brings others, where it needs them.
+    pub fn scroll(&mut self, list: ElementId, by: f64) -> f64 {
+        let Some((from, room)) = self.scrolled(list).map(|s| (s.down, s.room)) else {
+            return 0.0;
+        };
+        if !by.is_finite() {
+            return 0.0;
+        }
+        if let Some((rows, list)) = self.tree.list_mut(list) {
+            list.scroll_to(rows, from + by, room);
+        }
+        layout::put_rows(&mut self.tree, list);
+        self.scrolled(list).map_or(0.0, |s| s.down - from)
+    }
+
+    /// Whether there is anything to lay out or to paint. Where there is not, no
+    /// frame is drawn and the graphics processor rests (design 01 §6).
+    ///
+    /// What moves is not in this: whatever plays it says so for itself.
+    pub fn needs_frame(&self) -> bool {
+        let floating = self.tree.layers().iter().filter_map(Layer::element);
+        let mut outermost = self.element().into_iter().chain(floating);
+        let changed = |e: &Element| !e.changed().and(e.changed_under()).is_none();
+        self.tree.any_misfit()
+            || self.tree.layers_differ()
+            || outermost.any(|id| self.tree.get(id).is_some_and(changed))
+    }
+
+    /// Where a list is scrolled to. Nothing where `list` is not one.
+    pub fn scrolled(&self, list: ElementId) -> Option<Scrolled> {
+        let room = self.tree.get(list)?.frame().height;
+        let (rows, list) = self.tree.list(list)?;
+        Some(Scrolled {
+            down: list.scrolled(rows),
+            whole: list.whole(rows),
+            room,
+        })
+    }
+
+    /// Brings a row of a list into view, by scrolling as little as that takes,
+    /// when it is next laid out. Assistive technology names rows that are not
+    /// there, and so does a search.
+    pub fn reveal(&mut self, list: ElementId, row: usize) {
+        let Some(room) = self.scrolled(list).map(|s| s.room) else {
+            return;
+        };
+        if let Some((rows, list)) = self.tree.list_mut(list) {
+            list.show(rows, row, room);
+        }
+        layout::put_rows(&mut self.tree, list);
+    }
+
+    /// Keeps a row of a list there while it is out of view, as the one that has
+    /// the focus.
+    pub fn keep_row(&mut self, list: ElementId, row: Option<usize>) {
+        if let Some((_, list)) = self.tree.list_mut(list) {
+            list.kept = row;
+        }
     }
 
     /// Asks the view that opened a layer to close it.
