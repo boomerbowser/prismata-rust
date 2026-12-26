@@ -20,6 +20,10 @@ block2.workspace = true
 objc2.workspace = true
 objc2-app-kit.workspace = true
 objc2-foundation.workspace = true
+objc2-local-authentication.workspace = true
+objc2-pdf-kit.workspace = true
+objc2-uniform-type-identifiers.workspace = true
+objc2-user-notifications.workspace = true
 
 # Runs on the main thread, where AppKit has to be asked.
 [[test]]

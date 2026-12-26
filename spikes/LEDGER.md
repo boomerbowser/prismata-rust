@@ -237,3 +237,6 @@ interfaces; S-07 reuses S-06's vector format and maths backend. No conflict.
   - Ruling: the phone's `lite` is provisional until F-06 has caches. Cost if wrong: one more run on the phone.
   - Found and corrected: Arabic had drawn nothing, because the phone's font has another name than the one asked for. The spring's fit assumed a 60 Hz frame. Times without the GPU's clock had made Vulkan look slower cool than hot.
   - The phone's USB link drops now and then, so the retakes ran from a script on the phone. Everything was removed from it afterwards.
+- 2026-12-26 F-07, the Mac's haptics.
+  - Ruling: core names two of the Mac's patterns for four cues and no time between them. The second comes at the strongest tap of core's own pattern after its first beat (62 to 190 ms), so no number is typed in. Cost if wrong: one function, `Cue::mac`.
+  - Ruling: a new cue drops what an older one has still to play. Cost if wrong: one line in `MacHaptics::play`.

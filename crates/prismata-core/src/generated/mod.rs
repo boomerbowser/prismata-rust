@@ -5,6 +5,7 @@
 pub mod data;
 pub mod flat;
 pub mod geometry;
+pub mod haptics;
 pub mod model;
 pub mod motion;
 pub mod stacking;

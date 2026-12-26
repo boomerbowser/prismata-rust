@@ -149,6 +149,18 @@ fn geometry_tree(core: &Path, banner: &str) -> Result<String> {
     ))
 }
 
+/// `haptics.json` as a static tree.
+fn haptics_tree(core: &Path, banner: &str) -> Result<String> {
+    let haptics = read_json(&core.join("tokens/haptics.json"))?;
+    Ok(static_tree(
+        banner,
+        "//! `tokens/haptics.json`, whole, as a static [`Json`] tree: every cue's\n//! pattern and what each system plays for it. `crate::haptics` reads it\n//! through typed views.\n\n",
+        "The haptics file.",
+        "HAPTICS",
+        &json_lines(&haptics, 0)?,
+    ))
+}
+
 /// Generates every file, as `(file name, contents)`.
 fn generate(core: &Path, integrity: &str) -> Result<Vec<(String, String)>> {
     let dtcg = read_json(&core.join("tokens/prismata.tokens.json"))?;
@@ -240,10 +252,11 @@ fn generate(core: &Path, integrity: &str) -> Result<Vec<(String, String)>> {
     );
 
     let geometry_out = geometry_tree(core, &banner)?;
+    let haptics_out = haptics_tree(core, &banner)?;
     let mut module = banner;
     let _ = write!(
         module,
-        "//! Generated from `@prismata/core`. Never edited by hand.\n\npub mod data;\npub mod flat;\npub mod geometry;\npub mod model;\npub mod motion;\npub mod stacking;\npub mod states;\npub mod surfaces;\npub mod tokens;\n\n/// The `@prismata/core` version these files were generated from.\npub const CORE_VERSION: &str = {version:?};\n/// The npm integrity of the `@prismata/core` package these files were generated from.\npub const CORE_INTEGRITY: &str = {integrity:?};\n/// Tokens generated from the DTCG file.\npub const TOKEN_COUNT: usize = {};\n/// Values of the flat file the generator could not type and left out.\npub const FLAT_SKIPPED: &[&str] = &{skipped:?};\n/// Data in the DTCG file that is not DTCG tokens, left to the flat file.\npub const DTCG_SKIPPED: &[&str] = &{dtcg_skipped:?};\n/// Motion recipes generated.\npub const RECIPE_COUNT: usize = {recipe_count};\n",
+        "//! Generated from `@prismata/core`. Never edited by hand.\n\npub mod data;\npub mod flat;\npub mod geometry;\npub mod haptics;\npub mod model;\npub mod motion;\npub mod stacking;\npub mod states;\npub mod surfaces;\npub mod tokens;\n\n/// The `@prismata/core` version these files were generated from.\npub const CORE_VERSION: &str = {version:?};\n/// The npm integrity of the `@prismata/core` package these files were generated from.\npub const CORE_INTEGRITY: &str = {integrity:?};\n/// Tokens generated from the DTCG file.\npub const TOKEN_COUNT: usize = {};\n/// Values of the flat file the generator could not type and left out.\npub const FLAT_SKIPPED: &[&str] = &{skipped:?};\n/// Data in the DTCG file that is not DTCG tokens, left to the flat file.\npub const DTCG_SKIPPED: &[&str] = &{dtcg_skipped:?};\n/// Motion recipes generated.\npub const RECIPE_COUNT: usize = {recipe_count};\n",
         dtcg_emitter.count
     );
     // Formatted here, so that `cargo fmt` over the workspace leaves generated
@@ -257,6 +270,7 @@ fn generate(core: &Path, integrity: &str) -> Result<Vec<(String, String)>> {
         ("surfaces.rs".to_owned(), rustfmt(&surfaces_out)?),
         ("stacking.rs".to_owned(), rustfmt(&stacking_out)?),
         ("geometry.rs".to_owned(), rustfmt(&geometry_out)?),
+        ("haptics.rs".to_owned(), rustfmt(&haptics_out)?),
         ("model.rs".to_owned(), rustfmt(&model_out)?),
         ("states.rs".to_owned(), rustfmt(&states_out)?),
     ])

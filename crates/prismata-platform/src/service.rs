@@ -1,8 +1,13 @@
 //! The services a component asks the system for (design 04 §4.4 and §4.5).
 
+use std::cell::Cell;
 use std::path::PathBuf;
+use std::time::{Duration, Instant};
+
+use prismata_core::haptics::{Cue, repeat_gap};
 
 use crate::capabilities::Capabilities;
+use crate::menus::SystemMenus;
 use crate::settings::Settings;
 
 /// Why a service did not do what was asked.
@@ -53,12 +58,26 @@ pub enum Item {
     File(PathBuf),
 }
 
+/// A rectangle in the window, in points from its top left.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Place {
+    /// Across.
+    pub x: f64,
+    /// Down.
+    pub y: f64,
+    /// How wide.
+    pub width: f64,
+    /// How tall.
+    pub height: f64,
+}
+
 /// A panel the system draws.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Panel {
     /// Choose files to open.
     OpenFile {
-        /// Media types, such as `image/png`. Empty means any file.
+        /// Media types, such as `image/png`, or `image/*` for every image.
+        /// Empty means any file.
         kinds: Vec<String>,
         /// More than one may be chosen.
         many: bool,
@@ -79,6 +98,9 @@ pub enum Panel {
     Share {
         /// What to hand over.
         items: Vec<Item>,
+        /// What was pressed. A Mac and an iPad open the panel beside it, or
+        /// in the middle where this is empty.
+        from: Option<Place>,
     },
     /// Print.
     Print {
@@ -108,14 +130,37 @@ pub type Answer = Box<dyn FnOnce(Result<Outcome, Refusal>)>;
 
 /// Touch feedback (design 07 §3).
 pub trait Haptics {
-    /// Plays core's cue of this name (`haptics.json`), if the person's own
-    /// setting allows it.
+    /// Plays a cue as core says this system plays it, if the person's own
+    /// setting allows it. The same cue again within core's smallest gap is
+    /// not played, and that is no refusal.
     ///
     /// # Errors
     ///
     /// [`Refusal::Unsupported`] where the device has none, or core has no
     /// answer for this cue here. Nothing is wrong then, and nothing is said.
-    fn play(&self, cue: &str) -> Result<(), Refusal>;
+    fn play(&self, cue: Cue) -> Result<(), Refusal>;
+}
+
+/// Keeps one cue from playing again before core's smallest gap has passed.
+/// Every backend has one.
+#[derive(Debug, Default)]
+pub struct Spacing {
+    last: Cell<Option<(Cue, Instant)>>,
+}
+
+impl Spacing {
+    /// Whether `cue` may play at `now`; if it may, it counts as played.
+    pub fn allows(&self, cue: Cue, now: Instant) -> bool {
+        let gap = Duration::from_millis(1).mul_f64(repeat_gap());
+        let soon = self
+            .last
+            .get()
+            .is_some_and(|(last, at)| last == cue && now.saturating_duration_since(at) < gap);
+        if !soon {
+            self.last.set(Some((cue, now)));
+        }
+        !soon
+    }
 }
 
 /// One operating system's services. Asked on the thread that owns its windows.
@@ -128,6 +173,9 @@ pub trait Platform {
 
     /// Touch feedback.
     fn haptics(&self) -> &dyn Haptics;
+
+    /// The menu bar outside the application's windows.
+    fn menus(&self) -> &dyn SystemMenus;
 
     /// Opens a panel. `answer` is called once, now or later.
     ///

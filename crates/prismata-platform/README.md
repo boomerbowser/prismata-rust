@@ -7,4 +7,7 @@ What the operating system knows and does for a Prismata application (design 04 Â
 - **Panels.** `Platform::open` tries a panel and calls back once, with what was chosen or with a `Refusal`. A refusal is a kind and never the system's own sentence.
 - **Tests.** `NullPlatform` answers as a test tells it to. With nothing written it has no services at all, and every component must still work.
 
-macOS's settings are read (`apple::MacSettings`). Its panels, and the other systems, follow.
+- **Touch.** `Haptics::play` takes one of core's cues and plays what core says this system plays for it.
+- **Menus.** `SystemMenus` puts the application's menus in a bar outside its windows. Where a system has none, the `menubar` component draws the same menus.
+
+macOS is here (`apple::MacPlatform`), except its photo picker. The other systems follow.

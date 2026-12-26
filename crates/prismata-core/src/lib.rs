@@ -25,6 +25,7 @@ extern crate alloc;
 
 pub mod fidelity;
 pub mod generated;
+pub mod haptics;
 pub mod js;
 pub mod json;
 pub mod math;
