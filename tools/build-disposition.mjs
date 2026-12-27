@@ -25,7 +25,7 @@ const pin = manifest.match(/\[workspace\.metadata\.prismata\.core\]\s*version = 
 const pinned = pin && join(root, 'target', 'core', pin[1], 'package');
 const fromTarball = !process.argv[2] && pinned && existsSync(join(pinned, 'package.json'));
 if (!process.argv[2] && !fromTarball) {
-  console.error('The pinned @prismata/core tarball is not fetched. Run `cargo xtask fetch`, or give the path to core\'s repository.');
+  console.error('The pinned @prismata/core tarball is not fetched. Run `cargo xtask verify-font`, or give the path to core\'s repository.');
   process.exit(1);
 }
 const core = fromTarball ? null : coreRepo(process.argv[2]);

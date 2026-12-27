@@ -690,20 +690,16 @@ remaining work is what is listed.
 
 - Status: done against 3.2.1 (2 December; the surface recipes and key
   order, #12); re-pinned to 4.0.0 by U-0; the model and states added by U-6.
-- Remaining: retire the adapter when core publishes X-1 and X-11: generate
-  from the typed export and the record, and prove the output equals the
-  adapter's.
-- Done when: `verify-generated` is green, and a change in core's data
-  changes the generated Rust and nothing else.
+- **Handed to core (27 December 2026).** The crate is core's now, generated and checked there and
+  published to crates.io. This repository follows it from 5.14.0 by exact version, and
+  its generator, its copy and `verify-generated` are removed. The entry is closed.
 
 ### F-03 · `prismata-core`: the ports
 
 - Status: every module a library uses was ported against 3.2.1 (four
   slices, 1,131 vectors plus `resolve()`'s); U-1 carries them to 4.0.
-- Remaining: native fidelity signals (X-12) when core publishes them; running the vectors on a `no_std`
-  target under an emulator.
-- Done when: `verify-conformance` passes every vector on a `no_std` target
-  as well as a hosted one.
+- **Handed to core (27 December 2026)** with F-02: the ports, their vectors and
+  `verify-conformance`. Native fidelity signals (X-12) are still wanted from core.
 
 ### F-04 · `prismata-motion`
 
@@ -888,7 +884,7 @@ remaining work is what is listed.
   Lines are broken in points, so a text breaks in the same places on every screen, and each
   baseline is on a whole pixel. A letter may stand between two pixels across: rounding that as
   well would change the distances the typeface gives. Manrope is taken out of core's own file
-  by `cargo xtask generate` and is, byte for byte, the file the baseline is drawn with.
+  by `cargo xtask write-font` and is, byte for byte, the file the baseline is drawn with.
   A text can be cut to a number of lines by whole letters, or balanced, and its figures can all
   be as wide. `Editor` is a field's words: selecting, typing, composing, undoing, and passwords. The
   caret, the arrow keys and the selection are the library's own, because Parley's lose a

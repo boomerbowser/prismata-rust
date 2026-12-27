@@ -768,7 +768,7 @@ restated in <code>export-needs.md</code>.</li>
 person with Meridian's account (plan entry M-0).</li>
 </ul>
 </section>
-<section id="architecture" class="doc" hidden><h1 id="architecture--01-architecture">01 · Architecture</h1><nav class="on-page" aria-label="In this section"><span>In this section</span><button type="button" data-jump="architecture--1-principles">1. Principles</button><button type="button" data-jump="architecture--2-the-workspace">2. The workspace</button><button type="button" data-jump="architecture--3-naming">3. Naming</button><button type="button" data-jump="architecture--4-the-host-contract">4. The host contract</button><button type="button" data-jump="architecture--5-the-view-model">5. The view model</button><button type="button" data-jump="architecture--6-the-element-tree-and-the-frame">6. The element tree and the frame</button><button type="button" data-jump="architecture--7-the-maintained-primitives">7. The maintained primitives</button><button type="button" data-jump="architecture--8-threads-and-async">8. Threads and async</button><button type="button" data-jump="architecture--9-generated-code">9. Generated code</button><button type="button" data-jump="architecture--10-errors">10. Errors</button><button type="button" data-jump="architecture--11-versions-and-stability">11. Versions and stability</button><button type="button" data-jump="architecture--12-decision-records">12. Decision records</button></nav>
+<section id="architecture" class="doc" hidden><h1 id="architecture--01-architecture">01 · Architecture</h1><nav class="on-page" aria-label="In this section"><span>In this section</span><button type="button" data-jump="architecture--1-principles">1. Principles</button><button type="button" data-jump="architecture--2-the-workspace">2. The workspace</button><button type="button" data-jump="architecture--3-naming">3. Naming</button><button type="button" data-jump="architecture--4-the-host-contract">4. The host contract</button><button type="button" data-jump="architecture--5-the-view-model">5. The view model</button><button type="button" data-jump="architecture--6-the-element-tree-and-the-frame">6. The element tree and the frame</button><button type="button" data-jump="architecture--7-the-maintained-primitives">7. The maintained primitives</button><button type="button" data-jump="architecture--8-threads-and-async">8. Threads and async</button><button type="button" data-jump="architecture--9-core-s-values">9. Core's values</button><button type="button" data-jump="architecture--10-errors">10. Errors</button><button type="button" data-jump="architecture--11-versions-and-stability">11. Versions and stability</button><button type="button" data-jump="architecture--12-decision-records">12. Decision records</button></nav>
 <blockquote>
 <p><strong>Revised against core 4.0.0 (21 December 2026).</strong> Generated data now comes
 from 4.0's files, the component model and <code>states.json</code> included; the
@@ -816,14 +816,10 @@ version. An application depends on <code>prismata</code> and turns on features.<
 anything can render Prismata correctly from it with no renderer attached. A game
 engine, an embedded display, a command-line tool that exports a theme, or a
 team's own toolkit can depend on this crate alone.</p>
-<p>It is <strong>generated and ported, never authored</strong>. Values come from core's JSON
-through <code>prismata-codegen</code> (§9). Logic that exists only in core's JavaScript
-(<code>prismata.js</code>, <code>preferences.js</code>, <code>palette.js</code>, <code>state.js</code>, <code>spring.js</code>,
-<code>fidelity.js</code>, <code>presets.js</code>, <code>modality.js</code>) is ported and held to conformance vectors core generates
-(programme observation O-3; <code>export-needs.md</code> X-2). Until core publishes them,
-this repository generates the vectors itself, from the JavaScript in the pinned
-package (<code>crates/prismata-core/vectors/</code>). A port that disagrees with a vector
-fails the build.</p>
+<p>It is <strong>core's own</strong>. Since 27 December 2026 core generates and publishes it to crates.io
+at each release, and this repository depends on it by exact version (§9). The logic that
+other platforms run as core's JavaScript is ported there, and core holds the port to its own
+conformance vectors.</p>
 <h3 id="architecture--2-2-layer-1-engines">2.2 Layer 1: engines</h3>
 <div class="table"><table>
 <thead>
@@ -965,10 +961,6 @@ compile time and binary size proportional to what an application uses.</p>
 <tr>
 <td><strong><code>prismata</code></strong></td>
 <td>Re-exports the above behind features. <code>default = [&quot;shell&quot;]</code>. The crate name ruled in PD-8</td>
-</tr>
-<tr>
-<td><code>prismata-codegen</code></td>
-<td>Reads <code>@prismata/core</code>'s published files and writes the generated Rust. Run by maintainers and by CI's freshness check, never by a consumer's build</td>
 </tr>
 <tr>
 <td><code>prismata-testkit</code></td>
@@ -1385,72 +1377,16 @@ image decoding and media loading are plain futures.</li>
 <li>Audio synthesis runs on the audio callback thread with no locks and no
 allocation (07 §5).</li>
 </ul>
-<h2 id="architecture--9-generated-code">9. Generated code</h2>
-<p><code>prismata-codegen</code> reads the files <code>@prismata/core</code> publishes, from the npm
-tarball pinned by version and integrity, and writes Rust into
-<code>prismata-core/src/generated/</code>. The generated files are committed, carry a
-banner naming core's version and integrity, and are never edited. CI regenerates
-them and fails on any difference, which is how a stale token is caught (R-12).</p>
-<div class="table"><table>
-<thead>
-<tr>
-<th>Core file</th>
-<th>Generated Rust</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>tokens/prismata.tokens.json</code></td>
-<td><code>Token</code> constants with real types: <code>Color</code>, <code>ColorA</code>, <code>Length</code>, <code>Ms</code>, <code>Shadow</code> (the DTCG <code>shadow</code> type, for the elevation levels). Not the strings the Swift and Kotlin exports carry (O-2). Seed-shaped data the file carries is listed, not dropped</td>
-</tr>
-<tr>
-<td><code>tokens/prismata.json</code></td>
-<td><code>Palette</code>, <code>Mode</code> and the role tables, and the whole file as a static tree the resolver reads (<code>data</code>)</td>
-</tr>
-<tr>
-<td><code>tokens/surfaces.json</code></td>
-<td>The surfaces and the stacking rules (<code>allowed</code>, <code>conditional</code>, <code>never</code>, <code>framing</code>)</td>
-</tr>
-<tr>
-<td><code>tokens/surface-recipes.json</code></td>
-<td>The web's register entry for each surface, read through the adapter (B-13) for its structure, fallback and variant branches, and <code>fidelity.baseline.bend</code></td>
-</tr>
-<tr>
-<td><code>tokens/motion-recipes.json</code></td>
-<td><code>Recipe</code>, each with its spring, keyframes, material tracks, part-way frame, parts, timing intention, signature, material and reduced-motion note; the timing rules T-1 to T-5 come from the DTCG file</td>
-</tr>
-<tr>
-<td><code>tokens/components/</code></td>
-<td>The component model: each entry's role, parts, patterns, layout, the family of each state, motion and availability per system (plan entry U-6)</td>
-</tr>
-<tr>
-<td><code>tokens/states.json</code></td>
-<td>The ten state families, the family of every catalogue state, the control recipes and the resolved layers per palette and mode (U-6)</td>
-</tr>
-<tr>
-<td><code>tokens/catalogue.json</code></td>
-<td><code>CatalogueEntry</code> records, used by the catalogue application and the status record</td>
-</tr>
-<tr>
-<td><code>assets/shaders/manifest.json</code></td>
-<td>The uniform block, in declared order, and the <code>degradesTo</code> table</td>
-</tr>
-<tr>
-<td><code>assets/icons/</code></td>
-<td>The icon set as path data, addressed by name</td>
-</tr>
-<tr>
-<td>conformance vectors (X-2)</td>
-<td>Test fixtures</td>
-</tr>
-</tbody>
-</table></div>
-<p>The preferred route is that core's own <code>tools/build-tokens.cjs</code> emits
-<code>exports/prismata-tokens.rs</code> (the guide's open decision 3), and
-<code>prismata-codegen</code> shrinks to the parts core does not export. 4.0 publishes no
-Rust export, so B-13's adapter stands: the generator reads the JSON, resolving
-values from the token files and never from the CSS text, and is retired when
-X-1 lands.</p>
+<h2 id="architecture--9-core-s-values">9. Core's values</h2>
+<p><code>prismata-core</code> holds every value the library uses: the tokens with real types, the palettes
+and surfaces, the motion recipes, the states, the component model, and the resolver with its
+arithmetic. Core generates it from the baseline's record, checks it, and publishes it to
+crates.io with each release. <code>Cargo.toml</code> pins the exact version, and following a new
+release is a pull request of its own.</p>
+<p>Two things are not in the crate yet and come from core's npm package of the same release,
+pinned by its integrity: the typeface, which <code>verify-font</code> compares with the bundled
+file, and the catalogue that <code>tools/build-disposition.mjs</code> reads.</p>
+<p>A change to the crate is made in core. This library sends it a need and waits.</p>
 <h2 id="architecture--10-errors">10. Errors</h2>
 <ul>
 <li>Every fallible public function returns <code>prismata::Result&lt;T&gt;</code>. <code>Error</code> is a
@@ -6148,12 +6084,8 @@ name; the rest are this library's.</p>
 <td>The lints of §2 are clean; every <code>allow</code> has a reason</td>
 </tr>
 <tr>
-<td><code>verify-generated</code></td>
-<td>Regenerating from the pinned core release changes nothing</td>
-</tr>
-<tr>
-<td><code>verify-conformance</code></td>
-<td>Every vector passes</td>
+<td><code>verify-font</code></td>
+<td>The bundled typeface is what core publishes, at the release the values come from</td>
 </tr>
 <tr>
 <td><code>verify-catalogue</code></td>
@@ -6396,7 +6328,7 @@ releases through the same automation Prismata React uses.</p>
 <p><strong>Generated. Do not edit.</strong> Written by <code>tools/build-disposition.mjs</code> from
 <code>tools/disposition.txt</code> and core's catalogue. Change the text file and run the
 script. It fails if core has an entry this file lacks, or the reverse.</p>
-<p>Core read: <code>@prismata/core</code> 5.11.0, the npm tarball the workspace pins (integrity <code>sha512-CsoZAst7TcTgvejzDlltTayhAf+WB0iZTo79FWtgtkcF5kAxi4ym41OhfFuV3XiqIRTay32VZM24FoqtrK44oA==</code>).</p>
+<p>Core read: <code>@prismata/core</code> 5.14.0, the npm tarball the workspace pins (integrity <code>sha512-tulzgKFnxbRslxVaEBnmHsseYc1O2Iu7yfW0CPpyUNVJQtCW6IVKoxUT9OKDofSJUT77HBpypYI7DzZHnfk+XA==</code>).</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -9966,7 +9898,7 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <tr>
 <td>X-18</td>
 <td>The room a floating part leaves to the window's edge</td>
-<td>Core 5.11 gives the gap to its trigger (one column in the model, so the density's floor), how it follows and closes (<code>floating</code>), and how wide it may be (<code>sizing.max</code>). It does not say how near the window's edge a menu, a dialog or a sheet may come. Every library places its own, so each would pick a number (F-08)</td>
+<td><strong>In core 5.14.0</strong> (S-14): <code>floors.comfortable.window</code> is 16 and <code>floors.compact.window</code> 8, for a menu, popover, tooltip or dialog; a sheet keeps it from the edges it is not attached to. Building it here is the next change. Before: Core 5.11 gives the gap to its trigger (one column in the model, so the density's floor), how it follows and closes (<code>floating</code>), and how wide it may be (<code>sizing.max</code>). It does not say how near the window's edge a menu, a dialog or a sheet may come. Every library places its own, so each would pick a number (F-08)</td>
 <td><code>tokens/components/index.json</code> (<code>floating</code>), <code>sizing</code></td>
 <td>One value, drawn, or the rule that gives it, for each kind that differs</td>
 <td>Slices with a menu, a popover, a tooltip, a dialog or a sheet</td>
@@ -10325,19 +10257,14 @@ needs Meridian's accounts stays with them too. The squad shape of 2 December (D-
 team joins later.</p>
 <h2 id="plan--5-the-repository">5. The repository</h2>
 <p><code>boomerbowser/prismata-rust</code>, created by Meridian on 2 December 2026. The
-workspace holds <code>prismata-core</code>, <code>prismata-codegen</code>, <code>prismata-motion</code>,
-<code>prismata-scene</code> and <code>xtask</code>; the rest of the layout below is added by the
-entry that builds each crate.</p>
+workspace takes <code>prismata-core</code> from crates.io, where core publishes it. The rest of the
+layout below is added by the entry that builds each crate.</p>
 <pre><code>prismata-rust/
   Cargo.toml                  workspace; lints as errors; shared versions; the pinned core release
   rust-toolchain.toml         the pinned toolchain; MSRV checked separately
   deny.toml                   licences, advisories, sources (Q-3, Q-5)
   crates/
     prismata/                 facade
-    prismata-core/
-      src/generated/          committed, never edited (verify-generated)
-      src/{resolver,palette,state,spring,fidelity,modality,presets,preferences}.rs
-      tests/vectors/          core's behaviour, generated from the pinned release
     prismata-motion/          spring, track, channel, tier, budget, gesture, presence, layout, shared
     prismata-scene/           strata, surface nodes, shapes, text runs, images
     prismata-text/            shaping, editing, fonts
@@ -10359,7 +10286,6 @@ entry that builds each crate.</p>
     prismata-embed/           C ABI; swift/ (Swift package); android/ (AAR); windows/
     prismata-bevy/  prismata-egui/  prismata-iced/
     prismata-testkit/
-    prismata-codegen/
   apps/
     catalogue/                the catalogue application, with ios/, android/, tvos/ wrappers
   xtask/                      every gate, as `cargo xtask &lt;gate&gt;`
@@ -11912,20 +11838,16 @@ target.</li>
 <ul>
 <li>Status: done against 3.2.1 (2 December; the surface recipes and key
 order, #12); re-pinned to 4.0.0 by U-0; the model and states added by U-6.</li>
-<li>Remaining: retire the adapter when core publishes X-1 and X-11: generate
-from the typed export and the record, and prove the output equals the
-adapter's.</li>
-<li>Done when: <code>verify-generated</code> is green, and a change in core's data
-changes the generated Rust and nothing else.</li>
+<li><strong>Handed to core (27 December 2026).</strong> The crate is core's now, generated and checked there and
+published to crates.io. This repository follows it from 5.14.0 by exact version, and
+its generator, its copy and <code>verify-generated</code> are removed. The entry is closed.</li>
 </ul>
 <h3 id="entries--f-03-prismata-core-the-ports">F-03 · <code>prismata-core</code>: the ports</h3>
 <ul>
 <li>Status: every module a library uses was ported against 3.2.1 (four
 slices, 1,131 vectors plus <code>resolve()</code>'s); U-1 carries them to 4.0.</li>
-<li>Remaining: native fidelity signals (X-12) when core publishes them; running the vectors on a <code>no_std</code>
-target under an emulator.</li>
-<li>Done when: <code>verify-conformance</code> passes every vector on a <code>no_std</code> target
-as well as a hosted one.</li>
+<li><strong>Handed to core (27 December 2026)</strong> with F-02: the ports, their vectors and
+<code>verify-conformance</code>. Native fidelity signals (X-12) are still wanted from core.</li>
 </ul>
 <h3 id="entries--f-04-prismata-motion">F-04 · <code>prismata-motion</code></h3>
 <ul>
@@ -12121,7 +12043,7 @@ golden set passes in Latin, Arabic and Japanese at 100, 125, 150, 175 and 200 pe
 Lines are broken in points, so a text breaks in the same places on every screen, and each
 baseline is on a whole pixel. A letter may stand between two pixels across: rounding that as
 well would change the distances the typeface gives. Manrope is taken out of core's own file
-by <code>cargo xtask generate</code> and is, byte for byte, the file the baseline is drawn with.
+by <code>cargo xtask write-font</code> and is, byte for byte, the file the baseline is drawn with.
 A text can be cut to a number of lines by whole letters, or balanced, and its figures can all
 be as wide. <code>Editor</code> is a field's words: selecting, typing, composing, undoing, and passwords. The
 caret, the arrow keys and the selection are the library's own, because Parley's lose a

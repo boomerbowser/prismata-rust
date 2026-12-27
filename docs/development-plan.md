@@ -201,9 +201,8 @@ team joins later.
 ## 5. The repository
 
 `boomerbowser/prismata-rust`, created by Meridian on 2 December 2026. The
-workspace holds `prismata-core`, `prismata-codegen`, `prismata-motion`,
-`prismata-scene` and `xtask`; the rest of the layout below is added by the
-entry that builds each crate.
+workspace takes `prismata-core` from crates.io, where core publishes it. The rest of the
+layout below is added by the entry that builds each crate.
 
 ```
 prismata-rust/
@@ -212,10 +211,6 @@ prismata-rust/
   deny.toml                   licences, advisories, sources (Q-3, Q-5)
   crates/
     prismata/                 facade
-    prismata-core/
-      src/generated/          committed, never edited (verify-generated)
-      src/{resolver,palette,state,spring,fidelity,modality,presets,preferences}.rs
-      tests/vectors/          core's behaviour, generated from the pinned release
     prismata-motion/          spring, track, channel, tier, budget, gesture, presence, layout, shared
     prismata-scene/           strata, surface nodes, shapes, text runs, images
     prismata-text/            shaping, editing, fonts
@@ -237,7 +232,6 @@ prismata-rust/
     prismata-embed/           C ABI; swift/ (Swift package); android/ (AAR); windows/
     prismata-bevy/  prismata-egui/  prismata-iced/
     prismata-testkit/
-    prismata-codegen/
   apps/
     catalogue/                the catalogue application, with ios/, android/, tvos/ wrappers
   xtask/                      every gate, as `cargo xtask <gate>`

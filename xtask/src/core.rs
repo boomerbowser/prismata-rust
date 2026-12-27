@@ -1,9 +1,9 @@
-//! The pinned `@prismata/core` release (plan entry F-02).
+//! The release of core that the library follows.
 //!
-//! `prismata-core` is generated from core's *published* npm package, never
-//! from a checkout beside the repository, so CI and every developer generate
-//! from the same bytes. The root manifest pins the version and the package's
-//! npm integrity (`[workspace.metadata.prismata.core]`); `fetch` downloads the
+//! Its values come from core's own crate, `prismata-core`, which cargo pins. Two
+//! things are not in that crate yet and come from the npm package: the typeface, and
+//! the catalogue that `tools/build-disposition.mjs` reads. The root manifest pins that
+//! package's integrity (`[workspace.metadata.prismata.core]`); `fetch` downloads the
 //! tarball, refuses it unless its SHA-512 matches, and unpacks it under
 //! `target/core/<version>/`.
 
@@ -54,6 +54,20 @@ pub(crate) fn pin() -> crate::Result<Pin> {
         version: member("core", "version")?,
         integrity: member("core", "integrity")?,
     })
+}
+
+/// The crate and the package are of one release.
+pub(crate) fn same_release(pin: &Pin) -> crate::Result<()> {
+    let manifest = std::fs::read_to_string(crate::root().join("Cargo.toml"))
+        .map_err(|e| format!("Cargo.toml: {e}"))?;
+    let wanted = format!("prismata-core = \"={}\"", pin.version);
+    if manifest.lines().any(|line| line.trim() == wanted) {
+        return Ok(());
+    }
+    Err(format!(
+        "Cargo.toml follows core {} for its typeface, and another release for its values",
+        pin.version
+    ))
 }
 
 /// Downloads `url` to `to`.
