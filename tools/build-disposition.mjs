@@ -4,8 +4,7 @@
 // disposition, if a disposition names an entry core does not have, if the
 // catalogue and the model disagree on the entries, or if a line is malformed.
 //
-// Reads the @prismata/core tarball the workspace pins (target/core/<version>/,
-// fetched by `cargo xtask fetch`), or core's repository when its path is given:
+// Reads the crate `prismata-core` that the workspace pins, where cargo keeps it, or core's repository when its path is given:
 //
 //   node prismata-rust/tools/build-disposition.mjs [path to core's repository]
 //
@@ -19,19 +18,18 @@ import { corePackage, coreRepo } from './core-package.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
-// The pinned release, as Cargo.toml records it.
-const manifest = readFileSync(join(root, 'Cargo.toml'), 'utf8');
-const pin = manifest.match(/\[workspace\.metadata\.prismata\.core\]\s*version = "([^"]+)"\s*integrity = "([^"]+)"/);
-const pinned = pin && join(root, 'target', 'core', pin[1], 'package');
-const fromTarball = !process.argv[2] && pinned && existsSync(join(pinned, 'package.json'));
-if (!process.argv[2] && !fromTarball) {
-  console.error('The pinned @prismata/core tarball is not fetched. Run `cargo xtask verify-font`, or give the path to core\'s repository.');
-  process.exit(1);
-}
-const core = fromTarball ? null : coreRepo(process.argv[2]);
-const packageDir = fromTarball ? pinned : corePackage(core);
+// The crate that the workspace pins, where cargo keeps it.
+const crate = () => {
+  const said = execFileSync('cargo', ['metadata', '--format-version', '1', '--locked'], { cwd: root, maxBuffer: 1 << 28 });
+  const core = JSON.parse(said).packages.find((p) => p.name === 'prismata-core');
+  return { dir: dirname(core.manifest_path), version: core.version };
+};
+const pinned = process.argv[2] ? null : crate();
+const core = pinned ? null : coreRepo(process.argv[2]);
+const packageDir = pinned ? join(pinned.dir, 'assets') : corePackage(core);
+const data = pinned ? packageDir : join(packageDir, 'tokens');
 console.error(`core: ${packageDir}`);
-const catalogueDir = join(packageDir, 'tokens', 'catalogue');
+const catalogueDir = join(data, 'catalogue');
 
 const DISPOSITIONS = new Set(['build', 're-expressed', 'delegated', 'not-applicable']);
 const CRATES = { ui: 'prismata-ui', charts: 'prismata-charts', media: 'prismata-media', commerce: 'prismata-commerce', editor: 'prismata-editor', blocks: 'prismata-blocks' };
@@ -50,7 +48,7 @@ for (const category of categories) for (const c of category.components) known.se
 // Core's component model: each entry's role and its availability per system.
 const SYSTEMS = ['windows', 'linux', 'macos', 'ios', 'android', 'tv'];
 const AVAILABILITY = new Set(['prismata', 'native-styled', 'native-substitute', 'platform-only', 'not-applicable']);
-const modelDir = join(packageDir, 'tokens', 'components');
+const modelDir = join(data, 'components');
 const model = new Map();
 for (const file of readdirSync(modelDir).filter((f) => f.endsWith('.json') && !['index.json', 'patterns.json'].includes(f))) {
   const data = JSON.parse(readFileSync(join(modelDir, file), 'utf8'));
@@ -107,7 +105,7 @@ if (errors.length) {
 }
 
 // What was read.
-const version = JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8')).version;
+const version = pinned?.version ?? JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8')).version;
 let commit = 'unknown';
 if (core) {
   try { commit = execFileSync('git', ['-C', core, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim(); } catch { /* not a checkout */ }
@@ -144,8 +142,8 @@ out.push('**Generated. Do not edit.** Written by `tools/build-disposition.mjs` f
 out.push('`tools/disposition.txt` and core\'s catalogue. Change the text file and run the');
 out.push('script. It fails if core has an entry this file lacks, or the reverse.');
 out.push('');
-out.push(fromTarball
-  ? `Core read: \`@prismata/core\` ${version}, the npm tarball the workspace pins (integrity \`${pin[2]}\`).`
+out.push(pinned
+  ? `Core read: the crate \`prismata-core\` ${version}, which the workspace pins.`
   : `Core read: \`@prismata/core\` ${version}, core's repository at \`${commit}\`.`);
 out.push('');
 out.push('| | Entries |');
@@ -217,5 +215,5 @@ for (const d of departures) out.push(`| \`${d.id}\` | ${d.system} | ${d.theirs} 
 out.push('');
 
 writeFileSync(join(root, 'docs', 'disposition.md'), out.join('\n'));
-console.log(`docs/disposition.md: ${known.size} entries from core ${version}${fromTarball ? ' (pinned tarball)' : ` (${commit})`}; ${departures.length} register entries to propose; ` +
+console.log(`docs/disposition.md: ${known.size} entries from core ${version}${pinned ? ' (the pinned crate)' : ` (${commit})`}; ${departures.length} register entries to propose; ` +
   `${count('build')} built, ${count('re-expressed')} re-expressed, ${count('delegated')} delegated, ${count('not-applicable')} not applicable.`);

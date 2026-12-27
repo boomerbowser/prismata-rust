@@ -20,7 +20,7 @@ default = ["software"]
 software = ["dep:vello_cpu"]
 
 [dependencies]
-prismata-core.workspace = true
+prismata-core = { workspace = true, features = ["grain"] }
 prismata-scene.workspace = true
 prismata-text.workspace = true
 # Named for its feature alone: letters that are pictures, such as emoji, are PNGs.

@@ -5,8 +5,6 @@
 //! cargo xtask lint-panics             Clippy with design 09 §2's lints as errors
 //! cargo xtask verify-supply           cargo-deny: licences, advisories, sources
 //! cargo xtask verify-gates            the gates fail on planted defects (F-01)
-//! cargo xtask write-font              takes Manrope out of core's package again
-//! cargo xtask verify-font             the bundled Manrope is what core publishes
 //! cargo xtask verify-focus            no ring after a press, a ring after keys (F-09)
 //! cargo xtask verify-keyboard         a screen can be worked with a keyboard alone
 //! cargo xtask verify-touch            … with a finger alone
@@ -21,7 +19,6 @@
 
 mod appearance;
 mod core;
-mod font;
 mod lint_tokens;
 mod stamp;
 
@@ -34,7 +31,7 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let Some((gate, rest)) = args.split_first() else {
         eprintln!(
-            "usage: cargo xtask <lint-tokens|lint-panics|verify-supply|verify-gates|write-font|verify-font|verify-focus|verify-keyboard|verify-touch|verify-remote|verify-a11y|ci>"
+            "usage: cargo xtask <lint-tokens|lint-panics|verify-supply|verify-gates|verify-focus|verify-keyboard|verify-touch|verify-remote|verify-a11y|ci>"
         );
         return ExitCode::FAILURE;
     };
@@ -43,8 +40,6 @@ fn main() -> ExitCode {
         "lint-panics" => lint_panics(),
         "verify-supply" => verify_supply(),
         "verify-gates" => verify_gates(),
-        "write-font" => write_font(),
-        "verify-font" => verify_font(),
         "verify-timing" => verify_timing(),
         "verify-appearance" => appearance::verify(),
         "verify-focus" | "verify-keyboard" | "verify-touch" | "verify-remote" => {
@@ -257,26 +252,6 @@ fn clippy_codes(dir: &Path) -> Result<Vec<String>> {
     Ok(codes)
 }
 
-/// Takes core's typeface out of its published package again.
-fn write_font() -> Result<()> {
-    font::write(&core::fetch()?)
-}
-
-/// The bundled typeface is what core publishes, at the release that the library
-/// takes its values from.
-fn verify_font() -> Result<()> {
-    let pin = core::pin()?;
-    let outcome = core::same_release(&pin).and_then(|()| font::check(&core::fetch()?));
-    stamp::write("verify-font", outcome.is_ok(), "E1", &[])?;
-    if outcome.is_ok() {
-        println!(
-            "verify-font: Manrope and Frost's grain are as core {} publishes them",
-            pin.version
-        );
-    }
-    outcome
-}
-
 /// U-5: every recipe meets the timing rules T-1 to T-5 as core publishes
 /// them, and a planted violation of each rule is found.
 fn verify_timing() -> Result<()> {
@@ -337,7 +312,6 @@ fn ci() -> Result<()> {
     fmt.args(["fmt", "--all", "--check"]);
     run(fmt, "cargo fmt --check")?;
     lint_panics()?;
-    verify_font()?;
     let mut test = cargo();
     test.args(["test", "--workspace", "--locked"]);
     run(test, "cargo test")?;

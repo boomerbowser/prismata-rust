@@ -425,9 +425,9 @@ arithmetic. Core generates it from the baseline's record, checks it, and publish
 crates.io with each release. `Cargo.toml` pins the exact version, and following a new
 release is a pull request of its own.
 
-Two things are not in the crate yet and come from core's npm package of the same release,
-pinned by its integrity: the typeface, which `verify-font` compares with the bundled
-file, and the catalogue that `tools/build-disposition.mjs` reads.
+The crate carries the typeface, the description of Frost's grain and the catalogue as well.
+The library uses core's own bytes and keeps no copy of them. The icons are not in the crate yet:
+a test reads them from core's npm package of the same release, pinned by its integrity.
 
 A change to the crate is made in core. This library sends it a need and waits.
 

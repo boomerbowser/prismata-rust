@@ -30,7 +30,6 @@ stamp (§3). "Pipeline" is `development-plan.md` §6's.
 |---|---|---|---|
 | `lint-tokens` | No colour, length, duration, frequency or level literal outside generated code and files marked as ported constants; every allowance printed with its reason (S-06) | E1 | Commit |
 | `lint-panics` | Clippy with design 09 §2's lints as errors, on every crate and supported feature set; every `allow` has a `reason` | E1 | Commit |
-| `verify-font` | The bundled Manrope is, byte for byte, the one in core's package, and that package and `prismata-core` are of one release. Core checks the generated values and the ports itself | E1 | Commit |
 | `verify-supply` | `cargo deny`: licences in the allow list, no advisory, sources crates.io only (Q-3, Q-5) | E1 | Commit |
 | `verify-semver` | `cargo semver-checks` against the last published version | E1 | Pull request |
 | `verify-catalogue` | Every `build` row of `applicability.md` has a catalogue screen for each form offered | E2 | Commit |

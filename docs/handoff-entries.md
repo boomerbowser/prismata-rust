@@ -692,7 +692,9 @@ remaining work is what is listed.
   order, #12); re-pinned to 4.0.0 by U-0; the model and states added by U-6.
 - **Handed to core (27 December 2026).** The crate is core's now, generated and checked there and
   published to crates.io. This repository follows it from 5.14.0 by exact version, and
-  its generator, its copy and `verify-generated` are removed. The entry is closed.
+  its generator, its copy and `verify-generated` are removed. The entry is closed. From 5.15.0 the
+  crate carries Manrope, the grain and the catalogue too, so the copies here and `verify-font`, which
+  compared them, are gone. Only the icons still come from npm, for a test.
 
 ### F-03 · `prismata-core`: the ports
 
@@ -949,8 +951,8 @@ remaining work is what is listed.
   golden set passes in Latin, Arabic and Japanese at 100, 125, 150, 175 and 200 per cent.
   Lines are broken in points, so a text breaks in the same places on every screen, and each
   baseline is on a whole pixel. A letter may stand between two pixels across: rounding that as
-  well would change the distances the typeface gives. Manrope is taken out of core's own file
-  by `cargo xtask write-font` and is, byte for byte, the file the baseline is drawn with.
+  well would change the distances the typeface gives. Manrope is core's own file, from
+  its crate since 5.15.0, and is the one the baseline is drawn with.
   A text can be cut to a number of lines by whole letters, or balanced, and its figures can all
   be as wide. `Editor` is a field's words: selecting, typing, composing, undoing, and passwords. The
   caret, the arrow keys and the selection are the library's own, because Parley's lose a
