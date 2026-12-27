@@ -982,6 +982,10 @@ remaining work is what is listed.
     system's own, and a list is a container. The library's focus follows the system's, and leads
     it into a dialog. The middle button on a field opens the system's screen for typing. Of a
     password nothing is given to it, so that is typed anew. Back that closed a dialog is not also the system's.
+  - What can be done with something by its name reaches VoiceOver on all four of Apple's
+    systems. No adapter passes it on (Windows, Linux and Android neither), which the first
+    pull request missed. On a Mac the adapter's object is made to say that it has them. That
+    VoiceOver on a Mac offers them is to be heard in the walk-through.
   - `accesskit_ios` is built on older bindings than the library is. All that stands between
     the two is in `apple/old.rs`, and goes when the adapter moves on.
   - Not done: VoiceOver's speech, dictation, one-time codes and Scribble, which need a device

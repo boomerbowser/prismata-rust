@@ -855,6 +855,9 @@ impl Telling<'_> {
         }
         if !says.acts.is_empty() {
             node.add_action(Action::CustomAction);
+            // No adapter passes these on. The bridge finds the adapter's own
+            // object by this name, and gives them to it.
+            node.set_author_id(node_of(id).0.to_string());
         }
     }
 
@@ -1133,6 +1136,15 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Source for Listened<S, V, F>
 
     fn set_scale(&self, scale: f64) {
         self.scale.set(scale);
+    }
+
+    fn node(&self, node: NodeId) -> Option<Node> {
+        self.reader.try_borrow().ok()?.node(node).cloned()
+    }
+
+    fn named(&self) -> Vec<NodeId> {
+        let reader = self.reader.try_borrow();
+        reader.map_or_default(|reader| reader.named())
     }
 }
 

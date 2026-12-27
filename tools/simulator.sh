@@ -6,20 +6,20 @@
 # ask of its keyboard and its screen reader (F-11).
 #
 #   tools/simulator.sh            all three
-#   tools/simulator.sh iphone     one of: iphone ipad tv
+#   tools/simulator.sh iphone     one of: iphone ipad tv. Two may run at once
 #
 # The probe also opens one panel: xcrun simctl launch DEVICE test.prismata.probe --open file
 # (file folder save photos share print notify confirm).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-OUT=target/simulator; mkdir -p "$OUT"
+TARGET=${CARGO_TARGET_DIR:-target}; OUT=$TARGET/simulator; mkdir -p "$OUT"
 DEVICE=""
 cleanup() { [ -z "$DEVICE" ] || { xcrun simctl shutdown "$DEVICE" || true; xcrun simctl delete "$DEVICE"; } >/dev/null 2>&1; DEVICE=""; }
 trap cleanup EXIT
 
 bundle() { # target family example
   cargo build -q -p prismata-platform --example "$3" --target "$1"
-  APP="$OUT/$1/probe.app"; rm -rf "$APP"; mkdir -p "$APP"; cp "target/$1/debug/examples/$3" "$APP/probe"
+  APP="$OUT/$which/probe.app"; rm -rf "$APP"; mkdir -p "$APP"; cp "$TARGET/$1/debug/examples/$3" "$APP/probe"
   cat > "$APP/Info.plist" <<P
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>

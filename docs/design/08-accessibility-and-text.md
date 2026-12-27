@@ -56,9 +56,9 @@ realise a row when assistive technology asks for it.
 |---|---|---|---|
 | Windows | UI Automation | Narrator, NVDA | **Stated** (H-02) |
 | Linux | AT-SPI | Orca | **Stated** by AccessKit; Orca end to end **reported** untested (H-02); S-01 |
-| macOS | The accessibility protocol on the view | VoiceOver, keyboard, Switch Control | **Stated** |
+| macOS | The accessibility protocol on the view | VoiceOver, keyboard, Switch Control | **Stated**. Built in F-11 |
 | Android, Android TV | The accessibility node provider | TalkBack, Switch Access | **Stated** by S-02 on Android with TalkBack. It marks no headings and gives no list positions, so the view adds both. Android TV: **stated** by S-03, with TalkBack's television edition |
-| iOS, iPadOS, tvOS | UIAccessibility | VoiceOver, Switch Control, Voice Control | **Stated** by S-02 for iOS and iPadOS, text editing included; VoiceOver's own speech waits for a device. tvOS: **stated** by S-03 with the library's own elements, since the adapter's do not follow the focus |
+| iOS, iPadOS, tvOS | UIAccessibility | VoiceOver, Switch Control, Voice Control | **Stated** by S-02 for iOS and iPadOS, text editing included; VoiceOver's own speech waits for a device. tvOS: **stated** by S-03 with the library's own elements, since the adapter's do not follow the focus. Built in F-11 |
 
 **S-02 found the iOS adapter ready. S-03 found it unusable on tvOS**, where branch 2
 below is taken: each control is one object, both a focus item and an accessibility
@@ -71,6 +71,11 @@ plan fixed its branches in advance:
    upstream; and
 3. until one of those passes the walk-through, iOS, iPadOS and tvOS builds are
    published as previews, and core's status record says so.
+
+No adapter passes on what can be done with something by its name (`Remove`, where a
+finger would swipe), so each bridge adds that itself, in its system's own list of
+actions. On Apple's systems it finds the adapter's object by an identifier that the
+library gave the node.
 
 ## 4. Text input
 
