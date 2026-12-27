@@ -75,7 +75,7 @@ mod asked {
         PeekMessageW, RegisterClassW, TranslateMessage, WINDOW_EX_STYLE, WNDCLASSW,
         WS_OVERLAPPEDWINDOW,
     };
-    use windows::core::{Interface as _, Result, implement, w};
+    use windows::core::{Interface as _, Ref, Result, implement, w};
 
     use super::shopping::Shown;
 
@@ -248,6 +248,16 @@ mod asked {
         }
     }
 
+    /// Hears that the library put an end to what is composed.
+    #[implement(ITfCompositionSink, Agile = false)]
+    struct Over;
+
+    impl ITfCompositionSink_Impl for Over_Impl {
+        fn OnCompositionTerminated(&self, _: u32, _: Ref<ITfComposition>) -> Result<()> {
+            Ok(())
+        }
+    }
+
     fn wide(words: &str) -> Vec<u16> {
         words.encode_utf16().collect()
     }
@@ -309,8 +319,9 @@ mod asked {
             let (range, _) =
                 selected(context, cookie).inspect_err(|e| println!("  the selection: {e}"))?;
             let of: ITfContextComposition = context.cast()?;
+            let over: ITfCompositionSink = Over.into();
             let composition = of
-                .StartComposition(cookie, &range, None)
+                .StartComposition(cookie, &range, &over)
                 .inspect_err(|e| println!("  the beginning: {e}"))?;
             *into.borrow_mut() = Some(composition);
             Ok(())
