@@ -1,8 +1,8 @@
 //! Manrope, as `prismata-text` bundles it.
 //!
 //! Core publishes the typeface as WOFF2, which is made for the web. What an
-//! application loads is the TrueType file inside, so `cargo xtask generate`
-//! takes it out once and it is committed. `verify-generated` takes it out
+//! application loads is the TrueType file inside, so `cargo xtask write-font`
+//! takes it out once and it is committed. `verify-font` takes it out
 //! again and compares: nobody edits the file, and a new core release that
 //! changes the typeface is seen.
 
@@ -48,7 +48,7 @@ pub(crate) fn check(package: &Path) -> crate::Result<()> {
         let path = fonts_dir().join(name);
         if std::fs::read(&path).ok().as_deref() != Some(bytes.as_slice()) {
             return Err(format!(
-                "{} is not what core publishes; run `cargo xtask generate`",
+                "{} is not what core publishes; run `cargo xtask write-font`",
                 path.display()
             ));
         }

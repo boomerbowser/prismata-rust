@@ -10,8 +10,9 @@ Meridian asked for the development plan to be remade against `@prismata/core`
 4.0.0, for a separate agent to work through. The remade plan starts with phase
 U, which takes this repository and its design from core 3.2.1 to 4.0; read
 [`docs/core-4.0-gap.md`](docs/core-4.0-gap.md) for what changed. The history
-below is from 2 December 2026. Since then `prismata-core`, `prismata-codegen`,
-`prismata-motion` and `prismata-scene` have been built against 3.2.1. Meridian confirmed all eleven decisions of the
+below is from 2 December 2026. Since then the library has been built up entry by entry
+([`docs/handoff-entries.md`](docs/handoff-entries.md)), and since 27 December 2026 its values come from core's own
+crate. Meridian confirmed all eleven decisions of the
 proposal on 2 December 2026 ([`docs/design/00-overview.md`](docs/design/00-overview.md)
 §6; the ruling is in [`docs/requirements.md`](docs/requirements.md)). On
 the same day Meridian gave the go-ahead to begin the plan, and the spike phase
@@ -97,9 +98,9 @@ Markdown files.
 ## How a change reaches this library
 
 1. **The baseline.** Prismata's Sketch baseline draws it, and Meridian approves it.
-2. **Core, as needed.** `@prismata/core` carries the approved values, the component model and the contract.
+2. **Core, as needed.** Core, which this library takes from crates.io as `prismata-core`, carries the approved values, the component model and the contract.
 3. **This library, as needed.** It builds what core carries, with each system's own technique.
 
 Nothing is invented here. A look, movement, sound or haptic the baseline has not drawn is listed in
-[`docs/export-needs.md`](docs/export-needs.md) and waits. `lint-tokens` and `verify-generated` fail on a value
+[`docs/export-needs.md`](docs/export-needs.md) and waits. `lint-tokens` fails on a value
 written by hand.

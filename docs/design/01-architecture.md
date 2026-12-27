@@ -38,14 +38,10 @@ anything can render Prismata correctly from it with no renderer attached. A game
 engine, an embedded display, a command-line tool that exports a theme, or a
 team's own toolkit can depend on this crate alone.
 
-It is **generated and ported, never authored**. Values come from core's JSON
-through `prismata-codegen` (§9). Logic that exists only in core's JavaScript
-(`prismata.js`, `preferences.js`, `palette.js`, `state.js`, `spring.js`,
-`fidelity.js`, `presets.js`, `modality.js`) is ported and held to conformance vectors core generates
-(programme observation O-3; `export-needs.md` X-2). Until core publishes them,
-this repository generates the vectors itself, from the JavaScript in the pinned
-package (`crates/prismata-core/vectors/`). A port that disagrees with a vector
-fails the build.
+It is **core's own**. Since 27 December 2026 core generates and publishes it to crates.io
+at each release, and this repository depends on it by exact version (§9). The logic that
+other platforms run as core's JavaScript is ported there, and core holds the port to its own
+conformance vectors.
 
 ### 2.2 Layer 1: engines
 
@@ -94,7 +90,6 @@ compile time and binary size proportional to what an application uses.
 | Crate | What it is |
 |---|---|
 | **`prismata`** | Re-exports the above behind features. `default = ["shell"]`. The crate name ruled in PD-8 |
-| `prismata-codegen` | Reads `@prismata/core`'s published files and writes the generated Rust. Run by maintainers and by CI's freshness check, never by a consumer's build |
 | `prismata-testkit` | A virtual clock, simulated input, golden-image and accessibility-tree snapshot helpers, for the library's tests and for applications' own |
 | `prismata-catalogue` | The catalogue application: a screen for every component in every form, on every device class |
 | `cargo-prismata` | `new` (project templates per host), `doctor` (checks the toolchain for each target), `catalogue` (runs the catalogue application on a device) |
@@ -422,34 +417,19 @@ Two things the library **does** write, and why:
 - Audio synthesis runs on the audio callback thread with no locks and no
   allocation (07 §5).
 
-## 9. Generated code
+## 9. Core's values
 
-`prismata-codegen` reads the files `@prismata/core` publishes, from the npm
-tarball pinned by version and integrity, and writes Rust into
-`prismata-core/src/generated/`. The generated files are committed, carry a
-banner naming core's version and integrity, and are never edited. CI regenerates
-them and fails on any difference, which is how a stale token is caught (R-12).
+`prismata-core` holds every value the library uses: the tokens with real types, the palettes
+and surfaces, the motion recipes, the states, the component model, and the resolver with its
+arithmetic. Core generates it from the baseline's record, checks it, and publishes it to
+crates.io with each release. `Cargo.toml` pins the exact version, and following a new
+release is a pull request of its own.
 
-| Core file | Generated Rust |
-|---|---|
-| `tokens/prismata.tokens.json` | `Token` constants with real types: `Color`, `ColorA`, `Length`, `Ms`, `Shadow` (the DTCG `shadow` type, for the elevation levels). Not the strings the Swift and Kotlin exports carry (O-2). Seed-shaped data the file carries is listed, not dropped |
-| `tokens/prismata.json` | `Palette`, `Mode` and the role tables, and the whole file as a static tree the resolver reads (`data`) |
-| `tokens/surfaces.json` | The surfaces and the stacking rules (`allowed`, `conditional`, `never`, `framing`) |
-| `tokens/surface-recipes.json` | The web's register entry for each surface, read through the adapter (B-13) for its structure, fallback and variant branches, and `fidelity.baseline.bend` |
-| `tokens/motion-recipes.json` | `Recipe`, each with its spring, keyframes, material tracks, part-way frame, parts, timing intention, signature, material and reduced-motion note; the timing rules T-1 to T-5 come from the DTCG file |
-| `tokens/components/` | The component model: each entry's role, parts, patterns, layout, the family of each state, motion and availability per system (plan entry U-6) |
-| `tokens/states.json` | The ten state families, the family of every catalogue state, the control recipes and the resolved layers per palette and mode (U-6) |
-| `tokens/catalogue.json` | `CatalogueEntry` records, used by the catalogue application and the status record |
-| `assets/shaders/manifest.json` | The uniform block, in declared order, and the `degradesTo` table |
-| `assets/icons/` | The icon set as path data, addressed by name |
-| conformance vectors (X-2) | Test fixtures |
+Two things are not in the crate yet and come from core's npm package of the same release,
+pinned by its integrity: the typeface, which `verify-font` compares with the bundled
+file, and the catalogue that `tools/build-disposition.mjs` reads.
 
-The preferred route is that core's own `tools/build-tokens.cjs` emits
-`exports/prismata-tokens.rs` (the guide's open decision 3), and
-`prismata-codegen` shrinks to the parts core does not export. 4.0 publishes no
-Rust export, so B-13's adapter stands: the generator reads the JSON, resolving
-values from the token files and never from the CSS text, and is retired when
-X-1 lands.
+A change to the crate is made in core. This library sends it a need and waits.
 
 ## 10. Errors
 

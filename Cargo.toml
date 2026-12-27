@@ -3,7 +3,7 @@
 # builds each one; F-01 creates the workspace, its lints and its gates.
 [workspace]
 resolver = "3"
-members = ["crates/prismata-core", "crates/prismata-codegen", "crates/prismata-motion", "crates/prismata-scene", "crates/prismata-text", "crates/prismata-a11y", "crates/prismata-platform", "crates/prismata-ui", "crates/prismata-shell", "xtask"]
+members = ["crates/prismata-motion", "crates/prismata-scene", "crates/prismata-text", "crates/prismata-a11y", "crates/prismata-platform", "crates/prismata-ui", "crates/prismata-shell", "xtask"]
 # The name placeholders and the input method that a tool types with are their own
 # workspaces and are never built as part of the library.
 exclude = ["reserve", "tools/linux-ime"]
@@ -19,7 +19,7 @@ authors = ["Meridian Digital"]
 # Versions read from crates.io on 2 December 2026 (docs/dependencies.md).
 [workspace.dependencies]
 # The workspace's own crates, at the one version they are published together at.
-prismata-core = { path = "crates/prismata-core", version = "=0.1.0-alpha.0" }
+prismata-core = "=5.14.0"
 prismata-platform = { path = "crates/prismata-platform", version = "=0.1.0-alpha.0" }
 prismata-text = { path = "crates/prismata-text", version = "=0.1.0-alpha.0" }
 prismata-a11y = { path = "crates/prismata-a11y", version = "=0.1.0-alpha.0" }
@@ -72,23 +72,20 @@ serde_json = { version = "1.0.154", features = ["float_roundtrip", "preserve_ord
 syn = { version = "3.0.10", features = ["full", "visit"] }
 proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
 sha2 = "0.11.3"
-heck = "0.5.0"
 png = "0.18.1"
-libm = "0.2.16"
-regex-automata = { version = "0.4.19", default-features = false, features = ["alloc", "syntax", "meta", "nfa-pikevm", "unicode-case", "unicode-perl"] }
 
-# The @prismata/core release prismata-core is generated from (F-02). Changing
-# it is a pull request of its own: bump both, run `cargo xtask generate`, and
-# review the generated diff with the core release's notes.
+# Core's npm package, for the typeface and the catalogue, which its crate does not
+# have yet. It is of the same release as `prismata-core` above (`verify-font`), and
+# a new release is a pull request of its own.
 [workspace.metadata.prismata.core]
-version = "5.12.0"
-integrity = "sha512-oOTk9g8cxZ1ye5/2+MjyynePwBNmG0UvGj34LOt95jMwIszH7MQAwWH11/QLPeUl0B1S8xf7/gMCWzEppgQcnA=="
+version = "5.14.0"
+integrity = "sha512-tulzgKFnxbRslxVaEBnmHsseYc1O2Iu7yfW0CPpyUNVJQtCW6IVKoxUT9OKDofSJUT77HBpypYI7DzZHnfk+XA=="
 
 # The Sketch baseline's conformance pictures (plan entry U-7), read from core's
 # repository at this tag. The hash is of `reference-hashes.json`, which holds
 # every picture's own, so a tag that moves cannot change what is compared.
 [workspace.metadata.prismata.baseline]
-tag = "v5.12.0"
+tag = "v5.14.0"
 manifest = "bb1cfe988f4610323240f1d6e46fba125f9e48853f6fc353653bc14e66350db3"
 
 # Design 09 §2: these are errors in every crate. `unsafe_code` is denied, not

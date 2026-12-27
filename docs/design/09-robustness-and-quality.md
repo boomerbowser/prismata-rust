@@ -146,8 +146,7 @@ name; the rest are this library's.
 |---|---|
 | `lint-tokens` | No colour, length, duration, frequency or level literal outside generated code |
 | `lint-panics` | The lints of §2 are clean; every `allow` has a reason |
-| `verify-generated` | Regenerating from the pinned core release changes nothing |
-| `verify-conformance` | Every vector passes |
+| `verify-font` | The bundled typeface is what core publishes, at the release the values come from |
 | `verify-catalogue` | Every `build` entry has a catalogue screen for each form it declares (R-18) |
 | `verify-targets` | Every target meets the minimum at 100% to 200% scale and at the largest text size, measured in the running application (R-10) |
 | `verify-behaviour` | Springs match core; volume is conserved; states change in the frame of the input under every tier |
