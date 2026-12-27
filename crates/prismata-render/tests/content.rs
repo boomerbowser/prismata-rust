@@ -241,11 +241,6 @@ fn a_group_fades_its_words() {
     let whole = bench.draw(SIZE, &[ground(WHITE), words.clone()]);
     for opacity in [0.0, 0.25, 0.7] {
         let of = vec![words.clone()];
-        let faded = bench.draw(
-            SIZE,
-            &[ground(WHITE), Paint::Group { opacity, of }, words.clone()],
-        );
-        let of = vec![words.clone()];
         let alone = bench.draw(SIZE, &[ground(WHITE), Paint::Group { opacity, of }]);
         let rgb = bare.rgb.iter().zip(&whole.rgb);
         let expected = Picture {
@@ -256,12 +251,16 @@ fn a_group_fades_its_words() {
                 .collect(),
         };
         assert!(apart(&alone, &expected) < 1.5, "at {opacity}");
-        // And what follows a group that is not seen is still the right layer.
-        assert!(apart(&faded, &whole) > 0.0 || opacity == 0.0);
-        if opacity == 0.0 {
-            assert_eq!(apart(&faded, &whole), 0.0);
-        }
     }
+    // What follows a group that is not seen has its own words, and not the group's.
+    let after: Paint = bench.words("After", (10.0, 60.0), SIZE.scale, BLACK).into();
+    let unseen = Paint::Group {
+        opacity: 0.0,
+        of: vec![words],
+    };
+    let expected = bench.draw(SIZE, &[ground(WHITE), after.clone()]);
+    let drawn = bench.draw(SIZE, &[ground(WHITE), unseen, after]);
+    assert_eq!(apart(&drawn, &expected), 0.0);
 }
 
 /// Words are cut off where they are told to be, and at the picture's own edge.

@@ -733,15 +733,34 @@ remaining work is what is listed.
      - On this Mac, 152 regions of core's twenty overlay pictures are compared: the mean is 0.37 of a
        level of 255, 115 are within the proposed 0.5 and 151 within 1. The worst is 1.11, inside
        Reverie in dark. `verify-appearance` draws them on every run.
-     - Left out of that until there is text: what a missing word would be seen through, which is most
-       of what lies under glass. The controls on the boards have the builder's values until
+     - The loader's arc is left out, with what it would be seen through. The controls on the boards have the builder's values until
        the components draw them.
      - Frost's grain is worked out from core's own SVG description of it. No picture is
        bundled. Its mean and spread are those of the baseline's.
      - A group is finished first and then faded, which S-04 had wrong. A pane's reduced picture
        has a pixel more on every side, because S-04's was up to 2.8 levels off in a
        wide blur's last pixels.
-  2. Text and icons, through vello.
+  2. **Done: words and icons** (27 December 2026), through Vello 0.5. `Content` holds them, and
+     `Paint` puts it between the plates, in groups too.
+     - Each layer of them is drawn on a picture of its own before the plates and then laid where
+       it goes. Vello has one set of buffers, so two layers in one submission would both show
+       the second's. Slice 4 keeps those pictures until their words change.
+     - `vello_gpu` draws them. `vello_cpu` does where the graphics are only imitated, where a letter
+       is a picture (0.5.0 panics on an emoji there), and where the other cannot. It is the
+       feature `software`, which is on unless an application turns it off; without it such
+       letters are left out and `Compositor::trouble` says so. The two agree to 3 levels of 255
+       in Latin, Arabic and Japanese at six scales.
+     - The boards' words are set in the library's own styles. All 878 fit the room
+       Sketch gave them. In the pictures, 100 are not covered by anything: their ink and
+       their sharpness are the baseline's to 2 per cent, and they stand within 0.6 of a pixel
+       of it, but for what X-23 lists.
+     - Glass with words beneath it is compared now: 136 more regions, with a mean of 0.48 of a
+       level, 80 within 0.5, 123 within 1 and a worst of 1.64. The 152 without words are as they were.
+     - An icon is drawn from core's own path data, with lines that are as wide at every size. All 1,066 were
+       drawn at 16, 24 and 32 points: each reaches as far as its path says, to a pixel. The boards
+       that are compared have no icon. The library has no icon set yet: core brings it to its crate (D-52).
+     - S-05's figures are those of Vello 0.4. In 0.5 a curve is still followed to a quarter of a pixel, so
+       Q-S05-1's known deviation stands. Speed is measured again in slices 4 and 6.
   3. From the element tree to a picture, and onto a window (`Painter`).
   4. What is kept from frame to frame: shadows first, then blurs. `lite` and the four fallbacks.
   5. The software path, and a lost device.
@@ -1134,7 +1153,7 @@ remaining work is what is listed.
   |---|---|---|
   | macOS | this Mac, unseen | 7.1 MB |
   | Linux | Debian in a container, X11 | 14.3 MB |
-  | Windows | GitHub's runner (`bundled.yml`) | |
+  | Windows | GitHub's runner (`bundled.yml`) | 7.0 MB |
   | iPhone, iPad | simulators, iOS 27.3 | 6.5 MB |
   | Apple TV | simulator, tvOS 27.3 | 6.3 MB |
   | Android | emulator, Android 17 | 6.8 MB |
