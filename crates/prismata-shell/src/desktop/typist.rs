@@ -145,7 +145,7 @@ impl Typist {
     }
 
     /// What the input method does.
-    pub(super) fn hears(&mut self, event: &Ime, typing: &dyn Typing) {
+    pub(super) fn hears(event: &Ime, typing: &dyn Typing) {
         let composes = typing.standing().is_some_and(|s| s.composing.is_some());
         let change = match event {
             // The end of a composition is told so, and so is every letter that
@@ -179,7 +179,6 @@ impl Typist {
             Ime::Enabled | Ime::Disabled => return,
         };
         typing.change(change);
-        self.watch.knows(typing);
     }
 }
 
@@ -290,7 +289,7 @@ mod tests {
         }
 
         fn hears(&mut self, event: &Ime) -> Vec<ImeRequest> {
-            self.typist.hears(event, &*self.typing);
+            Typist::hears(event, &*self.typing);
             self.frame()
         }
 
@@ -369,6 +368,11 @@ mod tests {
         assert_eq!(bench.words(), "a日本b");
         assert_eq!(told(&done), ("a日本b".into(), 7, 7));
         assert_eq!(bench.hears(&Ime::Preedit(String::new(), None)), []);
+        // An empty one where nothing is composed takes nothing that is selected.
+        bench.select(1, 3);
+        bench.hears(&Ime::Preedit(String::new(), None));
+        assert_eq!(bench.words(), "a日本b");
+        bench.select(3, 3);
         // One that goes away leaves what it has composed.
         bench.hears(&Ime::Preedit("x".into(), None));
         bench.hears(&Ime::Disabled);
@@ -388,6 +392,14 @@ mod tests {
         });
         bench.hears(&Ime::Commit("the".into()));
         assert_eq!(bench.words(), "né the 🍵");
+        // It counts in bytes, and the library does not.
+        bench.select(9, 9);
+        bench.hears(&Ime::DeleteSurrounding {
+            before_bytes: 4,
+            after_bytes: 0,
+        });
+        assert_eq!(bench.words(), "né the ");
+        bench.hears(&Ime::Commit("🍵".into()));
         // Bytes that end inside a letter take none of it.
         bench.select(2, 2);
         bench.hears(&Ime::DeleteSurrounding {
