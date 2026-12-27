@@ -5541,7 +5541,7 @@ realise a row when assistive technology asks for it.</p>
 <td>Android, Android TV</td>
 <td>The accessibility node provider</td>
 <td>TalkBack, Switch Access</td>
-<td><strong>Stated</strong> by S-02 on Android with TalkBack. It marks no headings and gives no list positions, so the view adds both. Android TV: <strong>stated</strong> by S-03, with TalkBack's television edition</td>
+<td><strong>Stated</strong> by S-02 on Android with TalkBack. It marks no headings and gives no list positions, so the view adds both, with what a field is called once it has words. Built in F-11, and TalkBack's speech is checked by <code>tools/emulator.sh</code>. Android TV: <strong>stated</strong> by S-03, with TalkBack's television edition</td>
 </tr>
 <tr>
 <td>iOS, iPadOS, tvOS</td>
@@ -5626,9 +5626,9 @@ optical effect runs on the field.</p>
 and inserted emoji on macOS, adds held accents beside the letter they replace, and
 does not speak Text Services. On Linux it uses the windowing crate's events, from
 the release that passes surrounding text (winit 0.31). On phones and tablets winit is
-not used, and both hosts share the library's own view (S-02). On Android the library
-draws the selection handles and the magnifier, which the system gives only to its own
-text views. A call from the keyboard changes the text, and the drawing waits for the next frame.
+not used, and both hosts share the library's own view (S-02). On Android the handles,
+the magnifier and the menu are the system's own pieces, which it gives to any view one by
+one and the library puts where the words are. A call from the keyboard changes the text, and the drawing waits for the next frame.
 The caret's place is sent only when it moved: on Wayland each call brings an event
 back. While a dialog is modal, the rest of the screen is left out of the tree, since
 the adapters do not hide it. On macOS and Android a dialog's title and question are
@@ -12231,6 +12231,26 @@ VoiceOver on a Mac offers them is to be heard in the walk-through.</li>
 the two is in <code>apple/old.rs</code>, and goes when the adapter moves on.</li>
 <li>Not done: VoiceOver's speech, dictation, one-time codes and Scribble, which need a device
 (TestFlight's list). A remote's hold is not tried on tvOS: no component has one yet.</li>
+</ul>
+</li>
+<li><strong>Android and Android TV are done.</strong> An application's Prismata is in one Java view,
+<code>PrismataView</code>, which hands everything on and keeps no words. <code>AndroidView</code> is its Rust half.
+<ul>
+<li>A keyboard's calls become <code>Change</code>s directly. The spike kept a second copy of the text in
+Java, which would have lost undoing and what an application puts instead.</li>
+<li>The handles, the magnifier and the menu are Android's own, so nothing had to be drawn for
+them in the baseline.</li>
+<li>A key of a keyboard goes first to what is around the field, as on a Mac. On a television
+passing over a field opens nothing, and the middle button opens the keyboard.</li>
+<li><code>tools/emulator.sh AVD screen</code> asks what a keyboard and TalkBack would ask, and
+<code>tools/emulator.sh AVD talkback</code> turns TalkBack on and reads what it says. That found three faults: an
+empty password was read as &quot;8 characters&quot;, a field with words in it was not named, and a
+status was read again when a dialog over it closed. The last would have been so on
+every system, and is mended in <code>prismata_a11y::Reader</code>.</li>
+<li>Erasing around a composition ended it, against Android's contract. It goes on now.</li>
+<li>Not done: the store of names and passwords, which comes with the forms (C-H); TalkBack's
+words for a tab, a link and something partly checked before Android 16, which come with
+those components; TalkBack on the Pixel, which changes the phone's settings.</li>
 </ul>
 </li>
 <li>Left out by the adapters themselves, as read in their source on 26 December: only Windows and
