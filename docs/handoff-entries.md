@@ -761,7 +761,28 @@ remaining work is what is listed.
        that are compared have no icon. The library has no icon set yet: core brings it to its crate (D-52).
      - S-05's figures are those of Vello 0.4. In 0.5 a curve is still followed to a quarter of a pixel, so
        Q-S05-1's known deviation stands. Speed is measured again in slices 4 and 6.
-  3. From the element tree to a picture, and onto a window (`Painter`).
+  3. **Done: from the element tree to a window** (27 December 2026).
+     - `Root::stage` writes the screen as a `Scene`: the window's Plastic, each surface in its material,
+       words, fields, what scrolls and what floats. `picture::draw` turns that into paint. The
+       shell's `Renderer` puts it on the window, and is what draws one unless an application
+       brings its own `Painter`.
+     - A view says what a surface is made of (`Surface::material`). Glass on glass follows
+       CONTRACT §2 by itself: Resin on Resin samples nothing, and a dialog comes over the overlay of
+       its theme. A part with a palette of its own is drawn in it.
+     - Words wait while what comes next does not touch them, so a page of cards has one layer of
+       them. Forty scenes of overlapping glass and words were drawn both ways and agree to
+       2 levels of 255.
+     - The windows of an application share one graphics processor, asked for no more than
+       OpenGL ES 3.0 has. They keep it until the application ends: `wgpu` cannot be let go of while a
+       thread ends, and the first test on a real window crashed there.
+     - The release application draws on an iPhone simulator, an Android emulator and this Mac, and
+       at rest it draws nothing and works for less than a hundredth of a second in ten. The renderer makes a
+       program about 6 MB larger: 13.1 MB on a Mac, 12.5 MB on an iPhone and 13.9 MB on Android. The sizes
+       in F-12's table are from before it. On a phone the ground still ends at the safe area (C-D).
+     - **Not drawn yet:** icons (D-52), what is selected in a field (X-24), the fade where
+       something scrolls, Android's stretch, pictures, the focus ring and a component's states.
+       The last two come with the components. `Renderer::trouble` says when a scene has
+       something that there is no way to draw.
   4. What is kept from frame to frame: shadows first, then blurs. `lite` and the four fallbacks.
   5. The software path, and a lost device.
   6. OpenGL ES on the Pixel, and its timing.
@@ -1087,8 +1108,7 @@ remaining work is what is listed.
   - `Proxy` changes a window's state from any thread, and `Spawner` runs futures beside it, with
     no runtime. An application may use its own instead.
   - A window is drawn by a `Painter`, which is given the tree and a surface that any graphics library
-    takes. `prismata-render` will be one (F-06). Until then a window shows only what the
-    application draws.
+    takes. Unless an application brings one, it is the library's own `Renderer` (F-06).
   - Each window is joined to its system's settings, keyboard, screen reader and clipboard before it is
     shown, because Windows asks for what is read as a window comes and not again.
   - On a Mac winit hears no key while a field has the focus. The shell reads those itself, so
