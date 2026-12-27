@@ -5523,13 +5523,13 @@ realise a row when assistive technology asks for it.</p>
 <td>Windows</td>
 <td>UI Automation</td>
 <td>Narrator, NVDA</td>
-<td><strong>Stated</strong> (H-02)</td>
+<td><strong>Stated</strong> (H-02). Built in F-11</td>
 </tr>
 <tr>
 <td>Linux</td>
 <td>AT-SPI</td>
 <td>Orca</td>
-<td><strong>Stated</strong> by AccessKit; Orca end to end <strong>reported</strong> untested (H-02); S-01</td>
+<td><strong>Stated</strong> by AccessKit; Orca end to end <strong>reported</strong> untested (H-02); S-01. Built in F-11</td>
 </tr>
 <tr>
 <td>macOS</td>
@@ -5564,9 +5564,11 @@ upstream; and</li>
 published as previews, and core's status record says so.</li>
 </ol>
 <p>No adapter passes on what can be done with something by its name (<code>Remove</code>, where a
-finger would swipe), so each bridge adds that itself, in its system's own list of
-actions. On Apple's systems it finds the adapter's object by an identifier that the
-library gave the node.</p>
+finger would swipe), so each bridge adds that itself. Apple's systems and Android have a
+list of actions for it. On Apple's systems the bridge finds the adapter's object by an
+identifier that the library gave the node. Windows and Linux have no such list, so there
+each is a small button inside the thing (<code>prismata_a11y::Plain</code>). Linux's adapter has no
+way to say what nobody asked for either, and there it is a line that is read as it comes.</p>
 <h2 id="accessibility--4-text-input">4. Text input</h2>
 <p>Text entry is the third constraint of 00 §4. The library owns the editing
 model and the pixels; the operating system owns composition, correction,
@@ -12147,9 +12149,10 @@ scripts.</li>
 </ul>
 <h3 id="entries--f-11-text-input-and-accessibility">F-11 · Text input and accessibility</h3>
 <ul>
-<li>Status: <strong>in progress (started 26 December 2026)</strong>, in four pull requests: the tree and the
+<li>Status: <strong>built on every system (27 December 2026)</strong>, in four pull requests: the tree and the
 field, which are the same on every system, with macOS; iOS and tvOS; Android and Android TV;
-Windows and Linux.</li>
+Windows and Linux. The walk-through is in <code>evidence/0.1.0-alpha.0/walkthroughs/s-01.md</code>. It is
+complete once VoiceOver was heard on this Mac.</li>
 <li><strong>The tree is done.</strong> <code>prismata-a11y</code> says what a thing is (<code>Is</code>), and each is of one of
 the model's twelve roles. In <code>prismata-ui</code> a component says <code>says(view, Is::Switch)</code>, and its
 words, its state and what can be done with it are read off the screen itself. <code>Root::read</code>
@@ -12253,6 +12256,19 @@ words for a tab, a link and something partly checked before Android 16, which co
 those components; TalkBack on the Pixel, which changes the phone's settings.</li>
 </ul>
 </li>
+<li><strong>Windows is done, but for hearing it.</strong> <code>WindowsKeyboard</code> gives Text Services the field that
+has the focus, as a text store of the library's own: composing, corrections, the emoji
+panel, handwriting and voice typing all come through it. Letters that no such keyboard took
+come in through <code>letter</code>, from <code>WM_CHAR</code>. A password has no keyboard that composes.
+<code>WindowsReader</code> and <code>WindowsClipboard</code> are the other two.</li>
+<li><strong>Linux reads.</strong> <code>LinuxReader</code> tells AT-SPI. What is asked comes on another thread and waits for
+the application's (<code>deliver</code>). Typing and the clipboard come with the window in F-12, where
+winit 0.31 has both.</li>
+<li>On Windows and Linux what can be done by name is a button inside the thing, because neither
+has a place for it (<code>prismata_a11y::Plain</code>).</li>
+<li><code>tests/windows_window.rs</code> plays the part of a Text Services keyboard, and reads the screen
+through UI Automation from another thread. <code>tests/linux_window.rs</code> reads it through AT-SPI
+on a bus of its own.</li>
 <li>Left out by the adapters themselves, as read in their source on 26 December: only Windows and
 iOS tell whether something is open or closed, none tells that a field is wrong, and
 macOS still has S-01's wrong name for a heading. So what is wrong with a field is told as its
