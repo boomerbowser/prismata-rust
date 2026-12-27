@@ -156,7 +156,25 @@ pub trait Source {
 pub struct Reader {
     told: HashMap<NodeId, Node>,
     focus: Option<NodeId>,
+    /// What says how it is and is not there now, and its words, the oldest
+    /// first.
+    gone: Vec<(NodeId, Words)>,
+    /// What came back as it was, and is not to be read again for that.
+    back: HashMap<NodeId, Words>,
 }
+
+/// What is read of a node that says how it is: its name and its value.
+type Words = (Option<String>, Option<String>);
+
+fn words(node: &Node) -> Words {
+    (
+        node.label().map(str::to_owned),
+        node.value().map(str::to_owned),
+    )
+}
+
+/// How many are remembered. A message that comes and goes is another each time.
+const GONE: usize = 32;
 
 impl Reader {
     /// Nobody has been told anything.
@@ -191,9 +209,40 @@ impl Reader {
         named.map(|(id, _)| *id).collect()
     }
 
+    /// What is beneath a dialog is not told, and comes back when that closes. The
+    /// systems read whatever says how it is as it comes, so one that comes back
+    /// with the words it had is a quiet thing until it has others.
+    fn hush(&mut self, screen: &mut Screen) {
+        let left = |id: &NodeId| !screen.nodes.contains_key(id);
+        let told = self.told.iter().filter(|(id, _)| left(id));
+        let says = told.filter(|(id, node)| node.live().is_some() || self.back.contains_key(id));
+        self.gone.extend(says.map(|(id, node)| (*id, words(node))));
+        self.back.retain(|id, _| !left(id));
+        let many = self.gone.len().saturating_sub(GONE);
+        self.gone.drain(..many);
+        for (id, node) in &mut screen.nodes {
+            if node.live().is_none() {
+                continue;
+            }
+            let now = words(node);
+            if let Some(at) = self.gone.iter().position(|(gone, _)| gone == id) {
+                let (_, before) = self.gone.remove(at);
+                if before == now {
+                    self.back.insert(*id, before);
+                }
+            }
+            if self.back.get(id) == Some(&now) {
+                node.clear_live();
+            } else {
+                self.back.remove(id);
+            }
+        }
+    }
+
     /// What differs on `screen`, in the order of the nodes' names. Nothing where
     /// nothing does.
-    pub fn tell(&mut self, screen: Screen) -> Option<TreeUpdate> {
+    pub fn tell(&mut self, mut screen: Screen) -> Option<TreeUpdate> {
+        self.hush(&mut screen);
         let first = self.focus.is_none();
         let new = |(id, node): &(&NodeId, &Node)| self.told.get(*id) != Some(*node);
         let differs = screen.nodes.iter().filter(new);

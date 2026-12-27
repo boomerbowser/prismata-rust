@@ -400,6 +400,35 @@ fn small_things_about_words() {
     assert_eq!(bench.words(), "newest");
 }
 
+/// Android's contract: what is composed is not erased by it, and goes on.
+#[test]
+fn what_is_composed_goes_on_when_words_around_it_are_erased() {
+    let mut bench = Bench::new(Form::default(), form);
+    bench.focus(0);
+    bench.types("abcd");
+    bench.does(Change::Select {
+        anchor: 2,
+        focus: 2,
+    });
+    let compose = |words: &str| Change::Compose {
+        words: words.into(),
+        selected: Some(1..1),
+        over: None,
+    };
+    bench.does(compose("xy"));
+    bench.does(Change::EraseAround {
+        before: 1,
+        after: 1,
+    });
+    assert_eq!(bench.words(), "axyd");
+    let now = bench.screen.standing().unwrap();
+    assert_eq!((now.composing, now.focus), (Some(1..3), 2));
+    bench.does(compose(""));
+    assert_eq!(bench.words(), "ad");
+    bench.does(Change::Undo);
+    assert_eq!(bench.words(), "axyd");
+}
+
 #[test]
 fn a_keyboard_erases_around_and_counts_as_systems_do() {
     let mut bench = Bench::new(Form::default(), form);

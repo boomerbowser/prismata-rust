@@ -2,8 +2,12 @@
 # Checks prismata-platform's Android backend in an emulator with no window. The
 # virtual device is opened read-only, so nothing done here is kept in it.
 #
-#   tools/emulator.sh AVD [phone|tv|panels]     an AVD of `emulator -list-avds`;
-#                                               `panels` is a phone's panels alone
+#   tools/emulator.sh AVD [phone|tv|panels|screen|talkback]
+#
+# AVD is one of `emulator -list-avds`. `panels` is a phone's panels alone, and
+# `screen` the library's own screen alone: what a keyboard and TalkBack ask.
+# `talkback` turns TalkBack on, and checks what it says. The probe is its voice,
+# and writes that down. The image has to have TalkBack, as those with Play do.
 # With ANDROID_SERIAL set, that emulator is used as it is, and left running.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -13,7 +17,7 @@ JAR=$SDK/platforms/android-37.0/android.jar; ADB=$SDK/platform-tools/adb
 NDK=${ANDROID_NDK_HOME:-$(ls -d "$SDK"/ndk/* | tail -1)}; BIN=$(echo "$NDK"/toolchains/llvm/prebuilt/*/bin)
 export JAVA_HOME="${JAVA_HOME:-/Applications/Android Studio.app/Contents/jbr/Contents/Home}"; PATH="$JAVA_HOME/bin:$PATH"
 export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$BIN/aarch64-linux-android30-clang
-OUT=$PWD/target/emulator; P=crates/prismata-platform
+TARGET=${CARGO_TARGET_DIR:-$PWD/target}; OUT=$TARGET/emulator; P=crates/prismata-platform
 PORT=5590; RUNNING=${ANDROID_SERIAL:-}; export ANDROID_SERIAL=${RUNNING:-emulator-$PORT}
 
 echo "building"
@@ -21,7 +25,7 @@ cargo build -q -p prismata-platform --example android --target aarch64-linux-and
 rm -rf "$OUT/app"; mkdir -p "$OUT/app/classes" "$OUT/app/lib/arm64-v8a"
 javac --release 17 -Xlint:-options -cp "$JAR" -d "$OUT/app/classes" $P/android/java/prismata/platform/*.java $P/examples/android/java/prismata/probe/*.java
 find "$OUT/app/classes" -name '*.class' -print0 | xargs -0 "$TOOLS/d8" --min-api 30 --lib "$JAR" --output "$OUT/app"
-"$BIN/llvm-strip" -o "$OUT/app/lib/arm64-v8a/libandroid_probe.so" target/aarch64-linux-android/debug/examples/libandroid.so
+"$BIN/llvm-strip" -o "$OUT/app/lib/arm64-v8a/libandroid_probe.so" "$TARGET/aarch64-linux-android/debug/examples/libandroid.so"
 "$TOOLS/aapt2" link -o "$OUT/app/raw.apk" -I "$JAR" --manifest $P/examples/android/AndroidManifest.xml
 (cd "$OUT/app" && zip -q raw.apk classes.dex && zip -q -0 raw.apk lib/arm64-v8a/libandroid_probe.so)
 "$TOOLS/zipalign" -P 16 -f 4 "$OUT/app/raw.apk" "$OUT/app/probe.apk"
@@ -55,6 +59,45 @@ tell() { "$ADB" shell am start -n prismata.probe/.Probe "$@" >/dev/null; }
 "$ADB" shell settings put global animator_duration_scale 1; "$ADB" shell settings put system font_scale 1.0
 "$ADB" shell settings put secure contrast_level 0; "$ADB" shell settings put secure high_text_contrast_enabled 0
 "$ADB" shell cmd uimode night no >/dev/null
+
+# The library's own screen, asked by a script as a keyboard and TalkBack would.
+screen() {
+  "$ADB" logcat -c; "$ADB" shell am start -n prismata.probe/.Screen --es script all >/dev/null
+  heard '^(script done|failed)'
+  ! grep '^failed' "$OUT/said.txt" | cut -c1-900 || { echo "FAILED: the screen's script"; exit 1; }
+  grep '^ok' "$OUT/said.txt" | sed 's/^/  /'
+}
+# What TalkBack says of it, in its own words and in English.
+talkback() {
+  local reader=com.google.android.marvin.talkback
+  "$ADB" shell pm list packages | grep -q "$reader" || { echo "FAILED: this image has no TalkBack"; exit 1; }
+  "$ADB" shell settings put secure tts_default_synth prismata.probe
+  "$ADB" shell settings put secure enabled_accessibility_services $reader/$reader.TalkBackService
+  "$ADB" shell settings put secure accessibility_enabled 1
+  quiet() { "$ADB" shell "settings delete secure enabled_accessibility_services; settings put secure accessibility_enabled 0; settings delete secure tts_default_synth" >/dev/null; }
+  sleep 5; "$ADB" logcat -c; "$ADB" shell am start -n prismata.probe/.Screen --es script speak >/dev/null
+  sleep 45; heard '^(script done|failed)' || { quiet; exit 1; }
+  quiet
+  local all=0
+  while read -r words; do
+    if grep -qF "said $words" "$OUT/said.txt"; then echo "  said: $words"; else echo "FAILED: TalkBack did not say \"$words\""; all=1; fi
+  done <<'W'
+Shopping list. Heading
+Item name. Edit box
+selected. Bread. 1 of 3. In list Items
+نعناع. 2 of 3
+Password. password. Edit box
+Item name. Editing. Tea. Edit box
+Remove this item? It will be taken off the list.
+Keep. Button
+W
+  # A status is read when it changes, and not again when a dialog over it closes.
+  [ "$(sed -n '/^step press Add/,$p' "$OUT/said.txt" | grep -c '^said 4 items$')" = 1 ] || { echo "FAILED: the status was not said once"; all=1; }
+  [ $all = 0 ] || { grep -E '^(step|said)' "$OUT/said.txt"; exit 1; }
+}
+if [ "$KIND" = talkback ]; then talkback; echo "emulator: passed"; exit 0; fi
+if [ "$KIND" = screen ]; then screen; echo "emulator: passed"; exit 0; fi
+
 "$ADB" logcat -c; tell; heard '^ready'
 grep -E '^(capabilities|settings)' "$OUT/said.txt" | sed 's/^/  /'
 heard '^settings .*scheme: Some\(Light\).*reduced_motion: Some\(false\)'
@@ -119,4 +162,5 @@ fi
 "$ADB" shell cmd uimode night no >/dev/null; sleep 2; said > "$OUT/said.txt"
 ! grep -q '^changed' "$OUT/said.txt" || { echo "FAILED: told after it stopped"; exit 1; }
 echo "  silent once stopped"
+screen
 echo "emulator: passed"
