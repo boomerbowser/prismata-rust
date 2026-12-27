@@ -11,6 +11,9 @@
     clippy::cast_precision_loss,
     clippy::cast_sign_loss,
     clippy::too_many_lines,
+    clippy::default_trait_access,
+    clippy::float_cmp,
+    clippy::similar_names,
     reason = "a test: it may panic, and says what it saw"
 )]
 
@@ -196,7 +199,7 @@ fn a_screen_is_drawn() {
         assert_eq!(compositor.trouble(), None);
         let bytes = read(&device, &queue, &drawn);
         // Every part of a window is painted, with nothing of what is behind it.
-        assert!(bytes.chunks_exact(4).all(|p| p[3] == 255), "{name}");
+        assert!(bytes.iter().skip(3).step_by(4).all(|a| *a == 255), "{name}");
         if let Some(into) = std::env::var_os("PRISMATA_DRAWN") {
             let path = std::path::Path::new(&into).join(format!("{name}.png"));
             let file = std::fs::File::create(path).unwrap();
@@ -393,7 +396,7 @@ fn a_field_has_its_caret_when_it_has_the_focus() {
     let [none, first, second] = &written[..] else {
         panic!("{written:?}");
     };
-    assert!(carets(none).is_empty());
+    assert_eq!(carets(none), [0; 0]);
     assert_eq!((carets(first).len(), carets(second).len()), (1, 1));
     assert_ne!(carets(first), carets(second));
     // It is as wide as the library says, and in the field.
