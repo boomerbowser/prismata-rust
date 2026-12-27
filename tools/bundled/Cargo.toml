@@ -1,0 +1,20 @@
+# An application as somebody else would write it. `tools/bundled.sh` builds it in
+# release mode against the packaged crates, and not against this folder.
+[package]
+name = "bundled"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+prismata-core = "=5.14.0"
+prismata-shell = "=0.1.0-alpha.0"
+prismata-ui = "=0.1.0-alpha.0"
+
+[profile.release]
+strip = true

@@ -4,9 +4,9 @@
 [workspace]
 resolver = "3"
 members = ["crates/prismata-motion", "crates/prismata-scene", "crates/prismata-text", "crates/prismata-a11y", "crates/prismata-platform", "crates/prismata-ui", "crates/prismata-shell", "xtask"]
-# The name placeholders and the input method that a tool types with are their own
+# The name placeholders, and what the tools build beside the library, are their own
 # workspaces and are never built as part of the library.
-exclude = ["reserve", "tools/linux-ime"]
+exclude = ["reserve", "tools/linux-ime", "tools/bundled"]
 
 [workspace.package]
 version = "0.1.0-alpha.0"

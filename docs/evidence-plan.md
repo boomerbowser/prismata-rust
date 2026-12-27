@@ -46,7 +46,7 @@ stamp (§3). "Pipeline" is `development-plan.md` §6's.
 | `verify-a11y` | Tree snapshots match; what is written on a thing is in its name; every gesture has an action; each planted fault is found | E2; E3 and E4 through each system's inspector | Pull request |
 | `verify-faults` | The fault-injection suite ends with a responsive tree and no panic | E2 | Pull request |
 | `verify-feedback` | Silence when gated; cues in the state change's frame; loudness within target | E2, E4 | Pull request |
-| `verify-bundled` | A release application built from the packaged crates for every target, launched where a host or simulator exists | E1 for every target; E2 to E4 to launch | Release |
+| `verify-bundled` | `tools/bundled.sh`: a release application built from the packaged crates, launched on each system, and on a desktop left at rest for ten seconds | E1 for every target; E2 to E4 to launch | Release |
 
 ## 3. How a gate proves what it tested (R-12)
 
