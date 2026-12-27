@@ -10444,7 +10444,7 @@ waits or takes the recorded interim. The value is never copied.</li>
 generated from a build, never written by hand.</li>
 <li><strong>Rulings</strong> from Meridian are written into <code>docs/requirements.md</code> with their
 date, in the words given, before anything is built on them.</li>
-<li><strong>Progress</strong> is kept in the entry's Status line and in <code>spikes/LEDGER.md</code>
+<li><strong>Progress</strong> is kept in the entry's Status line and in <code>docs/spikes/LEDGER.md</code>
 (one line per finished step, every deviation a <code>Ruling:</code> line with its cost
 if wrong), so work survives a lost context.</li>
 </ul>
@@ -10979,7 +10979,7 @@ existing board; copy a baseline picture
 into this repository; type a value in; present a simulated result as a device
 result; merge an entry whose done-when is not met; skip a gate to get green.</p>
 <p><strong>Where it records:</strong> rulings in <code>requirements.md</code>; progress in each entry's
-Status and <code>spikes/LEDGER.md</code>; defects in <code>open-issues.md</code>; gaps in
+Status and <code>docs/spikes/LEDGER.md</code>; defects in <code>open-issues.md</code>; gaps in
 <code>export-needs.md</code>.</p>
 </section>
 <section id="core4" class="doc" hidden><h1 id="core4--what-core-4-0-changes-for-prismata-rust">What core 4.0 changes for Prismata Rust</h1><nav class="on-page" aria-label="In this section"><span>In this section</span><button type="button" data-jump="core4--1-what-is-authoritative-now">1. What is authoritative now</button><button type="button" data-jump="core4--2-what-4-0-adds-that-the-2-december-plan-did-not-know-read-once">2. What 4.0 adds that the 2 December plan did not know (read once)</button><button type="button" data-jump="core4--3-what-breaks-in-this-repository-checked-except-the-counts-in-the-last-bullet-but-one-read-once">3. What breaks in this repository (checked, except the counts in the last bullet but one, read once)</button><button type="button" data-jump="core4--4-the-export-needs-against-4-0">4. The export needs against 4.0</button><button type="button" data-jump="core4--5-core-s-own-record-of-this-library-read-once">5. Core's own record of this library (read once)</button></nav>
@@ -12346,9 +12346,17 @@ own as well: one of 24 there and two of 24 here.</li>
 iPad; a second window on an Android tablet; and real devices.</li>
 </ul>
 </li>
-<li><strong>Still to do in this entry:</strong> the system's fonts are read before the first frame, not beside it; the
-person's language does not come from the system yet; <code>verify-idle</code> for ten seconds on the
-desktops; and <code>verify-bundled</code>. Of design 04 §4.7, a memory warning empties no cache yet,
+<li><strong>Beside the first frame.</strong> <code>Fonts::new</code> has Manrope at once and reads the system's fonts on another
+thread. Only a text with a letter that Manrope lacks waits for them, so nothing is laid out twice and
+nobody sees an empty box. Core's Manrope has 218 letters, those of western Europe: Polish, Greek
+and Russian wait, and are drawn partly or wholly in a system's face (told to Core &amp; Baseline).</li>
+<li><strong>The person's language</strong> comes from the system (<code>Settings::language</code>). It chooses how the letters are
+drawn that Chinese, Japanese and Korean share, where nothing says what the words are in. A screen
+reader is not told of it, or it would read an English application aloud in Japanese.</li>
+<li><strong>Found in Japanese:</strong> a word still being composed when an Android device was turned was replaced
+by the next letter, because the new activity's keyboard took the composition for its own. What
+is composed is finished now when its view goes (<code>Pane::unseat</code>).</li>
+<li><strong>Still to do in this entry:</strong> <code>verify-idle</code> for ten seconds on the desktops, and <code>verify-bundled</code>. Of design 04 §4.7, a memory warning empties no cache yet,
 and nothing is kept for an application whose process has ended.</li>
 <li>Does: windows, the event loop, lifecycle, multiple windows, window
 chrome, the local spawner.</li>
