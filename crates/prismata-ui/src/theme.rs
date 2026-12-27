@@ -154,6 +154,12 @@ impl Theme {
         self
     }
 
+    /// The language the words are in, where it is said.
+    #[must_use]
+    pub fn language_name(&self) -> Option<&str> {
+        self.language.as_deref()
+    }
+
     /// Whether the person reads from right to left.
     #[must_use]
     pub fn right_to_left(mut self, right_to_left: bool) -> Self {

@@ -1,0 +1,24 @@
+[package]
+name = "prismata-a11y"
+description = "What Prismata tells assistive technology: what each thing is, its name and state, and what is said aloud. In development."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+readme = "README.md"
+keywords = ["prismata", "accessibility", "gui"]
+categories = ["accessibility", "gui"]
+
+[dependencies]
+prismata-core.workspace = true
+accesskit.workspace = true
+
+[dev-dependencies]
+# Reads the tree as every system's adapter does.
+accesskit_consumer.workspace = true
+
+[lints]
+workspace = true

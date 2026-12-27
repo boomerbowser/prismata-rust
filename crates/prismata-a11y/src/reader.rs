@@ -1,0 +1,161 @@
+//! Tells the systems only what differs from last time.
+
+use std::collections::HashMap;
+use std::fmt::{self, Display, Formatter};
+
+use accesskit::{Action, Node, NodeId, Toggled, TreeId, TreeInfo, TreeUpdate};
+
+/// Everything there is on a screen, for who hears it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Screen {
+    /// Every node, and what it says.
+    pub nodes: HashMap<NodeId, Node>,
+    /// The outermost: the window.
+    pub window: NodeId,
+    /// What has the focus, or the window.
+    pub focus: NodeId,
+}
+
+impl Screen {
+    fn outline(&self, id: NodeId, deep: usize, f: &mut Formatter<'_>) -> fmt::Result {
+        let Some(node) = self.nodes.get(&id) else {
+            return Ok(());
+        };
+        for _ in 0..deep {
+            f.write_str("  ")?;
+        }
+        write!(f, "{:?}", node.role())?;
+        if let Some(level) = node.level() {
+            write!(f, " {}", level.saturating_add(1))?;
+        }
+        if let Some(label) = node.label() {
+            write!(f, " \"{label}\"")?;
+        }
+        if let Some(value) = node.value() {
+            write!(f, " = \"{value}\"")?;
+        }
+        if let Some((now, most)) = node.numeric_value().zip(node.max_numeric_value()) {
+            write!(f, " {now} of {most}")?;
+        }
+        if let Some(detail) = node.description() {
+            write!(f, " ({detail})")?;
+        }
+        if let Some(place) = node.position_in_set() {
+            write!(f, " #{}", place.saturating_add(1))?;
+        }
+        if let Some(count) = node.size_of_set() {
+            write!(f, " [{count}]")?;
+        }
+        let toggled = node.toggled().map(|t| match t {
+            Toggled::False => "off",
+            Toggled::True => "on",
+            Toggled::Mixed => "partly on",
+        });
+        let selected = node
+            .is_selected()
+            .map(|s| if s { "chosen" } else { "not chosen" });
+        let expanded = node
+            .is_expanded()
+            .map(|e| if e { "open" } else { "closed" });
+        let states = [
+            toggled,
+            selected,
+            expanded,
+            node.is_disabled().then_some("disabled"),
+            node.is_required().then_some("required"),
+            node.is_read_only().then_some("read only"),
+            node.is_busy().then_some("busy"),
+            node.invalid().map(|_| "wrong"),
+            node.is_modal().then_some("modal"),
+            node.live().map(|_| "read when it changes"),
+            (self.focus == id && id != self.window).then_some("focus"),
+        ];
+        for state in states.into_iter().flatten() {
+            write!(f, ", {state}")?;
+        }
+        let does = [
+            (Action::Click, "press"),
+            (Action::Increment, "more and less"),
+            (Action::ShowContextMenu, "menu"),
+            (Action::ScrollUp, "scroll up"),
+            (Action::ScrollDown, "scroll down"),
+            (Action::ScrollLeft, "scroll left"),
+            (Action::ScrollRight, "scroll right"),
+        ];
+        let does = does
+            .iter()
+            .filter(|(action, _)| node.supports_action(*action));
+        let named = node.custom_actions().iter().map(|a| &*a.description);
+        let does: Vec<_> = does.map(|(_, name)| *name).chain(named).collect();
+        if !does.is_empty() {
+            write!(f, " <{}>", does.join(", "))?;
+        }
+        f.write_str("\n")?;
+        for child in node.children() {
+            self.outline(*child, deep.saturating_add(1), f)?;
+        }
+        Ok(())
+    }
+}
+
+/// The tree as a person would read it, a line to a node, for a test to keep.
+impl Display for Screen {
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        self.outline(self.window, 0, f)
+    }
+}
+
+/// What was told last, for one window.
+///
+/// Every system's adapter keeps the tree itself and is told what is new in it.
+/// So this compares, and no part of the library has to remember to say that
+/// something changed.
+#[derive(Debug, Default)]
+pub struct Reader {
+    told: HashMap<NodeId, Node>,
+    focus: Option<NodeId>,
+}
+
+impl Reader {
+    /// Nobody has been told anything.
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// The next time all of it is told: a screen reader was started, or stopped
+    /// listening.
+    pub fn forget(&mut self) {
+        *self = Self::default();
+    }
+
+    /// Whether a node was told of.
+    #[must_use]
+    pub fn knows(&self, node: NodeId) -> bool {
+        self.told.contains_key(&node)
+    }
+
+    /// What differs on `screen`, in the order of the nodes' names. Nothing where
+    /// nothing does.
+    pub fn tell(&mut self, screen: Screen) -> Option<TreeUpdate> {
+        let first = self.focus.is_none();
+        let new = |(id, node): &(&NodeId, &Node)| self.told.get(*id) != Some(*node);
+        let differs = screen.nodes.iter().filter(new);
+        let mut nodes: Vec<_> = differs.map(|(id, node)| (*id, node.clone())).collect();
+        nodes.sort_unstable_by_key(|(id, _)| *id);
+        // What is gone is in none of these, and what held it is.
+        let moved = self.focus != Some(screen.focus);
+        self.told = screen.nodes;
+        self.focus = Some(screen.focus);
+        (moved || !nodes.is_empty()).then(|| TreeUpdate {
+            nodes,
+            tree: first.then(|| TreeInfo {
+                root: screen.window,
+                toolkit_name: Some("Prismata Rust".to_owned()),
+                toolkit_version: Some(env!("CARGO_PKG_VERSION").to_owned()),
+            }),
+            tree_id: TreeId::ROOT,
+            focus: screen.focus,
+        })
+    }
+}

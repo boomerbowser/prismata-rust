@@ -13,6 +13,7 @@
 //! - [`list`]: long lists, of which only the rows in view are there.
 //! - [`audit`]: measures core's floors on what came out.
 //! - [`input`]: what a host tells of fingers, pointers, keys and remotes.
+//! - [`access`]: what a person who does not see the screen is told of it.
 //! - [`act`]: views that hear a press or a key, and how the focus goes.
 //! - [`focus`]: what has the focus, and what is next.
 //! - [`physics`]: how scrolling moves on each system.
@@ -26,9 +27,10 @@
 //! - [`theme`]: what each part of the screen is drawn with.
 //! - [`guard`]: what happens when the application's own code panics.
 //!
-//! Plan entries F-08 and F-09.
+//! Plan entries F-08, F-09 and F-11.
 #![forbid(unsafe_code)]
 
+pub mod access;
 pub mod act;
 pub mod audit;
 pub mod basic;
@@ -53,6 +55,7 @@ pub mod theme;
 pub mod tree;
 pub mod view;
 
+pub use access::{Adjust, says};
 pub use focus::{Stop, Walk};
 pub use form::{DeviceClass, Facts, Form, SizeClass};
 pub use gesture::{Gesture, Wants};
@@ -61,6 +64,7 @@ pub use input::{InputEvent, Key, KeyEvent, Modality};
 pub use layer::{Float, Place, Why};
 pub use layout::{Measure, Raised, Viewport, Words};
 pub use physics::Feel;
+pub use prismata_a11y::{Checked, Is, Says, Takes, Value};
 pub use prismata_text::{Fonts, Room, Step, Type, Weight, Wrap};
 pub use root::Root;
 pub use route::Interaction;

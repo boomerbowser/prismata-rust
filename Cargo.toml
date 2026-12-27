@@ -3,7 +3,7 @@
 # builds each one; F-01 creates the workspace, its lints and its gates.
 [workspace]
 resolver = "3"
-members = ["crates/prismata-core", "crates/prismata-codegen", "crates/prismata-motion", "crates/prismata-scene", "crates/prismata-text", "crates/prismata-platform", "crates/prismata-ui", "xtask"]
+members = ["crates/prismata-core", "crates/prismata-codegen", "crates/prismata-motion", "crates/prismata-scene", "crates/prismata-text", "crates/prismata-a11y", "crates/prismata-platform", "crates/prismata-ui", "xtask"]
 # Throwaway spikes and the name placeholders are their own workspaces and are
 # never built as part of the library.
 exclude = ["spikes", "reserve"]
@@ -22,7 +22,10 @@ authors = ["Meridian Digital"]
 prismata-core = { path = "crates/prismata-core", version = "=0.1.0-alpha.0" }
 prismata-platform = { path = "crates/prismata-platform", version = "=0.1.0-alpha.0" }
 prismata-text = { path = "crates/prismata-text", version = "=0.1.0-alpha.0" }
+prismata-a11y = { path = "crates/prismata-a11y", version = "=0.1.0-alpha.0" }
 prismata-motion = { path = "crates/prismata-motion", version = "=0.1.0-alpha.0" }
+accesskit = "0.25.2"
+accesskit_consumer = "0.39.3"
 block2 = "0.6.2"
 futures-core = { version = "0.3.34", default-features = false }
 jni = { version = "0.22.5", default-features = false }

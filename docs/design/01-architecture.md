@@ -164,7 +164,7 @@ pub trait Host {
     fn request_frame(&self, at: FrameTime);
     /// The platform backend: settings, input method, haptics, pickers…
     fn platform(&self) -> &dyn Platform;
-    /// Where the accessibility tree goes.
+    /// Where the accessibility tree goes: what `Root::read` gives (08 §2).
     fn accessibility(&mut self) -> &mut dyn AccessibilitySink;
     /// What is behind this surface, if anything is readable.
     fn backdrop(&self) -> BackdropSource;

@@ -4,8 +4,10 @@ use std::any::Any;
 use std::ops::Range;
 use std::rc::Rc;
 
+use prismata_a11y::Says;
 use prismata_text::Type;
 
+use crate::access::Adjust;
 use crate::act::Grip;
 use crate::focus::{Stop, Walk};
 use crate::gesture::{Gesture, Wants};
@@ -33,6 +35,11 @@ pub enum ViewEvent {
     Gesture(Gesture),
     /// A remote has hold of it.
     Grip(Grip),
+    /// Assistive technology asks for one of the things it says can be done with
+    /// it, by its place among them.
+    Act(usize),
+    /// It goes up or down, without a drag.
+    Adjust(Adjust),
     /// Return was pressed in a field that has no use for it.
     Submit,
     /// A key was pressed while it had the focus, before the key does what it
@@ -244,6 +251,20 @@ impl<'a> BuildCx<'a> {
     /// Changes the gestures an element takes.
     pub fn set_wants(&mut self, element: ElementId, wants: Wants) {
         self.tree.set_wants(element, wants);
+    }
+
+    /// Changes what an element says of itself to who does not see it.
+    pub fn set_says(&mut self, element: ElementId, says: Says) {
+        self.tree.set_says(element, says);
+    }
+
+    /// Lets an element say something else for a while, and gives what it said.
+    pub(crate) fn swap_says(
+        &mut self,
+        element: ElementId,
+        says: Option<Box<Says>>,
+    ) -> Option<Box<Says>> {
+        self.tree.swap_says(element, says)
     }
 
     /// The gestures an element takes, as the views inside said.

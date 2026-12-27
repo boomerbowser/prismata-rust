@@ -23,9 +23,11 @@ designed as a first-class output of every frame, beside the scene.
 
 ## 2. The tree
 
-Each element owns one accessibility node. The tree is rebuilt incrementally
-with the element tree and sent to the host's `AccessibilitySink` as AccessKit
-updates.
+Each element that a person would meet has one accessibility node, and one that only holds
+others in place has none. While assistive technology is there, the host asks after each
+frame what differs (`Root::read`) and gives that to the system's adapter. The whole screen
+is gone through and compared with what was told last, so no part of the library has to
+remember to say that something changed.
 
 | Property | Where it comes from |
 |---|---|

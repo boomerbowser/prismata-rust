@@ -23,7 +23,8 @@ on every commit.
 | [`icu_segmenter`](https://github.com/unicode-org/icu4x) | 2.4.0 | Unicode-3.0 | 1.88 | 2026-10-22 | 32,999,778 | `prismata-text`: letters as a person counts them | Parley brings it already |
 | [`vello_cpu`](https://github.com/linebender/vello) | 0.5.0 | Apache-2.0 OR MIT | 1.89 | 2026-12-07 | 18,351,771 | `prismata-text`, tests only: draws the golden pictures | F-06 chooses its own version |
 | [`wuff`](https://github.com/nicoburns/wuff) | 0.2.10 | MIT | 1.85 | 2026-11-05 | 2,463,322 | `xtask`: takes Manrope out of core's WOFF2. In no application | Added 26 December 2026 (F-10) |
-| [`accesskit`](https://github.com/AccessKit/accesskit) | 0.25.2 | MIT OR Apache-2.0 | 1.87 | 2026-10-25 | 15,478,217 | `prismata-a11y` |  |
+| [`accesskit`](https://github.com/AccessKit/accesskit) | 0.25.2 | MIT OR Apache-2.0 | 1.87 | 2026-10-25 | 15,478,217 | `prismata-a11y` | Added 26 December 2026 (F-11) |
+| [`accesskit_consumer`](https://github.com/AccessKit/accesskit) | 0.39.3 | MIT OR Apache-2.0 | 1.87 | 2026-12-06 | 21,505,863 | `prismata-ui` and `prismata-a11y`, tests only: reads the tree as every adapter does | Added 26 December 2026 (F-11) |
 | [`accesskit_winit`](https://github.com/AccessKit/accesskit) | 0.34.2 | Apache-2.0 | 1.87 | 2026-10-25 | 9,958,601 | `prismata-shell`: desktop adapters |  |
 | [`accesskit_android`](https://github.com/AccessKit/accesskit) | 0.10.0 | MIT OR Apache-2.0 | 1.87 | 2026-12-06 | 225,765 | `prismata-platform::android` | Used through its lower layer, `Adapter`, so the view can add headings and list positions (S-02) |
 | [`accesskit_ios`](https://github.com/AccessKit/accesskit) | 0.3.0 | MIT OR Apache-2.0 | 1.87 | 2026-12-06 | 2,611,134 | `prismata-platform::apple` (UIKit) | Built on `objc2` 0.5, so two versions of it are compiled until the adapter moves (S-02) |
