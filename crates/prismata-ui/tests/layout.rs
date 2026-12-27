@@ -523,24 +523,37 @@ fn only_in(desc: AnyView<()>, viewport: &Viewport, theme: Theme) -> Vec<Frame> {
 }
 
 #[test]
-fn the_floors_are_cores_and_grow_with_the_text() {
+fn the_floors_are_cores_and_stay_when_text_grows() {
     use prismata_core::generated::flat::floors::{comfortable, compact};
-    let of = |density, small, scale| Floors::of(density, small, scale);
+    let of = Floors::of;
+    assert_eq!(of(COMFORTABLE, false).text_edge, comfortable::TEXT_EDGE);
+    assert_eq!(of(COMFORTABLE, true).gap, comfortable::small::GAP);
+    assert_eq!(of(Density::Compact, false).nest, compact::NEST);
+    assert_eq!(of(Density::Compact, true).edge, compact::small::EDGE);
+    assert!(Floors::small(200.0, 43.0) && !Floors::small(200.0, 44.0));
+    // The words are larger, the room beside them is as it was, and the card is
+    // taller for it (S-11).
+    let card = |scale| {
+        let card = column((text("word"),)).surface(Surface {
+            corner: 0.0,
+            small: false,
+        });
+        let all = only_in(
+            card.any(),
+            &Viewport {
+                width: 300.0,
+                ..WIDE
+            },
+            theme(COMFORTABLE, scale),
+        );
+        (all[1].x, all[0].height)
+    };
+    let (usual, larger) = (card(1.0), card(2.0));
     assert_eq!(
-        of(COMFORTABLE, false, 1.0).text_edge,
-        comfortable::TEXT_EDGE
+        (usual.0, larger.0),
+        (comfortable::TEXT_EDGE, comfortable::TEXT_EDGE)
     );
-    assert_eq!(of(COMFORTABLE, true, 1.0).gap, comfortable::small::GAP);
-    assert_eq!(of(Density::Compact, false, 1.0).nest, compact::NEST);
-    assert_eq!(of(Density::Compact, true, 1.0).edge, compact::small::EDGE);
-    let twice = of(COMFORTABLE, false, 2.0);
-    assert_eq!(twice.text_line, comfortable::TEXT_LINE * 2.0);
-    assert_eq!(twice.corner, comfortable::CORNER * 2.0);
-    // Smaller text takes nothing away.
-    assert_eq!(of(COMFORTABLE, false, 0.5), of(COMFORTABLE, false, 1.0));
-    let small = |height, scale| Floors::small(200.0, height, scale);
-    assert!(small(43.0, 1.0) && !small(44.0, 1.0));
-    assert!(small(87.0, 2.0) && !small(88.0, 2.0));
+    assert!(larger.1 >= usual.1);
 }
 
 /// A part with a density of its own keeps that density's floors, and what is
@@ -559,7 +572,7 @@ fn a_part_has_the_room_of_its_own_density() {
     };
     let screen = column((card(), themed(local, card()))).gap(Space::Md);
     let all = only(screen.any(), WIDE.width);
-    let edge = |density| Floors::of(density, false, 1.0).text_edge;
+    let edge = |density| Floors::of(density, false).text_edge;
     assert_eq!(
         (all[2].x, all[4].x),
         (edge(COMFORTABLE), edge(Density::Compact))
@@ -604,7 +617,7 @@ fn a_button_gets_the_room_core_gives_it() {
             })
             .height(40.0)
     };
-    let floors = Floors::of(COMFORTABLE, true, 1.0);
+    let floors = Floors::of(COMFORTABLE, true);
     let screen = column((button(true),)).align(Align::Start);
     let all = only(screen.any(), WIDE.width);
     let [_, surface, icon, label] = all.as_slice() else {

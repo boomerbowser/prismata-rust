@@ -2,8 +2,8 @@
  "function": "presets.squash",
  "core": {
   "package": "@prismata/core",
-  "version": "5.11.0",
-  "integrity": "sha512-CsoZAst7TcTgvejzDlltTayhAf+WB0iZTo79FWtgtkcF5kAxi4ym41OhfFuV3XiqIRTay32VZM24FoqtrK44oA=="
+  "version": "5.12.0",
+  "integrity": "sha512-oOTk9g8cxZ1ye5/2+MjyynePwBNmG0UvGj34LOt95jMwIszH7MQAwWH11/QLPeUl0B1S8xf7/gMCWzEppgQcnA=="
  },
  "engine": "node v24.22.2 darwin-arm64",
  "generator": "crates/prismata-core/vectors/gen-core-vectors.mjs",

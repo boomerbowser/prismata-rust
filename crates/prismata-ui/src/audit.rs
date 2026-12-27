@@ -120,7 +120,7 @@ fn on_surface(tree: &Tree, id: ElementId, surface: Surface, findings: &mut Vec<F
         return;
     };
     let theme = tree.theme(id);
-    let small = Floors::small(whole.width, whole.height, theme.text_scale());
+    let small = Floors::small(whole.width, whole.height);
     let floors = floors_of(theme, small);
     let mut found = |rule, element, to, measured: f64, floor: f64| {
         if measured < floor - HAIR {
