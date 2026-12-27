@@ -12285,7 +12285,7 @@ recorded at the tiers of plan §12; composed text survives device loss.</li>
 <ul>
 <li>Status: <strong>in progress (started 27 December 2026)</strong>, in three pull requests: the shell and the
 desktop's windows; the phones, tablets and televisions; <code>verify-bundled</code>.</li>
-<li><strong>The desktop is done.</strong> <code>App::new()?.window(Window::new(&quot;Inbox&quot;, state, inbox)).run()</code> is an application.
+<li><strong>The desktop is built.</strong> <code>App::new()?.window(Window::new(&quot;Inbox&quot;, state, inbox)).run()</code> is an application.
 <ul>
 <li><code>Pane</code> is one window's life with no window in it, so it is tried on every system and every
 host drives the same one. It says when there is a frame to draw, when to wake, and
@@ -12307,12 +12307,16 @@ clipboard answers in its own time, and what is pasted is typed in as it comes.
 <code>tools/linux-desktop.sh</code> types into a real window on Wayland and on X11, with an input method
 and with other programs' clipboards.</li>
 <li>winit's beta has no clipboard on Wayland for a computer without a mouse. What was copied
-is then kept in the application. That case has not been tried since it was mended.</li>
+is then kept in the application, and nothing can be pasted from another one.</li>
 <li>Left to the component that needs it: content in the title bar. The baseline draws no window
 buttons, and on Windows and Linux an application that takes the title bar has to draw them.</li>
-<li>Not tried: a Windows keyboard that composes, in a window of winit's. winit turns the older
-input-method manager off for its windows, and whether Text Services minds is to be seen on
-a Windows machine.</li>
+<li>Still to do in this entry: the system's fonts are read before the first frame, not beside it;
+the person's language does not come from the system yet; and <code>verify-idle</code> for ten
+seconds on each host.</li>
+<li>Not tried: an input method on X11; a panel over a Wayland window, which stands by itself
+because the window has no name to give; and a Windows keyboard that composes, in a window
+of winit's. winit turns the older input-method manager off for its windows, and whether
+Text Services minds is to be seen on a Windows machine.</li>
 </ul>
 </li>
 <li>Does: windows, the event loop, lifecycle, multiple windows, window
