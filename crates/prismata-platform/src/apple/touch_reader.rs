@@ -9,16 +9,12 @@ use accesskit_ios::SubclassingAdapter;
 use objc2::MainThreadMarker;
 use objc2::rc::Retained;
 use objc2::runtime::ProtocolObject;
-use objc2_foundation::NSString;
-use objc2_ui_kit::{
-    UIAccessibilityAnnouncementNotification, UIAccessibilityPostNotification,
-    UIAccessibilityScreenChangedNotification, UITextInputTokenizer, UIView,
-};
+use objc2_ui_kit::{UITextInputTokenizer, UIView};
+use prismata_a11y::Source;
 use prismata_a11y::accesskit::{
     ActionHandler, ActionRequest, ActivationHandler, DeactivationHandler, NodeId, TreeId,
     TreeUpdate,
 };
-use prismata_a11y::{Announcement, Occasion, Source};
 
 #[derive(Clone)]
 struct Handler {
@@ -107,7 +103,7 @@ impl TouchReader {
             }
         }
         for announcement in told.say {
-            say(&announcement);
+            super::spoken::say(&announcement);
         }
     }
 
@@ -143,20 +139,5 @@ impl TouchReader {
         let view = from_ref(view).cast_mut().cast();
         // SAFETY: a live view that conforms to `UITextInput`.
         super::old::tokenizer(unsafe { self.adapter.text_tokenizer(view) })
-    }
-}
-
-#[allow(unsafe_code, reason = "UIKit's own names, and its call")]
-fn say(announcement: &Announcement) {
-    let words = NSString::from_str(&announcement.words);
-    // SAFETY: constants of every iOS, on the main thread, where the adapter is.
-    unsafe {
-        let notice = match announcement.occasion {
-            // It says that what is on the screen is another thing now, and reads
-            // the words first.
-            Occasion::Opened => UIAccessibilityScreenChangedNotification,
-            Occasion::Asked | Occasion::Urgent => UIAccessibilityAnnouncementNotification,
-        };
-        UIAccessibilityPostNotification(notice, Some(words.as_ref()));
     }
 }

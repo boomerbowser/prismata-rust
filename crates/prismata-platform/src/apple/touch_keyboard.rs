@@ -21,21 +21,16 @@ use objc2_foundation::{
 use objc2_ui_kit::{
     NSWritingDirection, UIKeyInput, UIKeyboardType, UIPasteboard, UIPress, UIPressesEvent,
     UIReturnKeyType, UITextAutocapitalizationType, UITextAutocorrectionType, UITextContentType,
-    UITextContentTypeAddressCity, UITextContentTypeAddressState, UITextContentTypeCountryName,
-    UITextContentTypeEmailAddress, UITextContentTypeFamilyName, UITextContentTypeFullStreetAddress,
-    UITextContentTypeGivenName, UITextContentTypeName, UITextContentTypeNewPassword,
-    UITextContentTypeOneTimeCode, UITextContentTypeOrganizationName, UITextContentTypePassword,
-    UITextContentTypePostalCode, UITextContentTypeTelephoneNumber, UITextContentTypeUsername,
     UITextInlinePredictionType, UITextInput, UITextInputDelegate, UITextInputTokenizer,
     UITextInputTraits, UITextInteraction, UITextInteractionMode, UITextLayoutDirection,
     UITextPosition, UITextRange, UITextSelectionRect, UITextSmartDashesType, UITextSmartQuotesType,
     UITextSpellCheckingType, UITextStorageDirection, UIView,
 };
-use prismata_text::typing::{Capitals, Content, Keys, Notice, Returns, Watch};
+use prismata_text::typing::{Notice, Watch};
 use prismata_text::{Change, Entry, Erase, Go, Rect, Typing};
 
-use super::old;
 use super::touch_reader::TouchReader;
+use super::{old, touch_words};
 
 /// What a bridge asks of whoever has the window.
 pub trait TouchKeys {
@@ -183,30 +178,17 @@ define_class!(
     unsafe impl UITextInputTraits for TypingView {
         #[unsafe(method(autocapitalizationType))]
         fn capitals(&self) -> UITextAutocapitalizationType {
-            match self.entry().capitals {
-                Capitals::None => UITextAutocapitalizationType::None,
-                Capitals::Words => UITextAutocapitalizationType::Words,
-                Capitals::Sentences => UITextAutocapitalizationType::Sentences,
-                Capitals::All => UITextAutocapitalizationType::AllCharacters,
-            }
+            touch_words::capitals(self.entry())
         }
 
         #[unsafe(method(autocorrectionType))]
         fn corrects(&self) -> UITextAutocorrectionType {
-            if self.entry().corrects {
-                UITextAutocorrectionType::Default
-            } else {
-                UITextAutocorrectionType::No
-            }
+            touch_words::corrects(self.entry())
         }
 
         #[unsafe(method(spellCheckingType))]
         fn spells(&self) -> UITextSpellCheckingType {
-            if self.entry().corrects {
-                UITextSpellCheckingType::Default
-            } else {
-                UITextSpellCheckingType::No
-            }
+            touch_words::spells(self.entry())
         }
 
         #[unsafe(method(smartQuotesType))]
@@ -238,27 +220,12 @@ define_class!(
 
         #[unsafe(method(keyboardType))]
         fn keyboard(&self) -> UIKeyboardType {
-            match self.entry().keys {
-                Keys::Words => UIKeyboardType::Default,
-                Keys::Number => UIKeyboardType::NumbersAndPunctuation,
-                Keys::Digits => UIKeyboardType::NumberPad,
-                Keys::Email => UIKeyboardType::EmailAddress,
-                Keys::Phone => UIKeyboardType::PhonePad,
-                Keys::Address => UIKeyboardType::URL,
-                Keys::Search => UIKeyboardType::WebSearch,
-            }
+            touch_words::keyboard(self.entry())
         }
 
         #[unsafe(method(returnKeyType))]
         fn returns(&self) -> UIReturnKeyType {
-            match self.entry().returns {
-                Returns::Plain => UIReturnKeyType::Default,
-                Returns::Done => UIReturnKeyType::Done,
-                Returns::Go => UIReturnKeyType::Go,
-                Returns::Next => UIReturnKeyType::Next,
-                Returns::Search => UIReturnKeyType::Search,
-                Returns::Send => UIReturnKeyType::Send,
-            }
+            touch_words::returns(self.entry())
         }
 
         #[unsafe(method(isSecureTextEntry))]
@@ -268,7 +235,7 @@ define_class!(
 
         #[unsafe(method_id(textContentType))]
         fn content(&self) -> Option<Retained<UITextContentType>> {
-            self.entry().content.and_then(content_type)
+            self.entry().content.and_then(touch_words::content_type)
         }
     }
 
@@ -519,32 +486,6 @@ define_class!(
 fn has_words() -> bool {
     // SAFETY: it says yes or no, and reads nothing of what is there.
     unsafe { UIPasteboard::generalPasteboard().hasStrings() }
-}
-
-#[allow(unsafe_code, reason = "UIKit's own names")]
-fn content_type(content: Content) -> Option<Retained<UITextContentType>> {
-    // SAFETY: these are constants of every iOS the library supports.
-    let name = unsafe {
-        match content {
-            Content::Name => UITextContentTypeName,
-            Content::GivenName => UITextContentTypeGivenName,
-            Content::FamilyName => UITextContentTypeFamilyName,
-            Content::Organisation => UITextContentTypeOrganizationName,
-            Content::Email => UITextContentTypeEmailAddress,
-            Content::Phone => UITextContentTypeTelephoneNumber,
-            Content::Street => UITextContentTypeFullStreetAddress,
-            Content::City => UITextContentTypeAddressCity,
-            Content::Region => UITextContentTypeAddressState,
-            Content::PostalCode => UITextContentTypePostalCode,
-            Content::Country => UITextContentTypeCountryName,
-            Content::Username => UITextContentTypeUsername,
-            Content::Password => UITextContentTypePassword,
-            Content::NewPassword => UITextContentTypeNewPassword,
-            Content::OneTimeCode => UITextContentTypeOneTimeCode,
-            _ => return None,
-        }
-    };
-    Some(name.retain())
 }
 
 fn is_back(way: UITextLayoutDirection) -> bool {

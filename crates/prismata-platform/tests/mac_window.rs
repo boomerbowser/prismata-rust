@@ -409,6 +409,10 @@ mod mac {
         let on = NSPoint::new(second.origin.x + 1.0, second.origin.y + 4.0);
         let at: usize = unsafe { msg_send![bench.view(), characterIndexForPoint: on] };
         assert_eq!(at, 5);
+        let first = bench.place(NSRange::new(1, 1));
+        let on = NSPoint::new(first.origin.x + 1.0, first.origin.y + 4.0);
+        let at: usize = unsafe { msg_send![bench.view(), characterIndexForPoint: on] };
+        assert_eq!(at, 1);
     }
 
     pub(super) fn commands_mean_what_the_mac_means() {
@@ -722,7 +726,12 @@ mod mac {
         let board = NSPasteboard::pasteboardWithUniqueName();
         let clipboard = AppleClipboard::on(board.clone());
         assert_eq!(clipboard.words(), None);
+        // What another application left there, which is more than words, goes.
+        let kind = NSString::from_str("test.prismata.other");
+        board.clearContents();
+        board.setString_forType(&NSString::from_str("other"), &kind);
         clipboard.put("Tea 日本 🍵");
+        assert!(board.stringForType(&kind).is_none());
         clipboard.put("نعناع");
         assert_eq!(clipboard.words().as_deref(), Some("نعناع"));
         let _: () = unsafe { msg_send![&*board, releaseGlobally] };

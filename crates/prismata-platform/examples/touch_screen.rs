@@ -389,6 +389,10 @@ mod probe {
         }
 
         fn place_script(&self) {
+            // UITextGranularity, UITextDirection and UITextLayoutDirection.
+            const WORD: isize = 1;
+            const FORWARD: isize = 0;
+            const DOWN: isize = 5;
             self.shown.focus(2);
             self.frame();
             self.insert("One two\nThree");
@@ -421,13 +425,10 @@ mod probe {
             let tokens: Retained<AnyObject> = unsafe { msg_send![view, tokenizer] };
             let near: Retained<UITextPosition> =
                 unsafe { msg_send![view, closestPositionToPoint: on] };
-            const WORD: isize = 1;
-            const FORWARD: isize = 0;
             let found: Option<Retained<UITextRange>> = unsafe {
                 msg_send![&*tokens, rangeEnclosingPosition: &*near, withGranularity: WORD, inDirection: FORWARD]
             };
             assert_eq!(self.text(&found.expect("a word")), "two");
-            const DOWN: isize = 5;
             let below: Option<Retained<UITextPosition>> = unsafe {
                 msg_send![view, positionFromPosition: &*near, inDirection: DOWN, offset: 1isize]
             };

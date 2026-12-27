@@ -2,6 +2,9 @@
 # Checks prismata-platform's iPhone, iPad and Apple TV backends in simulators
 # made for the run and deleted after it. Nothing is shown on screen.
 #
+# Then it puts the library's own screen in each, and asks what the system would
+# ask of its keyboard and its screen reader (F-11).
+#
 #   tools/simulator.sh            all three
 #   tools/simulator.sh iphone     one of: iphone ipad tv
 #
@@ -14,9 +17,9 @@ DEVICE=""
 cleanup() { [ -z "$DEVICE" ] || { xcrun simctl shutdown "$DEVICE" || true; xcrun simctl delete "$DEVICE"; } >/dev/null 2>&1; DEVICE=""; }
 trap cleanup EXIT
 
-bundle() { # target family
-  cargo build -q -p prismata-platform --example touch --target "$1"
-  APP="$OUT/$1/probe.app"; rm -rf "$APP"; mkdir -p "$APP"; cp "target/$1/debug/examples/touch" "$APP/probe"
+bundle() { # target family example
+  cargo build -q -p prismata-platform --example "$3" --target "$1"
+  APP="$OUT/$1/probe.app"; rm -rf "$APP"; mkdir -p "$APP"; cp "target/$1/debug/examples/$3" "$APP/probe"
   cat > "$APP/Info.plist" <<P
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
@@ -44,7 +47,7 @@ change() { # pattern command...
 
 check() { # name type target family
   echo "$1"
-  bundle "$3" "$4"
+  bundle "$3" "$4" touch
   DEVICE=$(xcrun simctl create "prismata-rust-$1" "$2")
   xcrun simctl bootstatus "$DEVICE" -b >/dev/null
   # simctl changes nothing on an Apple TV, so there the settings are only read.
@@ -65,7 +68,17 @@ check() { # name type target family
   else
     FROM=1; heard '^settings .*text_scale: None.*power_saving: None'
     echo "  read: the settings"
+    # The system says what a field of its own is only while something reads.
+    for key in AccessibilityEnabled ApplicationAccessibilityEnabled; do xcrun simctl spawn "$DEVICE" defaults write com.apple.Accessibility $key -bool true; done
   fi
+  xcrun simctl terminate "$DEVICE" test.prismata.probe >/dev/null 2>&1 || true
+  bundle "$3" "$4" "$([ "$1" = tv ] && echo tv_screen || echo touch_screen)"
+  xcrun simctl install "$DEVICE" "$APP"
+  LOG="$OUT/$1-screen.log"; : > "$LOG"; FROM=1
+  xcrun simctl launch --console-pty "$DEVICE" test.prismata.probe --script >> "$LOG" 2>&1 &
+  heard '^script done|panicked'
+  ! grep -A4 panicked "$LOG" || { echo "FAILED: the screen's script"; exit 1; }
+  grep '^ok' "$LOG" | sed 's/^/  /'
   cleanup
 }
 
