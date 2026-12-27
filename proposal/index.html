@@ -1027,7 +1027,7 @@ pub trait Host {
     fn request_frame(&amp;self, at: FrameTime);
     /// The platform backend: settings, input method, haptics, pickers…
     fn platform(&amp;self) -&gt; &amp;dyn Platform;
-    /// Where the accessibility tree goes.
+    /// Where the accessibility tree goes: what `Root::read` gives (08 §2).
     fn accessibility(&amp;mut self) -&gt; &amp;mut dyn AccessibilitySink;
     /// What is behind this surface, if anything is readable.
     fn backdrop(&amp;self) -&gt; BackdropSource;
@@ -3620,7 +3620,7 @@ major version, and whether the register records a ruled technique for it
     fn menus(&amp;self) -&gt; &amp;dyn SystemMenus;                 // §4.5: a menu bar outside the windows
     fn open(&amp;self, panel: Panel, answer: Answer);        // §4.5: every panel the system draws
     // to come, each with the entry that builds it:
-    fn text_input(&amp;self) -&gt; &amp;dyn TextInput;              // 08 §4, F-11
+    // The keyboard is a bridge of its own for each window: 08 §4, F-11.
     fn media(&amp;self) -&gt; &amp;dyn MediaServices;               // §4.6
     fn window(&amp;self, id: WindowId) -&gt; &amp;dyn WindowServices; // §4.2, F-12
     fn sensors(&amp;self) -&gt; &amp;dyn Sensors;                   // §4.3, F-07
@@ -5454,9 +5454,11 @@ someone using a keyboard, a remote or a switch (04 §3.3). Announcements say wha
 non-visual user lacks and no more. Nothing is chatty.</li>
 </ul>
 <h2 id="accessibility--2-the-tree">2. The tree</h2>
-<p>Each element owns one accessibility node. The tree is rebuilt incrementally
-with the element tree and sent to the host's <code>AccessibilitySink</code> as AccessKit
-updates.</p>
+<p>Each element that a person would meet has one accessibility node, and one that only holds
+others in place has none. While assistive technology is there, the host asks after each
+frame what differs (<code>Root::read</code>) and gives that to the system's adapter. The whole screen
+is gone through and compared with what was told last, so no part of the library has to
+remember to say that something changed.</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -5609,6 +5611,9 @@ dictation, handwriting and the keyboard.</p>
 <p>Each field declares its <strong>content type</strong> (name, e-mail, address, password, new
 password, one-time code, number) and its <strong>keyboard</strong> and <strong>return key</strong>, so the
 system offers the right keyboard and the right saved values.</p>
+<p>All of these ask the same few things, so the library answers them once
+(<code>prismata_text::Typing</code>), and each bridge only turns its system's protocol into that. An
+application that changes what is typed waits until a composition is finished.</p>
 <p>During composition the marked text is drawn underlined in place, the candidate
 window is positioned at the caret in screen coordinates, and no motion or
 optical effect runs on the field.</p>
@@ -12130,6 +12135,68 @@ scripts.</li>
 </ul>
 <h3 id="entries--f-11-text-input-and-accessibility">F-11 · Text input and accessibility</h3>
 <ul>
+<li>Status: <strong>in progress (started 26 December 2026)</strong>, in four pull requests: the tree and the
+field, which are the same on every system, with macOS; iOS and tvOS; Android and Android TV;
+Windows and Linux.</li>
+<li><strong>The tree is done.</strong> <code>prismata-a11y</code> says what a thing is (<code>Is</code>), and each is of one of
+the model's twelve roles. In <code>prismata-ui</code> a component says <code>says(view, Is::Switch)</code>, and its
+words, its state and what can be done with it are read off the screen itself. <code>Root::read</code>
+gives an adapter what differs from last time, and <code>Root::act</code> does what comes back.
+<code>Root::announce</code> says something aloud.
+<ul>
+<li>What is written on a button is its name, and is not read a second time. What can be used
+by itself inside something pressed comes after it, because an iPhone reaches nothing in
+there.</li>
+<li>Beneath a modal dialog there is nothing. A dialog says its title and question once.</li>
+<li>A list says how long it is and which row is which, for the rows that are not there too.</li>
+<li>A node's place is told as its place in what holds it, so scrolling tells of what scrolls and
+not of everything in it.</li>
+<li><code>verify-a11y</code> finds a missing name, a name without the words that are seen, a gesture
+with no action, an error that is not said, a number out of its range and a hidden
+button. Each component's slice hands its own screens to <code>access::unheard</code>.</li>
+<li>500 rows take 0.9 ms on this Mac, and nothing while no screen reader is there.</li>
+</ul>
+</li>
+<li><strong>The field is done.</strong> <code>field(&amp;s.name, |s, words| ..)</code> is a view that a person types in. The
+words are the application's: it is told all of them after each change, and what it
+puts in their place is shown. What is selected, composed and can be undone is kept with
+the element.
+<ul>
+<li><code>prismata_text::Typing</code> is what a system's keyboard asks, whichever system it is: the
+words, the selection, what is composed, and where a letter stands. <code>Change</code> is all it can
+do. A bridge to a system knows those and nothing else, and <code>Watch</code> says what the system
+has to be told, because a keyboard that is told of its own typing starts again.</li>
+<li>An application that changes what is typed (capitals, digits alone) waits until a composition
+is finished. Taking a letter away in the middle would break it off.</li>
+<li><code>Shared</code> holds the root for both a host and a keyboard. A question that comes while the
+library is at work has no answer, and does no harm.</li>
+<li>Composed text outlives everything that is drawn (Review focus 1, the half that is
+here): new typefaces, another window and another theme leave it as it was. F-06 tests the same with
+a real device that is lost.</li>
+<li>Each system has its own keys (<code>change_of</code>). A mouse selects by letters, words and
+paragraphs, a finger taps and rests, and a line longer than its room follows its caret.</li>
+<li>A password is dots to a keyboard, a clipboard, a screen reader and a log.</li>
+<li>Left to the component's slice (C-F): the label, the edge, and the drawing of the caret, the
+selection and the line under what is composed.</li>
+</ul>
+</li>
+<li><strong>macOS is done</strong>, but for hearing it. <code>MacKeyboard</code> is a clear view over the window's own that the
+system types into while a field has the focus, so it works in any window, whoever made it.
+<code>MacReader</code> is what VoiceOver reads and works. Both are tried in a real window that is never
+shown, by calling what the system calls.
+<ul>
+<li>What S-01 found lost or wrong is right: emoji and dictation in a field where nothing
+was composed, and a held accent takes the letter's place.</li>
+<li>A person's own key bindings mean in a field what they mean elsewhere on the Mac. What
+is around the field, as a list it opens, hears the key first.</li>
+<li>The keys of a password are kept from other applications while its window has the keyboard.</li>
+<li>Not done: VoiceOver itself, and a real input method. Both need the Mac's screen, and so Meridian's yes.</li>
+</ul>
+</li>
+<li>Left out by the adapters themselves, as read in their source on 26 December: only Windows and
+iOS tell whether something is open or closed, none tells that a field is wrong, and
+macOS still has S-01's wrong name for a heading. So what is wrong with a field is told as its
+description, and each host adds what its adapter leaves out where it can.</li>
 <li>Waits on: S-01, S-02; P-3 for ruled role mappings (until then the
 proposed ones, labelled provisional).</li>
 <li>Does: the input-method bridges of design 08 §4; <code>prismata-a11y</code>, mapping
