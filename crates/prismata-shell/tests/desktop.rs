@@ -99,6 +99,7 @@ fn main() {
                     proxy.update(|()| {});
                 }
                 // Nothing came of it, and the test is not to hang.
+                println!("desktop: FAILED, the windows did not come to their end");
                 std::process::exit(3);
             });
         },

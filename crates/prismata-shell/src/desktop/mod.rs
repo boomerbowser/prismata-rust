@@ -345,6 +345,8 @@ struct Open {
     _notices: Notices,
     with: Modifiers,
     at: (f64, f64),
+    /// It was made to be seen. Windows asks for no picture of one that was not.
+    shown: bool,
 }
 
 impl Open {
@@ -522,6 +524,7 @@ impl Running {
             _notices: telling,
             with: Modifiers::NONE,
             at: (0.0, 0.0),
+            shown: window.shown,
         };
         open.measure();
         self.windows.insert(made.id(), open);
@@ -581,12 +584,17 @@ impl ApplicationHandler for Running {
     fn about_to_wait(&mut self, events: &dyn ActiveEventLoop) {
         let now = self.common.now();
         let mut next: Option<Duration> = None;
-        for open in self.windows.values() {
+        for open in self.windows.values_mut() {
             #[cfg(target_os = "linux")]
             open.bridge.exchange(events);
-            let pane = open.pane.borrow();
-            pane.advance(now);
-            match pane.rest() {
+            open.pane.borrow().advance(now);
+            let mut rest = open.pane.borrow().rest();
+            if rest == Rest::Frame && !open.shown {
+                open.draw(now);
+                rest = open.pane.borrow().rest();
+            }
+            match rest {
+                Rest::Frame if !open.shown => (self.common.waken)(),
                 Rest::Frame => open.window.request_redraw(),
                 Rest::Until(at) => next = Some(next.map_or(at, |n| n.min(at))),
                 Rest::Idle => {}
