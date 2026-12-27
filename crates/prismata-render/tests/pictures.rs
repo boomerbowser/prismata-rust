@@ -28,6 +28,7 @@ use gpu::{Picture, device, read};
 use prismata_render::compositor::{Compositor, Size};
 use prismata_render::plate::{Paint, Rect};
 use prismata_render::wgpu;
+use prismata_text::Fonts;
 
 const SCALE: f32 = 2.0;
 /// A difference is the mean over cells of this many points.
@@ -39,6 +40,10 @@ const OUTER: f32 = 10.0;
 const REACHED_MEAN: f32 = 0.5;
 /// The worst region: 1.06.
 const REACHED_WORST: f32 = 1.4;
+/// The same where words lie beneath: 0.48 and 1.64. Letters that are half a pixel away
+/// count here, too.
+const UNDER_MEAN: f32 = 0.6;
+const UNDER_WORST: f32 = 2.0;
 
 fn read_png(path: &Path) -> Picture {
     let file = std::fs::File::open(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
@@ -71,12 +76,18 @@ fn write_png(path: &Path, picture: &Picture) {
 }
 
 /// What a board is painted with, and the plates that are the library's.
-fn paints(board: &Board) -> Vec<Paint> {
+fn paints(board: &Board, fonts: Option<&Fonts>) -> Vec<Paint> {
     let ours = common::ours(board);
     let shapes = board.shapes.iter().zip(ours);
     let paints = shapes
-        .filter(|(shape, _)| !shape.left_out)
+        .filter(|(shape, _)| !shape.left_out || (fonts.is_some() && shape.words.is_some()))
         .map(|(shape, ours)| match ours {
+            _ if shape.left_out => {
+                let words = shape.words.as_ref().unwrap();
+                let mut content = words.content(fonts.unwrap(), SCALE);
+                content.clip = shape.plate.clip;
+                content.into()
+            }
             Some((plate, opacity)) if opacity < 1.0 => Paint::Group {
                 opacity,
                 of: vec![plate.into()],
@@ -100,13 +111,13 @@ fn inside(rect: Rect, radius: f32, x: f32, y: f32) -> f32 {
     radius - qx.max(0.0).hypot(qy.max(0.0)) - qx.max(qy).min(0.0)
 }
 
-/// Where a word that is not drawn would be seen, through each glass that lies over it.
-/// Words wait for the renderer's text (F-06, its second slice).
-fn unseen_words(board: &Board) -> Vec<Rect> {
+/// Where a word is seen, or something that is not drawn (`all` false: only that), through
+/// each glass that lies over it as well.
+fn words(board: &Board, all: bool) -> Vec<Rect> {
     let mut reach: Vec<Rect> = Vec::new();
     for shape in &board.shapes {
         let plate = &shape.plate;
-        if shape.left_out {
+        if shape.left_out && (all || shape.words.is_none()) {
             reach.push(plate.rect);
         } else if let Some(glass) = plate.glass {
             let by = 3.2 * glass.sigma + glass.bend.strength;
@@ -120,12 +131,13 @@ fn unseen_words(board: &Board) -> Vec<Rect> {
 }
 
 /// For each cell: which shape is on top all over it, and whether that is near its edge.
-fn regions(board: &Board) -> Vec<Option<(usize, bool)>> {
+fn regions(board: &Board, under_words: bool) -> Vec<Option<(usize, bool)>> {
     let across = (board.size[0] / CELL) as usize;
     let down = (board.size[1] / CELL) as usize;
-    let words = unseen_words(board);
+    let (words, unseen) = (words(board, true), words(board, false));
     let on_top = |x: f32, y: f32| {
-        if words.iter().any(|w| inside(*w, 0.0, x, y) >= 0.0) {
+        let any = |of: &[Rect]| of.iter().any(|w| inside(*w, 0.0, x, y) >= 0.0);
+        if any(&unseen) || any(&words) != under_words {
             return None;
         }
         let mut top = None;
@@ -161,7 +173,12 @@ fn regions(board: &Board) -> Vec<Option<(usize, bool)>> {
 }
 
 /// The mean over a region's cells of how far the two are apart, in the worst channel.
-fn differences(board: &Board, ours: &Picture, theirs: &Picture) -> Vec<(String, f32, usize)> {
+fn differences(
+    board: &Board,
+    ours: &Picture,
+    theirs: &Picture,
+    under_words: bool,
+) -> Vec<(String, f32, usize)> {
     assert_eq!(
         (ours.width, ours.height),
         (theirs.width, theirs.height),
@@ -172,7 +189,7 @@ fn differences(board: &Board, ours: &Picture, theirs: &Picture) -> Vec<(String, 
     let across = (board.size[0] / CELL) as usize;
     let mut sums: std::collections::BTreeMap<(usize, bool), ([f32; 3], usize)> =
         std::collections::BTreeMap::new();
-    for (cell, region) in regions(board).into_iter().enumerate() {
+    for (cell, region) in regions(board, under_words).into_iter().enumerate() {
         let Some(region) = region else { continue };
         let (x, y) = (cell % across * side, cell / across * side);
         let mean = |p: &Picture| {
@@ -200,6 +217,111 @@ fn differences(board: &Board, ours: &Picture, theirs: &Picture) -> Vec<(String, 
         .collect()
 }
 
+/// Says how far the regions are apart, and gives the mean. The worst is then the first.
+fn say(which: &str, all: &mut [(String, (String, f32, usize))]) -> f32 {
+    let count = |under: f32| all.iter().filter(|(_, d)| d.1 <= under).count();
+    let mean = all.iter().map(|(_, d)| d.1).sum::<f32>() / all.len() as f32;
+    println!(
+        "pictures: {which}{} regions, mean {mean:.2}, {} within 0.5, {} within 1, {} within 1.5",
+        all.len(),
+        count(0.5),
+        count(1.0),
+        count(1.5)
+    );
+    all.sort_by(|a, b| b.1.1.total_cmp(&a.1.1));
+    for (board, (region, by, cells)) in all.iter().take(8) {
+        println!("pictures:   {by:.2} {board} / {region} ({cells} cells)");
+    }
+    mean
+}
+
+fn say_words(all: &mut [Ink]) {
+    let far = |i: &Ink| i.off[0].abs().max(i.off[1].abs());
+    all.sort_by(|a, b| far(b).total_cmp(&far(a)));
+    let middle = |of: &dyn Fn(&Ink) -> f32| {
+        let mut all: Vec<f32> = all.iter().map(of).collect();
+        all.sort_by(f32::total_cmp);
+        [all[0], all[all.len() / 2], all[all.len() - 1]]
+    };
+    println!(
+        "pictures: {} words; least, middle and most: right {:.2?} px, down {:.2?} px, ink {:.2?}, crispness {:.2?}",
+        all.len(),
+        middle(&|i| i.off[0]),
+        middle(&|i| i.off[1]),
+        middle(&|i| i.much),
+        middle(&|i| i.crisp)
+    );
+    for i in all.iter().take(14) {
+        println!(
+            "pictures:   right {:.2}, down {:.2}, ink {:.2}, crispness {:.2} {}",
+            i.off[0], i.off[1], i.much, i.crisp, i.words
+        );
+    }
+}
+
+/// How a word here is beside the baseline's.
+#[derive(Debug)]
+struct Ink {
+    words: String,
+    /// Sketch sets words whose letters have no space of their own between them without the
+    /// typeface's kerning, and in two of them that adds up (`docs/export-needs.md`).
+    /// Its baselines are on whole points, so a heading's is a pixel lower at 2x.
+    unkerned: bool,
+    /// How far to the right and down it lies, in pixels.
+    off: [f32; 2],
+    /// How much ink it has, as a part of theirs.
+    much: f32,
+    /// The same of the ink's squares: a blurred letter has as much ink and less of this.
+    crisp: f32,
+}
+
+/// Reads the ink of every word that nothing lies on. `bare` is the board without words.
+fn inks(board: &Board, bare: &Picture, ours: &Picture, theirs: &Picture) -> Vec<Ink> {
+    let mut all = Vec::new();
+    for (at, shape) in board.shapes.iter().enumerate() {
+        let Some(words) = &shape.words else { continue };
+        let covers = |over: &common::Shape| {
+            let part = words.rect.within(over.plate.rect);
+            !over.left_out && part.width > 0.0 && part.height > 0.0
+        };
+        if shape.plate.clip.is_some() || board.shapes[at + 1..].iter().any(covers) {
+            continue;
+        }
+        let rect = words.rect.grown(2.0);
+        let sides = [rect.x, rect.y, rect.x + rect.width, rect.y + rect.height];
+        let [left, top, right, foot] = sides.map(|s| (s.max(0.0) * SCALE) as usize);
+        let read = |p: &Picture| {
+            let (mut sum, mut squares, mut x, mut y) = (0.0f64, 0.0, 0.0, 0.0);
+            for row in top..foot.min(p.height) {
+                for column in left..right.min(p.width) {
+                    let cell = row * p.width + column;
+                    let far = (0..3).map(|c| (p.rgb[cell][c] - bare.rgb[cell][c]).abs());
+                    let ink = f64::from(far.fold(0.0f32, f32::max));
+                    // Less than this is the surface under the word and not the word.
+                    if ink >= 6.0 {
+                        sum += ink;
+                        squares += ink * ink;
+                        x += ink * column as f64;
+                        y += ink * row as f64;
+                    }
+                }
+            }
+            [sum, squares, x / sum, y / sum].map(|n| n as f32)
+        };
+        let (a, b) = (read(ours), read(theirs));
+        all.push(Ink {
+            words: format!("{} / {:.24}", board.name, words.text),
+            unkerned: ["Your edits", "Keep editing"]
+                .iter()
+                .any(|start| words.text.starts_with(start)),
+            off: [a[2] - b[2], a[3] - b[3]],
+            much: a[0] / b[0],
+            crisp: a[1] / b[1],
+        });
+    }
+    all
+}
+
 #[test]
 fn the_boards_are_as_the_baseline_draws_them() {
     let (Some(boards), Some(pictures)) = (
@@ -216,7 +338,8 @@ fn the_boards_are_as_the_baseline_draws_them() {
     println!("pictures: on {name}");
     let format = wgpu::TextureFormat::Rgba8Unorm;
     let mut compositor = Compositor::new(&device, &queue, format);
-    let mut all = Vec::new();
+    let fonts = Fonts::bundled();
+    let (mut all, mut under, mut words) = (Vec::new(), Vec::new(), Vec::new());
     for board in common::boards(boards.as_ref()) {
         let path = Path::new(&pictures).join(format!("{}.png", board.name));
         if !path.is_file() {
@@ -227,43 +350,42 @@ fn the_boards_are_as_the_baseline_draws_them() {
             height: board.size[1],
             scale: SCALE,
         };
-        let drawn = read(&device, &queue, compositor.draw(size, &paints(&board)));
+        let mut draw = |paints: &[Paint]| {
+            let drawn = compositor.draw(size, paints).clone();
+            assert_eq!(compositor.trouble(), None, "{}", board.name);
+            read(&device, &queue, &drawn)
+        };
+        let bare = draw(&paints(&board, None));
+        let drawn = draw(&paints(&board, Some(&fonts)));
         if let Some(into) = std::env::var_os("PRISMATA_DRAWN") {
             write_png(
                 &Path::new(&into).join(format!("{}.png", board.name)),
                 &drawn,
             );
         }
-        let differences = differences(&board, &drawn, &read_png(&path));
-        let worst = differences
-            .iter()
-            .max_by(|a, b| a.1.total_cmp(&b.1))
-            .unwrap();
-        println!(
-            "pictures: {} | {} regions, worst {:.2} in {}",
-            board.name,
-            differences.len(),
-            worst.1,
-            worst.0
-        );
-        all.extend(differences.into_iter().map(|d| (board.name.clone(), d)));
+        let theirs = read_png(&path);
+        for (under_words, into) in [(false, &mut all), (true, &mut under)] {
+            let far = differences(&board, &drawn, &theirs, under_words);
+            into.extend(far.into_iter().map(|d| (board.name.clone(), d)));
+        }
+        words.extend(inks(&board, &bare, &drawn, &theirs));
     }
-    let count = |under: f32| all.iter().filter(|(_, d)| d.1 <= under).count();
-    let mean = all.iter().map(|(_, d)| d.1).sum::<f32>() / all.len() as f32;
-    println!(
-        "pictures: {} regions, mean {mean:.2}, {} within 0.5, {} within 1, {} within 1.5",
-        all.len(),
-        count(0.5),
-        count(1.0),
-        count(1.5)
-    );
-    all.sort_by(|a, b| b.1.1.total_cmp(&a.1.1));
-    for (board, (region, by, cells)) in all.iter().take(12) {
-        println!("pictures:   {by:.2} {board} / {region} ({cells} cells)");
-    }
+    let mean = say("", &mut all);
+    let mean_under = say("with words beneath: ", &mut under);
+    say_words(&mut words);
     assert!(all.len() > 100, "{}", all.len());
     // What was measured on 27 December 2026, with a little room. It is no tolerance:
     // that is Meridian's to rule. It keeps what has been reached.
     assert!(mean < REACHED_MEAN, "{mean}");
     assert!(all[0].1.1 < REACHED_WORST, "{:?}", all[0]);
+    assert!(under.len() > 100, "{}", under.len());
+    assert!(mean_under < UNDER_MEAN, "{mean_under}");
+    assert!(under[0].1.1 < UNDER_WORST, "{:?}", under[0]);
+    assert!(words.len() >= 100, "{}", words.len());
+    for word in &words {
+        let [right, down] = word.off.map(f32::abs);
+        let near = right < if word.unkerned { 3.5 } else { 0.7 } && down < 1.1;
+        let same = (word.much - 1.0).abs() < 0.02 && (word.crisp - 1.0).abs() < 0.04;
+        assert!(near && same, "{word:?}");
+    }
 }

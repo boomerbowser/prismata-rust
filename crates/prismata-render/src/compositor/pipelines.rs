@@ -29,6 +29,7 @@ pub(super) struct Pipelines {
     pub(super) reduce: RenderPipeline,
     pub(super) line: RenderPipeline,
     pub(super) lay: RenderPipeline,
+    pub(super) words: RenderPipeline,
     smooth: Sampler,
     tiled: Sampler,
     bytes: Option<NonZeroU64>,
@@ -110,6 +111,10 @@ impl Pipelines {
             lay: make(
                 &pictures,
                 whole("lay", Some(BlendState::PREMULTIPLIED_ALPHA_BLENDING)),
+            ),
+            words: make(
+                &pictures,
+                whole("words", Some(BlendState::PREMULTIPLIED_ALPHA_BLENDING)),
             ),
             smooth: reads(AddressMode::ClampToEdge),
             tiled: reads(AddressMode::Repeat),

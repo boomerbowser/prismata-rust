@@ -12,14 +12,31 @@ readme = "README.md"
 keywords = ["prismata", "wgpu", "renderer", "gui"]
 categories = ["graphics", "gui"]
 
+[features]
+default = ["software"]
+# Draws words and icons on the processor where the graphics are only imitated, as on a
+# Windows machine without a graphics card, and wherever the graphics cannot draw them.
+# An application is about 1 MB smaller without it.
+software = ["dep:vello_cpu"]
+
 [dependencies]
 prismata-core.workspace = true
+prismata-text.workspace = true
+# Named for its feature alone: letters that are pictures, such as emoji, are PNGs.
+glifo.workspace = true
+vello_cpu = { workspace = true, optional = true }
+vello_gpu.workspace = true
 wgpu.workspace = true
 
 [dev-dependencies]
 png.workspace = true
 pollster.workspace = true
 serde_json.workspace = true
+
+# It holds the two ways of drawing words beside each other.
+[[test]]
+name = "content"
+required-features = ["software"]
 
 [lints]
 workspace = true

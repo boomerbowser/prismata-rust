@@ -1,5 +1,8 @@
 //! The typefaces, and which letters each one draws.
 
+use skrifa::instance::Size;
+use skrifa::raw::types::F2Dot14;
+use skrifa::{FontRef, MetadataProvider};
 use std::borrow::Cow;
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -65,6 +68,25 @@ impl Face {
     #[must_use]
     pub fn data(&self) -> &FontData {
         &self.data
+    }
+    /// Its letters are pictures, or some are, as those of an emoji font can be.
+    #[must_use]
+    pub fn has_pictures(&self) -> bool {
+        FontRef::from_index(self.bytes(), self.index())
+            .is_ok_and(|font| !font.bitmap_strikes().is_empty())
+    }
+    /// How far a letter of it reaches from where it stands, in pixels at this size: to
+    /// the left, up, to the right and down. No letter of the font reaches further, and
+    /// most reach less.
+    #[must_use]
+    pub fn reach(&self, size: f32) -> [f32; 4] {
+        let coords: Vec<_> = self.coords.iter().map(|c| F2Dot14::from_bits(*c)).collect();
+        let all = FontRef::from_index(self.bytes(), self.index())
+            .ok()
+            .and_then(|font| font.metrics(Size::new(size), coords.as_slice()).bounds);
+        all.map_or([size; 4], |all| {
+            [-all.x_min, all.y_max, all.x_max, -all.y_min].map(|side| side.max(0.0))
+        })
     }
 }
 

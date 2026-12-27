@@ -9,17 +9,30 @@
 
 use prismata_core::generated::flat::PALETTES;
 use prismata_core::preferences::{Overlay, PaletteChoice, Preferences};
+use prismata_render::content::Content;
 use prismata_render::look::{Look, Material};
 use prismata_render::plate::{Bend, Clip, Fill, Glass, Ink, Paint, Plate, Rect, Rim, Shadow, Stop};
+use prismata_text::{Block, Fonts, Room, Setting, Step, Style, Type, Weight, Wrap};
 use serde_json::Value;
+
+/// Words of a board, as its builder sets them.
+pub(crate) struct Words {
+    pub(crate) text: String,
+    pub(crate) rect: Rect,
+    /// The size, the line and the space between letters, in points; then the weight.
+    pub(crate) set: [f32; 4],
+    pub(crate) centred: bool,
+    pub(crate) ink: Ink,
+}
 
 /// One shape of a board.
 pub(crate) struct Shape {
     pub(crate) name: String,
     pub(crate) plate: Plate,
     pub(crate) opacity: f32,
-    /// It is words, or a line that is a path: nothing here draws those.
+    /// It is words, or the loader's arc, which waits for that component.
     pub(crate) left_out: bool,
+    pub(crate) words: Option<Words>,
 }
 
 pub(crate) struct Board {
@@ -41,6 +54,13 @@ fn rect(v: &Value) -> Rect {
     Rect::new(x, y, width, height)
 }
 
+fn clip(v: &Value) -> Clip {
+    Clip {
+        rect: rect(&v["rect"]),
+        radius: number(&v["radius"]),
+    }
+}
+
 fn stops(v: &Value) -> Vec<Stop> {
     let all = v["stops"].as_array().expect("stops");
     let all = all.iter().map(|s| Stop {
@@ -60,8 +80,20 @@ fn shape(v: &Value) -> Shape {
         },
         opacity: 1.0,
         left_out: v["op"] == "text",
+        words: None,
     };
     if out.left_out {
+        let text = v["text"].as_str().expect("words").to_owned();
+        out.words = (!text.is_empty()).then(|| Words {
+            text,
+            rect,
+            set: ["size", "line", "kerning", "weight"].map(|part| number(&v[part])),
+            centred: v["align"] == "center",
+            ink: four(&v["colour"]),
+        });
+        if !v["clip"].is_null() {
+            out.plate.clip = Some(clip(&v["clip"]));
+        }
         return out;
     }
     out.opacity = number(&v["opacity"]);
@@ -126,10 +158,7 @@ fn shape(v: &Value) -> Shape {
         });
     }
     if !v["clip"].is_null() {
-        plate.clip = Some(Clip {
-            rect: self::rect(&v["clip"]["rect"]),
-            radius: number(&v["clip"]["radius"]),
-        });
+        plate.clip = Some(clip(&v["clip"]));
     }
     out
 }
@@ -150,6 +179,74 @@ pub(crate) fn boards(path: &std::path::Path) -> Vec<Board> {
             .collect(),
     })
     .collect()
+}
+
+impl Words {
+    /// The library's own style for them. Every one of them has to have one.
+    pub(crate) fn style(&self) -> Style {
+        let [size, line, kerning, weight] = self.set;
+        let near = |a: f32, b: f32| (a - b).abs() < 0.01;
+        // A label's lines are not looked at: core's scale has no such step, and the library
+        // has the typeface's own (X-20).
+        let step = [
+            (Step::Heading, 20.0, 26.0, -0.6),
+            (Step::Body, 16.0, 25.6, 0.0),
+            (Step::Label, 16.0, 20.8, 0.0),
+            (Step::Caption, 13.0, 18.85, 0.0),
+        ]
+        .into_iter()
+        .find(|s| near(s.1, size) && near(s.2, line) && near(s.3, kerning));
+        let weights = [
+            Weight::Body,
+            Weight::Subheading,
+            Weight::Heading,
+            Weight::Label,
+        ];
+        let heavy = weights.into_iter().find(|w| near(w.value() as f32, weight));
+        let (Some(step), Some(heavy)) = (step, heavy) else {
+            panic!("no step of the library is {:?}: {}", self.set, self.text);
+        };
+        let kind = Type {
+            weight: Some(heavy),
+            wrap: if self.lines() == 1 {
+                Wrap::Never
+            } else {
+                Wrap::Fill
+            },
+            ..Type::of(step.0)
+        };
+        let style = Style::new(kind, &Setting::default());
+        assert!(
+            near(style.size() as f32, size),
+            "{} and not {size}",
+            style.size()
+        );
+        style
+    }
+
+    /// How many lines the baseline gives them room for.
+    pub(crate) fn lines(&self) -> usize {
+        (self.rect.height / self.set[1]).round() as usize
+    }
+
+    pub(crate) fn block(&self, fonts: &Fonts) -> Block {
+        fonts.block(
+            &self.text,
+            &self.style(),
+            Room::Within(self.rect.width.into()),
+        )
+    }
+
+    /// As the library draws them.
+    pub(crate) fn content(&self, fonts: &Fonts, scale: f32) -> Content {
+        let block = self.block(fonts);
+        let spare = f64::from(self.rect.width) - block.width();
+        let across = if self.centred { spare / 2.0 } else { 0.0 };
+        let at = (f64::from(self.rect.x) + across, f64::from(self.rect.y));
+        let mut content = Content::default();
+        content.write(fonts, fonts.runs(&block, at, scale.into()), self.ink);
+        content
+    }
 }
 
 impl Shape {

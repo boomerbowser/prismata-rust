@@ -37,3 +37,8 @@ fn read(p: vec2f) -> vec4f {
 @fragment fn lay(@builtin(position) at: vec4f) -> @location(0) vec4f {
   return vec4f(textureSampleLevel(src, smooth_, at.xy / u.size, 0.0).rgb, 1.0) * u.sigma;
 }
+
+// Words and icons, pixel for pixel. Their colours are multiplied by their alpha already.
+@fragment fn words(@builtin(position) at: vec4f) -> @location(0) vec4f {
+  return textureSampleLevel(src, smooth_, (at.xy - u.box_.xy) / u.size, 0.0);
+}
