@@ -1,0 +1,39 @@
+[package]
+name = "prismata-shell"
+description = "Prismata's application shell: windows, the event loop, and what runs beside them. In development."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+readme = "README.md"
+keywords = ["prismata", "window", "gui", "shell"]
+categories = ["gui"]
+
+[dependencies]
+prismata-a11y.workspace = true
+prismata-core.workspace = true
+prismata-platform.workspace = true
+prismata-text.workspace = true
+prismata-ui.workspace = true
+
+[target.'cfg(any(target_os = "macos", target_os = "linux", windows))'.dependencies]
+raw-window-handle.workspace = true
+winit.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2.workspace = true
+objc2-app-kit.workspace = true
+
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+objc2-foundation.workspace = true
+
+# A system gives its windows to the main thread.
+[[test]]
+name = "desktop"
+harness = false
+
+[lints]
+workspace = true

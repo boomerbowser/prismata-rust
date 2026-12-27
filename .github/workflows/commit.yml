@@ -97,6 +97,6 @@ jobs:
             echo "::group::$target"
             cargo check --locked --package prismata-core --package prismata-motion --package prismata-scene --target "$target"
             # These need a system, and the last target has none.
-            [ "$target" = thumbv7em-none-eabihf ] || cargo check --locked --package prismata-a11y --package prismata-platform --package prismata-text --package prismata-ui --target "$target"
+            [ "$target" = thumbv7em-none-eabihf ] || cargo check --locked --package prismata-a11y --package prismata-platform --package prismata-text --package prismata-ui --package prismata-shell --target "$target"
             echo "::endgroup::"
           done
