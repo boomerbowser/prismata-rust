@@ -1,46 +1,60 @@
 #!/bin/bash
-# Checks prismata-platform's Linux settings against a real desktop's portal, on
-# a machine made for it: a container of Debian with that desktop's portal.
+# Types into the shell's window on a real desktop of Linux's, inside a container:
+# Wayland through Sway, with an input method, and X11 through Xvfb. Nothing of the
+# machine it runs on is shown or changed.
 #
-#   dbus-run-session -- tools/linux-desktop.sh gnome|kde TEST
+#   tools/linux-desktop.sh wayland PROBE IME     PROBE is examples/desktop.rs, and
+#   tools/linux-desktop.sh x11 PROBE             IME spikes/S-01/linux/ime, built
 #
-# TEST is the built `linux` test of the crate. It changes the machine's own
-# settings, so it is never for a person's own computer.
+# It needs, on Debian: sway wtype wl-clipboard dbus; xvfb xdotool xclip.
 set -uo pipefail
-DESK=$1; TEST=$2; OUT=$(mktemp -d)
-export XDG_CURRENT_DESKTOP=$([ "$DESK" = gnome ] && echo GNOME || echo KDE) XDG_SESSION_TYPE=wayland LC_ALL=C.UTF-8 XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-$OUT}
-if [ "$DESK" = kde ]; then # Its half of the portal stops without a compositor, so it has one with no screen.
-  export KDE_FULL_SESSION=true KDE_SESSION_VERSION=6 WAYLAND_DISPLAY=wl-prismata QT_QPA_PLATFORM=wayland
-  mkdir -p "$HOME"; env -u WAYLAND_DISPLAY -u QT_QPA_PLATFORM kwin_wayland --virtual --width 1280 --height 800 --socket wl-prismata >"$OUT/kwin.txt" 2>&1 & sleep 5
-  dbus-update-activation-environment WAYLAND_DISPLAY QT_QPA_PLATFORM XDG_CURRENT_DESKTOP XDG_SESSION_TYPE XDG_RUNTIME_DIR LC_ALL KDE_FULL_SESSION KDE_SESSION_VERSION
-  pipewire >/dev/null 2>&1 & sleep 1
-  $(ls /usr/libexec/xdg-desktop-portal-kde /usr/lib/*/libexec/xdg-desktop-portal-kde 2>/dev/null | head -1) >"$OUT/kde.txt" 2>&1 & sleep 5
-fi
-gsettings set org.gnome.desktop.interface color-scheme default
-$(ls /usr/libexec/xdg-desktop-portal /usr/lib/*/libexec/xdg-desktop-portal 2>/dev/null | head -1) -r >"$OUT/portal.txt" 2>&1 & sleep 8
-
-said=$OUT/said.txt
-PRISMATA_DESKTOP=real PRISMATA_SECONDS=60 stdbuf -oL "$TEST" >"$said" 2>&1 & sleep 3
-grep -q '^settings' "$said" || { echo "FAILED: nothing was read"; cat "$said"; exit 1; }
-sed 's/^/  /' "$said"
-FAILED=0
-change() { # pattern command...
-  local want=$1 from; shift; from=$(($(wc -l <"$said") + 1)); "$@" >/dev/null 2>&1
-  for _ in $(seq 20); do tail -n "+$from" "$said" | grep -qE "^changed .*$want" && { echo "  told: $want"; return; }; sleep 0.25; done
-  echo "  NOT told: $want ($*)"; FAILED=1
+KIND=$1; PROBE=$2; IME=${3:-}; O=$(mktemp -d); export O PROBE IME
+failed=0
+has() { # what, pattern
+  if grep -qF -- "$2" "$O/window.txt"; then echo "  ok $1"; else echo "  FAILED $1: nothing said $2"; failed=1; fi
 }
-if [ "$DESK" = gnome ]; then
-  I=org.gnome.desktop.interface
-  change 'scheme: Some\(Dark\)' gsettings set $I color-scheme prefer-dark
-  change 'reduced_motion: Some\(true\)' gsettings set $I enable-animations false
-  change 'more_contrast: Some\(true\)' gsettings set org.gnome.desktop.a11y.interface high-contrast true
-  change 'text_scale: Some\(1\.5\)' gsettings set $I text-scaling-factor 1.5
-  change 'accent: Some\(' gsettings set $I accent-color green
-  change 'screen_reader: Some\(true\)' gsettings set org.gnome.desktop.a11y.applications screen-reader-enabled true
+export XDG_RUNTIME_DIR=$O/run; mkdir -p "$XDG_RUNTIME_DIR"; chmod 700 "$XDG_RUNTIME_DIR"
+if [ "$KIND" = wayland ]; then
+  # Inside an X server, which gives it a mouse: winit has no clipboard without one.
+  export WLR_BACKENDS=x11 WLR_X11_OUTPUTS=1 WLR_RENDERER=pixman LIBGL_ALWAYS_SOFTWARE=1
+  dbus-run-session -- bash -c '
+    Xvfb :8 -screen 0 1280x800x24 > $O/x.log 2>&1 & sleep 2; export DISPLAY=:8
+    echo "exec true" > $O/sway.conf; sway -c $O/sway.conf > $O/sway.log 2>&1 & sleep 3
+    export WAYLAND_DISPLAY=$(ls $XDG_RUNTIME_DIR | grep -E "^wayland-[0-9]$" | head -1)
+    unset DISPLAY
+    "$PROBE" --seconds 24 > $O/window.txt 2> $O/window.err & sleep 3
+    wtype "Tea"; sleep 1
+    wtype -M ctrl -k a -m ctrl; sleep 0.3; wtype -M ctrl -k c -m ctrl; sleep 1
+    timeout 3 wl-paste -n > $O/pasted.txt; echo -n "Sugar 🍵" | wl-copy; sleep 0.5
+    wtype -k Tab; sleep 0.5; wtype -M ctrl -k v -m ctrl; sleep 1
+    # What it copied itself comes back to it, too.
+    wtype -M ctrl -k a -m ctrl; sleep 0.3; wtype -M ctrl -k c -m ctrl; sleep 0.5
+    wtype -k End; sleep 0.3; wtype -M ctrl -k v -m ctrl; sleep 1
+    wtype -M shift -k Tab -m shift; sleep 0.3; wtype -k BackSpace; sleep 0.5
+    "$IME" > $O/ime.txt 2>&1; sleep 1; wait %3'
+  has "a key writes" 'name="Tea"'
+  grep -qx Tea "$O/pasted.txt" && echo "  ok copies to others" || { echo "  FAILED copies to others: $(cat "$O/pasted.txt")"; failed=1; }
+  has "pastes from others" 'notes="Sugar 🍵"'
+  has "pastes its own" 'notes="Sugar 🍵Sugar 🍵"'
+  has "composes" 'name="日本"'
+  has "takes an emoji with nothing composed" 'name="日本شاي🍵"'
+  has "corrects what is there" 'name="日本茶"'
+  grep -q "told the surrounding text: '日本茶' 9 9" "$O/ime.txt" && echo "  ok says what is around the caret" || { echo "  FAILED says what is around the caret"; failed=1; }
+  [ "$(grep -c 'told the surrounding text' "$O/ime.txt")" -lt 60 ] || { echo "  FAILED: it goes on telling"; failed=1; }
 else
-  change 'scheme: Some\(Dark\)' plasma-apply-colorscheme BreezeDark
-  change 'reduced_motion: Some\(true\)' kwriteconfig6 --notify --file kdeglobals --group KDE --key AnimationDurationFactor 0
-  echo "after: "; PRISMATA_DESKTOP=real "$TEST" | grep ^settings
+  dbus-run-session -- bash -c '
+    Xvfb :7 -screen 0 800x600x24 > $O/x.log 2>&1 & sleep 2; export DISPLAY=:7; unset WAYLAND_DISPLAY
+    "$PROBE" --seconds 14 > $O/window.txt 2> $O/window.err & sleep 3
+    W=$(xdotool search --name "Prismata Rust" | tail -1); xdotool windowfocus $W; sleep 0.5
+    xdotool type "Tea"; sleep 0.5; xdotool key ctrl+a; xdotool key ctrl+c; sleep 0.5
+    timeout 3 xclip -o -selection clipboard > $O/pasted.txt; echo -n "Sugar" | xclip -selection clipboard; sleep 0.5
+    xdotool key Tab; sleep 0.3; xdotool key ctrl+v; sleep 1
+    eval $(xdotool getwindowgeometry --shell $W); xdotool mousemove $((X + 5)) $((Y + 60)) click 1; sleep 0.5; wait %2; pkill xclip'
+  has "a key writes" 'name="Tea"'
+  grep -qx Tea "$O/pasted.txt" && echo "  ok copies to others" || { echo "  FAILED copies to others: $(cat "$O/pasted.txt")"; failed=1; }
+  has "pastes from others" 'notes="Sugar"'
+  has "a click presses" 'pressed=1'
 fi
-[ $FAILED = 0 ] && echo "$DESK: every change was told"
-exit 0
+has "ends by itself" ended
+[ $failed = 0 ] || { sort "$O/window.txt" | uniq -c | tail -40; tail -5 "$O/window.err"; [ -f "$O/ime.txt" ] && tail -30 "$O/ime.txt"; exit 1; }
+echo "linux-desktop $KIND: passed"

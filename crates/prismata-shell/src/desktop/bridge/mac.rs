@@ -249,8 +249,8 @@ mod tests {
             Guard::new(OnPanic::Propagate),
         );
         pane.resize(Extent {
-            width: 300.0,
-            height: 200.0,
+            width: 300.0,  // lint-tokens: allow(a test's own number)
+            height: 200.0, // lint-tokens: allow(a test's own number)
             scale: 1.0,
         });
         pane.frame(Duration::ZERO, &mut |_: &crate::Picture<'_>| {});

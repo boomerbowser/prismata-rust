@@ -27,6 +27,10 @@ winit.workspace = true
 objc2.workspace = true
 objc2-app-kit.workspace = true
 
+# The probe's window has to have something drawn on it.
+[target.'cfg(any(target_os = "macos", target_os = "linux", windows))'.dev-dependencies]
+softbuffer.workspace = true
+
 [target.'cfg(target_os = "macos")'.dev-dependencies]
 objc2-foundation.workspace = true
 

@@ -5,6 +5,8 @@
 
 mod bridge;
 mod says;
+#[cfg(any(target_os = "linux", test))]
+mod typist;
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -450,6 +452,10 @@ impl Open {
                 let event = says::wheel(*delta, *phase, *source, self.at, self.scale());
                 let _ = self.input(&InputEvent::Wheel(event), now);
             }
+            #[cfg(target_os = "linux")]
+            WindowEvent::Ime(event) => self.bridge.hears(event),
+            #[cfg(target_os = "linux")]
+            WindowEvent::DataTransferReceived { value, .. } => self.bridge.received(&**value),
             WindowEvent::RedrawRequested => self.draw(now),
             _ => {}
         }
@@ -576,6 +582,8 @@ impl ApplicationHandler for Running {
         let now = self.common.now();
         let mut next: Option<Duration> = None;
         for open in self.windows.values() {
+            #[cfg(target_os = "linux")]
+            open.bridge.exchange(events);
             let pane = open.pane.borrow();
             pane.advance(now);
             match pane.rest() {

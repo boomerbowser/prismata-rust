@@ -280,7 +280,7 @@ mod tests {
     #[test]
     fn every_hand_is_another() {
         let point = Point {
-            at: (3.0, 4.0),
+            at: (3.0, 4.0), // lint-tokens: allow(a test's own number)
             with: Modifiers::SHIFT,
         };
         let finger = |raw| ButtonSource::Touch {
@@ -296,7 +296,7 @@ mod tests {
         );
         assert!(one.id != two.id && one.id != mouse.id && two.id != mouse.id);
         assert_eq!(mouse.phase, Phase::Down(Button::Secondary));
-        assert_eq!((mouse.x, mouse.y, mouse.with), (3.0, 4.0, Modifiers::SHIFT));
+        assert_eq!((mouse.x, mouse.y, mouse.with), (3.0, 4.0, Modifiers::SHIFT)); // lint-tokens: allow(a test's own number)
         // One that the library has no meaning for is nothing.
         let odd = ButtonSource::Mouse(MouseButton::Button9);
         assert_eq!(pressed(&odd, ElementState::Pressed, point), None);
@@ -304,7 +304,7 @@ mod tests {
 
     #[test]
     fn a_wheel_goes_a_line_and_a_trackpad_as_far_as_the_fingers() {
-        let pad = MouseScrollDelta::PixelDelta(PhysicalPosition::new(0.0, -30.0));
+        let pad = MouseScrollDelta::PixelDelta(PhysicalPosition::new(0.0, -30.0)); // lint-tokens: allow(a test's own number)
         let at = (1.0, 2.0);
         let went = |delta, phase, source| wheel(delta, phase, source, at, 2.0);
         let notch = went(
@@ -314,7 +314,7 @@ mod tests {
         );
         assert_eq!((notch.by_y, notch.phase), (MIN_TARGET, WheelPhase::Notch));
         let finger = went(pad, TouchPhase::Started, ScrollSource::Finger);
-        assert_eq!((finger.by_y, finger.phase), (15.0, WheelPhase::Began));
+        assert_eq!((finger.by_y, finger.phase), (15.0, WheelPhase::Began)); // lint-tokens: allow(a test's own number)
         let phases = [
             (TouchPhase::Moved, ScrollSource::Finger, WheelPhase::Moved),
             (TouchPhase::Ended, ScrollSource::Finger, WheelPhase::Ended),
