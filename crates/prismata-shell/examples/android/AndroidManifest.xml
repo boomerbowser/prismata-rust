@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="prismata.shell.probe" android:versionCode="1" android:versionName="0">
+    <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="37" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <application android:label="probe" android:debuggable="true" android:extractNativeLibs="false">
+        <!-- It says of no change that it sees to it itself, so Android makes another
+             activity for each: what is typed has to outlive that. -->
+        <activity android:name="prismata.shell.PrismataActivity" android:exported="true">
+            <meta-data android:name="prismata.library" android:value="shell_probe" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

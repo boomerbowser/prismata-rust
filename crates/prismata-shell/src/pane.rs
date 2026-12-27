@@ -57,6 +57,8 @@ trait Screen {
     fn lay_out(&self, viewport: &Viewport, fonts: &Fonts);
     fn paint(&self, extent: Extent, painter: &mut dyn Painter);
     fn clipboard(&self, clipboard: Rc<dyn Clipboard>);
+    fn holds(&self) -> bool;
+    fn goes_back(&self) -> bool;
 }
 
 struct Its<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> {
@@ -124,6 +126,14 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Screen for Its<S, V, F> {
 
     fn clipboard(&self, clipboard: Rc<dyn Clipboard>) {
         self.root.0.borrow_mut().set_clipboard(clipboard);
+    }
+
+    fn holds(&self) -> bool {
+        self.root.0.borrow().holds()
+    }
+
+    fn goes_back(&self) -> bool {
+        self.root.0.borrow().goes_back()
     }
 }
 
@@ -219,6 +229,19 @@ impl Pane {
     /// person's own key bindings.
     pub fn input_meaning(&self, event: KeyEvent, means: Change, at: Duration) -> EventOutcome {
         self.screen.input_meaning(event, means, at)
+    }
+
+    /// Whether a remote has hold of something, and its arrows are that's.
+    #[must_use]
+    pub fn holds(&self) -> bool {
+        self.screen.holds()
+    }
+
+    /// Whether Back would do something here. Where it would not, it leaves the
+    /// application.
+    #[must_use]
+    pub fn goes_back(&self) -> bool {
+        self.screen.goes_back()
     }
 
     /// The window is of this size now.

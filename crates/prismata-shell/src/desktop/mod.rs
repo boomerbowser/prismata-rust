@@ -13,13 +13,12 @@ use std::collections::HashMap;
 use std::fmt;
 use std::rc::Rc;
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
-use prismata_core::preferences::Preferences;
 use prismata_platform::Watcher;
 use prismata_platform::settings::Notices;
 use prismata_ui::input::{Modifiers, Phase};
-use prismata_ui::{EventOutcome, Fonts, Guard, InputEvent, OnPanic, View};
+use prismata_ui::{EventOutcome, InputEvent};
 use raw_window_handle::{
     DisplayHandle, HandleError, HasDisplayHandle, HasWindowHandle, WindowHandle,
 };
@@ -29,31 +28,11 @@ use winit::event::{ElementState, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop};
 use winit::window::{WindowAttributes, WindowId};
 
-use crate::paint::{Painter, Picture};
+use crate::app::{App, Common, Error, Opener, Window};
+use crate::paint::Painter;
 use crate::pane::{Extent, Kind, Pane, Rest};
-use crate::task::{Context, Proxy, Spawner, Waken};
+use crate::task::Waken;
 use bridge::Bridge;
-
-/// Why an application did not begin, or a window did not open.
-#[derive(Debug)]
-#[non_exhaustive]
-pub enum Error {
-    /// The system gave no event loop: there may be no desktop.
-    Loop(String),
-    /// It gave no window.
-    Window(String),
-}
-
-impl fmt::Display for Error {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Loop(why) => write!(f, "The system gave no event loop. {why}"),
-            Self::Window(why) => write!(f, "The system gave no window. {why}"),
-        }
-    }
-}
-
-impl std::error::Error for Error {}
 
 /// What a window is drawn on. It can be handed to a graphics library, on any
 /// thread, and keeps the window for as long as it is kept.
@@ -78,117 +57,6 @@ impl HasDisplayHandle for Surface {
     }
 }
 
-/// Everything that windows of one application share.
-struct Common {
-    product: Preferences,
-    fonts: Rc<Fonts>,
-    spawner: Spawner,
-    waken: Waken,
-    start: Instant,
-}
-
-impl Common {
-    /// The application's own clock, which only goes on.
-    fn now(&self) -> Duration {
-        self.start.elapsed()
-    }
-}
-
-type Make = Box<dyn FnOnce(&Common) -> Pane>;
-type Paints = Box<dyn FnOnce(Surface) -> Box<dyn Painter>>;
-
-/// A window that is to be opened.
-pub struct Window {
-    title: String,
-    size: (f64, f64),
-    least: Option<(f64, f64)>,
-    shown: bool,
-    make: Make,
-    paints: Paints,
-}
-
-impl fmt::Debug for Window {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("Window")
-            .field("title", &self.title)
-            .field("size", &self.size)
-            .finish_non_exhaustive()
-    }
-}
-
-/// How large a window is, in points, until it says otherwise.
-const SIZE: (f64, f64) = (960.0, 640.0); // lint-tokens: allow(a window's first size, which the system and the person change)
-
-impl Window {
-    /// A window that shows `describe` of its state. `state` makes that, and is
-    /// given the way back to it.
-    pub fn new<S, V, F>(
-        title: impl Into<String>,
-        state: impl FnOnce(Context<S>) -> S + 'static,
-        describe: F,
-    ) -> Self
-    where
-        S: 'static,
-        V: View<S> + 'static,
-        F: FnMut(&mut S) -> V + 'static,
-    {
-        Self {
-            title: title.into(),
-            size: SIZE,
-            least: None,
-            shown: true,
-            make: Box::new(move |common| {
-                let proxy = Proxy::new(Arc::clone(&common.waken));
-                let context = Context {
-                    proxy: proxy.clone(),
-                    spawner: common.spawner.clone(),
-                };
-                Pane::new(
-                    state(context),
-                    describe,
-                    common.product.clone(),
-                    KIND,
-                    Rc::clone(&common.fonts),
-                    proxy,
-                    Guard::new(OnPanic::default()),
-                )
-            }),
-            paints: Box::new(|_| Box::new(|_: &Picture<'_>| {})),
-        }
-    }
-
-    /// How large it is at first, in points.
-    #[must_use]
-    pub fn size(mut self, width: f64, height: f64) -> Self {
-        self.size = (width, height);
-        self
-    }
-
-    /// The smallest it can be made, in points.
-    #[must_use]
-    pub fn least(mut self, width: f64, height: f64) -> Self {
-        self.least = Some((width, height));
-        self
-    }
-
-    /// It is made and not shown. A test does this.
-    #[must_use]
-    pub fn unseen(mut self) -> Self {
-        self.shown = false;
-        self
-    }
-
-    /// Who draws it. Until `prismata-render` is there, nobody does.
-    #[must_use]
-    pub fn painter<P: Painter + 'static>(
-        mut self,
-        painter: impl FnOnce(Surface) -> P + 'static,
-    ) -> Self {
-        self.paints = Box::new(move |surface| Box::new(painter(surface)));
-        self
-    }
-}
-
 #[cfg(target_os = "macos")]
 const KIND: Kind = Kind {
     device: prismata_ui::DeviceClass::Desktop,
@@ -200,135 +68,45 @@ const KIND: Kind = Kind {
     feel: prismata_ui::Feel::Desktop,
 };
 
-/// Opens windows while the application runs, from its own thread.
-#[derive(Clone)]
-pub struct Opener {
-    waiting: Rc<RefCell<Vec<Window>>>,
-    ends: Rc<Cell<bool>>,
-    waken: Waken,
+pub(crate) fn kind() -> Kind {
+    KIND
 }
 
-impl fmt::Debug for Opener {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("Opener").finish_non_exhaustive()
+pub(crate) type Events = EventLoop;
+
+/// The event loop, and what wakes it. One that is `behind` takes no notice of the
+/// person and gets none.
+pub(crate) fn begin(behind: bool) -> Result<(Events, Waken), Error> {
+    #[allow(unused_mut, reason = "only a Mac is asked for it")]
+    let mut builder = EventLoop::builder();
+    #[cfg(target_os = "macos")]
+    if behind {
+        use winit::platform::macos::{ActivationPolicy, EventLoopBuilderExtMacOS};
+        builder
+            .with_activation_policy(ActivationPolicy::Prohibited)
+            .with_default_menu(false)
+            .with_activate_ignoring_other_apps(false);
     }
+    #[cfg(not(target_os = "macos"))]
+    let _ = behind;
+    let events = builder.build().map_err(|e| Error::Loop(e.to_string()))?;
+    let proxy = events.create_proxy();
+    Ok((events, Arc::new(move || proxy.wake_up())))
 }
 
-impl Opener {
-    /// Opens a window, soon.
-    pub fn open(&self, window: Window) {
-        self.waiting.borrow_mut().push(window);
-        (self.waken)();
-    }
-
-    /// Closes every window, and ends the application.
-    pub fn end(&self) {
-        self.ends.set(true);
-        (self.waken)();
-    }
-}
-
-/// An application.
-#[derive(Debug)]
-pub struct App {
-    events: EventLoop,
-    product: Preferences,
-    opener: Opener,
-}
-
-impl App {
-    /// An application, on the thread it was started on: a system gives its windows
-    /// to no other.
-    ///
-    /// # Errors
-    ///
-    /// [`Error::Loop`] where there is no desktop.
-    pub fn new() -> Result<Self, Error> {
-        Self::on(EventLoop::new())
-    }
-
-    /// One that never comes to the front and has no place among the applications
-    /// a person sees. A test does this: on a Mac an application otherwise takes the
-    /// keyboard from the one in use, with no window at all.
-    ///
-    /// # Errors
-    ///
-    /// [`Error::Loop`] where there is no desktop.
-    pub fn behind() -> Result<Self, Error> {
-        #[allow(unused_mut, reason = "only a Mac is asked for it")]
-        let mut builder = EventLoop::builder();
-        #[cfg(target_os = "macos")]
-        {
-            use winit::platform::macos::{ActivationPolicy, EventLoopBuilderExtMacOS};
-            builder
-                .with_activation_policy(ActivationPolicy::Prohibited)
-                .with_default_menu(false)
-                .with_activate_ignoring_other_apps(false);
-        }
-        Self::on(builder.build())
-    }
-
-    fn on(events: Result<EventLoop, winit::error::EventLoopError>) -> Result<Self, Error> {
-        let events = events.map_err(|e| Error::Loop(e.to_string()))?;
-        let proxy = events.create_proxy();
-        let waken: Waken = Arc::new(move || proxy.wake_up());
-        Ok(Self {
-            events,
-            product: Preferences::defaults(),
-            opener: Opener {
-                waiting: Rc::default(),
-                ends: Rc::default(),
-                waken,
-            },
-        })
-    }
-
-    /// What the product sets. What the person set on their system comes first.
-    #[must_use]
-    pub fn product(mut self, product: Preferences) -> Self {
-        self.product = product;
-        self
-    }
-
-    /// Opens a window as the application begins.
-    #[must_use]
-    pub fn window(self, window: Window) -> Self {
-        self.opener.waiting.borrow_mut().push(window);
-        self
-    }
-
-    /// Opens windows later.
-    #[must_use]
-    pub fn opener(&self) -> Opener {
-        self.opener.clone()
-    }
-
-    /// Runs until the last window is closed.
-    ///
-    /// # Errors
-    ///
-    /// [`Error::Loop`] where the system ended it, and [`Error::Window`] where it
-    /// gave no window at all.
-    pub fn run(self) -> Result<(), Error> {
-        let failed = Rc::new(RefCell::new(None));
-        let running = Running {
-            common: Common {
-                product: self.product,
-                fonts: Rc::new(Fonts::new()),
-                spawner: Spawner::new(Arc::clone(&self.opener.waken)),
-                waken: Arc::clone(&self.opener.waken),
-                start: Instant::now(),
-            },
-            opener: self.opener,
-            windows: HashMap::new(),
-            failed: Rc::clone(&failed),
-        };
-        self.events
-            .run_app(Box::new(running))
-            .map_err(|e| Error::Loop(e.to_string()))?;
-        let failed = failed.borrow_mut().take();
-        failed.map_or(Ok(()), Err)
-    }
+pub(crate) fn run(app: App) -> Result<(), Error> {
+    let failed = Rc::new(RefCell::new(None));
+    let running = Running {
+        common: app.common(),
+        opener: app.opener,
+        windows: HashMap::new(),
+        failed: Rc::clone(&failed),
+    };
+    app.events
+        .run_app(Box::new(running))
+        .map_err(|e| Error::Loop(e.to_string()))?;
+    let failed = failed.borrow_mut().take();
+    failed.map_or(Ok(()), Err)
 }
 
 /// A window that is open.
@@ -486,7 +264,7 @@ struct Running {
 }
 
 impl Running {
-    fn open(&mut self, events: &dyn ActiveEventLoop, window: Window) -> Result<(), Error> {
+    fn open(&mut self, events: &dyn ActiveEventLoop, mut window: Window) -> Result<(), Error> {
         let (width, height) = window.size;
         let mut attributes = WindowAttributes::default()
             .with_title(window.title)

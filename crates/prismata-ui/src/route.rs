@@ -192,6 +192,11 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         self.router.modality
     }
 
+    /// Whether a remote has hold of something, and its arrows are that's.
+    pub fn holds(&self) -> bool {
+        self.router.gripped.is_some()
+    }
+
     /// What has the focus.
     pub fn focus(&self) -> Option<ElementId> {
         self.router.at()

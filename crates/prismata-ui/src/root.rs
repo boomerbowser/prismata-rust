@@ -272,6 +272,13 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         }
     }
 
+    /// Whether [`back`](Self::back) would do something. Android asks before a
+    /// person goes back, so that it can show them what they go back to.
+    pub fn goes_back(&self) -> bool {
+        let mut layers = self.tree.layers().iter();
+        self.holds() || layers.any(|l| l.float.dismissible || l.float.modal)
+    }
+
     /// A press at a point of the window, before it goes to what is there. What
     /// floats, and has the point outside it, is asked to close. Returns
     /// `Handled` where something modal keeps the press from what is beneath.
