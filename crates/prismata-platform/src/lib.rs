@@ -25,6 +25,9 @@
 
 #[cfg(target_os = "android")]
 pub mod android;
+#[cfg(all(test, not(target_os = "android")))]
+#[path = "android/words.rs"]
+mod android_words;
 pub mod capabilities;
 pub mod document;
 #[cfg(target_os = "linux")]

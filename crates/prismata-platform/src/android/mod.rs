@@ -5,6 +5,11 @@
 //! passes on; everything that is decided is decided here.
 
 mod panels;
+mod reader;
+mod view;
+mod words;
+
+pub use view::{AndroidClipboard, AndroidKeys, AndroidPress, AndroidView};
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;

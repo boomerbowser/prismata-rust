@@ -25,6 +25,7 @@ prismata-text = { path = "crates/prismata-text", version = "=0.1.0-alpha.0" }
 prismata-a11y = { path = "crates/prismata-a11y", version = "=0.1.0-alpha.0" }
 prismata-motion = { path = "crates/prismata-motion", version = "=0.1.0-alpha.0" }
 accesskit = "0.25.2"
+accesskit_android = "0.10.0"
 accesskit_consumer = "0.39.3"
 accesskit_ios = "0.3.0"
 accesskit_macos = "0.27.3"

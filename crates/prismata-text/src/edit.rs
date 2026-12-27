@@ -1280,8 +1280,14 @@ impl Editor {
     }
 
     /// Puts words in place of a stretch, as a keyboard's correction does. What
-    /// was selected elsewhere stays selected.
+    /// was selected elsewhere stays selected, and what is composed elsewhere goes
+    /// on being composed.
     pub fn replace(&mut self, fonts: &Fonts, range: Range<usize>, words: &str) {
+        let composed = self
+            .composing()
+            .filter(|c| range.end <= c.start || range.start >= c.end);
+        let composed = composed.and_then(|c| Some((self.words.get(c.clone())?.to_owned(), c)));
+        let hides_caret = self.hides_caret;
         self.commit(fonts);
         let start = whole(&self.words, range.start);
         let range = start..whole(&self.words, range.end).max(start);
@@ -1295,8 +1301,27 @@ impl Editor {
             }
         };
         let (anchor, focus) = (moved(anchor), moved(focus));
+        // By the end that is the nearer: an empty stretch has only one.
+        let still = composed.map(|(words, c)| {
+            let start = if range.end <= c.start {
+                moved(c.start)
+            } else {
+                c.start
+            };
+            (start..start.saturating_add(words.len()), words)
+        });
         self.change(fonts, range, &added, Last::Other);
         self.put(anchor, focus);
+        // It may have been too long, and be others now that it was finished.
+        if let Some((range, removed)) = still.filter(|(r, w)| self.words.get(r.clone()) == Some(w))
+        {
+            self.composing = Some(Composing {
+                range,
+                removed,
+                before: self.ends(),
+            });
+            self.hides_caret = hides_caret;
+        }
     }
 
     /// Erases what is selected, or with only a caret what `erase` says.

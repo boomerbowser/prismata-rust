@@ -18,5 +18,12 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- The library's own screen, with a keyboard and a reader (F-11). -->
+        <activity android:name=".Screen" android:exported="true" android:launchMode="singleTop"
+            android:configChanges="uiMode|fontScale|density|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation" />
+        <!-- Writes down what TalkBack says. -->
+        <service android:name=".Voice" android:exported="true">
+            <intent-filter><action android:name="android.intent.action.TTS_SERVICE" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
+        </service>
     </application>
 </manifest>

@@ -16,7 +16,7 @@ use std::time::Instant;
 
 use accesskit_consumer::{Tree as Heard, TreeChangeHandler};
 use prismata_a11y::accesskit::{
-    Action, ActionData, ActionRequest, Node, NodeId, Role, ScrollUnit, TreeId, TreeUpdate,
+    Action, ActionData, ActionRequest, Live, Node, NodeId, Role, ScrollUnit, TreeId, TreeUpdate,
 };
 use prismata_a11y::{Checked, Is, Occasion, Reader, Takes, Told, Value};
 use prismata_core::model;
@@ -223,6 +223,34 @@ fn the_screen_is_told_as_it_is_seen() {
     let field = node(&root, "Item name");
     assert!(field.invalid().is_some());
     assert_eq!(field.description(), Some("Write what to buy"));
+}
+
+/// The systems read what says how it is as it comes. Beneath a dialog it is not
+/// there, and so it comes again, with nothing new to say.
+#[test]
+fn what_comes_back_as_it_was_is_not_read_again() {
+    let mut root = shop();
+    let mut reader = Reader::new();
+    root.read(&mut reader, 1.0);
+    let status = find(&root, "3 items");
+    let live = |reader: &Reader| reader.node(status).map(Node::live);
+    assert_eq!(live(&reader), Some(Some(Live::Polite)));
+    let mut asks = |root: &mut Screen<Shopping>, asks: bool, items: Option<&'static str>| {
+        root.update(|s| {
+            s.asks = asks;
+            s.items.extend(items);
+        });
+        draw(root);
+        root.read(&mut reader, 1.0);
+        live(&reader)
+    };
+    assert_eq!(asks(&mut root, true, None), None);
+    assert_eq!(asks(&mut root, false, None), Some(None), "it is quiet");
+    let same = asks(&mut root, false, Some("Rice"));
+    assert_eq!(same, Some(Some(Live::Polite)), "it has something to say");
+    // What changed while it was out of sight is news.
+    assert_eq!(asks(&mut root, true, Some("Salt")), None);
+    assert_eq!(asks(&mut root, false, None), Some(Some(Live::Polite)));
 }
 
 #[test]

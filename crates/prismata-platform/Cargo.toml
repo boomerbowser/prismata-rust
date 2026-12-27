@@ -66,6 +66,7 @@ zbus = { workspace = true, features = ["service"] }
 windows = { workspace = true, features = ["Win32_System_Threading"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
+accesskit_android.workspace = true
 jni.workspace = true
 
 # The bridges are tried on a real screen of the library's.

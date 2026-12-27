@@ -3,6 +3,13 @@
 //! Everything goes to Android's log under `prismata`.
 
 #[cfg(target_os = "android")]
+#[path = "android/screen.rs"]
+mod screen;
+#[cfg(target_os = "android")]
+#[path = "common/shopping.rs"]
+mod shopping;
+
+#[cfg(target_os = "android")]
 mod probe {
     use std::cell::RefCell;
     use std::io::{Read as _, Write as _};
