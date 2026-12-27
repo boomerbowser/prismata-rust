@@ -1007,6 +1007,19 @@ remaining work is what is listed.
   - Not done: the store of names and passwords, which comes with the forms (C-H); TalkBack's
     words for a tab, a link and something partly checked before Android 16, which come with
     those components; TalkBack on the Pixel, which changes the phone's settings.
+- **Windows is done, but for hearing it.** `WindowsKeyboard` gives Text Services the field that
+  has the focus, as a text store of the library's own: composing, corrections, the emoji
+  panel, handwriting and voice typing all come through it. Letters that no such keyboard took
+  come in through `letter`, from `WM_CHAR`. A password has no keyboard that composes.
+  `WindowsReader` and `WindowsClipboard` are the other two.
+- **Linux reads.** `LinuxReader` tells AT-SPI. What is asked comes on another thread and waits for
+  the application's (`deliver`). Typing and the clipboard come with the window in F-12, where
+  winit 0.31 has both.
+- On Windows and Linux what can be done by name is a button inside the thing, because neither
+  has a place for it (`prismata_a11y::Plain`).
+- `tests/windows_window.rs` plays the part of a Text Services keyboard, and reads the screen
+  through UI Automation from another thread. `tests/linux_window.rs` reads it through AT-SPI
+  on a bus of its own.
 - Left out by the adapters themselves, as read in their source on 26 December: only Windows and
   iOS tell whether something is open or closed, none tells that a field is wrong, and
   macOS still has S-01's wrong name for a heading. So what is wrong with a field is told as its

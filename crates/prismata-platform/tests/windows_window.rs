@@ -254,6 +254,16 @@ mod asked {
         did
     }
 
+    /// What is selected, and which end of it moves.
+    fn selected(context: &ITfContext, cookie: u32) -> Result<(ITfRange, TfActiveSelEnd)> {
+        let mut has = [TF_SELECTION::default()];
+        let mut count = 0;
+        unsafe { context.GetSelection(cookie, TF_DEFAULT_SELECTION, &mut has, &raw mut count)? };
+        let [has] = has;
+        let range = std::mem::ManuallyDrop::into_inner(has.range);
+        Ok((range.expect("a range"), has.style.ase))
+    }
+
     pub(super) fn words_come_from_text_services() {
         let bench = Bench::new();
         bench.focus(0);
@@ -286,8 +296,7 @@ mod asked {
         // It begins with nothing in it, as Windows' own keyboard does.
         let into = Rc::clone(&kept);
         bench.edit(move |context, cookie| unsafe {
-            let at: ITfInsertAtSelection = context.cast()?;
-            let range = at.InsertTextAtSelection(cookie, TF_IAS_QUERYONLY, &[])?;
+            let (range, _) = selected(context, cookie)?;
             let of: ITfContextComposition = context.cast()?;
             let composition = of.StartComposition(cookie, &range, None)?;
             *into.borrow_mut() = Some(composition);
@@ -415,17 +424,11 @@ mod asked {
         }));
         bench.frame();
         let chosen = bench.edit(|context, cookie| unsafe {
-            let mut has = [TF_SELECTION::default()];
+            let (range, ase) = selected(context, cookie)?;
             let mut count = 0;
-            context.GetSelection(cookie, TF_DEFAULT_SELECTION, &mut has, &raw mut count)?;
-            let [has] = has;
-            let range = std::mem::ManuallyDrop::into_inner(has.range).unwrap();
             let mut units = [0; 50];
             range.GetText(cookie, 0, &mut units, &raw mut count)?;
-            Ok((
-                String::from_utf16_lossy(&units[..count as usize]),
-                has.style.ase,
-            ))
+            Ok((String::from_utf16_lossy(&units[..count as usize]), ase))
         });
         assert_eq!(chosen, ("Sugar".into(), TF_AE_START));
         println!("ok told");
