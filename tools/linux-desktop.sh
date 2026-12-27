@@ -60,7 +60,7 @@ else
   dbus-run-session -- bash -c '
     Xvfb :7 -screen 0 800x600x24 > $O/x.log 2>&1 & sleep 2; export DISPLAY=:7; unset WAYLAND_DISPLAY
     "$PROBE" --seconds 14 > $O/window.txt 2> $O/window.err & sleep 3
-    W=$(xdotool search --name "Prismata Rust" | tail -1); xdotool windowfocus $W; sleep 0.5
+    W=$(xdotool search --name "^one$" | tail -1); xdotool windowfocus $W; sleep 0.5
     xdotool type "Tea"; sleep 0.5; xdotool key ctrl+a; xdotool key ctrl+c; sleep 0.5
     timeout 3 xclip -o -selection clipboard > $O/pasted.txt; echo -n "Sugar" | xclip -selection clipboard; sleep 0.5
     xdotool key Tab; sleep 0.3; xdotool key ctrl+v; sleep 1
