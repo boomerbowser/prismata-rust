@@ -8,7 +8,10 @@
 
 mod bus;
 mod panels;
+mod reader;
 mod settings;
+
+pub use reader::LinuxReader;
 
 use std::cell::RefCell;
 use std::collections::HashMap;

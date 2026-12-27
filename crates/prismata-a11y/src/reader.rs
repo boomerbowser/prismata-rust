@@ -143,6 +143,9 @@ pub trait Source {
     /// adapter passes on all that a node says, and a bridge adds the rest.
     fn node(&self, node: NodeId) -> Option<Node>;
 
+    /// What was told last to have the focus.
+    fn focus(&self) -> Option<NodeId>;
+
     /// The nodes that were told last with something to be done by its name.
     fn named(&self) -> Vec<NodeId>;
 }
@@ -199,6 +202,12 @@ impl Reader {
     #[must_use]
     pub fn node(&self, node: NodeId) -> Option<&Node> {
         self.told.get(&node)
+    }
+
+    /// What was told last to have the focus.
+    #[must_use]
+    pub fn focus(&self) -> Option<NodeId> {
+        self.focus
     }
 
     /// The nodes that were told last with something to be done by its name.

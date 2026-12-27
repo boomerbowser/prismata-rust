@@ -1,11 +1,15 @@
 //! Windows (design 04 §4). Everything here is used on the thread that owns the
 //! application's windows.
 
+mod board;
 mod hidden;
+mod keyboard;
 mod panels;
 #[doc(hidden)]
 pub mod printing;
+mod reader;
 mod settings;
+mod store;
 
 use windows::System::Profile::AnalyticsInfo;
 use windows::Win32::Foundation::HWND;
@@ -16,6 +20,9 @@ use crate::menus::{Chosen, Menu, SystemMenus};
 use crate::service::{Answer, Haptics, Panel, Platform, Refusal};
 use crate::settings::Settings;
 
+pub use board::WindowsClipboard;
+pub use keyboard::WindowsKeyboard;
+pub use reader::WindowsReader;
 pub use settings::WindowsSettings;
 
 /// Windows' services, for one window.

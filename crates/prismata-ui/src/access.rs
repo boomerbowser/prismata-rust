@@ -1142,6 +1142,10 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Source for Listened<S, V, F>
         self.reader.try_borrow().ok()?.node(node).cloned()
     }
 
+    fn focus(&self) -> Option<NodeId> {
+        self.reader.try_borrow().ok()?.focus()
+    }
+
     fn named(&self) -> Vec<NodeId> {
         let reader = self.reader.try_borrow();
         reader.map_or_default(|reader| reader.named())
