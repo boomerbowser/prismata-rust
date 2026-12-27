@@ -3,7 +3,7 @@
 # builds each one; F-01 creates the workspace, its lints and its gates.
 [workspace]
 resolver = "3"
-members = ["crates/prismata-core", "crates/prismata-codegen", "crates/prismata-motion", "crates/prismata-scene", "crates/prismata-text", "crates/prismata-a11y", "crates/prismata-platform", "crates/prismata-ui", "xtask"]
+members = ["crates/prismata-core", "crates/prismata-codegen", "crates/prismata-motion", "crates/prismata-scene", "crates/prismata-text", "crates/prismata-a11y", "crates/prismata-platform", "crates/prismata-ui", "crates/prismata-shell", "xtask"]
 # Throwaway spikes and the name placeholders are their own workspaces and are
 # never built as part of the library.
 exclude = ["spikes", "reserve"]
@@ -23,6 +23,7 @@ prismata-core = { path = "crates/prismata-core", version = "=0.1.0-alpha.0" }
 prismata-platform = { path = "crates/prismata-platform", version = "=0.1.0-alpha.0" }
 prismata-text = { path = "crates/prismata-text", version = "=0.1.0-alpha.0" }
 prismata-a11y = { path = "crates/prismata-a11y", version = "=0.1.0-alpha.0" }
+prismata-ui = { path = "crates/prismata-ui", version = "=0.1.0-alpha.0" }
 prismata-motion = { path = "crates/prismata-motion", version = "=0.1.0-alpha.0" }
 accesskit = "0.25.2"
 accesskit_android = "0.10.0"
@@ -59,6 +60,10 @@ objc2-ui-kit = { version = "0.3.2", default-features = false, features = ["NSTex
 objc2-photos-ui = { version = "0.3.2", default-features = false, features = ["std", "PHPicker"] }
 objc2-uniform-type-identifiers = { version = "0.3.2", default-features = false, features = ["std", "UTCoreTypes", "UTType"] }
 objc2-user-notifications = { version = "0.3.2", default-features = false, features = ["std", "UNError", "UNUserNotificationCenter", "bitflags", "block2"] }
+raw-window-handle = "0.6.2"
+# A beta, and so exactly this one: the last release passes no surrounding text
+# on Linux (docs/dependencies.md).
+winit = { version = "=0.31.0-beta.5", default-features = false, features = ["x11", "wayland", "wayland-dlopen", "wayland-csd-adwaita"] }
 serde = "1.0.228"
 serde_json = { version = "1.0.154", features = ["float_roundtrip", "preserve_order"] }
 syn = { version = "3.0.10", features = ["full", "visit"] }

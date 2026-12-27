@@ -1036,6 +1036,28 @@ remaining work is what is listed.
 
 ### F-12 · `prismata-shell`
 
+- Status: **in progress (started 27 December 2026)**, in four pull requests: the shell and the
+  desktop's windows; Linux's typing and clipboard, with content in the title bar; the phones,
+  tablets and televisions; `verify-bundled`.
+- **The desktop is done**, but for Linux's typing. `App::new()?.window(Window::new("Inbox", state,
+  inbox)).run()` is an application.
+  - `Pane` is one window's life with no window in it, so it is tried on every system and every
+    host drives the same one. It says when there is a frame to draw, when to wake, and
+    otherwise that there is nothing to do. The loop sleeps on that, and an idle window costs
+    nothing.
+  - `Proxy` changes a window's state from any thread, and `Spawner` runs futures beside it, with
+    no runtime. An application may use its own instead.
+  - A window is drawn by a `Painter`, which is given the tree and a surface that any graphics library
+    takes. `prismata-render` will be one (F-06). Until then a window shows only what the
+    application draws.
+  - Each window is joined to its system's settings, keyboard, screen reader and clipboard before it is
+    shown, because Windows asks for what is read as a window comes and not again.
+  - On a Mac winit hears no key while a field has the focus. The shell reads those itself, so
+    Tab still leaves a field.
+  - `App::behind` never comes to the front, for tests.
+  - Not tried: a Windows keyboard that composes, in a window of winit's. winit turns the older
+    input-method manager off for its windows, and whether Text Services minds is to be seen on
+    a Windows machine.
 - Does: windows, the event loop, lifecycle, multiple windows, window
   chrome, the local spawner.
 - Done when: `verify-bundled` builds a release application for all eight

@@ -382,7 +382,7 @@ the crate that wraps it.
 
 | Need | Candidate | Wrapped in | What is known |
 |---|---|---|---|
-| Windows, event loop | winit | `prismata-shell` | Desktop only. iOS 27 stops an application built on it, and on Android it passes no composed text (S-02). Not relied on in `prismata-embed` |
+| Windows, event loop | winit 0.31 | `prismata-shell` | Desktop only. iOS 27 stops an application built on it, and on Android it passes no composed text (S-02). Not relied on in `prismata-embed` |
 | GPU | wgpu | `prismata-render` | Direct3D 12 and Vulkan: **stated** (guide). Metal, and OpenGL ES where nothing else exists: **reported**; confirmed on devices by S-03 and S-04 |
 | Content rasterisation (paths, glyphs, images) | Vello's GPU and hybrid renderers; Skia through `skia-safe` | `prismata-render::content` | Chosen by spike S-05 on five measured criteria (02 §4). Vello's blur is not needed: the compositor owns blur |
 | Layout | Taffy (flexbox, grid, block) | `prismata-ui::layout` | Maintained by the Dioxus project |

@@ -10,7 +10,8 @@ on every commit.
 
 | Crate | Version | Licence | Min. Rust | Released | Downloads (90 days) | For | Note |
 |---|---|---|---|---|---|---|---|
-| [`winit`](https://github.com/rust-windowing/winit) | 0.30.13 | Apache-2.0 | 1.70.0 | 2026-03-02 | 19,663,084 | `prismata-shell` on the desktop: windows, event loop | Apache-2.0 only, not dual: permitted (Q-3). Not used on phones (S-02) |
+| [`winit`](https://github.com/rust-windowing/winit) | 0.31.0-beta.5 | Apache-2.0 | 1.88 | 2026-12-08 | 24,740,469 | `prismata-shell` on the desktop: windows, event loop, Linux's input methods and clipboard | Added 27 December 2026 (F-12). A beta, and so pinned to exactly this one: 0.30 passes no surrounding text on Linux, and a word that is typed is then not corrected (S-01). Apache-2.0 only, not dual: permitted (Q-3). Not used on phones (S-02) |
+| [`raw-window-handle`](https://github.com/rust-windowing/raw-window-handle) | 0.6.2 | MIT OR Apache-2.0 OR Zlib | 1.64 | 2024-05-17 | 67,570,244 | `prismata-shell`: what a window is drawn on, for any graphics library | Added 27 December 2026 (F-12) |
 | [`wgpu`](https://github.com/gfx-rs/wgpu) | 30.0.2 | MIT OR Apache-2.0 | 1.87.0 | 2026-11-12 | 23,495,390 | `prismata-render`: GPU |  |
 | [`vello`](https://github.com/linebender/vello) | 0.12.0 | Apache-2.0 OR MIT | 1.89 | 2026-11-11 | 537,586 | `prismata-render::content` candidate (S-05) |  |
 | [`vello_hybrid`](https://github.com/linebender/vello) | 0.2.0 | Apache-2.0 OR MIT | 1.88 | 2026-08-07 | 49,516 | `prismata-render::content` candidate (S-05) | Superseded: renamed `vello_gpu` (below). This release is still on wgpu 29 (S-05, 3 December) |
@@ -25,7 +26,6 @@ on every commit.
 | [`wuff`](https://github.com/nicoburns/wuff) | 0.2.10 | MIT | 1.85 | 2026-11-05 | 2,463,322 | `xtask`: takes Manrope out of core's WOFF2. In no application | Added 26 December 2026 (F-10) |
 | [`accesskit`](https://github.com/AccessKit/accesskit) | 0.25.2 | MIT OR Apache-2.0 | 1.87 | 2026-10-25 | 15,478,217 | `prismata-a11y` | Added 26 December 2026 (F-11) |
 | [`accesskit_consumer`](https://github.com/AccessKit/accesskit) | 0.39.3 | MIT OR Apache-2.0 | 1.87 | 2026-12-06 | 21,505,863 | `prismata-ui` and `prismata-a11y`, tests only: reads the tree as every adapter does | Added 26 December 2026 (F-11) |
-| [`accesskit_winit`](https://github.com/AccessKit/accesskit) | 0.34.2 | Apache-2.0 | 1.87 | 2026-10-25 | 9,958,601 | `prismata-shell`: desktop adapters |  |
 | [`accesskit_android`](https://github.com/AccessKit/accesskit) | 0.10.0 | MIT OR Apache-2.0 | 1.87 | 2026-12-06 | 225,765 | `prismata-platform::android` | Used through its lower layer, `Adapter`, so the view can add headings and list positions (S-02). Added 27 December 2026 (F-11) |
 | [`accesskit_windows`](https://github.com/AccessKit/accesskit) | 0.35.3 | MIT OR Apache-2.0 | 1.87 | 2026-12-06 | 10,988,087 | `prismata-platform::windows` | Added 27 December 2026 (F-11). Built on `windows` 0.62, so two versions of it are compiled until the adapter moves |
 | [`accesskit_unix`](https://github.com/AccessKit/accesskit) | 0.24.2 | MIT OR Apache-2.0 | 1.87 | 2026-12-06 | 12,646,720 | `prismata-platform::linux` | Added 27 December 2026 (F-11). Built on `zbus` 5, so two versions of it are compiled until the adapter moves. RUSTSEC-2026-0724 is accepted for it until then (Meridian, 27 December 2026; `deny.toml`) |

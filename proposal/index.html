@@ -1271,7 +1271,7 @@ the crate that wraps it.</p>
 <tbody>
 <tr>
 <td>Windows, event loop</td>
-<td>winit</td>
+<td>winit 0.31</td>
 <td><code>prismata-shell</code></td>
 <td>Desktop only. iOS 27 stops an application built on it, and on Android it passes no composed text (S-02). Not relied on in <code>prismata-embed</code></td>
 </tr>
@@ -12284,6 +12284,30 @@ recorded at the tiers of plan §12; composed text survives device loss.</li>
 </ul>
 <h3 id="entries--f-12-prismata-shell">F-12 · <code>prismata-shell</code></h3>
 <ul>
+<li>Status: <strong>in progress (started 27 December 2026)</strong>, in four pull requests: the shell and the
+desktop's windows; Linux's typing and clipboard, with content in the title bar; the phones,
+tablets and televisions; <code>verify-bundled</code>.</li>
+<li><strong>The desktop is done</strong>, but for Linux's typing. <code>App::new()?.window(Window::new(&quot;Inbox&quot;, state, inbox)).run()</code> is an application.
+<ul>
+<li><code>Pane</code> is one window's life with no window in it, so it is tried on every system and every
+host drives the same one. It says when there is a frame to draw, when to wake, and
+otherwise that there is nothing to do. The loop sleeps on that, and an idle window costs
+nothing.</li>
+<li><code>Proxy</code> changes a window's state from any thread, and <code>Spawner</code> runs futures beside it, with
+no runtime. An application may use its own instead.</li>
+<li>A window is drawn by a <code>Painter</code>, which is given the tree and a surface that any graphics library
+takes. <code>prismata-render</code> will be one (F-06). Until then a window shows only what the
+application draws.</li>
+<li>Each window is joined to its system's settings, keyboard, screen reader and clipboard before it is
+shown, because Windows asks for what is read as a window comes and not again.</li>
+<li>On a Mac winit hears no key while a field has the focus. The shell reads those itself, so
+Tab still leaves a field.</li>
+<li><code>App::behind</code> never comes to the front, for tests.</li>
+<li>Not tried: a Windows keyboard that composes, in a window of winit's. winit turns the older
+input-method manager off for its windows, and whether Text Services minds is to be seen on
+a Windows machine.</li>
+</ul>
+</li>
 <li>Does: windows, the event loop, lifecycle, multiple windows, window
 chrome, the local spawner.</li>
 <li>Done when: <code>verify-bundled</code> builds a release application for all eight
