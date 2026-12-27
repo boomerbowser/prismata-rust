@@ -2,6 +2,8 @@
 
 use std::rc::Rc;
 
+use prismata_a11y::Announcement;
+
 use crate::form::{DeviceClass, Facts, SizeClass};
 use crate::guard::Guard;
 use crate::layer::{Around, Layer, LayerId, Place, Why};
@@ -49,6 +51,8 @@ pub struct Root<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> {
     device: DeviceClass,
     /// Nothing until a description has worked.
     shown: Option<Shown<S, V>>,
+    /// What waits to be said aloud.
+    pub(crate) asked: Vec<Announcement>,
     /// What it was last laid out for, and which element.
     laid: Option<(Viewport, ElementId)>,
 }
@@ -77,6 +81,7 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
             router: Router::default(),
             device: DeviceClass::Phone,
             shown: None,
+            asked: Vec::new(),
             laid: None,
         };
         root.refresh();
@@ -94,6 +99,11 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         let state = &mut self.state;
         let _ = self.guard.run(|| change(state));
         self.refresh();
+    }
+
+    /// What it was last laid out for.
+    pub(crate) fn viewport(&self) -> Option<Viewport> {
+        self.laid.map(|(viewport, _)| viewport)
     }
 
     /// The elements.

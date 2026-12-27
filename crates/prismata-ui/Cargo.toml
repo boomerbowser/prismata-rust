@@ -13,10 +13,15 @@ keywords = ["prismata", "gui", "interface", "view"]
 categories = ["gui"]
 
 [dependencies]
+prismata-a11y.workspace = true
 prismata-core.workspace = true
 prismata-platform.workspace = true
 prismata-text.workspace = true
 taffy.workspace = true
+
+[dev-dependencies]
+# Reads what a screen reader is told as every system's adapter does.
+accesskit_consumer.workspace = true
 
 [lints]
 workspace = true

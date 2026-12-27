@@ -143,6 +143,13 @@ fn outward(tree: &Tree, id: ElementId, wants: impl Fn(ElementId) -> bool) -> Opt
     None
 }
 
+/// How far a key scrolls: by a line, which is as much as the least there is to
+/// touch, and by a page, which leaves what was under the fade in view.
+pub(crate) fn steps(room: f64) -> (f64, f64) {
+    let line = component::action::MIN_TARGET;
+    (line, (room - component::scroll_area::FADE_DEPTH).max(line))
+}
+
 fn presses(tree: &Tree, id: ElementId) -> bool {
     focus::stop(tree, id).is_some_and(|s| s.presses)
 }
@@ -608,10 +615,7 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         let Some(now) = self.scrolled(scroller) else {
             return EventOutcome::Ignored;
         };
-        // A line is as much as the least there is to touch, and a page leaves
-        // what was under the fade in view.
-        let line = component::action::MIN_TARGET;
-        let page = (now.room - component::scroll_area::FADE_DEPTH).max(line);
+        let (line, page) = steps(now.room);
         let turned = self.tree.theme(scroller).reads_right_to_left();
         let by = match event.key {
             Key::Up => -line,
@@ -1150,7 +1154,7 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
     }
 
     /// Notes what looks different for what the person is doing.
-    fn show_states(&mut self) {
+    pub(crate) fn show_states(&mut self) {
         let router = &self.router;
         let focus = router.at();
         let mut all: Vec<_> = router.pressing.iter().map(|p| p.target).collect();

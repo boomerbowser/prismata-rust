@@ -6,6 +6,7 @@ use std::collections::HashMap;
 use std::ops::Range;
 use std::rc::Rc;
 
+use prismata_a11y::Says;
 use prismata_text::Type;
 
 use crate::focus::{Spot, Stop, Walk};
@@ -121,6 +122,8 @@ pub struct Element {
     walk: Option<Walk>,
     /// The gestures it takes.
     wants: Wants,
+    /// What it says of itself to who does not see it. Most say nothing.
+    says: Option<Box<Says>>,
 }
 
 impl Element {
@@ -178,6 +181,12 @@ impl Element {
     #[must_use]
     pub fn wants(&self) -> Wants {
         self.wants
+    }
+
+    /// What it says of itself to who does not see it, where it says something.
+    #[must_use]
+    pub fn says(&self) -> Option<&Says> {
+        self.says.as_deref()
     }
 
     /// What of its own has changed since the last frame.
@@ -461,6 +470,11 @@ impl Tree {
         self.scope(self.get(id).map_or_default(|e| e.scope))
     }
 
+    /// The language of the whole.
+    pub(crate) fn language(&self) -> Option<&str> {
+        self.root.language_name()
+    }
+
     /// Adds a part with a theme of its own.
     pub(crate) fn add_scope(&mut self, theme: Rc<Theme>) -> ScopeId {
         let at = self.scopes.iter().position(Option::is_none);
@@ -578,6 +592,7 @@ impl Tree {
             stop: None,
             walk: None,
             wants: Wants::default(),
+            says: None,
         };
         let index = self.free.pop().unwrap_or_else(|| {
             self.places.push(Place {
@@ -706,6 +721,29 @@ impl Tree {
             // Assistive technology names each as an action.
             self.mark(id, Change::ACCESS);
         }
+    }
+
+    /// Changes what an element says of itself.
+    pub(crate) fn set_says(&mut self, id: ElementId, says: Says) {
+        let says = (!says.is_silent()).then_some(says);
+        if let Some(element) = self.get_mut(id)
+            && element.says.as_deref() != says.as_ref()
+        {
+            element.says = says.map(Box::new);
+            self.wrote();
+            self.mark(id, Change::ACCESS);
+        }
+    }
+
+    /// Puts other words in an element's mouth for a while, and gives back its
+    /// own. Nothing counts as changed.
+    pub(crate) fn swap_says(
+        &mut self,
+        id: ElementId,
+        says: Option<Box<Says>>,
+    ) -> Option<Box<Says>> {
+        let element = self.get_mut(id)?;
+        std::mem::replace(&mut element.says, says)
     }
 
     /// Changes how the focus goes through what an element holds.

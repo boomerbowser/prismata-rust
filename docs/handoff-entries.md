@@ -916,6 +916,29 @@ remaining work is what is listed.
 
 ### F-11 · Text input and accessibility
 
+- Status: **in progress (started 26 December 2026)**, in five pull requests: the tree; the
+  field and what a keyboard asks of it; macOS, iOS and tvOS; Android and Android TV; Windows and
+  Linux.
+- **The tree is done.** `prismata-a11y` says what a thing is (`Is`), and each is of one of
+  the model's twelve roles. In `prismata-ui` a component says `says(view, Is::Switch)`, and its
+  words, its state and what can be done with it are read off the screen itself. `Root::read`
+  gives an adapter what differs from last time, and `Root::act` does what comes back.
+  `Root::announce` says something aloud.
+  - What is written on a button is its name, and is not read a second time. What can be used
+    by itself inside something pressed comes after it, because an iPhone reaches nothing in
+    there.
+  - Beneath a modal dialog there is nothing. A dialog says its title and question once.
+  - A list says how long it is and which row is which, for the rows that are not there too.
+  - A node's place is told as its place in what holds it, so scrolling tells of what scrolls and
+    not of everything in it.
+  - `verify-a11y` finds a missing name, a name without the words that are seen, a gesture
+    with no action, an error that is not said, a number out of its range and a hidden
+    button. Each component's slice hands its own screens to `access::unheard`.
+  - 500 rows take 0.9 ms on this Mac, and nothing while no screen reader is there.
+- Left out by the adapters themselves, as read in their source on 26 December: only Windows and
+  iOS tell whether something is open or closed, none tells that a field is wrong, and
+  macOS still has S-01's wrong name for a heading. So what is wrong with a field is told as its
+  description, and each host adds what its adapter leaves out where it can.
 - Waits on: S-01, S-02; P-3 for ruled role mappings (until then the
   proposed ones, labelled provisional).
 - Does: the input-method bridges of design 08 §4; `prismata-a11y`, mapping

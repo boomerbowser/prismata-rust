@@ -44,7 +44,7 @@ stamp (§3). "Pipeline" is `development-plan.md` §6's.
 | `verify-materials` | Every surface draws its recipe's layers and all four fallbacks through the Prismata path on every backend in reach; each reviewed native mapping passes design 02 §11.3's automatic checks | E2, E4 | Pull request |
 | `verify-timing` | Every recipe meets T-1 to T-5 as core publishes them, and a planted violation of each is found | E2 | Commit |
 | `verify-appearance` | The baseline's pictures match core's hashes; each scene rendered matches its picture within the native tolerances (§4); every planted fault is found | E2 for the pictures and the comparison; E4 for appearance; E5 from beta bundles | Commit; nightly on this Mac; per beta |
-| `verify-a11y` | Tree snapshots match; visible labels equal accessible names; every gesture has an action | E2; E3 and E4 through each system's inspector | Pull request |
+| `verify-a11y` | Tree snapshots match; what is written on a thing is in its name; every gesture has an action; each planted fault is found | E2; E3 and E4 through each system's inspector | Pull request |
 | `verify-faults` | The fault-injection suite ends with a responsive tree and no panic | E2 | Pull request |
 | `verify-feedback` | Silence when gated; cues in the state change's frame; loudness within target | E2, E4 | Pull request |
 | `verify-bundled` | A release application built from the packaged crates for every target, launched where a host or simulator exists | E1 for every target; E2 to E4 to launch | Release |

@@ -12,6 +12,7 @@
 //! cargo xtask verify-keyboard         a screen can be worked with a keyboard alone
 //! cargo xtask verify-touch            … with a finger alone
 //! cargo xtask verify-remote           … with a television's remote alone
+//! cargo xtask verify-a11y             everything on a screen is told to who does not see it (F-11)
 //! cargo xtask ci                      the commit pipeline, in order
 //! ```
 //!
@@ -34,7 +35,7 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let Some((gate, rest)) = args.split_first() else {
         eprintln!(
-            "usage: cargo xtask <lint-tokens|lint-panics|verify-supply|verify-gates|generate|verify-generated|verify-conformance|verify-focus|verify-keyboard|verify-touch|verify-remote|ci>"
+            "usage: cargo xtask <lint-tokens|lint-panics|verify-supply|verify-gates|generate|verify-generated|verify-conformance|verify-focus|verify-keyboard|verify-touch|verify-remote|verify-a11y|ci>"
         );
         return ExitCode::FAILURE;
     };
@@ -49,8 +50,9 @@ fn main() -> ExitCode {
         "verify-timing" => verify_timing(),
         "verify-appearance" => appearance::verify(),
         "verify-focus" | "verify-keyboard" | "verify-touch" | "verify-remote" => {
-            verify_operable(gate)
+            verify_screen(gate, "operable")
         }
+        "verify-a11y" => verify_screen(gate, "access"),
         "ci" => ci(),
         other => Err(format!("unknown gate {other}")),
     };
@@ -446,7 +448,7 @@ fn verify_timing() -> Result<()> {
 
 /// One input alone works the test component, in each form and on each class of
 /// device; and what is planted for the check is found (F-09).
-fn verify_operable(gate: &str) -> Result<()> {
+fn verify_screen(gate: &str, tests: &str) -> Result<()> {
     let mut test = cargo();
     test.args([
         "test",
@@ -454,7 +456,7 @@ fn verify_operable(gate: &str) -> Result<()> {
         "--package",
         "prismata-ui",
         "--test",
-        "operable",
+        tests,
         "--",
         "--exact",
     ]);
@@ -703,8 +705,9 @@ fn ci() -> Result<()> {
         "verify-touch",
         "verify-remote",
     ] {
-        verify_operable(gate)?;
+        verify_screen(gate, "operable")?;
     }
+    verify_screen("verify-a11y", "access")?;
     appearance::verify()?;
     lint_tokens_gate(&[])?;
     verify_gates()
