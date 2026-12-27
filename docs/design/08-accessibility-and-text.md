@@ -57,7 +57,7 @@ realise a row when assistive technology asks for it.
 | Windows | UI Automation | Narrator, NVDA | **Stated** (H-02) |
 | Linux | AT-SPI | Orca | **Stated** by AccessKit; Orca end to end **reported** untested (H-02); S-01 |
 | macOS | The accessibility protocol on the view | VoiceOver, keyboard, Switch Control | **Stated**. Built in F-11 |
-| Android, Android TV | The accessibility node provider | TalkBack, Switch Access | **Stated** by S-02 on Android with TalkBack. It marks no headings and gives no list positions, so the view adds both. Android TV: **stated** by S-03, with TalkBack's television edition |
+| Android, Android TV | The accessibility node provider | TalkBack, Switch Access | **Stated** by S-02 on Android with TalkBack. It marks no headings and gives no list positions, so the view adds both, with what a field is called once it has words. Built in F-11, and TalkBack's speech is checked by `tools/emulator.sh`. Android TV: **stated** by S-03, with TalkBack's television edition |
 | iOS, iPadOS, tvOS | UIAccessibility | VoiceOver, Switch Control, Voice Control | **Stated** by S-02 for iOS and iPadOS, text editing included; VoiceOver's own speech waits for a device. tvOS: **stated** by S-03 with the library's own elements, since the adapter's do not follow the focus. Built in F-11 |
 
 **S-02 found the iOS adapter ready. S-03 found it unusable on tvOS**, where branch 2
@@ -109,9 +109,9 @@ On macOS and Windows `prismata-shell` uses the platform backend's own bridge
 and inserted emoji on macOS, adds held accents beside the letter they replace, and
 does not speak Text Services. On Linux it uses the windowing crate's events, from
 the release that passes surrounding text (winit 0.31). On phones and tablets winit is
-not used, and both hosts share the library's own view (S-02). On Android the library
-draws the selection handles and the magnifier, which the system gives only to its own
-text views. A call from the keyboard changes the text, and the drawing waits for the next frame.
+not used, and both hosts share the library's own view (S-02). On Android the handles,
+the magnifier and the menu are the system's own pieces, which it gives to any view one by
+one and the library puts where the words are. A call from the keyboard changes the text, and the drawing waits for the next frame.
 The caret's place is sent only when it moved: on Wayland each call brings an event
 back. While a dialog is modal, the rest of the screen is left out of the tree, since
 the adapters do not hide it. On macOS and Android a dialog's title and question are
