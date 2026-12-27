@@ -277,6 +277,27 @@ fn the_inner_of_two_clips_keeps_its_corners() {
     }
 }
 
+/// Words that are cut off by two different edges are two layers, each with its own.
+#[test]
+fn words_with_two_clips_are_two_layers() {
+    let fonts = Fonts::bundled();
+    let clips = [
+        Rect::new(0.0, 0.0, 50.0, 50.0),
+        Rect::new(80.0, 0.0, 50.0, 50.0),
+    ];
+    let groups = clips.map(|rect| {
+        let clip = Some(RoundedRect::uniform(rect, 0.0));
+        let inside = words(&fonts, "Cut", rect.x() + 5.0, 5.0);
+        Group::new(Affine::IDENTITY, clip, 1.0, inside).into()
+    });
+    let paints = drawn(&fonts, groups.to_vec()).paints;
+    let cut = paints.iter().map(|paint| match paint {
+        Paint::Content(content) => content.clip.unwrap().rect.x,
+        other => panic!("{other:?}"),
+    });
+    assert_eq!(cut.collect::<Vec<_>>(), [0.0, 80.0]);
+}
+
 /// A theme is the surface's own, glass that is nested samples nothing, and the overlay is
 /// one picture at its opacity.
 #[test]

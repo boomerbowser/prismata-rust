@@ -775,8 +775,8 @@ remaining work is what is listed.
      - The windows of an application share one graphics processor, asked for no more than
        OpenGL ES 3.0 has. They keep it until the application ends: `wgpu` cannot be let go of while a
        thread ends, and the first test on a real window crashed there.
-     - The release application draws on an iPhone simulator, an Android emulator and this Mac, and
-       at rest it draws nothing and works for less than a hundredth of a second in ten. The renderer makes a
+     - The release application draws on an iPhone simulator, an Android emulator and this Mac.
+       At rest on the Mac it draws nothing, and works for less than a hundredth of a second in ten. The renderer makes a
        program about 6 MB larger: 13.1 MB on a Mac, 12.5 MB on an iPhone and 13.9 MB on Android. The sizes
        in F-12's table are from before it. On a phone the ground still ends at the safe area (C-D).
      - **Not drawn yet:** icons (D-52), what is selected in a field (X-24), the fade where
