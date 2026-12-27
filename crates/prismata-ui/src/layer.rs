@@ -10,7 +10,6 @@
 use prismata_core::generated::flat;
 
 use crate::layout::Frame;
-use crate::space::Space;
 use crate::tree::ElementId;
 use crate::view::{BuildCx, EventOutcome, View, ViewEvent, ViewId};
 
@@ -56,17 +55,17 @@ pub enum Place {
     },
     /// In the middle of the window, as a dialog does.
     Center,
-    /// Along the bottom edge, from side to side, as a sheet does.
+    /// Along the bottom edge, from side to side, as a sheet does. It is attached to
+    /// those three edges, and keeps its room to the top one.
     Foot,
 }
 
-/// How a part floats.
+/// How a part floats. The room it leaves to the window's edges is not said here:
+/// it is core's floor for the density it has (S-14).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Float {
     /// Where it stands.
     pub place: Place,
-    /// The room it leaves to the window's edges.
-    pub edge: Space,
     /// Nothing beneath it can be reached while it is open.
     pub modal: bool,
     /// Back, Escape and a press outside ask for it to be closed.
@@ -149,6 +148,8 @@ pub(crate) struct Around {
     pub(crate) trigger: Frame,
     /// The room between it and what floats beside it.
     pub(crate) gap: f64,
+    /// The room between what floats and the window's edges (S-14).
+    pub(crate) edge: f64,
     pub(crate) right_to_left: bool,
 }
 
@@ -170,8 +171,8 @@ impl Around {
     }
 
     /// The room before and after the trigger, along one way.
-    fn sides(&self, across: bool, edge: f64) -> (f64, f64) {
-        let gap = self.gap;
+    fn sides(&self, across: bool) -> (f64, f64) {
+        let (gap, edge) = (self.gap, self.edge);
         let (from, long, room) = if across {
             (self.trigger.x, self.trigger.width, self.width)
         } else {
@@ -182,7 +183,7 @@ impl Around {
     }
 
     pub(crate) fn limits(&self, float: Float) -> Limits {
-        let edge = float.edge.points();
+        let edge = self.edge;
         let width = (self.width - 2.0 * edge).max(0.0);
         let height = self.height.map(|h| (h - 2.0 * edge).max(0.0));
         let whole = Limits {
@@ -193,8 +194,9 @@ impl Around {
         match float.place {
             Place::Center => whole,
             Place::Foot => Limits {
-                least_width: width,
-                ..whole
+                least_width: self.width,
+                width: self.width,
+                height: self.height.map(|h| (h - edge).max(0.0)),
             },
             Place::Beside { side, as_wide, .. } => {
                 let least_width = if as_wide {
@@ -203,7 +205,7 @@ impl Around {
                     0.0
                 };
                 let across = matches!(side, Side::Before | Side::After);
-                let (before, after) = self.sides(across, edge);
+                let (before, after) = self.sides(across);
                 // It does not cover what opened it, so it has one side's room.
                 // Where neither has room for one row, it has the window's.
                 let most = before.max(after);
@@ -232,7 +234,7 @@ impl Around {
     /// Where a part of this size stands.
     pub(crate) fn place(&self, float: Float, width: f64, height: f64) -> (f64, f64) {
         const HALF: f64 = 0.5;
-        let edge = float.edge.points();
+        let edge = self.edge;
         // Into the window, and from its start where it is larger.
         let inside = |at: f64, long: f64, room: f64| at.min(room - edge - long).max(edge);
         let tall = self.height.unwrap_or(f64::INFINITY);
@@ -241,13 +243,14 @@ impl Around {
                 (self.width - width) * HALF,
                 self.height.map_or(edge, |h| (h - height) * HALF),
             ),
-            Place::Foot => (edge, self.height.map_or(edge, |h| h - edge - height)),
+            // Its own height leaves the room at the top.
+            Place::Foot => return (0.0, self.height.map_or(0.0, |h| (h - height).max(0.0))),
             Place::Beside { side, along, .. } => {
                 let gap = self.gap;
                 let t = self.trigger;
                 let across = matches!(side, Side::Before | Side::After);
                 let long = if across { width } else { height };
-                let (before, after) = self.sides(across, edge);
+                let (before, after) = self.sides(across);
                 let wants_after = match side {
                     Side::Below => true,
                     Side::Above => false,

@@ -11,8 +11,7 @@ use prismata_ui::list::list;
 use prismata_ui::theme::reads;
 use prismata_ui::tree::Kind;
 use prismata_ui::{
-    AnyView, ElementId, Guard, Measure, OnPanic, Reading, Room, Root, Space, Theme, View, Viewport,
-    Words,
+    AnyView, ElementId, Guard, Measure, OnPanic, Reading, Room, Root, Theme, View, Viewport, Words,
 };
 
 struct Type;
@@ -43,7 +42,6 @@ fn screen(s: &State) -> AnyView<State> {
             along: Along::Start,
             as_wide: false,
         },
-        edge: Space::Xs,
         modal: false,
         dismissible: true,
     };

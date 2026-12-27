@@ -24,7 +24,7 @@ use prismata_ui::scroll::{Axis, scroll, scroll_across};
 use prismata_ui::theme::reads;
 use prismata_ui::{
     AnyView, DeviceClass, ElementId, EventOutcome, Form, Guard, InputEvent, Key, KeyEvent, Measure,
-    OnPanic, Reading, Room, Root, Space, Theme, View, Viewport, Walk, Words,
+    OnPanic, Reading, Room, Root, Theme, View, Viewport, Walk, Words,
 };
 
 struct Type;
@@ -82,7 +82,6 @@ fn select(s: &State, form: Form) -> AnyView<State> {
     };
     let float = Float {
         place,
-        edge: Space::Xs,
         modal: form != Form::Regular,
         dismissible: true,
     };
@@ -94,7 +93,6 @@ fn select(s: &State, form: Form) -> AnyView<State> {
 fn dialog(s: &State) -> AnyView<State> {
     let float = Float {
         place: Place::Center,
-        edge: Space::Md,
         modal: true,
         dismissible: true,
     };

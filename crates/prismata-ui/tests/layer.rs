@@ -22,7 +22,7 @@ use prismata_ui::theme::{reads, themed};
 use prismata_ui::tree::Kind;
 use prismata_ui::{
     AnyView, Change, ElementId, EventOutcome, Guard, Local, Measure, OnPanic, Reading, Room, Root,
-    Space, Theme, View, ViewEvent, Viewport, Words,
+    Theme, View, ViewEvent, Viewport, Words,
 };
 
 /// Every letter is 10 wide and every line 20 tall, and nothing wraps.
@@ -41,6 +41,8 @@ impl Measure for Type {
 
 /// Core's floor between things side by side, in the comfortable density.
 const GAP: f64 = 16.0;
+/// And between what floats and the window's edge.
+const EDGE: f64 = 16.0;
 
 const WINDOW: Viewport = Viewport {
     width: 800.0,
@@ -58,7 +60,6 @@ fn beside(side: Side, along: Along) -> Place {
 fn menu(place: Place) -> Float {
     Float {
         place,
-        edge: Space::Xs,
         modal: false,
         dismissible: true,
     }
@@ -67,7 +68,6 @@ fn menu(place: Place) -> Float {
 fn dialog(dismissible: bool) -> Float {
     Float {
         place: Place::Center,
-        edge: Space::Md,
         modal: true,
         dismissible,
     }
@@ -129,7 +129,7 @@ fn a_part_stands_beside_its_trigger_and_inside_the_window() {
         let theme = Theme::default().right_to_left(turned);
         let (t, p) = at(x, y, wide, panel, menu(beside(side, along)), theme);
         let told = format!("seed {seed}: {side:?} {along:?} {turned}: {t:?} {p:?}");
-        let (gap, edge) = (GAP, Space::Xs.points());
+        let (gap, edge) = (GAP, EDGE);
         let after = side == Side::Below || side == if turned { Side::Before } else { Side::After };
         let across = matches!(side, Side::Before | Side::After);
         let (before_room, after_room) = if across {
@@ -197,10 +197,11 @@ fn a_dialog_is_centred_and_a_sheet_is_along_the_foot() {
     let mut root = Root::new((), describe, guard());
     root.lay_out(&WINDOW, &Type);
     let sheet = root.tree().layers()[0].element().expect("it is there");
+    // It is attached to the foot and to both sides.
     let expected = Frame {
-        x: 16.0,
-        y: 600.0 - 16.0 - 20.0,
-        width: 800.0 - 32.0,
+        x: 0.0,
+        y: 600.0 - 20.0,
+        width: 800.0,
         height: 20.0,
     };
     assert_eq!(root.tree().in_window(sheet), expected);
@@ -229,11 +230,11 @@ fn a_menu_is_as_wide_as_its_trigger_and_no_taller_than_its_side() {
     let few = open(3);
     assert_eq!(
         (few.x, few.y, few.width, few.height),
-        (8.0, 120.0 + GAP, 300.0, 60.0)
+        (EDGE, 120.0 + GAP, 300.0, 60.0)
     );
     // It stops at the window's edge, and never covers what opened it.
     let many = open(200);
-    assert_eq!((many.y, foot(many)), (120.0 + GAP, 592.0));
+    assert_eq!((many.y, foot(many)), (120.0 + GAP, 600.0 - EDGE));
 }
 
 /// The window can change while a part is open, as when a phone is turned.
@@ -257,7 +258,7 @@ fn an_open_part_follows_the_window() {
         let sheet = root.tree().layers()[0].element().expect("it is there");
         let across = root.tree().get(sheet).expect("it lives").children()[0];
         let (sheet, across) = (root.tree().in_window(sheet), root.tree().in_window(across));
-        assert_eq!((sheet.width, foot(sheet)), (width - 32.0, height - 16.0));
+        assert_eq!((sheet.width, foot(sheet)), (width, height));
         assert_eq!(across.width, sheet.width);
     }
 }
@@ -269,7 +270,7 @@ fn a_menu_with_no_side_to_stand_on_covers_its_trigger() {
     let float = menu(beside(Side::Below, Along::Start));
     let (t, p) = at(0.0, 0.0, 590.0, 100.0, float, Theme::default());
     assert_eq!((t.height, p.height), (590.0, 100.0));
-    assert_eq!(foot(p), 592.0);
+    assert_eq!(foot(p), 600.0 - EDGE);
 }
 
 // ------------------------------------------------------------------ closing
@@ -583,6 +584,49 @@ fn whatever_opens_and_closes_leaves_nothing_behind() {
                     id.is_some()
                 });
                 assert!(holder.is_none_or(|h| h.id() < layer.id()));
+            }
+        }
+    }
+}
+
+/// Core's S-14: what floats keeps from the window's edges, in both densities, and a
+/// sheet from the one it is not attached to.
+#[test]
+fn what_floats_keeps_its_room_to_the_window() {
+    let rows = || column((0..200).map(|_| text("a row")).collect::<Vec<_>>());
+    let places = [
+        Place::Center,
+        beside(Side::Below, Along::Start),
+        Place::Foot,
+    ];
+    for (density, edge) in [(Density::Comfortable, 16.0), (Density::Compact, 8.0)] {
+        for place in places {
+            let float = Float {
+                place,
+                ..dialog(true)
+            };
+            let local = Local {
+                density: Some(density),
+                ..Local::default()
+            };
+            let describe = move |(): &mut ()| {
+                let panel = Some(rows());
+                themed(
+                    local.clone(),
+                    floating(text("a"), float, panel, |(): &mut (), _| {}),
+                )
+            };
+            let mut root = Root::new((), describe, guard());
+            root.lay_out(&WINDOW, &Type);
+            let part = root.tree().layers()[0].element().expect("it is there");
+            let p = root.tree().in_window(part);
+            let told = format!("{density:?} {place:?}: {p:?}");
+            if place == Place::Foot {
+                let expected = (0.0, 800.0, edge, 600.0);
+                assert_eq!((p.x, right(p), p.y, foot(p)), expected, "{told}");
+            } else {
+                assert!(p.x >= edge && right(p) <= 800.0 - edge, "{told}");
+                assert!(p.y >= edge && foot(p) == 600.0 - edge, "{told}");
             }
         }
     }

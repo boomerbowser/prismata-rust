@@ -22,7 +22,7 @@ use prismata_ui::layout::{Arrange, Direction};
 use prismata_ui::list::list;
 use prismata_ui::{
     AnyView, Change, ElementId, EventOutcome, Guard, InputEvent, Key, KeyEvent, Measure, Modality,
-    OnPanic, Room, Root, Space, Theme, View, Viewport, Walk, Words,
+    OnPanic, Room, Root, Theme, View, Viewport, Walk, Words,
 };
 
 struct Type;
@@ -175,13 +175,11 @@ const MENU: Float = Float {
         along: Along::Start,
         as_wide: false,
     },
-    edge: Space::Xs,
     modal: false,
     dismissible: true,
 };
 const SHEET: Float = Float {
     place: Place::Foot,
-    edge: Space::None,
     modal: true,
     dismissible: true,
 };

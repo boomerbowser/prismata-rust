@@ -247,7 +247,6 @@ fn a_dialog_has_cores_width_in_a_window_and_fits_a_phone() {
     let describe = |(): &mut ()| {
         let float = Float {
             place: Place::Center,
-            edge: Space::Md,
             modal: true,
             dismissible: true,
         };
