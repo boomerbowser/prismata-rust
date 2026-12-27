@@ -738,7 +738,8 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         if typed {
             kept.editor.words().clone_into(&mut kept.told.borrow_mut());
         }
-        let instead = kept.instead.take_if(|_| kept.editor.composing().is_none());
+        // It is put back where something is still composed.
+        let instead = kept.instead.take();
         let seen = tree::Change::PAINT.and(tree::Change::ACCESS);
         self.tree.mark(id, seen);
         if typed && paragraphs {
