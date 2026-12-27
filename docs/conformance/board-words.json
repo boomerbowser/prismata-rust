@@ -1,0 +1,138 @@
+{
+ "about": "How wide Sketch set the words on the baseline's boards, by size, read from its documents by tools/boards.mjs --words.",
+ "tag": "v5.14.0",
+ "words": {
+  "Aura": {
+   "16": 81
+  },
+  "Aura · accessible": {
+   "16": 176
+  },
+  "Cancel": {
+   "16": 55
+  },
+  "Continue": {
+   "16": 74
+  },
+  "Delete": {
+   "16": 52
+  },
+  "Discard": {
+   "16": 60
+  },
+  "Frost on Frost": {
+   "13": 86
+  },
+  "Frost on Haze": {
+   "13": 85
+  },
+  "Frost on Plastic  · today": {
+   "13": 147
+  },
+  "Frost on Resin  · allowed": {
+   "13": 151
+  },
+  "Frost on Stone": {
+   "13": 91
+  },
+  "Glimmer": {
+   "16": 111
+  },
+  "Glimmer · accessible": {
+   "16": 205
+  },
+  "Haze on Frost  · raised, as frame": {
+   "13": 199
+  },
+  "Haze on Haze": {
+   "13": 84
+  },
+  "Haze on Plastic  · never": {
+   "13": 142
+  },
+  "Haze on Resin  · today": {
+   "13": 137
+  },
+  "Haze on Stone": {
+   "13": 90
+  },
+  "Keep editing": {
+   "16": 99
+  },
+  "Oasis": {
+   "16": 88
+  },
+  "Oasis · accessible": {
+   "16": 182
+  },
+  "Plastic on Frost": {
+   "13": 96
+  },
+  "Plastic on Haze": {
+   "13": 95
+  },
+  "Plastic on Plastic": {
+   "13": 106
+  },
+  "Plastic on Resin": {
+   "13": 99
+  },
+  "Plastic on Stone": {
+   "13": 101
+  },
+  "Preview": {
+   "16": 63
+  },
+  "Publish": {
+   "16": 59
+  },
+  "Resin on Frost  · today": {
+   "13": 139
+  },
+  "Resin on Haze": {
+   "13": 88
+  },
+  "Resin on Plastic  · today": {
+   "13": 149
+  },
+  "Resin on Resin": {
+   "13": 91
+  },
+  "Resin on Stone": {
+   "13": 94
+  },
+  "Reverie": {
+   "16": 104
+  },
+  "Reverie · accessible": {
+   "16": 199
+  },
+  "Save changes": {
+   "16": 109
+  },
+  "Share": {
+   "16": 47
+  },
+  "Sky": {
+   "16": 73
+  },
+  "Sky · accessible": {
+   "16": 167
+  },
+  "Stone on Frost  · Frost as frame": {
+   "13": 195
+  },
+  "Stone on Haze": {
+   "13": 90
+  },
+  "Stone on Plastic  · never": {
+   "13": 148
+  },
+  "Stone on Resin  · today": {
+   "13": 144
+  },
+  "Stone on Stone": {
+   "13": 97
+  }
+ }
+}

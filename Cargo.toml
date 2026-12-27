@@ -3,7 +3,7 @@
 # builds each one; F-01 creates the workspace, its lints and its gates.
 [workspace]
 resolver = "3"
-members = ["crates/prismata-motion", "crates/prismata-scene", "crates/prismata-text", "crates/prismata-a11y", "crates/prismata-platform", "crates/prismata-ui", "crates/prismata-shell", "xtask"]
+members = ["crates/prismata-motion", "crates/prismata-scene", "crates/prismata-text", "crates/prismata-a11y", "crates/prismata-platform", "crates/prismata-ui", "crates/prismata-shell", "crates/prismata-render", "xtask"]
 # The name placeholders, and what the tools build beside the library, are their own
 # workspaces and are never built as part of the library.
 exclude = ["reserve", "tools/linux-ime", "tools/bundled"]
@@ -63,6 +63,8 @@ objc2-photos-ui = { version = "0.3.2", default-features = false, features = ["st
 objc2-uniform-type-identifiers = { version = "0.3.2", default-features = false, features = ["std", "UTCoreTypes", "UTType"] }
 objc2-user-notifications = { version = "0.3.2", default-features = false, features = ["std", "UNError", "UNUserNotificationCenter", "bitflags", "block2"] }
 raw-window-handle = "0.6.2"
+pollster = "1.0.3"
+wgpu = { version = "30.0.2", default-features = false, features = ["std", "wgsl", "metal", "dx12", "vulkan", "gles"] }
 softbuffer = { version = "0.4.8", default-features = false, features = ["x11", "x11-dlopen", "wayland", "wayland-dlopen"] }
 # A beta, and so exactly this one: the last release passes no surrounding text
 # on Linux (docs/dependencies.md).
@@ -87,6 +89,9 @@ integrity = "sha512-tulzgKFnxbRslxVaEBnmHsseYc1O2Iu7yfW0CPpyUNVJQtCW6IVKoxUT9OKD
 [workspace.metadata.prismata.baseline]
 tag = "v5.14.0"
 manifest = "bb1cfe988f4610323240f1d6e46fba125f9e48853f6fc353653bc14e66350db3"
+# The builder and the record that say what is on each board (tools/boards.mjs).
+builder = "2c931059e0b3dca55006c63cb6c525348237e36516c7049ce1d861d0727f4221"
+seed = "3b68b7a3d1efc21a2463815f0e80cf422e59b989162cb9d77b35437c7f0bed4c"
 
 # Design 09 §2: these are errors in every crate. `unsafe_code` is denied, not
 # forbidden, so that the four crates design 01 §11 lets use it can allow it
@@ -119,3 +124,7 @@ debug = "line-tables-only"
 
 [profile.dev.package."*"]
 debug = false
+
+# Its tests read millions of pixels.
+[profile.dev.package.prismata-render]
+opt-level = 2

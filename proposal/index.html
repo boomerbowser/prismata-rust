@@ -11871,25 +11871,67 @@ refused at construction; strata; hit testing; a debug form that round-trips;
 </ul>
 <h3 id="entries--f-06-prismata-render">F-06 · <code>prismata-render</code></h3>
 <ul>
-<li>Waits on: S-04, S-05, U-5, U-7.</li>
-<li>Does: the vello backends; the compositor of design 02 §3–§4; the five
+<li>
+<p>Status: <strong>in progress (started 27 December 2026)</strong>, in six slices, each a pull request.</p>
+<ol>
+<li><strong>Done: the materials.</strong> <code>Look</code> reads the five materials and the five overlays from core's
+crate, for any palette and mode, and hands out plates. <code>Compositor</code> draws them with wgpu,
+asking for no more than OpenGL ES 3.0 has.
+<ul>
+<li>All 228 plates of the baseline's boards that are a material or an overlay have the
+builder's own numbers, in eight palettes and both modes. No value is typed here and no
+CSS is read, but for the width in front of a rim's colour.</li>
+<li>On this Mac, 152 regions of core's twenty overlay pictures are compared: the mean is 0.37 of a
+level of 255, 115 are within the proposed 0.5 and 151 within 1. The worst is 1.11, inside
+Reverie in dark. <code>verify-appearance</code> draws them on every run.</li>
+<li>Left out of that until there is text: what a missing word would be seen through, which is most
+of what lies under glass. The controls on the boards have the builder's values until
+the components draw them.</li>
+<li>Frost's grain is worked out from core's own SVG description of it. No picture is
+bundled. Its mean and spread are those of the baseline's.</li>
+<li>A group is finished first and then faded, which S-04 had wrong. A pane's reduced picture
+has a pixel more on every side, because S-04's was up to 2.8 levels off in a
+wide blur's last pixels.</li>
+</ul>
+</li>
+<li>Text and icons, through vello.</li>
+<li>From the element tree to a picture, and onto a window (<code>Painter</code>).</li>
+<li>What is kept from frame to frame: shadows first, then blurs. <code>lite</code> and the four fallbacks.</li>
+<li>The software path, and a lost device.</li>
+<li>OpenGL ES on the Pixel, and its timing.</li>
+</ol>
+<p>The tolerance for glass is still proposed. The shaders (<code>.wgsl</code>) are not read by
+<code>lint-tokens</code>; every value of the design reaches them as a number from core.</p>
+</li>
+<li>
+<p>Waits on: S-04, S-05, U-5, U-7.</p>
+</li>
+<li>
+<p>Does: the vello backends; the compositor of design 02 §3–§4; the five
 materials and five overlays to the baseline; glass brightness and refraction;
 depth; all four fallbacks; the fidelity tiers; the optical layer in WGSL; the
 software path; device-loss recovery; the frame split and <code>MaterialSource</code>
-for native techniques, with the Prismata path always built.</li>
-<li>From S-04: a pane blurs its own part of the scene, reduced first; outer shadows
+for native techniques, with the Prismata path always built.</p>
+</li>
+<li>
+<p>From S-04: a pane blurs its own part of the scene, reduced first; outer shadows
 are cached; a pane's plain middle takes a shader with no edge in it; a group
 with an opacity is faded as one picture; the single-pane fallbacks are drawn
-here, from the scene's branch.</li>
-<li>From the Pixel (S-04 §8, S-05 §10): on a Mali GPU it asks for OpenGL ES, once the
+here, from the scene's branch.</p>
+</li>
+<li>
+<p>From the Pixel (S-04 §8, S-05 §10): on a Mali GPU it asks for OpenGL ES, once the
 library's view is shown to work with it. Outer shadows are cached first, then blurs and
 each stratum's content. No shader calls <code>textureLoad</code> on a texture passed as an argument,
 and a check says so. The phone is then timed again at <code>baseline</code> and <code>lite</code>, and
-Meridian sees both on it before its rule is fixed.</li>
-<li>Done when: <code>verify-materials</code> and <code>verify-appearance</code> are green on Metal
+Meridian sees both on it before its rule is fixed.</p>
+</li>
+<li>
+<p>Done when: <code>verify-materials</code> and <code>verify-appearance</code> are green on Metal
 (E4), and on Direct3D 12 through WARP and Vulkan through lavapipe (E2); the
 Pixel's Vulkan and OpenGL ES at E4; M2's captures are taken beside the
-baseline's pictures; the Review-focus device-loss test passes.</li>
+baseline's pictures; the Review-focus device-loss test passes.</p>
+</li>
 </ul>
 <h3 id="entries--f-07-prismata-platform">F-07 · <code>prismata-platform</code></h3>
 <ul>

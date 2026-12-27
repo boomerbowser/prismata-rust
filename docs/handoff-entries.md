@@ -723,6 +723,32 @@ remaining work is what is listed.
 
 ### F-06 · `prismata-render`
 
+- Status: **in progress (started 27 December 2026)**, in six slices, each a pull request.
+  1. **Done: the materials.** `Look` reads the five materials and the five overlays from core's
+     crate, for any palette and mode, and hands out plates. `Compositor` draws them with wgpu,
+     asking for no more than OpenGL ES 3.0 has.
+     - All 228 plates of the baseline's boards that are a material or an overlay have the
+       builder's own numbers, in eight palettes and both modes. No value is typed here and no
+       CSS is read, but for the width in front of a rim's colour.
+     - On this Mac, 152 regions of core's twenty overlay pictures are compared: the mean is 0.37 of a
+       level of 255, 115 are within the proposed 0.5 and 151 within 1. The worst is 1.11, inside
+       Reverie in dark. `verify-appearance` draws them on every run.
+     - Left out of that until there is text: what a missing word would be seen through, which is most
+       of what lies under glass. The controls on the boards have the builder's values until
+       the components draw them.
+     - Frost's grain is worked out from core's own SVG description of it. No picture is
+       bundled. Its mean and spread are those of the baseline's.
+     - A group is finished first and then faded, which S-04 had wrong. A pane's reduced picture
+       has a pixel more on every side, because S-04's was up to 2.8 levels off in a
+       wide blur's last pixels.
+  2. Text and icons, through vello.
+  3. From the element tree to a picture, and onto a window (`Painter`).
+  4. What is kept from frame to frame: shadows first, then blurs. `lite` and the four fallbacks.
+  5. The software path, and a lost device.
+  6. OpenGL ES on the Pixel, and its timing.
+
+  The tolerance for glass is still proposed. The shaders (`.wgsl`) are not read by
+  `lint-tokens`; every value of the design reaches them as a number from core.
 - Waits on: S-04, S-05, U-5, U-7.
 - Does: the vello backends; the compositor of design 02 §3–§4; the five
   materials and five overlays to the baseline; glass brightness and refraction;

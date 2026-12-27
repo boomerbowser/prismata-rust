@@ -1,0 +1,25 @@
+[package]
+name = "prismata-render"
+description = "Prismata's renderer: the materials, overlays, light and depth of the baseline, drawn with wgpu. In development."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+readme = "README.md"
+keywords = ["prismata", "wgpu", "renderer", "gui"]
+categories = ["graphics", "gui"]
+
+[dependencies]
+prismata-core.workspace = true
+wgpu.workspace = true
+
+[dev-dependencies]
+png.workspace = true
+pollster.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true
