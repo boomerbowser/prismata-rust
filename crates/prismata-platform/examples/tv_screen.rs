@@ -8,6 +8,8 @@
     clippy::unwrap_used,
     clippy::panic,
     clippy::indexing_slicing,
+    clippy::arithmetic_side_effects,
+    clippy::struct_field_names,
     reason = "a probe: what it prints is its result, and it may fail loudly"
 )]
 
