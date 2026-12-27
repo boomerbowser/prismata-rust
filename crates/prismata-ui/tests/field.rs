@@ -422,6 +422,13 @@ fn a_keyboard_erases_around_and_counts_as_systems_do() {
     });
     let now = bench.screen.standing().unwrap();
     assert_eq!((now.composing.clone(), now.selected()), (Some(2..5), 4..5));
+    // A caret that a system puts inside a letter is before it.
+    bench.does(Change::Compose {
+        words: "🍵x".into(),
+        selected: Some(1..1),
+        over: None,
+    });
+    assert_eq!(bench.screen.standing().unwrap().focus, 2);
     // A press elsewhere finishes what is composed, and is not lost.
     let first = bench.on(0);
     bench.click((first.0 - 1.0, first.1));
@@ -1002,6 +1009,16 @@ fn a_screen_reader_reads_and_edits_letter_by_letter() {
     }
     assert_eq!(letters.concat(), words);
     assert!(letters.contains(&"👩‍👩‍👧".to_owned()) && letters.contains(&"é".to_owned()));
+    // Letters that are read from the right stand from right to left.
+    let place = |at: usize| {
+        let start = node.text_position_from_global_utf16_index(at).unwrap();
+        let mut range = start.to_degenerate_range();
+        range.set_end(start.forward_to_character_end());
+        (range.text(), range.bounding_boxes()[0].x0)
+    };
+    let (first, last) = (place(4), place(8));
+    assert_eq!((first.0.as_str(), last.0.as_str()), ("ن", "ع"));
+    assert!(first.1 > last.1, "{first:?} {last:?}");
     // By words.
     let start = node.document_range().start();
     let mut word = start.to_degenerate_range();

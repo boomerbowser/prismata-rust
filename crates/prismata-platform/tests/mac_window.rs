@@ -284,11 +284,15 @@ mod mac {
 
         /// Sends a key to the view alone, as the window would.
         fn key(&self, code: u16, letters: &str) {
+            self.key_with(code, letters, NSEventModifierFlags::empty());
+        }
+
+        fn key_with(&self, code: u16, letters: &str, with: NSEventModifierFlags) {
             let letters = NSString::from_str(letters);
             let event = NSEvent::keyEventWithType_location_modifierFlags_timestamp_windowNumber_context_characters_charactersIgnoringModifiers_isARepeat_keyCode(
                 NSEventType::KeyDown,
                 NSPoint::ZERO,
-                NSEventModifierFlags::empty(),
+                with,
                 0.0,
                 self.window.windowNumber(),
                 None,
@@ -338,10 +342,11 @@ mod mac {
             }
         };
         assert_eq!(marked(), (false, NONE));
-        for (words, at) in [("に", 1), ("にほん", 3), ("日本", 2)] {
+        for (words, at) in [("に", 1), ("にほん", 1), ("にほん", 3), ("日本", 2)] {
             bench.mark(words, at);
             assert_eq!(bench.name(), format!("a{words}"));
-            assert_eq!(marked(), (true, NSRange::new(1, at)));
+            let long = words.chars().count();
+            assert_eq!(marked(), (true, NSRange::new(1, long)));
             assert_eq!(bench.selected(), (1 + at, 0));
         }
         bench.insert("日本", NONE);
@@ -383,6 +388,12 @@ mod mac {
         bench.focus(2);
         let below = bench.place(NSRange::new(0, 0));
         assert!(below.origin.y < first.origin.y);
+        // And its second line under its first.
+        bench.insert("one\ntwo", NONE);
+        let second = bench.place(NSRange::new(5, 1));
+        let on = NSPoint::new(second.origin.x + 1.0, second.origin.y + 4.0);
+        let at: usize = unsafe { msg_send![bench.view(), characterIndexForPoint: on] };
+        assert_eq!(at, 5);
     }
 
     pub(super) fn commands_mean_what_the_mac_means() {
@@ -451,6 +462,10 @@ mod mac {
         let last = bench.keys.heard.borrow().last().cloned();
         assert_eq!(last, Some((36, None)));
         assert_eq!(bench.name(), "ab");
+        // A shortcut is no input method's, and the library's own keys know it.
+        bench.key_with(8, "c", NSEventModifierFlags::Command);
+        let last = bench.keys.heard.borrow().last().cloned();
+        assert_eq!(last, Some((8, None)));
     }
 
     pub(super) fn the_keyboard_goes_with_the_focus() {
@@ -459,7 +474,11 @@ mod mac {
             let now = bench.window.firstResponder();
             now.is_some_and(|now| std::ptr::eq(Retained::as_ptr(&now).cast(), bench.view()))
         };
-        bench.window.makeFirstResponder(Some(&bench.above));
+        // Something else in the window has it, and gets it back.
+        let main = MainThreadMarker::new().unwrap();
+        let other = objc2_app_kit::NSTextView::new(main);
+        bench.above.addSubview(&other);
+        bench.window.makeFirstResponder(Some(&other));
         assert!(!has());
         assert_eq!(bench.selected(), (NONE.location, 0));
         bench.focus(0);
@@ -472,16 +491,16 @@ mod mac {
         let now = bench.window.firstResponder().unwrap();
         assert!(std::ptr::eq(
             Retained::as_ptr(&now).cast(),
-            &raw const *bench.above
+            Retained::as_ptr(&other)
         ));
         // The pointer goes to what is under it.
         let point = NSPoint::new(240.0, 220.0);
         assert!(bench.view().hitTest(point).is_none());
         // It goes with the bridge.
         let above = bench.above.clone();
-        assert_eq!(above.subviews().len(), 1);
+        assert_eq!(above.subviews().len(), 2);
         drop(bench);
-        assert_eq!(above.subviews().len(), 0);
+        assert_eq!(above.subviews().len(), 1);
     }
 
     pub(super) fn a_password_is_dots() {
