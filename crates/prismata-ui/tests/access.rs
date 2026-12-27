@@ -18,11 +18,11 @@ use accesskit_consumer::{Tree as Heard, TreeChangeHandler};
 use prismata_a11y::accesskit::{
     Action, ActionData, ActionRequest, Node, NodeId, Role, ScrollUnit, TreeId, TreeUpdate,
 };
-use prismata_a11y::{Checked, Is, Occasion, Reader, Takes, Value};
+use prismata_a11y::{Checked, Is, Occasion, Reader, Takes, Told, Value};
 use prismata_core::model;
 use prismata_core::preferences::Preferences;
 use prismata_ui::access::{
-    Adjust, Fault, Told, WINDOW, node_of, on_act, on_adjust, says, unheard, unspoken,
+    Adjust, Fault, WINDOW, node_of, on_act, on_adjust, says, unheard, unspoken,
 };
 use prismata_ui::act::{focusable, on_press};
 use prismata_ui::basic::{column, keyed, mark, row, text};

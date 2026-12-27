@@ -108,8 +108,8 @@ impl Kept {
             self.back = 0.0;
             return;
         }
-        let ends = self.editor.places(0..self.editor.words().len());
-        let caret = self.editor.caret_of(self.editor.ends().1).x;
+        let words = self.editor.words();
+        let ends = self.editor.places(0..words.len());
         let left = ends.iter().map(|r| r.x).fold(0.0_f64, f64::min);
         let right = ends.iter().map(|r| r.x + r.width);
         // Past the edge, the caret at its end has to be seen, too. By less than
@@ -118,10 +118,20 @@ impl Kept {
             .filter(|edge| *edge > width + 0.5)
             .map(|edge| edge + CARET);
         let right = right.fold(width, f64::max);
+        // The letter before the caret is seen with it: it was typed last, and in
+        // a line of two directions it may be on the far side.
+        let at = self.editor.ends().1;
+        let before = words.get(..at).and_then(|w| w.char_indices().next_back());
+        let before = before.map_or(at, |(start, _)| start);
+        let letter = self.editor.places(before..at);
+        let caret = self.editor.caret_of(at).x;
+        let from = letter.iter().map(|r| r.x).fold(caret, f64::min);
+        let to = letter.iter().map(|r| r.x + r.width);
+        let to = to.fold(caret + CARET, f64::max);
         let (least, most) = (left, (right - width).max(left));
         self.back = self
             .back
-            .clamp(caret + CARET - width, caret.max(caret + CARET - width))
+            .clamp(to - width, from.max(to - width))
             .clamp(least, most);
     }
 }

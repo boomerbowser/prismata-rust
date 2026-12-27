@@ -3,7 +3,8 @@
 use std::collections::HashMap;
 use std::fmt::{self, Display, Formatter};
 
-use accesskit::{Action, Node, NodeId, Role, Toggled, TreeId, TreeInfo, TreeUpdate};
+use crate::announce::Announcement;
+use accesskit::{Action, ActionRequest, Node, NodeId, Role, Toggled, TreeId, TreeInfo, TreeUpdate};
 
 /// Everything there is on a screen, for who hears it.
 #[derive(Debug, Clone, PartialEq)]
@@ -108,6 +109,31 @@ impl Display for Screen {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         self.outline(self.window, 0, f)
     }
+}
+
+/// What an adapter is told, and what is said.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Told {
+    /// What differs from last time. Nothing where nothing does.
+    pub update: Option<TreeUpdate>,
+    /// What is said aloud, the first first.
+    pub say: Vec<Announcement>,
+}
+
+/// A screen that assistive technology reads and works. A bridge to a system
+/// holds one, and knows nothing else of the library.
+///
+/// The system may ask while the library is busy with something else. There is no
+/// answer then, and all of it is told after the next frame.
+pub trait Source {
+    /// Everything there is, for who has just come.
+    fn whole(&self) -> Option<TreeUpdate>;
+
+    /// What differs since either of these was last asked.
+    fn changes(&self) -> Told;
+
+    /// Does what is asked.
+    fn act(&self, request: &ActionRequest);
 }
 
 /// What was told last, for one window.

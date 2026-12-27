@@ -346,6 +346,99 @@ fn an_application_does_not_break_a_composition_off() {
     assert_eq!(bench.words(), "AEEÉ");
 }
 
+/// Things that are easy to leave out, each by itself.
+#[test]
+fn small_things_about_words() {
+    fn view((words, most): &mut (String, usize)) -> AnyView<(String, usize)> {
+        field(words.as_str(), |s: &mut (String, usize), w| {
+            w.clone_into(&mut s.0)
+        })
+        .most(*most)
+        .any()
+    }
+    let bench = Bench::new((String::new(), 20), view);
+    bench.focus(0);
+    bench.types("abc");
+    // What the application says instead waits for all of a composition.
+    bench.does(compose("de", 2));
+    bench.root(|r| r.update(|s| s.0 = "new".into()));
+    bench.does(Change::Select {
+        anchor: 4,
+        focus: 4,
+    });
+    assert_eq!(bench.words(), "abcde");
+    bench.does(Change::Finish);
+    assert_eq!(bench.words(), "new");
+    // What is cut is gone, and is what comes back.
+    bench.does(Change::SelectAll);
+    assert!(bench.does(Change::Cut));
+    assert_eq!(bench.words(), "");
+    bench.does(Change::Paste);
+    assert_eq!(bench.words(), "new");
+    // What it takes is less now.
+    bench.root(|r| r.update(|s| s.1 = 4));
+    bench.types("er");
+    assert_eq!(bench.words(), "newe");
+    bench.root(|r| r.update(|s| s.1 = 20));
+    // The keyboard's own Return finishes, too.
+    bench.does(compose("st", 2));
+    assert!(!bench.does(Change::Return), "nothing here sends");
+    let now = bench.screen.standing().unwrap();
+    assert_eq!((now.composing, bench.words().as_str()), (None, "newest"));
+    // Said to be in place of the very words that are composed, it goes on with
+    // them: one change is taken back, and not two.
+    bench.does(compose("a", 1));
+    bench.does(Change::Compose {
+        words: "ab".into(),
+        selected: None,
+        over: Some(6..7),
+    });
+    bench.does(Change::Finish);
+    assert_eq!(bench.words(), "newestab");
+    assert!(bench.does(Change::Undo));
+    assert_eq!(bench.words(), "newest");
+}
+
+#[test]
+fn a_keyboard_erases_around_and_counts_as_systems_do() {
+    let mut bench = Bench::new(Form::default(), form);
+    bench.focus(0);
+    bench.types("ab🍵cd");
+    bench.does(Change::Select {
+        anchor: 4,
+        focus: 4,
+    });
+    bench.does(Change::EraseAround {
+        before: 2,
+        after: 1,
+    });
+    assert_eq!(bench.words(), "abd");
+    assert_eq!(bench.screen.standing().unwrap().focus, 2);
+    // A letter that is two for the system is not cut in half.
+    bench.does(Change::Compose {
+        words: "🍵x".into(),
+        selected: Some(2..3),
+        over: None,
+    });
+    let now = bench.screen.standing().unwrap();
+    assert_eq!((now.composing.clone(), now.selected()), (Some(2..5), 4..5));
+    // A press elsewhere finishes what is composed, and is not lost.
+    let first = bench.on(0);
+    bench.click((first.0 - 1.0, first.1));
+    let now = bench.screen.standing().unwrap();
+    assert_eq!((now.composing, now.focus), (None, 0));
+    assert_eq!(bench.root(|r| r.state().name.clone()), "ab🍵xd");
+    // Two presses in one place are only a double one when they are close.
+    bench.now += Duration::from_secs(5);
+    bench.click(first);
+    bench.now += Duration::from_secs(5);
+    bench.click(first);
+    assert_eq!(bench.selected(), "");
+    let last = bench.on(5);
+    bench.click(last);
+    assert_eq!(bench.selected(), "", "it was elsewhere");
+}
+
 /// Review focus 1: the graphics device is lost while a field holds composed
 /// text. All that is drawn is made anew, and nothing that was typed is.
 #[test]
@@ -682,6 +775,17 @@ fn a_long_line_follows_its_caret() {
             seen(&bench);
         }
         let end = seen(&bench);
+        // Before the next frame, too: the system asks at once.
+        let now = bench.screen.standing().unwrap().focus;
+        bench.screen.change(insert(" and on and on"));
+        let caret = bench.screen.caret(now + 14).unwrap();
+        assert!((-0.01..=198.01).contains(&caret.x), "{caret:?}");
+        bench.screen.change(Change::Erase(Erase::Back));
+        // What is seen at a place is what a press there comes to.
+        let on = bench.on(now + 12);
+        assert!((0.0..=200.0).contains(&on.0), "{on:?}");
+        let near = bench.screen.nearest(on).unwrap();
+        assert!((now + 12..=now + 13).contains(&near), "{near} {now}");
         bench.does(Change::Go {
             to: Go::Start,
             extend: false,
@@ -787,6 +891,37 @@ fn a_system_is_told_what_it_did_not_do_itself() {
     assert_eq!(watch.look(&bench.screen), []);
 }
 
+/// Two fields that ask for the same are two, and one that asks for something
+/// else is another for the system.
+#[test]
+fn a_system_is_told_of_every_field() {
+    fn two(s: &mut (String, String, bool)) -> AnyView<(String, String, bool)> {
+        let one = field(s.0.as_str(), |s: &mut (String, String, bool), w| {
+            w.clone_into(&mut s.0)
+        });
+        let other = field(s.1.as_str(), |s: &mut (String, String, bool), w| {
+            w.clone_into(&mut s.1)
+        });
+        column((one.read_only(s.2), other)).any()
+    }
+    let bench = Bench::new((String::new(), String::new(), false), two);
+    let mut watch = Watch::new();
+    let began = |watch: &mut Watch| {
+        let told = watch.look(&bench.screen);
+        matches!(told.first(), Some(Notice::Began(_)))
+    };
+    bench.focus(0);
+    assert!(began(&mut watch));
+    bench.focus(1);
+    // As when it typed into the first, and the second took the focus from that.
+    watch.knows(&bench.screen);
+    assert!(began(&mut watch));
+    bench.focus(0);
+    assert!(began(&mut watch) && !began(&mut watch));
+    bench.root(|r| r.update(|s| s.2 = true));
+    assert!(began(&mut watch) && !began(&mut watch));
+}
+
 #[test]
 fn a_field_says_what_keyboard_it_wants() {
     let of = |takes| field("", |(): &mut (), _| {}).takes(takes);
@@ -872,6 +1007,22 @@ fn a_screen_reader_reads_and_edits_letter_by_letter() {
     let mut word = start.to_degenerate_range();
     word.set_end(start.forward_to_word_end());
     assert_eq!(word.text().trim(), "Tea");
+
+    // By the lines that are seen, of which one ends without a return.
+    let mut lines = Vec::new();
+    let mut at = node.document_range().start();
+    for _ in 0..3 {
+        let mut line = at.to_degenerate_range();
+        line.set_end(at.forward_to_line_end());
+        lines.push(line.text());
+        at = at.forward_to_line_start();
+    }
+    assert_eq!(lines[0].trim_end(), words.lines().next().unwrap());
+    assert!(
+        lines[1].starts_with("Two") && lines[1].len() < 29,
+        "{lines:?}"
+    );
+    assert!(lines[2].ends_with("long"), "{lines:?}");
 
     // It selects what it was told of.
     let screen = bench.root(|r| r.screen(1.0));
