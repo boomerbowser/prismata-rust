@@ -10,7 +10,8 @@
     clippy::arithmetic_side_effects,
     clippy::cast_precision_loss,
     clippy::string_slice,
-    reason = "tests fail loudly"
+    clippy::ptr_arg,
+    reason = "tests fail loudly, and a view is given its state as it is"
 )]
 
 use std::cell::RefCell;
@@ -239,11 +240,11 @@ fn form(s: &mut Form) -> AnyView<Form> {
     .content(Content::OneTimeCode)
     .most(4);
     let notes = field(&s.notes, |s: &mut Form, words| {
-        words.clone_into(&mut s.notes)
+        words.clone_into(&mut s.notes);
     })
     .takes(Takes::Paragraphs);
     let secret = field(&s.secret, |s: &mut Form, words| {
-        words.clone_into(&mut s.secret)
+        words.clone_into(&mut s.secret);
     })
     .takes(Takes::Password);
     let named = (
@@ -327,7 +328,7 @@ fn what_is_composed_is_shown_told_and_finished() {
 fn an_application_does_not_break_a_composition_off() {
     fn loud(s: &mut String) -> AnyView<String> {
         field(s.as_str(), |s: &mut String, words| {
-            *s = words.to_uppercase()
+            *s = words.to_uppercase();
         })
         .any()
     }
@@ -351,7 +352,7 @@ fn an_application_does_not_break_a_composition_off() {
 fn small_things_about_words() {
     fn view((words, most): &mut (String, usize)) -> AnyView<(String, usize)> {
         field(words.as_str(), |s: &mut (String, usize), w| {
-            w.clone_into(&mut s.0)
+            w.clone_into(&mut s.0);
         })
         .most(*most)
         .any()
@@ -904,10 +905,10 @@ fn a_system_is_told_what_it_did_not_do_itself() {
 fn a_system_is_told_of_every_field() {
     fn two(s: &mut (String, String, bool)) -> AnyView<(String, String, bool)> {
         let one = field(s.0.as_str(), |s: &mut (String, String, bool), w| {
-            w.clone_into(&mut s.0)
+            w.clone_into(&mut s.0);
         });
         let other = field(s.1.as_str(), |s: &mut (String, String, bool), w| {
-            w.clone_into(&mut s.1)
+            w.clone_into(&mut s.1);
         });
         column((one.read_only(s.2), other)).any()
     }
@@ -1236,11 +1237,14 @@ fn random_typing(seed: u64) {
             let node = state
                 .node_by_tree_local_id(node_of(field), TreeId::ROOT)
                 .unwrap();
-            let read = node.document_range().text();
+            let aloud = node.document_range().text();
             if which == 3 {
-                assert!(read.chars().all(|c| c == '•' || c == '*'), "{what} {read}");
+                assert!(
+                    aloud.chars().all(|c| c == '•' || c == '*'),
+                    "{what} {aloud}"
+                );
             } else {
-                assert_eq!(read, real, "{what}");
+                assert_eq!(aloud, real, "{what}");
                 let selected = node.text_selection().unwrap();
                 assert_eq!(selected.text(), bench.selected(), "{what}");
                 let focus = node.text_selection_focus().unwrap();
