@@ -217,6 +217,11 @@ impl Scrolling {
         !self.moving.is_empty()
     }
 
+    /// How far something is shown past its end, in points.
+    pub(crate) fn past(&self, id: ElementId) -> f64 {
+        self.over(id).map_or(0.0, |over| over.past)
+    }
+
     fn over(&self, id: ElementId) -> Option<&Over> {
         self.over.iter().find(|o| o.scroller == id)
     }

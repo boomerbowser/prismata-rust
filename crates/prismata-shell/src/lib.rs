@@ -5,6 +5,7 @@
 //!   host drives one.
 //! - [`task`]: [`Spawner`] and [`Proxy`], for work that is not done yet.
 //! - [`paint`]: [`Painter`], which draws a window.
+//! - [`renderer`]: [`Renderer`], the one that does unless an application has its own.
 //! - [`app`]: [`App`] and [`Window`], written once for every system.
 //!
 //! Plan entry F-12.
@@ -12,6 +13,7 @@
 
 pub mod paint;
 pub mod pane;
+pub mod renderer;
 pub mod task;
 
 pub mod app;
@@ -64,4 +66,5 @@ pub use app::{App, Error, Opener, Window};
 pub use host::Surface;
 pub use paint::{Painter, Picture};
 pub use pane::{Pane, Rest};
+pub use renderer::Renderer;
 pub use task::{Context, Proxy, Spawner};

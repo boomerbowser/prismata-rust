@@ -13,6 +13,8 @@ use prismata_core::presets::parse_shadow;
 use prismata_core::resolver::resolve;
 use prismata_core::surfaces;
 
+pub use prismata_scene::surface::Material;
+
 use crate::plate::{Bend, Fill, Glass, Ink, Plate, Rect, Rim, Shadow, Stop};
 
 /// Something of core's that is not there, or is not what it was.
@@ -35,32 +37,6 @@ type Found<T> = Result<T, Missing>;
 
 fn missing(what: &str) -> Missing {
     Missing(what.to_owned())
-}
-
-/// The five materials (CONTRACT §2).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum Material {
-    /// The ground of a window.
-    Plastic,
-    /// Panels, menus and popovers.
-    Frost,
-    /// Controls and docks.
-    Resin,
-    /// What is read, on glass.
-    Haze,
-    /// What backs a label, on glass.
-    Stone,
-}
-
-impl Material {
-    /// All of them.
-    pub const ALL: [Self; 5] = [
-        Self::Plastic,
-        Self::Frost,
-        Self::Resin,
-        Self::Haze,
-        Self::Stone,
-    ];
 }
 
 /// How a glass bends, for plates of one short side.
@@ -92,6 +68,7 @@ struct Lamp {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Look {
     canvas: Ink,
+    text: Ink,
     /// From the lowest up.
     lamps: Vec<Lamp>,
     brightness: f32,
@@ -338,6 +315,7 @@ impl Look {
         }
         Ok(Self {
             canvas: resolved.ink("--pr-canvas")?,
+            text: resolved.ink("--pr-text")?,
             lamps: lamps(&resolved)?,
             brightness: single(if dark {
                 material::glass_brightness::DARK
@@ -375,6 +353,12 @@ impl Look {
             dim: resolved.ink("--pr-overlay-dim")?,
             accessible,
         })
+    }
+
+    /// The colour of text.
+    #[must_use]
+    pub fn text(&self) -> Ink {
+        self.text
     }
 
     /// A plate of `material`, at rest.

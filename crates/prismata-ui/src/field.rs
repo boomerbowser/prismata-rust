@@ -72,7 +72,18 @@ impl Kept {
 
     /// The caret, or where it would be, with how far it is pushed back.
     fn caret(&self, at: usize) -> Rect {
-        let caret = self.editor.caret_of(at);
+        self.pushed(self.editor.caret_of(at))
+    }
+
+    /// The caret as it is drawn, in the field.
+    pub(crate) fn caret_at(&self, caret: Rect) -> Rect {
+        Rect {
+            width: CARET,
+            ..self.pushed(caret)
+        }
+    }
+
+    fn pushed(&self, caret: Rect) -> Rect {
         // At the very edge there is room for it only on this side.
         let most = (self.editor.width() - CARET).max(0.0);
         Rect {

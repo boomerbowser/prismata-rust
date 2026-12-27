@@ -189,6 +189,7 @@ fn a_maximum_gives_way_to_what_it_holds() {
         let text = row((wide,)).surface(Surface {
             corner: 40.0,
             small: false,
+            ..Surface::default()
         });
         column((text.sizing(of("text")),))
             .align(Align::Center)

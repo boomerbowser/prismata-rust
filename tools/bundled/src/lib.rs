@@ -1,13 +1,12 @@
 //! One screen, written once for every system. It says when it is first drawn, which
-//! is what `tools/bundled.sh` waits for. It paints nothing until the library has its
-//! renderer (F-06).
+//! is what `tools/bundled.sh` waits for, and whether the library could draw it.
 
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::thread::sleep;
 use std::time::Duration;
 
 use prismata_core::preferences::{Mode, Preferences};
-use prismata_shell::{App, Context, Error, Picture, Window};
+use prismata_shell::{App, Context, Error, Painter, Picture, Renderer, Window};
 use prismata_ui::act::on_press;
 use prismata_ui::basic::{column, text};
 use prismata_ui::field::field;
@@ -63,19 +62,23 @@ pub fn begin() -> Result<(), Error> {
     };
     let window = Window::new("Tea", begins, describe)
         .size(480.0, 320.0)
-        .painter(move |_| {
+        .painter(move |surface| {
             let mut first = true;
+            let mut renderer = Renderer::new(surface);
             move |picture: &Picture<'_>| {
+                renderer.paint(picture);
                 FRAMES.fetch_add(1, Ordering::Relaxed);
                 if std::mem::take(&mut first) {
                     let mut things = 0_u32;
                     picture.each(|_, _| things += 1);
                     say(&format!(
-                        "bundled: first frame {:.0}x{:.0}@{} things={things} core={}",
+                        "bundled: first frame {:.0}x{:.0}@{} things={things} core={} draws={} trouble={:?}",
                         picture.width,
                         picture.height,
                         picture.scale,
                         prismata_core::generated::CORE_VERSION,
+                        renderer.draws(),
+                        renderer.trouble(),
                     ));
                 }
             }

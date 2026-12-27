@@ -22,7 +22,7 @@ fn main() {
     use std::sync::mpsc::{Sender, channel};
     use std::time::{Duration, Instant};
 
-    use prismata_shell::{App, Context, Error, Picture, Proxy, Window};
+    use prismata_shell::{App, Context, Error, Painter, Picture, Proxy, Renderer, Window};
     use prismata_ui::basic::{column, text};
     use prismata_ui::tree::Kind;
     use prismata_ui::{AnyView, View};
@@ -73,7 +73,13 @@ fn main() {
         .painter(move |surface| {
             let drawn = Rc::clone(&drawn);
             assert!(surface.window_handle().is_ok() && surface.display_handle().is_ok());
+            // The library's own, on the window itself.
+            let mut renderer = Renderer::new(surface);
+            println!("  {renderer:?}");
             move |picture: &Picture<'_>| {
+                renderer.paint(picture);
+                let trouble = renderer.trouble();
+                assert!(trouble.is_none() || !renderer.draws(), "{trouble:?}");
                 assert!(picture.scale >= 1.0 && picture.width > 0.0, "{picture:?}");
                 picture.each(|_, element| {
                     if let Kind::Text(words, _) = element.kind() {

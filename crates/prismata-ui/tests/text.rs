@@ -68,6 +68,7 @@ fn card(_: &mut ()) -> AnyView<()> {
                 .surface(Surface {
                     corner: 999.0,
                     small: false,
+                    ..Surface::default()
                 }),
             text("Undo").weight(Weight::Label),
         ))
@@ -79,6 +80,7 @@ fn card(_: &mut ()) -> AnyView<()> {
     .surface(Surface {
         corner: 28.0,
         small: false,
+        ..Surface::default()
     })
     .any()
 }

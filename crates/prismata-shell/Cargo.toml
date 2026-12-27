@@ -12,10 +12,18 @@ readme = "README.md"
 keywords = ["prismata", "window", "gui", "shell"]
 categories = ["gui"]
 
+[features]
+default = ["software"]
+# Draws words on the processor where the graphics are only imitated.
+software = ["prismata-render/software"]
+
 [dependencies]
+pollster.workspace = true
 prismata-a11y.workspace = true
 prismata-core.workspace = true
 prismata-platform.workspace = true
+prismata-render.workspace = true
+prismata-scene.workspace = true
 prismata-text.workspace = true
 prismata-ui.workspace = true
 
@@ -40,6 +48,9 @@ raw-window-handle.workspace = true
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2.workspace = true
 objc2-app-kit.workspace = true
+
+[dev-dependencies]
+png.workspace = true
 
 # The probe's window has to have something drawn on it.
 [target.'cfg(any(target_os = "macos", target_os = "linux", windows))'.dev-dependencies]

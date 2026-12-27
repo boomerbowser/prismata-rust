@@ -7,6 +7,7 @@
 //!   five overlays in one palette and mode.
 //! - [`grain`]: Frost's grain, made from core's own description of it.
 //! - [`content`]: words and icons, which Vello draws.
+//! - [`picture`]: from a scene to all of those.
 //! - [`compositor`]: [`Compositor`](compositor::Compositor), which draws all of it.
 //!
 //! Plan entry F-06. No value of the design is written here: they come from
@@ -17,6 +18,7 @@ pub mod compositor;
 pub mod content;
 pub mod grain;
 pub mod look;
+pub mod picture;
 pub mod plate;
 
 pub use wgpu;
