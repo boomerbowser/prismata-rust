@@ -5,7 +5,7 @@
 //!   host drives one.
 //! - [`task`]: [`Spawner`] and [`Proxy`], for work that is not done yet.
 //! - [`paint`]: [`Painter`], which draws a window.
-//! - [`app`]: [`App`] and [`Window`], on a desktop.
+//! - [`app`]: [`App`] and [`Window`], written once for every system.
 //!
 //! Plan entry F-12.
 #![deny(unsafe_code)]
@@ -14,12 +14,54 @@ pub mod paint;
 pub mod pane;
 pub mod task;
 
-#[cfg(any(target_os = "macos", target_os = "linux", windows))]
-#[path = "desktop/mod.rs"]
 pub mod app;
 
-#[cfg(any(target_os = "macos", target_os = "linux", windows))]
-pub use app::{App, Error, Opener, Surface, Window};
+#[cfg_attr(
+    any(target_os = "macos", target_os = "linux", windows),
+    path = "desktop/mod.rs"
+)]
+#[cfg_attr(any(target_os = "ios", target_os = "tvos"), path = "apple/mod.rs")]
+#[cfg_attr(target_os = "android", path = "android/mod.rs")]
+mod host;
+
+#[cfg(all(test, not(target_os = "android")))]
+#[path = "android/says.rs"]
+mod android_says;
+#[cfg(any(target_os = "ios", test))]
+mod usage;
+
+/// Makes a function the beginning of an application on Android. It is the one that
+/// `main` calls elsewhere, and stands in the library that the manifest names:
+///
+/// ```no_run
+/// fn begin() -> Result<(), prismata_shell::Error> {
+///     prismata_shell::App::new()?.run()
+/// }
+/// prismata_shell::android!(begin);
+/// ```
+///
+/// On every other system it is nothing.
+#[macro_export]
+macro_rules! android {
+    ($begin:expr) => {
+        #[cfg(target_os = "android")]
+        #[allow(unsafe_code, reason = "a name that Java looks up")]
+        #[unsafe(no_mangle)]
+        extern "system" fn Java_prismata_shell_PrismataActivity_application(
+            env: *mut ::core::ffi::c_void,
+            _: *mut ::core::ffi::c_void,
+        ) {
+            $crate::application(env, $begin);
+        }
+    };
+}
+
+#[cfg(target_os = "android")]
+#[doc(hidden)]
+pub use host::application;
+
+pub use app::{App, Error, Opener, Window};
+pub use host::Surface;
 pub use paint::{Painter, Picture};
 pub use pane::{Pane, Rest};
 pub use task::{Context, Proxy, Spawner};

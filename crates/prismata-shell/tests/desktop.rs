@@ -70,6 +70,7 @@ fn main() {
         .size(320.0, 240.0)
         .unseen()
         .painter(move |surface| {
+            let drawn = Rc::clone(&drawn);
             assert!(surface.window_handle().is_ok() && surface.display_handle().is_ok());
             move |picture: &Picture<'_>| {
                 assert!(picture.scale >= 1.0 && picture.width > 0.0, "{picture:?}");

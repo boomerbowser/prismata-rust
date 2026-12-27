@@ -23,6 +23,20 @@ prismata-ui.workspace = true
 raw-window-handle.workspace = true
 winit.workspace = true
 
+[target.'cfg(any(target_os = "ios", target_os = "tvos"))'.dependencies]
+block2.workspace = true
+dispatch2.workspace = true
+objc2.workspace = true
+objc2-core-foundation.workspace = true
+objc2-foundation.workspace = true
+objc2-quartz-core.workspace = true
+objc2-ui-kit = { workspace = true, features = ["NSLayoutAnchor", "NSLayoutConstraint", "UIApplication", "UIGeometry", "UIGestureRecognizer", "UIHoverGestureRecognizer", "UIKey", "UICommand", "UIKeyCommand", "UIKeyConstants", "UIKeyboardLayoutGuide", "UITrackingLayoutGuide", "UILayoutGuide", "UIPanGestureRecognizer", "UIScene", "UISceneDefinitions", "UISceneOptions", "UISceneSession", "UISceneConfiguration", "UIWindowScene"] }
+raw-window-handle.workspace = true
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni.workspace = true
+raw-window-handle.workspace = true
+
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2.workspace = true
 objc2-app-kit.workspace = true
@@ -33,6 +47,13 @@ softbuffer.workspace = true
 
 [target.'cfg(target_os = "macos")'.dev-dependencies]
 objc2-foundation.workspace = true
+
+[target.'cfg(any(target_os = "ios", target_os = "tvos"))'.dev-dependencies]
+objc2-ui-kit = { workspace = true, features = ["UIOrientation", "UIWindowSceneGeometry", "UIWindowSceneGeometryPreferences", "UIWindowSceneGeometryPreferencesIOS"] }
+
+[[example]]
+name = "android"
+crate-type = ["cdylib"]
 
 # A system gives its windows to the main thread.
 [[test]]
