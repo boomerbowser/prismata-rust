@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::fmt::{self, Display, Formatter};
 
-use accesskit::{Action, Node, NodeId, Toggled, TreeId, TreeInfo, TreeUpdate};
+use accesskit::{Action, Node, NodeId, Role, Toggled, TreeId, TreeInfo, TreeUpdate};
 
 /// Everything there is on a screen, for who hears it.
 #[derive(Debug, Clone, PartialEq)]
@@ -31,7 +31,11 @@ impl Screen {
         if let Some(label) = node.label() {
             write!(f, " \"{label}\"")?;
         }
-        if let Some(value) = node.value() {
+        let runs = node.children().iter().filter_map(|c| self.nodes.get(c));
+        let runs = runs.filter(|n| n.role() == Role::TextRun);
+        let typed: String = runs.clone().filter_map(Node::value).collect();
+        let typed = (runs.count() > 0).then_some(typed.as_str());
+        if let Some(value) = node.value().or(typed) {
             write!(f, " = \"{value}\"")?;
         }
         if let Some((now, most)) = node.numeric_value().zip(node.max_numeric_value()) {
@@ -91,7 +95,8 @@ impl Screen {
             write!(f, " <{}>", does.join(", "))?;
         }
         f.write_str("\n")?;
-        for child in node.children() {
+        let runs = typed.is_some();
+        for child in node.children().iter().filter(|_| !runs) {
             self.outline(*child, deep.saturating_add(1), f)?;
         }
         Ok(())

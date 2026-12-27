@@ -76,7 +76,7 @@ fn collect(tree: &Tree, id: ElementId, x: f64, y: f64, out: &mut Vec<Thing>) {
             ..frame
         };
         let what = match element.kind() {
-            Kind::Text(..) => What::Text,
+            Kind::Text(..) | Kind::Field(..) => What::Text,
             Kind::Mark(_) => What::Mark,
             Kind::Group(a) if a.surface.is_some() => What::Surface,
             Kind::Group(_) => {

@@ -115,6 +115,7 @@ impl Hand {
             x: at.0,
             y: at.1,
             pressure: None,
+            with: prismata_ui::input::Modifiers::NONE,
         };
         self.root.input(&InputEvent::Pointer(event), self.now)
     }

@@ -15,6 +15,7 @@
 //! - [`input`]: what a host tells of fingers, pointers, keys and remotes.
 //! - [`access`]: what a person who does not see the screen is told of it.
 //! - [`act`]: views that hear a press or a key, and how the focus goes.
+//! - [`field`]: words that a person types, and what a keyboard asks of them.
 //! - [`focus`]: what has the focus, and what is next.
 //! - [`physics`]: how scrolling moves on each system.
 //! - [`gesture`]: drags, pinches and menus.
@@ -34,6 +35,7 @@ pub mod access;
 pub mod act;
 pub mod audit;
 pub mod basic;
+pub mod field;
 pub mod fit;
 pub mod focus;
 pub mod form;
@@ -56,6 +58,7 @@ pub mod tree;
 pub mod view;
 
 pub use access::{Adjust, says};
+pub use field::{Shared, field};
 pub use focus::{Stop, Walk};
 pub use form::{DeviceClass, Facts, Form, SizeClass};
 pub use gesture::{Gesture, Wants};

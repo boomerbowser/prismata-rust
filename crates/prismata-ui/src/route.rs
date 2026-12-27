@@ -4,8 +4,11 @@
 use std::time::Duration;
 
 use prismata_core::generated::flat::component;
+use prismata_text::Unit;
+use prismata_text::typing::Change as Typed;
 
 use crate::act::Grip;
+use crate::field::change_of;
 use crate::focus::{self, Spot, Stop, Toward, Walk, Way};
 use crate::gesture::Fingers;
 use crate::input::{Button, InputEvent, Key, KeyEvent, Modality, Modifiers, Phase, PointerEvent};
@@ -98,6 +101,11 @@ pub(crate) struct Router {
     steps: Option<(Key, Duration)>,
     pub(crate) scrolling: Scrolling,
     pub(crate) fingers: Fingers,
+    /// The last presses in a field, one soon after the other: when and where the
+    /// last was, in which, and how many there were.
+    clicks: Option<(Duration, (f64, f64), ElementId, u32)>,
+    /// The pointer that selects in a field as it goes, and which.
+    selecting: Option<(u64, ElementId)>,
     /// What is to be brought into view, once it has been laid out.
     bring: Option<ElementId>,
     /// What was last told to whatever draws.
@@ -243,6 +251,7 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
             InputEvent::Away => {
                 self.finger_cancelled(None);
                 self.router.pressing.clear();
+                self.router.selecting = None;
                 self.router.pointer = None;
                 self.router.hovered = None;
                 EventOutcome::Handled
@@ -304,43 +313,19 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         }
         let by = By::Pointer(id);
         match event.phase {
-            Phase::Down(button) => {
-                self.let_go_of_grip();
-                self.router.modality = Some(kind.modality());
-                self.router.wanted = None;
-                self.hover();
-                let menu = button == Button::Secondary;
-                if button != Button::Primary && !menu {
-                    return EventOutcome::Ignored;
+            Phase::Down(button) => self.pointer_down(event, button),
+            Phase::Move if self.router.selecting.is_some_and(|(by, _)| by == id) => {
+                if let Some((_, field)) = self.router.selecting {
+                    self.drag_in(field, (x, y));
                 }
-                if self.press_outside(x, y) == EventOutcome::Handled {
-                    return EventOutcome::Handled;
-                }
-                let Some(under) = self.under(x, y) else {
-                    return EventOutcome::Ignored;
-                };
-                if kind.hovers() {
-                    self.focus_under(under);
-                }
-                if menu {
-                    return self.ask_menu(under, (x, y));
-                }
-                if self.finger_down(event, under) {
-                    return EventOutcome::Handled;
-                }
-                match outward(&self.tree, under, |id| presses(&self.tree, id)) {
-                    Some(target) if self.enabled(target) => {
-                        self.router.pressing.push(Pressing {
-                            by,
-                            target,
-                            since: self.router.now,
-                            over: true,
-                        });
-                        EventOutcome::Handled
-                    }
-                    Some(_) => EventOutcome::Handled,
-                    None => EventOutcome::Ignored,
-                }
+                EventOutcome::Handled
+            }
+            Phase::Up(Button::Primary)
+                if self.router.selecting.take_if(|(by, _)| *by == id).is_some() =>
+            {
+                self.release(by);
+                self.finger_forgotten(id);
+                EventOutcome::Handled
             }
             Phase::Move if self.finger_moved(event) => {
                 self.release(by);
@@ -384,11 +369,110 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
             }
             Phase::Up(_) | Phase::Leave => EventOutcome::Ignored,
             Phase::Cancel => {
+                self.router.selecting.take_if(|(by, _)| *by == id);
                 self.release(by);
                 self.finger_cancelled(Some(id));
                 EventOutcome::Handled
             }
         }
+    }
+
+    fn pointer_down(&mut self, event: &PointerEvent, button: Button) -> EventOutcome {
+        let PointerEvent { id, kind, x, y, .. } = *event;
+        let by = By::Pointer(id);
+        self.let_go_of_grip();
+        self.router.modality = Some(kind.modality());
+        self.router.wanted = None;
+        self.hover();
+        let menu = button == Button::Secondary;
+        if button != Button::Primary && !menu {
+            return EventOutcome::Ignored;
+        }
+        if self.press_outside(x, y) == EventOutcome::Handled {
+            return EventOutcome::Handled;
+        }
+        let Some(under) = self.under(x, y) else {
+            return EventOutcome::Ignored;
+        };
+        if kind.hovers() {
+            self.focus_under(under);
+        }
+        let field = self.field_at(under);
+        if menu {
+            if let Some(field) = field {
+                self.point_for_menu(field, (x, y));
+            }
+            return self.ask_menu(under, (x, y));
+        }
+        if let Some(field) = field.filter(|_| kind.hovers()) {
+            let unit = self.clicked(field, (x, y), false);
+            self.press_in(field, (x, y), unit, event.with.shift);
+            self.router.selecting = Some((id, field));
+            return EventOutcome::Handled;
+        }
+        if self.finger_down(event, under) {
+            return EventOutcome::Handled;
+        }
+        match outward(&self.tree, under, |id| presses(&self.tree, id)) {
+            Some(target) if self.enabled(target) => {
+                self.router.pressing.push(Pressing {
+                    by,
+                    target,
+                    since: self.router.now,
+                    over: true,
+                });
+                EventOutcome::Handled
+            }
+            Some(_) => EventOutcome::Handled,
+            None => EventOutcome::Ignored,
+        }
+    }
+
+    /// The field that an element is, or is in, where it can be used.
+    pub(crate) fn field_at(&self, under: ElementId) -> Option<ElementId> {
+        let field = outward(&self.tree, under, |id| self.tree.field(id).is_some());
+        field.filter(|id| self.enabled(*id))
+    }
+
+    /// Counts a press in a field, and says how much it selects.
+    pub(crate) fn clicked(&mut self, field: ElementId, at: (f64, f64), finger: bool) -> Unit {
+        let now = self.router.now;
+        let hand = self.feel().hand(finger);
+        let before = self.router.clicks.take().filter(|(when, was, what, _)| {
+            let far = (at.0 - was.0).hypot(at.1 - was.1);
+            *what == field && now.saturating_sub(*when) <= hand.double && far <= hand.near
+        });
+        // After the third comes the first again.
+        let count = before.map_or(0, |(.., count)| count % 3).saturating_add(1);
+        self.router.clicks = Some((now, at, field, count));
+        match count {
+            1 => Unit::Letter,
+            2 => Unit::Word,
+            _ => Unit::Paragraph,
+        }
+    }
+
+    /// A menu is about what is selected, or about the word it is asked for on.
+    fn point_for_menu(&mut self, field: ElementId, at: (f64, f64)) {
+        let f = self.tree.in_window(field);
+        let within = self.editor(field).is_some_and(|(editor, back)| {
+            let (x, y) = (at.0 - f.x + back, at.1 - f.y);
+            let on = |r: &prismata_text::Rect| {
+                (r.x..r.x + r.width).contains(&x) && (r.y..r.y + r.height).contains(&y)
+            };
+            editor.highlights().iter().any(on)
+        });
+        if !within {
+            self.press_in(field, at, Unit::Word, false);
+        }
+    }
+
+    /// A finger rested in a field. It selects the word there, and more as it
+    /// goes on.
+    pub(crate) fn rested_in(&mut self, id: u64, field: ElementId, at: (f64, f64)) {
+        self.take(field, false);
+        self.press_in(field, at, Unit::Word, false);
+        self.router.selecting = Some((id, field));
     }
 
     pub(crate) fn release_pointer(&mut self, id: u64) {
@@ -487,6 +571,20 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
             && self.send(at, ViewEvent::Key(event)) == EventOutcome::Handled
         {
             return EventOutcome::Handled;
+        }
+        if let Some(field) = self.typed_in().filter(|_| !event.remote) {
+            let paragraphs = self
+                .tree
+                .field(field)
+                .is_some_and(crate::field::Kept::paragraphs);
+            if let Some(change) = change_of(&event, self.feel(), paragraphs) {
+                // A shortcut that did nothing is still the field's.
+                let _ = self.change_in(field, change);
+                return EventOutcome::Handled;
+            }
+            if event.key == Key::Enter && event.with == Modifiers::NONE {
+                let _ = self.change_in(field, Typed::Finish);
+            }
         }
         if event.with.command() {
             return EventOutcome::Ignored;
@@ -689,6 +787,10 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         match to {
             Some(to) => {
                 self.take(to, true);
+                // What is typed next takes the place of what is there.
+                if self.tree.field(to).is_some_and(|k| !k.paragraphs()) {
+                    let _ = self.change_in(to, Typed::SelectAll);
+                }
                 EventOutcome::Handled
             }
             None => EventOutcome::Ignored,
@@ -951,6 +1053,7 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
             self.let_go_of_grip();
         }
         if self.router.at() != Some(to) {
+            self.leave_typing();
             // A key that was held on another thing does not press this.
             self.router
                 .pressing
@@ -975,8 +1078,17 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         }
     }
 
+    /// What was composed in the field that has the focus is finished.
+    fn leave_typing(&mut self) {
+        let field = self.router.at().filter(|at| self.tree.field(*at).is_some());
+        if let Some(field) = field {
+            self.leave_field(field);
+        }
+    }
+
     fn drop_focus(&mut self) {
         self.let_go_of_grip();
+        self.leave_typing();
         self.router.focus = None;
         self.router.wanted = None;
         self.router

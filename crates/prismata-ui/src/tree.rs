@@ -2,13 +2,16 @@
 //! (design 01 §6). The tree is not generic: nothing in it knows the
 //! application's types.
 
+use core::num::NonZeroU32;
+use std::cell::OnceCell;
 use std::collections::HashMap;
 use std::ops::Range;
 use std::rc::Rc;
 
 use prismata_a11y::Says;
-use prismata_text::Type;
+use prismata_text::{Fonts, Type};
 
+use crate::field::Kept;
 use crate::focus::{Spot, Stop, Walk};
 use crate::gesture::Wants;
 use crate::layer::{Float, Layer, LayerId, Limits};
@@ -101,6 +104,9 @@ pub enum Kind {
     Rows(Rows),
     /// It holds one that may be longer than it is this way.
     Scroll(Axis),
+    /// Words that a person changes, how they are set, and how many lines it has
+    /// at the least.
+    Field(Type, NonZeroU32),
 }
 
 /// One element.
@@ -225,6 +231,10 @@ pub struct Tree {
     lists: HashMap<ElementId, ListState>,
     /// Where each view that scrolls is scrolled to.
     scrollers: HashMap<ElementId, Scroller>,
+    /// What is kept with each field.
+    pub(crate) fields: HashMap<ElementId, Kept>,
+    /// The typefaces that fields are set in.
+    fonts: OnceCell<Rc<Fonts>>,
     /// What had the focus last, in each part it goes through in its own way.
     remembered: HashMap<ElementId, Spot>,
     /// What is to have the focus, because its view asked.
@@ -251,6 +261,8 @@ impl Tree {
             described_for: HashMap::new(),
             lists: HashMap::new(),
             scrollers: HashMap::new(),
+            fields: HashMap::new(),
+            fonts: OnceCell::new(),
             remembered: HashMap::new(),
             asked: None,
             first: 0,
@@ -268,6 +280,7 @@ impl Tree {
         Self {
             opened: self.opened,
             first: last.unwrap_or(self.first).saturating_add(1),
+            fonts: self.fonts.clone(),
             ..Self::new(Rc::clone(&self.root))
         }
     }
@@ -646,6 +659,7 @@ impl Tree {
         self.described_for.remove(&id);
         self.lists.remove(&id);
         self.scrollers.remove(&id);
+        self.fields.remove(&id);
         self.remembered.remove(&id);
         if let Some(place) = usize::try_from(id.index)
             .ok()
@@ -670,6 +684,26 @@ impl Tree {
             *asked = kind;
             now.clear();
             now.push_str(words);
+            self.wrote();
+            self.mark(id, Change::ALL);
+        }
+    }
+
+    /// The typefaces that fields are set in: Manrope alone, until a host says.
+    pub(crate) fn fonts(&self) -> Rc<Fonts> {
+        let own = || Rc::new(Fonts::bundled());
+        Rc::clone(self.fonts.get_or_init(own))
+    }
+
+    pub(crate) fn set_fonts(&mut self, fonts: Rc<Fonts>) {
+        self.fonts = OnceCell::from(fonts);
+        self.set_fields_anew();
+    }
+
+    /// Changes what an element is, where that holds nothing.
+    pub(crate) fn set_kind(&mut self, id: ElementId, kind: Kind) {
+        if let Some(element) = self.get_mut(id) {
+            element.kind = kind;
             self.wrote();
             self.mark(id, Change::ALL);
         }

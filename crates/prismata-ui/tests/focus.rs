@@ -152,6 +152,7 @@ fn point(root: &mut Screen, kind: PointerKind, phase: Phase, (x, y): (f64, f64))
             x,
             y,
             pressure: None,
+            with: Modifiers::NONE,
         }),
         NOW,
     )

@@ -517,6 +517,11 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         }
     }
 
+    /// A finger selected in a field, and came up: it did nothing else.
+    pub(crate) fn finger_forgotten(&mut self, id: u64) {
+        self.router.fingers.down.retain(|f| f.id != id);
+    }
+
     /// A finger that dragged nothing came up, and has pressed what it pressed.
     pub(crate) fn tapped(&mut self) {
         let now = self.router.now;
@@ -526,6 +531,12 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         if finger.moved {
             self.router.fingers.tapped = None;
             return;
+        }
+        if !finger.kind.hovers()
+            && let Some(field) = self.field_at(finger.under)
+        {
+            let unit = self.clicked(field, finger.at, true);
+            self.press_in(field, finger.at, unit, false);
         }
         if !finger.kind.hovers()
             && let Some(to) = self.wanting(finger.under, |w| w.at_once && w.pans())
@@ -721,7 +732,11 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
     fn holds_at(&self, f: &Finger) -> Option<Duration> {
         let rests = f.has == Has::Nothing && !f.moved && f.kind.scrolls();
         let hold = self.feel().hand(true).hold;
-        let menu = rests.then(|| self.wanting(f.under, |w| w.menu)).flatten();
+        let menu = rests.then(|| {
+            let menu = self.wanting(f.under, |w| w.menu);
+            menu.or_else(|| self.field_at(f.under))
+        });
+        let menu = menu.flatten();
         menu.map(|_| f.since.saturating_add(hold))
     }
 
@@ -735,6 +750,9 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
             self.release_pointer(finger.id);
             if let Some(finger) = self.finger(finger.id) {
                 finger.has = Has::Spent;
+            }
+            if let Some(field) = self.field_at(finger.under) {
+                self.rested_in(finger.id, field, finger.at);
             }
             let _ = self.ask_menu(finger.under, finger.at);
         }

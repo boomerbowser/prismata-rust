@@ -4,6 +4,7 @@ use std::rc::Rc;
 
 use prismata_a11y::Announcement;
 
+use crate::field::{Clipboard, OwnClipboard};
 use crate::form::{DeviceClass, Facts, SizeClass};
 use crate::guard::Guard;
 use crate::layer::{Around, Layer, LayerId, Place, Why};
@@ -51,6 +52,7 @@ pub struct Root<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> {
     device: DeviceClass,
     /// Nothing until a description has worked.
     shown: Option<Shown<S, V>>,
+    pub(crate) clipboard: Rc<dyn Clipboard>,
     /// What waits to be said aloud.
     pub(crate) asked: Vec<Announcement>,
     /// What it was last laid out for, and which element.
@@ -81,6 +83,7 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
             router: Router::default(),
             device: DeviceClass::Phone,
             shown: None,
+            clipboard: Rc::new(OwnClipboard::default()),
             asked: Vec::new(),
             laid: None,
         };
@@ -154,6 +157,7 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
                 break;
             }
         }
+        self.tree.fit_fields();
         self.laid_out();
         raised
     }

@@ -91,6 +91,10 @@ Each field declares its **content type** (name, e-mail, address, password, new
 password, one-time code, number) and its **keyboard** and **return key**, so the
 system offers the right keyboard and the right saved values.
 
+All of these ask the same few things, so the library answers them once
+(`prismata_text::Typing`), and each bridge only turns its system's protocol into that. An
+application that changes what is typed waits until a composition is finished.
+
 During composition the marked text is drawn underlined in place, the candidate
 window is positioned at the caret in screen coordinates, and no motion or
 optical effect runs on the field.

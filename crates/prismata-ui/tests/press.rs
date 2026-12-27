@@ -114,6 +114,7 @@ fn point(
             x,
             y,
             pressure: None,
+            with: prismata_ui::input::Modifiers::NONE,
         }),
         NOW,
     )

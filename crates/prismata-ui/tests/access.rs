@@ -676,6 +676,9 @@ fn what_scrolls_is_told_by_itself() {
     let page = root.element().map(node_of).unwrap();
     let screen = root.screen(1.0);
     assert_eq!(screen.nodes[&page].language(), Some("ar"));
+    // What it holds is in the same, and that goes without saying.
+    let said = screen.nodes.values().filter(|n| n.language().is_some());
+    assert_eq!(said.count(), 1);
     let shelf = screen.nodes[&page].children()[0];
     let _ = root.act(&ask(shelf, Action::ScrollRight, None));
     draw(&mut root);
@@ -694,6 +697,127 @@ fn what_scrolls_is_told_by_itself() {
     // The page, and what stands in it.
     let update = root.read(&mut reader, 1.0).update.unwrap();
     assert_eq!(update.nodes.len(), 2);
+}
+
+/// Things that are easy to leave out, each by itself.
+#[derive(Debug, Default)]
+struct Odd {
+    open: bool,
+    asks: bool,
+    done: u32,
+}
+
+fn odd(s: &mut Odd) -> AnyView<Odd> {
+    let go = on_press(text("Go"), |s: &mut Odd| s.done += 1);
+    let inner = says(row((text("Loaf"), go)), Is::Row);
+    let more = on_press(text("More"), |s: &mut Odd| s.open = !s.open);
+    let more = says(more, Is::Button).expanded(s.open);
+    let off = on_menu(focusable(mark(48.0)).disabled(true), |s: &mut Odd, _| {
+        s.done += 100;
+    });
+    let off = on_adjust(off, |s: &mut Odd, _| s.done += 100);
+    let off = on_act(off, "Bake", |s: &mut Odd| s.done += 100);
+    let off = says(off, Is::Slider).named("Heat");
+    // The focus can be somewhere that nobody is told of.
+    let secret = unspoken(focusable(mark(48.0)).named(7));
+    let around = says(column((secret, text("Kitchen"))), Is::Group).named("Room");
+    let long = scroll(column(vec![mark(48.0); 30]));
+    let long = says(long, Is::Group).named("Long");
+    let sure = s
+        .asks
+        .then(|| says(column((text("Sure?"),)), Is::Dialog).named("Sure?"));
+    let long = floating(long, asking(), sure, |s: &mut Odd, _| s.asks = false);
+    column((inner, more, off, around, long)).any()
+}
+
+#[test]
+fn small_things_are_told_too() {
+    let mut root = open(Odd::default(), odd);
+    let of = |root: &Screen<Odd>, name| node(root, name);
+    // A row that holds a button is not read as one, and so is called nothing.
+    let screen = root.screen(1.0);
+    let row = screen
+        .nodes
+        .values()
+        .find(|n| n.role() == Role::ListItem)
+        .unwrap();
+    assert_eq!((row.label(), row.children().len()), (None, 2));
+
+    let more = find(&root, "More");
+    assert!(of(&root, "More").supports_action(Action::Expand));
+    let _ = root.act(&ask(more, Action::Expand, None));
+    assert!(of(&root, "More").supports_action(Action::Collapse));
+    let _ = root.act(&ask(more, Action::Collapse, None));
+    assert!(!root.state().open);
+
+    let heat = find(&root, "Heat");
+    for (action, data) in [
+        (Action::Increment, None),
+        (Action::SetValue, Some(ActionData::NumericValue(1.0))),
+        (Action::ShowContextMenu, None),
+        (Action::CustomAction, Some(ActionData::CustomAction(0))),
+    ] {
+        assert_eq!(root.act(&ask(heat, action, data)), EventOutcome::Handled);
+    }
+    assert_eq!(root.state().done, 0);
+
+    // The focus alone is news.
+    let mut reader = Reader::new();
+    root.read(&mut reader, 1.0);
+    let _ = root.act(&ask(find(&root, "Go"), Action::Focus, None));
+    let update = root.read(&mut reader, 1.0).update.unwrap();
+    assert_eq!((update.nodes.len(), update.focus), (0, find(&root, "Go")));
+    let room = find(&root, "Room");
+    let holder = root.tree().get(id_of(&root, room)).unwrap().children()[0];
+    assert!(root.set_focus(holder));
+    assert_eq!(root.screen(1.0).focus, room);
+
+    let long = find(&root, "Long");
+    assert!(of(&root, "Long").clips_children());
+    let down = ask(long, Action::ScrollDown, None);
+    root.update(|s| s.asks = true);
+    draw(&mut root);
+    assert_eq!(root.act(&down), EventOutcome::Ignored);
+    assert_eq!(
+        root.act(&ask(long, Action::Blur, None)),
+        EventOutcome::Ignored
+    );
+    root.update(|s| s.asks = false);
+    draw(&mut root);
+    assert_eq!(root.act(&down), EventOutcome::Handled);
+}
+
+fn id_of<S: 'static>(root: &Screen<S>, node: NodeId) -> ElementId {
+    let tree = root.tree();
+    let mut waiting: Vec<_> = root.element().into_iter().collect();
+    waiting.extend(
+        tree.layers()
+            .iter()
+            .filter_map(prismata_ui::layer::Layer::element),
+    );
+    while let Some(at) = waiting.pop() {
+        if node_of(at) == node {
+            return at;
+        }
+        waiting.extend(tree.get(at).unwrap().children());
+    }
+    panic!("no element for {node:?}")
+}
+
+#[test]
+fn saying_the_same_again_is_no_change_and_saying_more_is() {
+    let mut root = shop();
+    root.take_changes();
+    let before = root.tree().writes();
+    root.update(|_| {});
+    assert_eq!(root.tree().writes(), before);
+    assert_eq!(root.take_changes(), []);
+    root.update(|s| s.wrong = true);
+    assert!(root.tree().writes() > before);
+    let changes = root.take_changes();
+    assert_eq!(changes.len(), 1);
+    assert!(changes[0].1.has(prismata_ui::Change::ACCESS));
+    assert!(root.element().is_some());
 }
 
 /// For who reads from the right, a list from side to side begins there.
@@ -716,6 +840,9 @@ fn a_shelf_read_from_the_right_goes_on_to_the_left() {
     );
     draw(&mut root);
     assert!(can(&root, Action::ScrollRight));
+    let _ = root.act(&ask(shelf, Action::ScrollRight, None));
+    draw(&mut root);
+    assert!(!can(&root, Action::ScrollRight));
 }
 
 // --------------------------------------------------------------- the roles
@@ -940,7 +1067,7 @@ fn random_screens(seed: u64, screens: u32) {
                     let id = node.locate().0;
                     let tree = root.tree();
                     let b = node.bounding_box().unwrap();
-                    let element = element(&root, id);
+                    let element = id_of(&root, id);
                     let f = tree.in_window(element);
                     let near = |a: f64, b: f64| (a - b * 1.5).abs() < 1e-6;
                     assert!(near(b.x0, f.x) && near(b.y0, f.y), "{b:?} {f:?}");
@@ -950,23 +1077,6 @@ fn random_screens(seed: u64, screens: u32) {
             }
         }
     }
-}
-
-fn element(root: &Screen<Plan>, id: NodeId) -> ElementId {
-    let tree = root.tree();
-    let mut waiting: Vec<_> = root.element().into_iter().collect();
-    waiting.extend(
-        tree.layers()
-            .iter()
-            .filter_map(prismata_ui::layer::Layer::element),
-    );
-    while let Some(at) = waiting.pop() {
-        if node_of(at) == id {
-            return at;
-        }
-        waiting.extend(tree.get(at).unwrap().children());
-    }
-    panic!("no element for {id:?}")
 }
 
 #[test]
@@ -996,6 +1106,14 @@ fn good(_: &mut ()) -> AnyView<()> {
     let field = says(focusable(mark(48.0)).text(), Is::Field(Takes::Email))
         .named("E-mail")
         .wrong(Some("That is not an address"));
+    // What floats is dragged away, and Back does the same.
+    let float = Float {
+        modal: false,
+        ..asking()
+    };
+    let sheet = on_pan(column((text("A sheet"),)), Axis::Down, |_: &mut (), _| {});
+    let sheet = says(sheet, Is::Popover);
+    let card = floating(card, float, Some(sheet), |_: &mut (), _| {});
     column((close, send, card, field, unspoken(mark(20.0)))).any()
 }
 
