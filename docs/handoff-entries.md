@@ -1015,8 +1015,7 @@ remaining work is what is listed.
   `WindowsReader` and `WindowsClipboard` are the other two.
 - **Linux reads.** `LinuxReader` tells AT-SPI. What is asked comes on another thread and waits for
   the application's (`deliver`). `accesskit_unix` 0.24.2 needs `zbus` 5, and Meridian accepted
-  RUSTSEC-2026-0724 for that until the adapter moves on (`deny.toml`). Typing and the clipboard come with the window in F-12, where
-  winit 0.31 has both.
+  RUSTSEC-2026-0724 for that until the adapter moves on (`deny.toml`). Typing and the clipboard came with the window in F-12.
 - On Windows and Linux what can be done by name is a button inside the thing, because neither
   has a place for it (`prismata_a11y::Plain`).
 - `tests/windows_window.rs` plays the part of a Text Services keyboard, and reads the screen
@@ -1036,10 +1035,9 @@ remaining work is what is listed.
 
 ### F-12 · `prismata-shell`
 
-- Status: **in progress (started 27 December 2026)**, in four pull requests: the shell and the
-  desktop's windows; Linux's typing and clipboard, with content in the title bar; the phones,
-  tablets and televisions; `verify-bundled`.
-- **The desktop is done**, but for Linux's typing. `App::new()?.window(Window::new("Inbox", state,
+- Status: **in progress (started 27 December 2026)**, in three pull requests: the shell and the
+  desktop's windows; the phones, tablets and televisions; `verify-bundled`.
+- **The desktop is done.** `App::new()?.window(Window::new("Inbox", state,
   inbox)).run()` is an application.
   - `Pane` is one window's life with no window in it, so it is tried on every system and every
     host drives the same one. It says when there is a frame to draw, when to wake, and
@@ -1055,6 +1053,15 @@ remaining work is what is listed.
   - On a Mac winit hears no key while a field has the focus. The shell reads those itself, so
     Tab still leaves a field.
   - `App::behind` never comes to the front, for tests.
+  - Linux's input methods and clipboard are winit's. An input method is told of the words around the
+    caret, so it can correct one that is there, which S-01 found broken in winit 0.30. The
+    clipboard answers in its own time, and what is pasted is typed in as it comes.
+    `tools/linux-desktop.sh` types into a real window on Wayland and on X11, with an input method
+    and with other programs' clipboards.
+  - winit's beta has no clipboard on Wayland for a computer without a mouse. What was copied
+    is then kept in the application. That case has not been tried since it was mended.
+  - Left to the component that needs it: content in the title bar. The baseline draws no window
+    buttons, and on Windows and Linux an application that takes the title bar has to draw them.
   - Not tried: a Windows keyboard that composes, in a window of winit's. winit turns the older
     input-method manager off for its windows, and whether Text Services minds is to be seen on
     a Windows machine.

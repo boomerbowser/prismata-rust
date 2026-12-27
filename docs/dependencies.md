@@ -12,6 +12,7 @@ on every commit.
 |---|---|---|---|---|---|---|---|
 | [`winit`](https://github.com/rust-windowing/winit) | 0.31.0-beta.5 | Apache-2.0 | 1.88 | 2026-12-08 | 24,740,469 | `prismata-shell` on the desktop: windows, event loop, Linux's input methods and clipboard | Added 27 December 2026 (F-12). A beta, and so pinned to exactly this one: 0.30 passes no surrounding text on Linux, and a word that is typed is then not corrected (S-01). Apache-2.0 only, not dual: permitted (Q-3). Not used on phones (S-02) |
 | [`raw-window-handle`](https://github.com/rust-windowing/raw-window-handle) | 0.6.2 | MIT OR Apache-2.0 OR Zlib | 1.64 | 2024-05-17 | 67,570,244 | `prismata-shell`: what a window is drawn on, for any graphics library | Added 27 December 2026 (F-12) |
+| [`softbuffer`](https://github.com/rust-windowing/softbuffer) | 0.4.8 | MIT OR Apache-2.0 | 1.71 | 2025-12-13 | 20,280,689 | `prismata-shell`, its probe only: a window of Wayland's is not there before something is drawn on it | Added 27 December 2026 (F-12) |
 | [`wgpu`](https://github.com/gfx-rs/wgpu) | 30.0.2 | MIT OR Apache-2.0 | 1.87.0 | 2026-11-12 | 23,495,390 | `prismata-render`: GPU |  |
 | [`vello`](https://github.com/linebender/vello) | 0.12.0 | Apache-2.0 OR MIT | 1.89 | 2026-11-11 | 537,586 | `prismata-render::content` candidate (S-05) |  |
 | [`vello_hybrid`](https://github.com/linebender/vello) | 0.2.0 | Apache-2.0 OR MIT | 1.88 | 2026-08-07 | 49,516 | `prismata-render::content` candidate (S-05) | Superseded: renamed `vello_gpu` (below). This release is still on wgpu 29 (S-05, 3 December) |
