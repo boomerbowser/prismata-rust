@@ -8,6 +8,7 @@
 //! Places in the words are counted in UTF-16 here, because every system does.
 //! Places on the screen are in points, from the window's top left.
 
+use std::cell::RefCell;
 use std::ops::Range;
 
 use crate::block::Rect;
@@ -268,6 +269,29 @@ pub trait Typing {
 
     /// The whole field.
     fn field(&self) -> Option<Rect>;
+}
+
+/// What a clipboard is to a field.
+pub trait Clipboard {
+    /// The words on it, where there are some.
+    fn words(&self) -> Option<String>;
+
+    /// Puts words on it.
+    fn put(&self, words: &str);
+}
+
+/// A clipboard of the application's own, until a host gives it the system's.
+#[derive(Debug, Default)]
+pub struct OwnClipboard(RefCell<Option<String>>);
+
+impl Clipboard for OwnClipboard {
+    fn words(&self) -> Option<String> {
+        self.0.borrow().clone()
+    }
+
+    fn put(&self, words: &str) {
+        *self.0.borrow_mut() = Some(words.to_owned());
+    }
 }
 
 /// What a system has to be told, because it did not do it itself.

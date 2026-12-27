@@ -9981,12 +9981,20 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <td>A weight for each step and a <code>label</code> step, in the file every library reads</td>
 <td><code>prismata-text::style</code>; every slice with a label</td>
 </tr>
+<tr>
+<td>X-21</td>
+<td>What a thing is to a screen reader, more finely than its role</td>
+<td>The model has twelve roles, and each system's register says what a role is there. A checkbox, a list and one of its items are all <code>choice</code>, and a tab, a link and a tree are all <code>navigation</code>, so a role alone cannot be read aloud. This library has 49 kinds of thing (<code>prismata_a11y::Is</code>), each of one role. In two places what it tells is not what the registers' text says: <code>display</code> is &quot;not exposed&quot; on Windows and Linux, and a text, a heading, a list and a table are read there, since only what decorates is left out; and macOS gives a chart an <code>AXChartDescriptor</code>, where this is a picture whose name says what it shows, as on the other systems (F-11)</td>
+<td><code>platforms/*.json</code> (<code>roles</code>); the catalogue's <code>semantics</code>, which are sentences</td>
+<td>A finer kind for each component and part, in the model, that every native library can share; and the two texts put right or this library told otherwise</td>
+<td><code>prismata-a11y::is</code>; every slice</td>
+</tr>
 </tbody>
 </table></div>
 <p><strong>What is left, 26 December 2026.</strong> X-1, X-2 and X-4 to X-10 are answered. X-3 is drawn and
 approved, and waits for a core release: slices NA, NB and T need it, and nothing before those
 does. X-15 waits on this library's own measurements at M2. X-11,
-X-12, X-13 and X-16 to X-20 block nothing here yet. They are handed to the Core &amp; Baseline session as
+X-12, X-13 and X-16 to X-21 block nothing here yet. They are handed to the Core &amp; Baseline session as
 needs, which is how P-1 is carried since 22 December (c75t3).</p>
 <h2 id="exports--observations-confirmed-or-dropped">Observations confirmed or dropped</h2>
 <div class="table"><table>
@@ -12154,6 +12162,8 @@ not of everything in it.</li>
 <li><code>verify-a11y</code> finds a missing name, a name without the words that are seen, a gesture
 with no action, an error that is not said, a number out of its range and a hidden
 button. Each component's slice hands its own screens to <code>access::unheard</code>.</li>
+<li>Provisional: <code>Is</code>, which is finer than core's twelve roles, and what two of those are told as
+(X-21).</li>
 <li>500 rows take 0.9 ms on this Mac, and nothing while no screen reader is there.</li>
 </ul>
 </li>
@@ -12175,7 +12185,8 @@ here): new typefaces, another window and another theme leave it as it was. F-06 
 a real device that is lost.</li>
 <li>Each system has its own keys (<code>change_of</code>). A mouse selects by letters, words and
 paragraphs, a finger taps and rests, and a line longer than its room follows its caret.</li>
-<li>A password is dots to a keyboard, a clipboard, a screen reader and a log.</li>
+<li>A password is dots to a keyboard, a clipboard, a screen reader and a log. When a person asks
+to see it they can read it, copy it and hear it, and the other two still have dots.</li>
 <li>Left to the component's slice (C-F): the label, the edge, and the drawing of the caret, the
 selection and the line under what is composed.</li>
 </ul>
@@ -12189,7 +12200,8 @@ shown, by calling what the system calls.
 was composed, and a held accent takes the letter's place.</li>
 <li>A person's own key bindings mean in a field what they mean elsewhere on the Mac. What
 is around the field, as a list it opens, hears the key first.</li>
-<li>The keys of a password are kept from other applications while its window has the keyboard.</li>
+<li>The keys of a password are kept from other applications while its window has the keyboard,
+and no longer than that. <code>AppleClipboard</code> is the system's clipboard.</li>
 <li>Not done: VoiceOver itself, and a real input method. Both need the Mac's screen, and so Meridian's yes.</li>
 </ul>
 </li>

@@ -934,6 +934,8 @@ remaining work is what is listed.
   - `verify-a11y` finds a missing name, a name without the words that are seen, a gesture
     with no action, an error that is not said, a number out of its range and a hidden
     button. Each component's slice hands its own screens to `access::unheard`.
+  - Provisional: `Is`, which is finer than core's twelve roles, and what two of those are told as
+    (X-21).
   - 500 rows take 0.9 ms on this Mac, and nothing while no screen reader is there.
 - **The field is done.** `field(&s.name, |s, words| ..)` is a view that a person types in. The
   words are the application's: it is told all of them after each change, and what it
@@ -952,7 +954,8 @@ remaining work is what is listed.
     a real device that is lost.
   - Each system has its own keys (`change_of`). A mouse selects by letters, words and
     paragraphs, a finger taps and rests, and a line longer than its room follows its caret.
-  - A password is dots to a keyboard, a clipboard, a screen reader and a log.
+  - A password is dots to a keyboard, a clipboard, a screen reader and a log. When a person asks
+    to see it they can read it, copy it and hear it, and the other two still have dots.
   - Left to the component's slice (C-F): the label, the edge, and the drawing of the caret, the
     selection and the line under what is composed.
 - **macOS is done**, but for hearing it. `MacKeyboard` is a clear view over the window's own that the
@@ -963,7 +966,8 @@ remaining work is what is listed.
     was composed, and a held accent takes the letter's place.
   - A person's own key bindings mean in a field what they mean elsewhere on the Mac. What
     is around the field, as a list it opens, hears the key first.
-  - The keys of a password are kept from other applications while its window has the keyboard.
+  - The keys of a password are kept from other applications while its window has the keyboard,
+    and no longer than that. `AppleClipboard` is the system's clipboard.
   - Not done: VoiceOver itself, and a real input method. Both need the Mac's screen, and so Meridian's yes.
 - Left out by the adapters themselves, as read in their source on 26 December: only Windows and
   iOS tell whether something is open or closed, none tells that a field is wrong, and

@@ -1092,20 +1092,15 @@ pub struct Listened<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> {
 }
 
 impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Listened<S, V, F> {
-    /// A root on a screen with so many pixels to a point.
+    /// A root, as a bridge reads it.
     #[must_use]
-    pub fn new(root: &Shared<S, V, F>, scale: f64) -> Self {
+    pub fn new(root: &Shared<S, V, F>) -> Self {
         Self {
             root: root.clone(),
             reader: RefCell::new(Reader::new()),
             waiting: RefCell::default(),
-            scale: Cell::new(scale),
+            scale: Cell::new(1.0),
         }
-    }
-
-    /// The window is on another screen.
-    pub fn set_scale(&self, scale: f64) {
-        self.scale.set(scale);
     }
 
     fn told(&self) -> Option<Told> {
@@ -1134,6 +1129,10 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Source for Listened<S, V, F>
         if let Ok(mut root) = self.root.0.try_borrow_mut() {
             let _ = root.act(request);
         }
+    }
+
+    fn set_scale(&self, scale: f64) {
+        self.scale.set(scale);
     }
 }
 

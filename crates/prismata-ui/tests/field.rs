@@ -536,6 +536,42 @@ fn nothing_of_a_password_is_told() {
     assert!(!format!("{:?}", bench.screen).contains('🍵'));
 }
 
+/// Someone asked to see it. They can, and nobody else learns of it.
+#[test]
+fn a_password_that_is_shown_is_theirs_alone() {
+    fn view((words, shown): &mut (String, bool)) -> AnyView<(String, bool)> {
+        field(words.as_str(), |s: &mut (String, bool), w| {
+            w.clone_into(&mut s.0);
+        })
+        .takes(Takes::Password)
+        .shown(*shown)
+        .any()
+    }
+    let bench = Bench::new((String::new(), false), view);
+    let id = bench.focus(0);
+    bench.types("h🍵i");
+    let aloud = |bench: &Bench<(String, bool)>| {
+        let heard = bench.heard();
+        let state = heard.state();
+        let node = state.node_by_tree_local_id(node_of(id), TreeId::ROOT);
+        node.unwrap().value().unwrap()
+    };
+    let hidden = |text: String| !text.contains('🍵');
+    for shown in [false, true, false] {
+        bench.root(|r| r.update(|s| s.1 = shown));
+        bench.draw();
+        bench.does(Change::SelectAll);
+        assert_eq!(bench.does(Change::Copy), shown);
+        assert_eq!(hidden(aloud(&bench)), !shown);
+        // The keyboard is told of a password, and of dots.
+        assert!(bench.screen.entry().unwrap().secret);
+        assert_eq!(bench.words(), "••••");
+        assert!(hidden(bench.root(|r| format!("{:?}", r.tree()))));
+        assert!(hidden(bench.root(|r| format!("{:?}", r.editor(id)))));
+        assert!(hidden(format!("{:?}", bench.screen)));
+    }
+}
+
 // ------------------------------------------------------------------- keys
 
 #[test]
@@ -942,7 +978,10 @@ fn a_field_says_what_keyboard_it_wants() {
     assert!(of(Takes::Words).entry().corrects);
     let password = of(Takes::Password);
     assert!(password.entry().secret && !password.entry().corrects);
-    assert!(!password.shown(true).entry().secret);
+    assert!(
+        password.shown(true).entry().secret,
+        "it is still a password"
+    );
     let next = of(Takes::Words).returns(Returns::Next).entry();
     assert_eq!(next.returns, Returns::Next);
     let secret = field("h🍵", |(): &mut (), _| {}).takes(Takes::Password);
