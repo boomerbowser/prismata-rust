@@ -35,6 +35,10 @@ objc2-foundation.workspace = true
 objc2-ui-kit.workspace = true
 
 [target.'cfg(target_os = "ios")'.dependencies]
+accesskit_ios.workspace = true
+objc2-core-foundation.workspace = true
+objc2-foundation-old.workspace = true
+objc2-old.workspace = true
 objc2-core-haptics.workspace = true
 objc2-local-authentication.workspace = true
 objc2-photos-ui.workspace = true
@@ -70,7 +74,7 @@ objc2-app-kit = { workspace = true, features = ["NSGraphics", "NSGraphicsContext
 
 # For the probe that tools/simulator.sh runs.
 [target.'cfg(any(target_os = "ios", target_os = "tvos"))'.dev-dependencies]
-objc2-ui-kit = { workspace = true, features = ["UIApplication", "UIScene", "UISceneDefinitions", "UISceneOptions", "UISceneSession", "UIViewController", "UIWindow", "UIWindowScene"] }
+objc2-ui-kit = { workspace = true, features = ["UIApplication", "UIColor", "UIGeometry", "UILabel", "UIScene", "UISceneDefinitions", "UISceneOptions", "UISceneSession", "UIViewController", "UIWindow", "UIWindowScene"] }
 
 # Runs on the main thread, where AppKit has to be asked.
 [[test]]

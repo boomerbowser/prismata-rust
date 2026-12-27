@@ -9,7 +9,7 @@
 use std::time::Duration;
 
 use crate::input::{PointerEvent, PointerKind, WheelEvent, WheelPhase};
-use crate::physics::Trail;
+use crate::physics::{Feel, Trail};
 use crate::root::Root;
 use crate::scroll::{Axis, axis};
 use crate::tree::{Element, ElementId};
@@ -258,6 +258,8 @@ pub(crate) struct Finger {
     has: Has,
     /// It has gone further than one that rests.
     moved: bool,
+    /// The field that had the focus as it went down.
+    was_in: Option<ElementId>,
 }
 
 /// Two fingers that pinch.
@@ -331,6 +333,7 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
             under,
             has: Has::Nothing,
             moved: false,
+            was_in: self.typed_in(),
         };
         finger.trail.add(now, event.x, event.y);
         let mut above = Some(under);
@@ -517,6 +520,12 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         }
     }
 
+    /// Whether the system itself selects in the field that has the focus, with its
+    /// own handles, loupe and menu.
+    fn selects_by_itself(&self) -> bool {
+        self.feel() == Feel::Ios
+    }
+
     /// A finger selected in a field, and came up: it did nothing else.
     pub(crate) fn finger_forgotten(&mut self, id: u64) {
         self.router.fingers.down.retain(|f| f.id != id);
@@ -534,6 +543,7 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         }
         if !finger.kind.hovers()
             && let Some(field) = self.field_at(finger.under)
+            && !(self.selects_by_itself() && finger.was_in == Some(field))
         {
             let unit = self.clicked(field, finger.at, true);
             self.press_in(field, finger.at, unit, false);
@@ -751,7 +761,9 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
             if let Some(finger) = self.finger(finger.id) {
                 finger.has = Has::Spent;
             }
-            if let Some(field) = self.field_at(finger.under) {
+            if let Some(field) = self.field_at(finger.under)
+                && !(self.selects_by_itself() && finger.was_in == Some(field))
+            {
                 self.rested_in(finger.id, field, finger.at);
             }
             let _ = self.ask_menu(finger.under, finger.at);
