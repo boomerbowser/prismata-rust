@@ -6,6 +6,8 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.view.MotionEvent;
 import android.view.SurfaceHolder;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputConnection;
 import prismata.platform.PrismataView;
 
 /** The library's screen, with words drawn where they stand in place of the renderer. */
@@ -31,6 +33,11 @@ final class Surface extends PrismataView implements SurfaceHolder.Callback {
         getHolder().addCallback(this);
         start(this, on, density, on.getPackageManager().hasSystemFeature("android.software.leanback"));
     }
+
+    /** How often a keyboard was given somewhere to type. */
+    int made;
+
+    @Override public InputConnection onCreateInputConnection(EditorInfo info) { made++; return super.onCreateInputConnection(info); }
 
     void soon() {
         if (due) return;
