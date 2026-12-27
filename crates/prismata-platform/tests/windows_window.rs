@@ -24,19 +24,30 @@ fn main() {}
 
 #[cfg(windows)]
 fn main() {
-    asked::words_come_from_text_services();
-    asked::japanese_is_composed_in_place();
-    asked::windows_finds_the_letters();
-    asked::letters_come_from_keys();
-    asked::the_keyboard_goes_with_the_focus();
-    asked::what_the_application_changes_is_told();
-    asked::a_password_is_dots_and_composes_nothing();
-    asked::the_screen_is_read_and_worked();
+    let mut checks: Vec<(&str, fn())> = vec![
+        ("words", asked::words_come_from_text_services),
+        ("composing", asked::japanese_is_composed_in_place),
+        ("places", asked::windows_finds_the_letters),
+        ("letters", asked::letters_come_from_keys),
+        ("focus", asked::the_keyboard_goes_with_the_focus),
+        ("told", asked::what_the_application_changes_is_told),
+        ("password", asked::a_password_is_dots_and_composes_nothing),
+        ("reading", asked::the_screen_is_read_and_worked),
+    ];
     if std::env::var_os("CI").is_some() {
         // It would take the place of what a person copied.
-        asked::the_clipboard_keeps_words();
+        checks.push(("clipboard", asked::the_clipboard_keeps_words));
     }
-    println!("windows_window: all passed");
+    let count = checks.len();
+    // A machine like this one is far away, so every check says how it went.
+    let passed = checks.into_iter().filter(|(name, check)| {
+        let did = std::panic::catch_unwind(check).is_ok();
+        println!("{} {name}", if did { "ok" } else { "FAILED" });
+        did
+    });
+    let passed = passed.count();
+    assert_eq!(passed, count, "some of the checks failed");
+    println!("windows_window: {passed} passed");
 }
 
 #[cfg(windows)]
@@ -285,7 +296,6 @@ mod asked {
             ("The 🍵".into(), "The 🍵".into())
         );
         assert_eq!(bench.standing().focus, 6);
-        println!("ok words");
     }
 
     pub(super) fn japanese_is_composed_in_place() {
@@ -296,9 +306,12 @@ mod asked {
         // It begins with nothing in it, as Windows' own keyboard does.
         let into = Rc::clone(&kept);
         bench.edit(move |context, cookie| unsafe {
-            let (range, _) = selected(context, cookie)?;
+            let (range, _) =
+                selected(context, cookie).inspect_err(|e| println!("  the selection: {e}"))?;
             let of: ITfContextComposition = context.cast()?;
-            let composition = of.StartComposition(cookie, &range, None)?;
+            let composition = of
+                .StartComposition(cookie, &range, None)
+                .inspect_err(|e| println!("  the beginning: {e}"))?;
             *into.borrow_mut() = Some(composition);
             Ok(())
         });
@@ -306,7 +319,9 @@ mod asked {
             let kept = Rc::clone(&kept);
             bench.edit(move |context, cookie| unsafe {
                 let range = kept.borrow().as_ref().unwrap().GetRange()?;
-                range.SetText(cookie, 0, &wide(words))?;
+                range
+                    .SetText(cookie, 0, &wide(words))
+                    .inspect_err(|e| println!("  putting {words}: {e}"))?;
                 let end = range.Clone()?;
                 end.Collapse(cookie, TF_ANCHOR_END)?;
                 select(context, cookie, &end)
@@ -341,7 +356,6 @@ mod asked {
         assert!(bench.shown.screen.change(Change::Undo));
         bench.frame();
         assert_eq!(bench.all(), "ab");
-        println!("ok composing");
     }
 
     pub(super) fn windows_finds_the_letters() {
@@ -370,7 +384,6 @@ mod asked {
         assert!(f64::from(whole.bottom - corner.y) >= field.y, "{whole:?}");
         assert_eq!((first.left, first.top), (whole.left, whole.top));
         assert!(first.right < whole.right && first.right > first.left);
-        println!("ok places");
     }
 
     pub(super) fn letters_come_from_keys() {
@@ -384,7 +397,6 @@ mod asked {
         assert!(!bench.keyboard.letter(8) && !bench.keyboard.letter(13));
         bench.frame();
         assert_eq!((bench.name(), bench.all()), ("T🍵".into(), "T🍵".into()));
-        println!("ok letters");
     }
 
     pub(super) fn the_keyboard_goes_with_the_focus() {
@@ -403,7 +415,6 @@ mod asked {
         bench.shown.screen.0.borrow_mut().blur();
         bench.frame();
         assert_ne!(has(), Some(second), "it goes with the focus");
-        println!("ok focus");
     }
 
     pub(super) fn what_the_application_changes_is_told() {
@@ -431,7 +442,6 @@ mod asked {
             Ok((String::from_utf16_lossy(&units[..count as usize]), ase))
         });
         assert_eq!(chosen, ("Sugar".into(), TF_AE_START));
-        println!("ok told");
     }
 
     pub(super) fn a_password_is_dots_and_composes_nothing() {
@@ -451,7 +461,6 @@ mod asked {
             i32::try_from(&off.GetValue().unwrap()).unwrap()
         };
         assert_eq!(off, 1);
-        println!("ok password");
     }
 
     /// Asks from another thread, while this one answers.
@@ -569,7 +578,6 @@ mod asked {
             all.iter().all(|h| h.name != "Add"),
             "beneath a dialog is nothing"
         );
-        println!("ok reading");
     }
 
     pub(super) fn the_clipboard_keeps_words() {
@@ -579,6 +587,5 @@ mod asked {
         assert_eq!(board.words().as_deref(), Some("one\ntwo 🍵"));
         board.put("");
         assert_eq!(board.words().as_deref(), Some(""));
-        println!("ok clipboard");
     }
 }
