@@ -1,11 +1,11 @@
 //! Frost's grain. Core publishes it as an SVG that names SVG's own turbulence
-//! (`assets/grain.svg`, byte for byte core's), so it is worked out here as SVG 1.1
+//! (`prismata_core::assets::GRAIN_SVG`), so it is worked out here as SVG 1.1
 //! §15.24 says, and no picture of it is bundled.
 
 use prismata_core::generated::flat::light::frost_grain::TILE;
 
 /// Core's own description.
-const DESCRIPTION: &str = include_str!("../assets/grain.svg");
+const DESCRIPTION: &str = prismata_core::assets::GRAIN_SVG;
 
 /// SVG's tables have so many places.
 const SIZE: usize = 256;

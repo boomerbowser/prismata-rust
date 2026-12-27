@@ -369,7 +369,7 @@ fn drawn() -> Result<usize> {
         &core::member("baseline", "builder")?,
     )?;
     record_file(&dir, &tag, "seed.json", &core::member("baseline", "seed")?)?;
-    let recipes = core::fetch()?.join("tokens").join("surface-recipes.json");
+    let recipes = core::krate()?.join("assets").join("surface-recipes.json");
     let icons = core::fetch()?.join("tokens").join("icon-geometry.json");
     let boards = dir.join("boards.json");
     let mut node = Command::new("node");

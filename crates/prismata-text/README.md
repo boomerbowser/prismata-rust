@@ -18,4 +18,4 @@ let runs = fonts.runs(&block, (0.0, 0.0), 1.25);
 assert!(!runs.is_empty());
 ```
 
-Manrope is under the SIL Open Font License (`fonts/Manrope-LICENSE.txt`). The rest is under MIT or Apache-2.0.
+Manrope comes from `prismata-core` and is under the SIL Open Font License (`prismata_core::assets::MANROPE_LICENCE`). This crate is under MIT or Apache-2.0.

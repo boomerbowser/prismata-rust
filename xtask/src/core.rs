@@ -1,11 +1,10 @@
 //! The release of core that the library follows.
 //!
-//! Its values come from core's own crate, `prismata-core`, which cargo pins. Two
-//! things are not in that crate yet and come from the npm package: the typeface, and
-//! the catalogue that `tools/build-disposition.mjs` reads. The root manifest pins that
-//! package's integrity (`[workspace.metadata.prismata.core]`); `fetch` downloads the
-//! tarball, refuses it unless its SHA-512 matches, and unpacks it under
-//! `target/core/<version>/`.
+//! Everything of core's comes from its own crate, `prismata-core`, which cargo pins, but
+//! for the icons. Those are in the npm package of the same release, and a test reads them.
+//! The root manifest pins that package's integrity (`[workspace.metadata.prismata.core]`);
+//! `fetch` downloads the tarball, refuses it unless its SHA-512 matches, and unpacks it
+//! under `target/core/<version>/`.
 
 use sha2::{Digest, Sha512};
 use std::path::PathBuf;
@@ -56,18 +55,39 @@ pub(crate) fn pin() -> crate::Result<Pin> {
     })
 }
 
-/// The crate and the package are of one release.
-pub(crate) fn same_release(pin: &Pin) -> crate::Result<()> {
-    let manifest = std::fs::read_to_string(crate::root().join("Cargo.toml"))
-        .map_err(|e| format!("Cargo.toml: {e}"))?;
+/// The crate, the package, the baseline and the application that `tools/bundled.sh`
+/// builds are of one release.
+fn same_release(pin: &Pin) -> crate::Result<()> {
     let wanted = format!("prismata-core = \"={}\"", pin.version);
-    if manifest.lines().any(|line| line.trim() == wanted) {
-        return Ok(());
+    for path in ["Cargo.toml", "tools/bundled/Cargo.toml"] {
+        let text = std::fs::read_to_string(crate::root().join(path));
+        let text = text.map_err(|e| format!("{path}: {e}"))?;
+        if !text.lines().any(|line| line.trim() == wanted) {
+            return Err(format!("{path} does not have `{wanted}`"));
+        }
     }
-    Err(format!(
-        "Cargo.toml follows core {} for its typeface, and another release for its values",
-        pin.version
-    ))
+    let tag = member("baseline", "tag")?;
+    if tag != format!("v{}", pin.version) {
+        return Err(format!("the baseline is {tag}, and core {}", pin.version));
+    }
+    Ok(())
+}
+
+/// The folder of `prismata-core`, as cargo has it.
+pub(crate) fn krate() -> crate::Result<PathBuf> {
+    let mut cargo = crate::cargo();
+    cargo.args(["metadata", "--format-version", "1", "--locked"]);
+    let said = cargo.output().map_err(|e| format!("cargo metadata: {e}"))?;
+    let all: serde_json::Value =
+        serde_json::from_slice(&said.stdout).map_err(|e| format!("cargo metadata: {e}"))?;
+    let packages = all.get("packages").and_then(serde_json::Value::as_array);
+    let core = packages.into_iter().flatten().find(|package| {
+        package.get("name").and_then(serde_json::Value::as_str) == Some("prismata-core")
+    });
+    let manifest = core.and_then(|package| package.get("manifest_path")?.as_str());
+    let manifest = PathBuf::from(manifest.ok_or("cargo knows no prismata-core")?);
+    let folder = manifest.parent().ok_or("prismata-core is in no folder")?;
+    Ok(folder.to_path_buf())
 }
 
 /// Downloads `url` to `to`.
@@ -124,6 +144,7 @@ fn base64(bytes: &[u8]) -> String {
 /// The unpacked package directory for the pin, fetched and verified if needed.
 pub(crate) fn fetch() -> crate::Result<PathBuf> {
     let pin = pin()?;
+    same_release(&pin)?;
     let dir = crate::root().join("target").join("core").join(&pin.version);
     let package = dir.join("package");
     let marker = dir.join("integrity");

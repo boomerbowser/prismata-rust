@@ -18,7 +18,7 @@ use crate::block::{Capital, Shaped};
 use crate::style::{Family, Style};
 
 /// Manrope as core publishes it: one file with every weight from 200 to 800.
-static MANROPE: &[u8] = include_bytes!("../fonts/Manrope.ttf");
+static MANROPE: &[u8] = prismata_core::assets::MANROPE_TTF;
 
 /// How many texts are kept shaped, and how many bytes of them, before those
 /// that were not asked for since the last time are let go.

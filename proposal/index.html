@@ -1383,9 +1383,9 @@ and surfaces, the motion recipes, the states, the component model, and the resol
 arithmetic. Core generates it from the baseline's record, checks it, and publishes it to
 crates.io with each release. <code>Cargo.toml</code> pins the exact version, and following a new
 release is a pull request of its own.</p>
-<p>Two things are not in the crate yet and come from core's npm package of the same release,
-pinned by its integrity: the typeface, which <code>verify-font</code> compares with the bundled
-file, and the catalogue that <code>tools/build-disposition.mjs</code> reads.</p>
+<p>The crate carries the typeface, the description of Frost's grain and the catalogue as well.
+The library uses core's own bytes and keeps no copy of them. The icons are not in the crate yet:
+a test reads them from core's npm package of the same release, pinned by its integrity.</p>
 <p>A change to the crate is made in core. This library sends it a need and waits.</p>
 <h2 id="architecture--10-errors">10. Errors</h2>
 <ul>
@@ -6084,10 +6084,6 @@ name; the rest are this library's.</p>
 <td>The lints of §2 are clean; every <code>allow</code> has a reason</td>
 </tr>
 <tr>
-<td><code>verify-font</code></td>
-<td>The bundled typeface is what core publishes, at the release the values come from</td>
-</tr>
-<tr>
 <td><code>verify-catalogue</code></td>
 <td>Every <code>build</code> entry has a catalogue screen for each form it declares (R-18)</td>
 </tr>
@@ -6328,7 +6324,7 @@ releases through the same automation Prismata React uses.</p>
 <p><strong>Generated. Do not edit.</strong> Written by <code>tools/build-disposition.mjs</code> from
 <code>tools/disposition.txt</code> and core's catalogue. Change the text file and run the
 script. It fails if core has an entry this file lacks, or the reverse.</p>
-<p>Core read: <code>@prismata/core</code> 5.14.0, the npm tarball the workspace pins (integrity <code>sha512-tulzgKFnxbRslxVaEBnmHsseYc1O2Iu7yfW0CPpyUNVJQtCW6IVKoxUT9OKDofSJUT77HBpypYI7DzZHnfk+XA==</code>).</p>
+<p>Core read: the crate <code>prismata-core</code> 5.15.0, which the workspace pins.</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -11864,7 +11860,9 @@ target.</li>
 order, #12); re-pinned to 4.0.0 by U-0; the model and states added by U-6.</li>
 <li><strong>Handed to core (27 December 2026).</strong> The crate is core's now, generated and checked there and
 published to crates.io. This repository follows it from 5.14.0 by exact version, and
-its generator, its copy and <code>verify-generated</code> are removed. The entry is closed.</li>
+its generator, its copy and <code>verify-generated</code> are removed. The entry is closed. From 5.15.0 the
+crate carries Manrope, the grain and the catalogue too, so the copies here and <code>verify-font</code>, which
+compared them, are gone. Only the icons still come from npm, for a test.</li>
 </ul>
 <h3 id="entries--f-03-prismata-core-the-ports">F-03 · <code>prismata-core</code>: the ports</h3>
 <ul>
@@ -12154,8 +12152,8 @@ sets words in lines, and <code>Fonts::runs</code> gives their glyphs on a screen
 golden set passes in Latin, Arabic and Japanese at 100, 125, 150, 175 and 200 per cent.
 Lines are broken in points, so a text breaks in the same places on every screen, and each
 baseline is on a whole pixel. A letter may stand between two pixels across: rounding that as
-well would change the distances the typeface gives. Manrope is taken out of core's own file
-by <code>cargo xtask write-font</code> and is, byte for byte, the file the baseline is drawn with.
+well would change the distances the typeface gives. Manrope is core's own file, from
+its crate since 5.15.0, and is the one the baseline is drawn with.
 A text can be cut to a number of lines by whole letters, or balanced, and its figures can all
 be as wide. <code>Editor</code> is a field's words: selecting, typing, composing, undoing, and passwords. The
 caret, the arrow keys and the selection are the library's own, because Parley's lose a

@@ -19,7 +19,7 @@ authors = ["Meridian Digital"]
 # Versions read from crates.io on 2 December 2026 (docs/dependencies.md).
 [workspace.dependencies]
 # The workspace's own crates, at the one version they are published together at.
-prismata-core = "=5.14.0"
+prismata-core = "=5.15.0"
 prismata-platform = { path = "crates/prismata-platform", version = "=0.1.0-alpha.0" }
 prismata-text = { path = "crates/prismata-text", version = "=0.1.0-alpha.0" }
 prismata-scene = { path = "crates/prismata-scene", version = "=0.1.0-alpha.0" }
@@ -45,7 +45,6 @@ vello_cpu = { version = "0.5.0", default-features = false, features = ["std", "t
 vello_gpu = { version = "0.5.0", default-features = false, features = ["wgpu", "text", "full_image_support"] }
 glifo = { version = "0.6.0", default-features = false, features = ["png"] }
 skrifa = { version = "0.50.0", default-features = false, features = ["std"] }
-wuff = "0.2.10"
 taffy = { version = "0.16.1", default-features = false, features = ["std", "flexbox"] }
 zbus = { version = "6.9.0", default-features = false, features = ["default-rt"] }
 windows = { version = "0.101.0", features = ["ApplicationModel_DataTransfer", "Data_Pdf", "Foundation", "Foundation_Collections", "Security_Credentials_UI", "Storage", "Storage_Streams", "System_Power", "System_UserProfile", "System_Profile", "UI", "UI_Notifications", "UI_ViewManagement", "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Graphics_Imaging", "Win32_Storage_Xps", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_DataExchange", "Win32_System_LibraryLoader", "Win32_System_Memory", "Win32_System_Ole", "Win32_System_Power", "Win32_System_Registry", "Win32_System_SystemServices", "Win32_System_Variant", "Win32_System_WinRT", "Win32_UI_Accessibility", "Win32_UI_Controls", "Win32_UI_Controls_Dialogs", "Win32_UI_HiDpi", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_UI_Shell_PropertiesSystem", "Win32_UI_TextServices", "Win32_UI_WindowsAndMessaging"] }
@@ -81,18 +80,18 @@ proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
 sha2 = "0.11.3"
 png = "0.18.1"
 
-# Core's npm package, for the typeface and the catalogue, which its crate does not
-# have yet. It is of the same release as `prismata-core` above (`verify-font`), and
-# a new release is a pull request of its own.
+# Core's npm package, for the icons alone, which its crate does not have yet. A test
+# reads them (`verify-appearance`) and no crate holds them. It is of the same release as
+# `prismata-core` above, and a new release is a pull request of its own.
 [workspace.metadata.prismata.core]
-version = "5.14.0"
-integrity = "sha512-tulzgKFnxbRslxVaEBnmHsseYc1O2Iu7yfW0CPpyUNVJQtCW6IVKoxUT9OKDofSJUT77HBpypYI7DzZHnfk+XA=="
+version = "5.15.0"
+integrity = "sha512-8kPkJJMRwn7cVV3p2ZGzp1NUq/nJ6OaC6PJ7xzC79fuZlEL8CIE37IOvT3Gog5V7JQLkVKRxuf1oo/KCC39ENg=="
 
 # The Sketch baseline's conformance pictures (plan entry U-7), read from core's
 # repository at this tag. The hash is of `reference-hashes.json`, which holds
 # every picture's own, so a tag that moves cannot change what is compared.
 [workspace.metadata.prismata.baseline]
-tag = "v5.14.0"
+tag = "v5.15.0"
 manifest = "bb1cfe988f4610323240f1d6e46fba125f9e48853f6fc353653bc14e66350db3"
 # The builder and the record that say what is on each board (tools/boards.mjs).
 builder = "2c931059e0b3dca55006c63cb6c525348237e36516c7049ce1d861d0727f4221"

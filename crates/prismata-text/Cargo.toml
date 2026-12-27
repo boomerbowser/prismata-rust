@@ -4,8 +4,7 @@ description = "Prismata's text: Manrope and the system's fonts, lines in every s
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-# Manrope, in `fonts/`, is under the SIL Open Font License.
-license = "(MIT OR Apache-2.0) AND OFL-1.1"
+license.workspace = true
 repository.workspace = true
 authors.workspace = true
 publish = false
@@ -23,7 +22,7 @@ default = ["complex-scripts"]
 complex-scripts = ["parley/complex-scripts"]
 
 [dependencies]
-prismata-core.workspace = true
+prismata-core = { workspace = true, features = ["font"] }
 fontique.workspace = true
 icu_segmenter.workspace = true
 parley.workspace = true

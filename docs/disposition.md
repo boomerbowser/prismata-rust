@@ -4,7 +4,7 @@
 `tools/disposition.txt` and core's catalogue. Change the text file and run the
 script. It fails if core has an entry this file lacks, or the reverse.
 
-Core read: `@prismata/core` 5.14.0, the npm tarball the workspace pins (integrity `sha512-tulzgKFnxbRslxVaEBnmHsseYc1O2Iu7yfW0CPpyUNVJQtCW6IVKoxUT9OKDofSJUT77HBpypYI7DzZHnfk+XA==`).
+Core read: the crate `prismata-core` 5.15.0, which the workspace pins.
 
 | | Entries |
 |---|---|
