@@ -249,8 +249,8 @@ mod mac {
             let words = NSString::from_str(words);
             let words = NSAttributedString::from_nsstring(&words);
             let at = NSRange::new(at, 0);
-            let _: () = unsafe {
-                msg_send![self.view(), setMarkedText: &*words, selectedRange: at, replacementRange: NONE]
+            unsafe {
+                let _: () = msg_send![self.view(), setMarkedText: &*words, selectedRange: at, replacementRange: NONE];
             };
             self.frame();
         }

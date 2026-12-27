@@ -33,6 +33,9 @@ exceptions = [{ allow = ["OFL-1.1"], crate = "prismata-text" }]
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"
+# A crate of the workspace's own, for tests alone, has no version: it is not
+# there when the crate is published.
+allow-wildcard-paths = true
 
 [sources]
 unknown-registry = "deny"

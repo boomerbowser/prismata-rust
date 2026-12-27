@@ -767,10 +767,10 @@ fn small_things_are_told_too() {
     let _ = root.act(&ask(find(&root, "Go"), Action::Focus, None));
     let update = root.read(&mut reader, 1.0).update.unwrap();
     assert_eq!((update.nodes.len(), update.focus), (0, find(&root, "Go")));
-    let room = find(&root, "Room");
-    let holder = root.tree().get(id_of(&root, room)).unwrap().children()[0];
+    let kitchen = find(&root, "Room");
+    let holder = root.tree().get(id_of(&root, kitchen)).unwrap().children()[0];
     assert!(root.set_focus(holder));
-    assert_eq!(root.screen(1.0).focus, room);
+    assert_eq!(root.screen(1.0).focus, kitchen);
 
     let long = find(&root, "Long");
     assert!(of(&root, "Long").clips_children());
@@ -1098,11 +1098,11 @@ fn any_screen_is_told_whole_c() {
 
 /// A component with everything right.
 fn good(_: &mut ()) -> AnyView<()> {
-    let close = says(on_press(mark(48.0), |_: &mut ()| {}), Is::Button).named("Close");
+    let close = says(on_press(mark(48.0), |(): &mut ()| {}), Is::Button).named("Close");
     // Voice control hears "Send", and finds it in the name.
-    let send = says(on_press(text("Send"), |_: &mut ()| {}), Is::Button).named("Send the order");
-    let card = on_pan(text("A card"), Axis::Across, |_: &mut (), _| {});
-    let card = on_act(card, "Archive", |_: &mut ()| {});
+    let send = says(on_press(text("Send"), |(): &mut ()| {}), Is::Button).named("Send the order");
+    let card = on_pan(text("A card"), Axis::Across, |(): &mut (), _| {});
+    let card = on_act(card, "Archive", |(): &mut ()| {});
     let field = says(focusable(mark(48.0)).text(), Is::Field(Takes::Email))
         .named("E-mail")
         .wrong(Some("That is not an address"));
@@ -1111,9 +1111,9 @@ fn good(_: &mut ()) -> AnyView<()> {
         modal: false,
         ..asking()
     };
-    let sheet = on_pan(column((text("A sheet"),)), Axis::Down, |_: &mut (), _| {});
+    let sheet = on_pan(column((text("A sheet"),)), Axis::Down, |(): &mut (), _| {});
     let sheet = says(sheet, Is::Popover);
-    let card = floating(card, float, Some(sheet), |_: &mut (), _| {});
+    let card = floating(card, float, Some(sheet), |(): &mut (), _| {});
     column((close, send, card, field, unspoken(mark(20.0)))).any()
 }
 
@@ -1121,29 +1121,29 @@ type Planted = (&'static str, fn(&mut ()) -> AnyView<()>, Fault);
 
 fn planted() -> Vec<Planted> {
     fn no_name(_: &mut ()) -> AnyView<()> {
-        on_press(mark(48.0), |_: &mut ()| {}).any()
+        on_press(mark(48.0), |(): &mut ()| {}).any()
     }
     fn unnamed_field(_: &mut ()) -> AnyView<()> {
         focusable(mark(48.0)).text().any()
     }
     fn unnamed_dialog(_: &mut ()) -> AnyView<()> {
         let inside = Some(column((text("Sure?"),)));
-        floating(mark(20.0), asking(), inside, |_: &mut (), _| {}).any()
+        floating(mark(20.0), asking(), inside, |(): &mut (), _| {}).any()
     }
     fn unnamed_picture(_: &mut ()) -> AnyView<()> {
         says(mark(48.0), Is::Image).any()
     }
     fn other_words(_: &mut ()) -> AnyView<()> {
-        let send = on_press(text("Send"), |_: &mut ()| {});
+        let send = on_press(text("Send"), |(): &mut ()| {});
         says(send, Is::Button).named("Sender").any()
     }
     fn other_order(_: &mut ()) -> AnyView<()> {
         let two = row((text("One"), text("Two")));
-        let two = on_press(two, |_: &mut ()| {});
+        let two = on_press(two, |(): &mut ()| {});
         says(two, Is::Button).named("Two, one").any()
     }
     fn only_dragged(_: &mut ()) -> AnyView<()> {
-        on_pan(text("A card"), Axis::Across, |_: &mut (), _| {}).any()
+        on_pan(text("A card"), Axis::Across, |(): &mut (), _| {}).any()
     }
     fn wrong(_: &mut ()) -> AnyView<()> {
         let field = says(mark(48.0), Is::Field(Takes::Words)).named("Name");
@@ -1160,7 +1160,7 @@ fn planted() -> Vec<Planted> {
         says(mark(48.0), Is::Meter).named("Full").value(value).any()
     }
     fn hidden(_: &mut ()) -> AnyView<()> {
-        unspoken(row((on_press(text("Go"), |_: &mut ()| {}),))).any()
+        unspoken(row((on_press(text("Go"), |(): &mut ()| {}),))).any()
     }
     vec![
         ("a button without a name", no_name, Fault::NoName),
