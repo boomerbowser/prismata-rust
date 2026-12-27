@@ -990,6 +990,23 @@ remaining work is what is listed.
     the two is in `apple/old.rs`, and goes when the adapter moves on.
   - Not done: VoiceOver's speech, dictation, one-time codes and Scribble, which need a device
     (TestFlight's list). A remote's hold is not tried on tvOS: no component has one yet.
+- **Android and Android TV are done.** An application's Prismata is in one Java view,
+  `PrismataView`, which hands everything on and keeps no words. `AndroidView` is its Rust half.
+  - A keyboard's calls become `Change`s directly. The spike kept a second copy of the text in
+    Java, which would have lost undoing and what an application puts instead.
+  - The handles, the magnifier and the menu are Android's own, so nothing had to be drawn for
+    them in the baseline.
+  - A key of a keyboard goes first to what is around the field, as on a Mac. On a television
+    passing over a field opens nothing, and the middle button opens the keyboard.
+  - `tools/emulator.sh AVD screen` asks what a keyboard and TalkBack would ask, and
+    `tools/emulator.sh AVD talkback` turns TalkBack on and reads what it says. That found three faults: an
+    empty password was read as "8 characters", a field with words in it was not named, and a
+    status was read again when a dialog over it closed. The last would have been so on
+    every system, and is mended in `prismata_a11y::Reader`.
+  - Erasing around a composition ended it, against Android's contract. It goes on now.
+  - Not done: the store of names and passwords, which comes with the forms (C-H); TalkBack's
+    words for a tab, a link and something partly checked before Android 16, which come with
+    those components; TalkBack on the Pixel, which changes the phone's settings.
 - Left out by the adapters themselves, as read in their source on 26 December: only Windows and
   iOS tell whether something is open or closed, none tells that a field is wrong, and
   macOS still has S-01's wrong name for a heading. So what is wrong with a field is told as its
