@@ -26,6 +26,7 @@ prismata-a11y = { path = "crates/prismata-a11y", version = "=0.1.0-alpha.0" }
 prismata-motion = { path = "crates/prismata-motion", version = "=0.1.0-alpha.0" }
 accesskit = "0.25.2"
 accesskit_consumer = "0.39.3"
+accesskit_ios = "0.3.0"
 accesskit_macos = "0.27.3"
 block2 = "0.6.2"
 futures-core = { version = "0.3.34", default-features = false }
@@ -41,12 +42,16 @@ windows = { version = "0.101.0", features = ["ApplicationModel_DataTransfer", "D
 windows-collections = "0.101.0"
 windows-future = "0.101.0"
 objc2 = "0.6.5"
+# What `accesskit_ios` is built on. It goes when that moves on (docs/dependencies.md).
+objc2-old = { package = "objc2", version = "0.5.2" }
+objc2-foundation-old = { package = "objc2-foundation", version = "0.2.2", default-features = false, features = ["std", "NSThread"] }
 objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSAccessibility", "NSAccessibilityConstants", "NSAppearance", "NSApplication", "NSCell", "NSColor", "NSColorSpace", "NSControl", "NSEvent", "NSHapticFeedback", "NSImage", "NSImageView", "NSMenu", "NSMenuItem", "NSOpenPanel", "NSPasteboard", "NSPanel", "NSPrintInfo", "NSPrintOperation", "NSResponder", "NSSavePanel", "NSSharingService", "NSText", "NSTextCheckingClient", "NSTextContent", "NSTextInputClient", "NSTextInputContext", "NSTextView", "NSView", "NSWindow", "NSWorkspace", "block2", "objc2-core-foundation", "objc2-uniform-type-identifiers"] }
 objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "FoundationErrors", "NSArray", "NSAttributedString", "NSBundle", "NSDate", "NSDictionary", "NSDistributedNotificationCenter", "NSError", "NSGeometry", "NSItemProvider", "NSNotification", "NSObject", "NSOperation", "NSProcessInfo", "NSProgress", "NSRunLoop", "NSString", "NSTimer", "NSURL", "block2", "objc2-core-foundation"] }
 objc2-local-authentication = { version = "0.3.2", default-features = false, features = ["std", "LABiometryType", "LAContext", "LAError", "block2"] }
 objc2-pdf-kit = { version = "0.3.2", default-features = false, features = ["std", "PDFDocument", "objc2-app-kit"] }
+objc2-core-foundation = { version = "0.3.2", default-features = false, features = ["std", "CFCGTypes"] }
 objc2-core-haptics = { version = "0.3.2", default-features = false, features = ["std", "CHHapticEngine", "CHHapticDeviceCapability", "CHHapticEvent", "CHHapticParameter", "CHHapticPattern", "CHHapticPatternPlayer", "block2"] }
-objc2-ui-kit = { version = "0.3.2", default-features = false, features = ["UIAccessibility", "UIAccessibilityConstants", "UIActivity", "UIActivityViewController", "UIBarButtonItem", "UIBarItem", "UIContentSizeCategory", "UIDevice", "UIDocumentPickerViewController", "UIFeedbackGenerator", "UIFontMetrics", "UIImpactFeedbackGenerator", "UIInterface", "UINotificationFeedbackGenerator", "UIPopoverPresentationController", "UIPopoverPresentationControllerSourceItem", "UIPresentationController", "UIPasteboard", "UIPrintFormatter", "UIPrintInfo", "UIPrintInteractionController", "UIResponder", "UISelectionFeedbackGenerator", "UITrait", "UITraitCollection", "UIView", "UIViewController", "UIWindow", "block2", "objc2-core-foundation", "objc2-uniform-type-identifiers", "std"] }
+objc2-ui-kit = { version = "0.3.2", default-features = false, features = ["NSText", "UIInteraction", "UIAccessibility", "UIAccessibilityConstants", "UIActivity", "UIActivityViewController", "UIBarButtonItem", "UIBarItem", "UIContentSizeCategory", "UIDevice", "UIDocumentPickerViewController", "UIFeedbackGenerator", "UIFontMetrics", "UIImpactFeedbackGenerator", "UIInterface", "UINotificationFeedbackGenerator", "UIPopoverPresentationController", "UIPopoverPresentationControllerSourceItem", "UIPresentationController", "UIPrintFormatter", "UIPrintInfo", "UIPrintInteractionController", "UIResponder", "UISelectionFeedbackGenerator", "UITrait", "UIPasteboard", "UIPress", "UIPressesEvent", "UITextInput", "UITextInputTraits", "UITextInteraction", "UITouch", "UIEvent", "UITraitCollection", "UIView", "UIViewController", "UIWindow", "block2", "objc2-core-foundation", "objc2-uniform-type-identifiers", "std"] }
 objc2-photos-ui = { version = "0.3.2", default-features = false, features = ["std", "PHPicker"] }
 objc2-uniform-type-identifiers = { version = "0.3.2", default-features = false, features = ["std", "UTCoreTypes", "UTType"] }
 objc2-user-notifications = { version = "0.3.2", default-features = false, features = ["std", "UNError", "UNUserNotificationCenter", "bitflags", "block2"] }

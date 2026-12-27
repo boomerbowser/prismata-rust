@@ -22,13 +22,19 @@ mod panels;
 pub mod reader;
 
 #[cfg(target_os = "ios")]
+mod old;
+#[cfg(target_os = "ios")]
 mod sheets;
 #[cfg(target_os = "ios")]
 pub mod taps;
 #[cfg(any(target_os = "ios", target_os = "tvos"))]
 pub mod touch;
+#[cfg(target_os = "ios")]
+pub mod touch_keyboard;
 #[cfg(any(target_os = "ios", target_os = "tvos"))]
 mod touch_platform;
+#[cfg(target_os = "ios")]
+pub mod touch_reader;
 
 #[cfg(any(target_os = "macos", target_os = "ios"))]
 pub use board::AppleClipboard;
@@ -48,3 +54,5 @@ pub use touch::TouchSettings;
 pub use touch_platform::TouchPlatform;
 #[cfg(target_os = "macos")]
 pub use {keyboard::MacKeyboard, reader::MacReader};
+#[cfg(target_os = "ios")]
+pub use {touch_keyboard::TouchKeyboard, touch_reader::TouchReader};
