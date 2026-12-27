@@ -50,7 +50,6 @@ objc2-uniform-type-identifiers.workspace = true
 objc2-user-notifications.workspace = true
 
 [target.'cfg(target_os = "linux")'.dependencies]
-accesskit_unix.workspace = true
 futures-core.workspace = true
 serde.workspace = true
 zbus.workspace = true
@@ -106,10 +105,6 @@ harness = false
 # Starts itself again on a bus of its own.
 [[test]]
 name = "linux"
-harness = false
-
-[[test]]
-name = "linux_window"
 harness = false
 
 # The probe that tools/emulator.sh runs, which Java loads.
