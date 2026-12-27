@@ -9943,12 +9943,20 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <td>One line for each in the type scale</td>
 <td></td>
 </tr>
+<tr>
+<td>X-24</td>
+<td>How a field shows its caret and what is selected in it</td>
+<td>Core gives both for the rich editor alone, in its stylesheet: <code>caret-color: var(--pr-primary)</code>, and a selection of the primary colour at 28 per cent. For a plain field a browser decides, and here nobody does. The caret is drawn in the text's colour, as a browser would, and a selection is not drawn</td>
+<td>core 5.14.0, <code>assets/prismata.css</code>, <code>.pr-editor</code></td>
+<td>Both as data, for every field</td>
+<td>The text inputs (C-F)</td>
+</tr>
 </tbody>
 </table></div>
 <p><strong>What is left, 26 December 2026.</strong> X-1, X-2 and X-4 to X-10 are answered. X-3 is drawn and
 approved, and waits for a core release: slices NA, NB and T need it, and nothing before those
 does. X-15 waits on this library's own measurements at M2. X-11,
-X-12, X-13 and X-16 to X-23 block nothing here yet. They are handed to the Core &amp; Baseline session as
+X-12, X-13 and X-16 to X-24 block nothing here yet. They are handed to the Core &amp; Baseline session as
 needs, which is how P-1 is carried since 22 December (c75t3).</p>
 <h2 id="exports--observations-confirmed-or-dropped">Observations confirmed or dropped</h2>
 <div class="table"><table>
@@ -11933,7 +11941,31 @@ that are compared have no icon. The library has no icon set yet: core brings it 
 Q-S05-1's known deviation stands. Speed is measured again in slices 4 and 6.</li>
 </ul>
 </li>
-<li>From the element tree to a picture, and onto a window (<code>Painter</code>).</li>
+<li><strong>Done: from the element tree to a window</strong> (27 December 2026).
+<ul>
+<li><code>Root::stage</code> writes the screen as a <code>Scene</code>: the window's Plastic, each surface in its material,
+words, fields, what scrolls and what floats. <code>picture::draw</code> turns that into paint. The
+shell's <code>Renderer</code> puts it on the window, and is what draws one unless an application
+brings its own <code>Painter</code>.</li>
+<li>A view says what a surface is made of (<code>Surface::material</code>). Glass on glass follows
+CONTRACT §2 by itself: Resin on Resin samples nothing, and a dialog comes over the overlay of
+its theme. A part with a palette of its own is drawn in it.</li>
+<li>Words wait while what comes next does not touch them, so a page of cards has one layer of
+them. Forty scenes of overlapping glass and words were drawn both ways and agree to
+2 levels of 255.</li>
+<li>The windows of an application share one graphics processor, asked for no more than
+OpenGL ES 3.0 has. They keep it until the application ends: <code>wgpu</code> cannot be let go of while a
+thread ends, and the first test on a real window crashed there.</li>
+<li>The release application draws on an iPhone simulator, an Android emulator and this Mac.
+At rest on the Mac it draws nothing, and works for less than a hundredth of a second in ten. The renderer makes a
+program about 6 MB larger: 13.1 MB on a Mac, 12.5 MB on an iPhone and 13.9 MB on Android. The sizes
+in F-12's table are from before it. On a phone the ground still ends at the safe area (C-D).</li>
+<li><strong>Not drawn yet:</strong> icons (D-52), what is selected in a field (X-24), the fade where
+something scrolls, Android's stretch, pictures, the focus ring and a component's states.
+The last two come with the components. <code>Renderer::trouble</code> says when a scene has
+something that there is no way to draw.</li>
+</ul>
+</li>
 <li>What is kept from frame to frame: shadows first, then blurs. <code>lite</code> and the four fallbacks.</li>
 <li>The software path, and a lost device.</li>
 <li>OpenGL ES on the Pixel, and its timing.</li>
@@ -12299,8 +12331,7 @@ nothing.</li>
 <li><code>Proxy</code> changes a window's state from any thread, and <code>Spawner</code> runs futures beside it, with
 no runtime. An application may use its own instead.</li>
 <li>A window is drawn by a <code>Painter</code>, which is given the tree and a surface that any graphics library
-takes. <code>prismata-render</code> will be one (F-06). Until then a window shows only what the
-application draws.</li>
+takes. Unless an application brings one, it is the library's own <code>Renderer</code> (F-06).</li>
 <li>Each window is joined to its system's settings, keyboard, screen reader and clipboard before it is
 shown, because Windows asks for what is read as a window comes and not again.</li>
 <li>On a Mac winit hears no key while a field has the focus. The shell reads those itself, so
