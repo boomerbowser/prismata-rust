@@ -6,13 +6,15 @@
 //! - [`look`]: [`Look`](look::Look), core's values for the five materials and the
 //!   five overlays in one palette and mode.
 //! - [`grain`]: Frost's grain, made from core's own description of it.
-//! - [`compositor`]: [`Compositor`](compositor::Compositor), which draws plates.
+//! - [`content`]: words and icons, which Vello draws.
+//! - [`compositor`]: [`Compositor`](compositor::Compositor), which draws all of it.
 //!
 //! Plan entry F-06. No value of the design is written here: they come from
 //! `prismata-core`, and the shaders are given all of them.
 #![deny(unsafe_code)]
 
 pub mod compositor;
+pub mod content;
 pub mod grain;
 pub mod look;
 pub mod plate;

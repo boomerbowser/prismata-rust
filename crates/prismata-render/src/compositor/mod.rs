@@ -1,10 +1,11 @@
-//! Draws plates (design 02 §3, §4.2): one pass over the picture, broken wherever a
+//! Draws a picture (design 02 §3, §4.2): one pass over the picture, broken wherever a
 //! glass plate needs what is beneath it.
 //!
 //! A pane blurs only the pixels under itself and repeats its own edge outward, as the
 //! baseline's glass does (S-04 §3). They are reduced first, until the blur is 6 to 12
 //! pixels wide. A group is painted, finished, on a copy of what is beneath it, and the
-//! copy is laid back at the group's opacity.
+//! copy is laid back at the group's opacity. Words and icons are drawn before all of it, each
+//! layer on a picture of its own, and laid between the plates.
 #![allow(
     clippy::default_trait_access,
     reason = "a descriptor of wgpu's names each of its own parts already"
@@ -13,7 +14,7 @@
 mod pipelines;
 mod uniforms;
 
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 
 use wgpu::{
     BindGroup, Buffer, BufferDescriptor, BufferUsages, CommandEncoder, Device, Extent3d, LoadOp,
@@ -21,6 +22,7 @@ use wgpu::{
     TextureView,
 };
 
+use crate::content::{Area, Content, ContentRasterizer, Drawn, Graphics};
 use crate::grain::Grain;
 use crate::plate::{Paint, Plate, Rect};
 use pipelines::Pipelines;
@@ -76,7 +78,20 @@ struct Pictures {
     copies: Vec<Texture>,
 }
 
-/// Draws plates on a picture of its own, which can then be shown or read.
+/// What draws words and icons.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Letters {
+    /// The graphics processor, but for letters that are pictures, such as emoji.
+    Graphics,
+    /// The processor, which is faster where the graphics are only imitated.
+    #[cfg(feature = "software")]
+    Software,
+}
+
+/// A layer of words and icons that is drawn already, and where it goes.
+type Layer = Option<(Texture, Area)>;
+
+/// Draws on a picture of its own, which can then be shown or read.
 pub struct Compositor {
     device: Device,
     queue: Queue,
@@ -88,6 +103,10 @@ pub struct Compositor {
     pictures: Option<Pictures>,
     /// Pictures for the blurs, by their size. A pane's are free again once it is painted.
     blurs: HashMap<(u32, u32), Vec<Texture>>,
+    letters: Letters,
+    /// Each is made when its first word is drawn.
+    rasterizers: HashMap<Letters, Box<dyn ContentRasterizer>>,
+    trouble: Option<String>,
 }
 
 impl std::fmt::Debug for Compositor {
@@ -104,6 +123,8 @@ struct Writing<'a> {
     numbers: Vec<u8>,
     buffer: &'a Buffer,
     size: Size,
+    /// The words and icons, in the order that they are met.
+    layers: VecDeque<Layer>,
 }
 
 impl Writing<'_> {
@@ -122,7 +143,7 @@ fn passes(of: &[Paint]) -> u64 {
     of.iter()
         .map(|paint| match paint {
             Paint::Plate(plate) if plate.glass.is_some() => 4,
-            Paint::Plate(_) => 1,
+            Paint::Plate(_) | Paint::Content(_) => 1,
             Paint::Group { of, .. } => passes(of).saturating_add(1),
         })
         .sum()
@@ -148,7 +169,24 @@ impl Compositor {
             format,
             pictures: None,
             blurs: HashMap::new(),
+            letters: usual(device),
+            rasterizers: HashMap::new(),
+            trouble: None,
         }
+    }
+
+    /// Has words and icons drawn by this, and not by what suits the device.
+    #[must_use]
+    pub fn with_letters(mut self, letters: Letters) -> Self {
+        self.letters = letters;
+        self
+    }
+
+    /// What the last picture lacks, in words: letters or icons that could not be drawn.
+    /// Nothing where all of it is there.
+    #[must_use]
+    pub fn trouble(&self) -> Option<&str> {
+        self.trouble.as_deref()
     }
 
     fn texture(&self, (width, height): (u32, u32), usage: TextureUsages) -> Texture {
@@ -172,6 +210,9 @@ impl Compositor {
     /// and stays until the next one is drawn.
     pub fn draw(&mut self, size: Size, paints: &[Paint]) -> &Texture {
         let of = size.in_pixels();
+        self.trouble = None;
+        let mut layers = VecDeque::new();
+        self.write(paints, size, &mut layers);
         let copied = TextureUsages::COPY_SRC | TextureUsages::COPY_DST;
         let mut pictures = match self.pictures.take() {
             Some(pictures) if pictures.size == of => pictures,
@@ -193,6 +234,7 @@ impl Compositor {
             numbers: Vec::new(),
             buffer: &buffer,
             size,
+            layers,
         };
         let frame = pictures.frame.clone();
         drop(begin(
@@ -210,6 +252,88 @@ impl Compositor {
     pub fn empty(&mut self) {
         self.pictures = None;
         self.blurs.clear();
+        for rasterizer in self.rasterizers.values_mut() {
+            rasterizer.empty();
+        }
+    }
+
+    /// Draws the words and icons of every layer that will be seen, before the plates.
+    fn write(&mut self, paints: &[Paint], size: Size, layers: &mut VecDeque<Layer>) {
+        for paint in paints {
+            match paint {
+                Paint::Content(content) => layers.push_back(self.layer(content, size)),
+                Paint::Group { opacity, of } if *opacity > 0.0 => self.write(of, size, layers),
+                Paint::Plate(_) | Paint::Group { .. } => {}
+            }
+        }
+    }
+
+    fn layer(&mut self, content: &Content, size: Size) -> Layer {
+        let seen = content.bounds(size.scale).within(size.all());
+        let (x, y, width, height) = cut(seen, size.scale, size.in_pixels())?;
+        let area = Area {
+            x,
+            y,
+            width: u16::try_from(width).ok()?,
+            height: u16::try_from(height).ok()?,
+        };
+        let by = self.letters;
+        #[cfg(feature = "software")]
+        let by = if content.has_pictures() {
+            Letters::Software
+        } else {
+            by
+        };
+        let made = self.rasterize(by, content, area, size.scale);
+        #[cfg(feature = "software")]
+        let made = if made.0.is_none() && by == Letters::Graphics {
+            self.rasterize(Letters::Software, content, area, size.scale)
+        } else {
+            made
+        };
+        let (drawn, trouble) = made;
+        if trouble.is_some() {
+            self.trouble = trouble;
+        }
+        Some((drawn?, area))
+    }
+
+    fn rasterize(&mut self, by: Letters, content: &Content, area: Area, scale: f32) -> Drawn {
+        let (device, queue, format) = (&self.device, &self.queue, self.format);
+        let rasterizer = self.rasterizers.entry(by).or_insert_with(|| match by {
+            Letters::Graphics => Box::new(Graphics::new(device, queue, format)),
+            #[cfg(feature = "software")]
+            Letters::Software => Box::new(crate::content::Software::new(device, queue)),
+        });
+        rasterizer.draw(content, area, scale)
+    }
+
+    /// Lays a layer of words and icons where it goes.
+    fn lay_content(
+        &self,
+        writing: &mut Writing<'_>,
+        view: &TextureView,
+        pass: &mut Option<RenderPass<'static>>,
+        (drawn, area): &(Texture, Area),
+    ) {
+        let (width, height) = (area.width.into(), area.height.into());
+        let at = writing.put(floats(&[
+            [points(area.x), points(area.y), 0.0, 0.0],
+            [0.0; 4],
+            [points(width), points(height), 0.0, 0.0],
+        ]));
+        let bind = self.pipelines.picture_group(
+            &self.device,
+            writing.buffer,
+            &drawn.create_view(&Default::default()),
+        );
+        let on = pass.get_or_insert_with(|| begin(writing.encoder, view, LoadOp::Load));
+        on.set_pipeline(&self.pipelines.words);
+        on.set_bind_group(0, &bind, &[at]);
+        on.set_scissor_rect(area.x, area.y, width, height);
+        on.draw(0..3, 0..1);
+        let (all_across, all_down) = writing.size.in_pixels();
+        on.set_scissor_rect(0, 0, all_across, all_down);
     }
 
     /// Paints on `to`. `deep` is how many groups this is inside.
@@ -250,13 +374,24 @@ impl Compositor {
                         }
                     }
                 }
+                Paint::Content(_) => {
+                    if let Some(layer) = writing.layers.pop_front().flatten() {
+                        self.lay_content(writing, &view, &mut pass, &layer);
+                    }
+                }
                 Paint::Group { opacity, of } if *opacity >= 1.0 => {
                     pass = None;
                     self.paint(writing, to, copies, deep, of);
                 }
                 Paint::Group { opacity, of } if *opacity > 0.0 => {
                     pass = None;
-                    self.group(writing, to, copies, deep, (*opacity, paint.bounds(), of));
+                    self.group(
+                        writing,
+                        to,
+                        copies,
+                        deep,
+                        (*opacity, paint.bounds(writing.size.scale), of),
+                    );
                 }
                 Paint::Group { .. } => {}
             }
@@ -422,6 +557,24 @@ impl Compositor {
         let last = views.into_iter().next_back();
         (last.unwrap_or_else(|| self.nothing.clone()), used)
     }
+}
+
+/// Where the graphics are imitated by the processor, Vello's own way of using the processor
+/// is hundreds of times as fast (S-05 §4).
+#[cfg_attr(
+    not(feature = "software"),
+    allow(
+        unused_variables,
+        clippy::missing_const_for_fn,
+        reason = "there is one way"
+    )
+)]
+fn usual(device: &Device) -> Letters {
+    #[cfg(feature = "software")]
+    if device.adapter_info().device_type == wgpu::DeviceType::Cpu {
+        return Letters::Software;
+    }
+    Letters::Graphics
 }
 
 /// A blur is reduced until its sigma is this many pixels, or up to twice as many (S-04 §3).

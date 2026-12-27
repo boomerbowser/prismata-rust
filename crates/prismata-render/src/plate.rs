@@ -1,6 +1,8 @@
 //! What a picture is made of: plates, each a surface as a list of numbers. Lengths
 //! are in points and colours in encoded sRGB, which is how they are blended (B-6).
 
+use crate::content::Content;
+
 /// A colour in encoded sRGB, with straight alpha, each part from 0 to 1.
 pub type Ink = [f32; 4];
 
@@ -231,10 +233,12 @@ const GAUSSIAN_ENDS: f32 = 3.2; // lint-tokens: allow(where a Gaussian is no lon
 const SOFT: f32 = 3.0; // lint-tokens: allow(core's own rule for the bend: band + 3 softness + 1)
 
 /// What a picture is made of, from the lowest up.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone)]
 pub enum Paint {
     /// One surface.
     Plate(Plate),
+    /// Words and icons.
+    Content(Content),
     /// Several, finished first and then faded as one picture.
     Group {
         /// How much of it is seen.
@@ -245,16 +249,17 @@ pub enum Paint {
 }
 
 impl Paint {
-    /// What it covers.
+    /// What it covers, on a picture of `scale` pixels to the point.
     #[must_use]
-    pub fn bounds(&self) -> Rect {
+    pub fn bounds(&self, scale: f32) -> Rect {
         match self {
             Self::Plate(plate) => {
                 let all = plate.rect.grown(plate.reach());
                 plate.clip.map_or(all, |clip| all.within(clip.rect))
             }
+            Self::Content(content) => content.bounds(scale),
             Self::Group { of, .. } => {
-                let mut all = of.iter().map(Self::bounds);
+                let mut all = of.iter().map(|paint| paint.bounds(scale));
                 let first = all.next().unwrap_or_default();
                 all.fold(first, Rect::with)
             }
@@ -265,5 +270,11 @@ impl Paint {
 impl From<Plate> for Paint {
     fn from(plate: Plate) -> Self {
         Self::Plate(plate)
+    }
+}
+
+impl From<Content> for Paint {
+    fn from(content: Content) -> Self {
+        Self::Content(content)
     }
 }

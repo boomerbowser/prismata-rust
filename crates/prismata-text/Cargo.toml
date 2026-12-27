@@ -27,6 +27,7 @@ prismata-core.workspace = true
 fontique.workspace = true
 icu_segmenter.workspace = true
 parley.workspace = true
+skrifa.workspace = true
 
 [dev-dependencies]
 # Draws the golden pictures. The library itself draws nothing.

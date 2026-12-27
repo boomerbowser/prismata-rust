@@ -68,3 +68,39 @@ fn the_materials_are_what_the_baseline_asks_for() {
     assert!(compared > 100, "{compared}");
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
+
+/// Each word of the boards in the library's own style: as wide as Sketch set it, on as many
+/// lines, and with every letter there.
+#[test]
+fn the_boards_words_are_set_as_the_baseline_sets_them() {
+    let Some(boards) = std::env::var_os("PRISMATA_BOARDS") else {
+        println!("values: nothing here to compare the words with");
+        return;
+    };
+    let fonts = prismata_text::Fonts::bundled();
+    let (mut count, mut widest) = (0, (0.0f64, String::new()));
+    for board in common::boards(boards.as_ref()) {
+        for words in board.shapes.iter().filter_map(|shape| shape.words.as_ref()) {
+            let block = words.block(&fonts);
+            let name = format!("{} / {}", board.name, words.text);
+            if words.lines() == 1 {
+                assert_eq!(block.lines().count(), 1, "{name}");
+            }
+            assert_eq!(block.shown(), words.text, "{name}");
+            let runs = fonts.runs(&block, (0.0, 0.0), 1.0);
+            let none = runs.iter().flat_map(|run| &run.glyphs).any(|g| g.id == 0);
+            assert!(!none, "{name}: a letter is missing");
+            let over = block.width() - f64::from(words.rect.width);
+            if over > widest.0 {
+                widest = (over, name);
+            }
+            count += 1;
+        }
+    }
+    println!(
+        "values: {count} words, the widest {:.2} pt wider than its room: {}",
+        widest.0, widest.1
+    );
+    assert!(count > 500, "{count}");
+    assert!(widest.0 < 1.0, "{widest:?}");
+}

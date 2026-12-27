@@ -370,6 +370,7 @@ fn drawn() -> Result<usize> {
     )?;
     record_file(&dir, &tag, "seed.json", &core::member("baseline", "seed")?)?;
     let recipes = core::fetch()?.join("tokens").join("surface-recipes.json");
+    let icons = core::fetch()?.join("tokens").join("icon-geometry.json");
     let boards = dir.join("boards.json");
     let mut node = Command::new("node");
     node.arg(root().join("tools").join("boards.mjs"))
@@ -388,10 +389,15 @@ fn drawn() -> Result<usize> {
     ])
     .args(["--", "--nocapture"])
     .env("PRISMATA_BOARDS", &boards)
-    .env("PRISMATA_PICTURES", dir.join("reference"));
+    .env("PRISMATA_PICTURES", dir.join("reference"))
+    .env("PRISMATA_ICONS", icons);
     let ran = test.output().map_err(|e| format!("cargo test: {e}"))?;
     let said = String::from_utf8_lossy(&ran.stdout);
-    let told = |line: &&str| line.contains("pictures: ") || line.contains("values: ");
+    let told = |line: &&str| {
+        ["pictures: ", "values: ", "icons: "]
+            .iter()
+            .any(|kind| line.contains(kind))
+    };
     let told: Vec<&str> = said.lines().filter(told).collect();
     println!("{}", told.join("\n"));
     if !ran.status.success() {
