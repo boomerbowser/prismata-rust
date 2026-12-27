@@ -1037,7 +1037,7 @@ remaining work is what is listed.
 
 - Status: **in progress (started 27 December 2026)**, in three pull requests: the shell and the
   desktop's windows; the phones, tablets and televisions; `verify-bundled`.
-- **The desktop is done.** `App::new()?.window(Window::new("Inbox", state,
+- **The desktop is built.** `App::new()?.window(Window::new("Inbox", state,
   inbox)).run()` is an application.
   - `Pane` is one window's life with no window in it, so it is tried on every system and every
     host drives the same one. It says when there is a frame to draw, when to wake, and
@@ -1059,12 +1059,16 @@ remaining work is what is listed.
     `tools/linux-desktop.sh` types into a real window on Wayland and on X11, with an input method
     and with other programs' clipboards.
   - winit's beta has no clipboard on Wayland for a computer without a mouse. What was copied
-    is then kept in the application. That case has not been tried since it was mended.
+    is then kept in the application, and nothing can be pasted from another one.
   - Left to the component that needs it: content in the title bar. The baseline draws no window
     buttons, and on Windows and Linux an application that takes the title bar has to draw them.
-  - Not tried: a Windows keyboard that composes, in a window of winit's. winit turns the older
-    input-method manager off for its windows, and whether Text Services minds is to be seen on
-    a Windows machine.
+  - Still to do in this entry: the system's fonts are read before the first frame, not beside it;
+    the person's language does not come from the system yet; and `verify-idle` for ten
+    seconds on each host.
+  - Not tried: an input method on X11; a panel over a Wayland window, which stands by itself
+    because the window has no name to give; and a Windows keyboard that composes, in a window
+    of winit's. winit turns the older input-method manager off for its windows, and whether
+    Text Services minds is to be seen on a Windows machine.
 - Does: windows, the event loop, lifecycle, multiple windows, window
   chrome, the local spawner.
 - Done when: `verify-bundled` builds a release application for all eight

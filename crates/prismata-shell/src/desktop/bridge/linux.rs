@@ -33,9 +33,8 @@ struct Board {
 
 impl Clipboard for Board {
     fn words(&self) -> Option<String> {
-        let kept = self.kept.borrow().clone();
-        self.wanted.set(kept.is_none());
-        kept
+        self.wanted.set(true);
+        None
     }
 
     fn put(&self, words: &str) {
@@ -121,7 +120,7 @@ impl Bridge {
 
     /// What an input method does.
     pub(in super::super) fn hears(&self, event: &Ime) {
-        self.typist.borrow_mut().hears(event, &*self.typing);
+        Typist::hears(event, &*self.typing);
     }
 
     /// Offers what was copied, and asks for what is to be pasted. Only the event
@@ -138,6 +137,10 @@ impl Bridge {
             let asked = asked.map(|id| events.fetch_data_transfer(id, &TypeHint::Plaintext));
             if matches!(asked, Some(Ok(_))) {
                 self.pastes.set(self.typing.standing().map(|s| s.field));
+            } else if let Some(words) = self.board.kept.borrow().clone() {
+                // Only where the desktop has nothing: what another program copied
+                // since is the newer.
+                self.typing.change(Change::Insert { words, over: None });
             }
         }
     }

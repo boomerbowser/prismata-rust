@@ -5,6 +5,7 @@
 #
 #   tools/linux-desktop.sh wayland PROBE IME     PROBE is examples/desktop.rs, and
 #   tools/linux-desktop.sh x11 PROBE             IME spikes/S-01/linux/ime, built
+#   tools/linux-desktop.sh keys PROBE            Wayland on a computer without a mouse
 #
 # It needs, on Debian: sway wtype wl-clipboard dbus; xvfb xdotool xclip.
 set -uo pipefail
@@ -41,6 +42,20 @@ if [ "$KIND" = wayland ]; then
   has "corrects what is there" 'name="日本茶"'
   grep -q "told the surrounding text: '日本茶' 9 9" "$O/ime.txt" && echo "  ok says what is around the caret" || { echo "  FAILED says what is around the caret"; failed=1; }
   [ "$(grep -c 'told the surrounding text' "$O/ime.txt")" -lt 60 ] || { echo "  FAILED: it goes on telling"; failed=1; }
+elif [ "$KIND" = keys ]; then
+  # winit has no clipboard here, and what was copied stays in the application.
+  export WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman LIBGL_ALWAYS_SOFTWARE=1
+  dbus-run-session -- bash -c '
+    echo "exec true" > $O/sway.conf; sway -c $O/sway.conf > $O/sway.log 2>&1 & sleep 3
+    export WAYLAND_DISPLAY=$(ls $XDG_RUNTIME_DIR | grep -E "^wayland-[0-9]$" | head -1)
+    # A seat with no keyboard gives nobody the focus. This one holds a key that is nothing.
+    wtype -s 60000 -k F13 & sleep 1
+    "$PROBE" --seconds 9 > $O/window.txt 2> $O/window.err & P=$!; sleep 3
+    wtype "Tea"; sleep 0.5; wtype -M ctrl -k a -m ctrl; sleep 0.3; wtype -M ctrl -k c -m ctrl; sleep 0.5
+    wtype -k Tab; sleep 0.3; wtype -M ctrl -k v -m ctrl; sleep 0.5; wtype -M ctrl -k v -m ctrl; wait $P; pkill wtype'
+  has "a key writes" 'name="Tea"'
+  has "pastes its own" 'notes="Tea"'
+  has "and again" 'notes="TeaTea"'
 else
   dbus-run-session -- bash -c '
     Xvfb :7 -screen 0 800x600x24 > $O/x.log 2>&1 & sleep 2; export DISPLAY=:7; unset WAYLAND_DISPLAY
