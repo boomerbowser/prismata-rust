@@ -317,6 +317,29 @@ fn a_letter_is_within_its_bounds() {
     }
 }
 
+/// A font's own box is roomy, and the letters above would fit without this: leaning moves the
+/// top of the tallest letter that the font could have.
+#[test]
+fn a_leaning_letter_has_room() {
+    let fonts = Fonts::bundled();
+    let style = Style::new(Type::of(Step::Body), &Setting::default());
+    let block = fonts.block("l", &style, Room::Within(180.0));
+    let wide = |skew| {
+        let mut runs = fonts.runs(&block, (0.0, 0.0), 1.0);
+        runs[0].skew = skew;
+        let up = fonts.face(runs[0].face).unwrap().reach(runs[0].size)[1];
+        let mut content = Content::default();
+        content.write(&fonts, runs, BLACK);
+        (content.bounds(1.0).width, up)
+    };
+    let ((plain, up), (leaning, _)) = (wide(None), wide(Some(14.0)));
+    let moved = up * 14.0f32.to_radians().tan();
+    assert!(
+        leaning - plain >= 2.0 * moved - 0.01,
+        "{plain} {leaning} {up}"
+    );
+}
+
 /// A face without a weight or a slant is given one: thicker, and leaning to the right.
 #[test]
 fn a_missing_weight_and_slant_are_made() {
