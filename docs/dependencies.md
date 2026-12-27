@@ -49,6 +49,7 @@ on every commit.
 | [`objc2-uniform-type-identifiers`](https://github.com/madsmtm/objc2) | 0.3.2 | Zlib OR Apache-2.0 OR MIT | 1.71 | 2025-10-04 | 29,063,129 | `prismata-platform::apple`: kinds of file | Added 26 December 2026 (F-07) |
 | [`objc2-user-notifications`](https://github.com/madsmtm/objc2) | 0.3.2 | Zlib OR Apache-2.0 OR MIT | 1.71 | 2025-10-04 | 73,127,275 | `prismata-platform::apple`: leave to notify | Added 26 December 2026 (F-07) |
 | [`windows-collections`](https://github.com/microsoft/windows-rs) | 0.101.0 | MIT OR Apache-2.0 | 1.85 | 2026-11-30 | 189,471,049 | `prismata-platform::windows`: lists handed to Windows | Added 26 December 2026 (F-07) |
+| [`windows-core`](https://github.com/microsoft/windows-rs) | 0.101.0 | MIT OR Apache-2.0 | 1.85 | 2026-11-30 | 219,122,156 | `prismata-platform::windows`: what the macro for a text store writes names it | Added 27 December 2026 (F-11) |
 | [`windows-future`](https://github.com/microsoft/windows-rs) | 0.101.0 | MIT OR Apache-2.0 | 1.85 | 2026-11-30 | 190,463,511 | `prismata-platform::windows`: answers that come later | Added 26 December 2026 (F-07) |
 | [`futures-core`](https://github.com/rust-lang/futures-rs) | 0.3.34 | MIT OR Apache-2.0 | 1.36 | 2026-08-11 | 1,373,086,414 | `prismata-platform::linux`: waiting for a signal | Added 26 December 2026 (F-07) |
 | [`cpal`](https://github.com/RustAudio/cpal) | 0.18.2 | Apache-2.0 | 1.85 | 2026-08-16 | 12,471,317 | `prismata-sound` |  |

@@ -916,9 +916,10 @@ remaining work is what is listed.
 
 ### F-11 · Text input and accessibility
 
-- Status: **in progress (started 26 December 2026)**, in four pull requests: the tree and the
+- Status: **built on every system (27 December 2026)**, in four pull requests: the tree and the
   field, which are the same on every system, with macOS; iOS and tvOS; Android and Android TV;
-  Windows and Linux.
+  Windows and Linux. The walk-through is in `evidence/0.1.0-alpha.0/walkthroughs/s-01.md`. It is
+  complete once VoiceOver was heard on this Mac.
 - **The tree is done.** `prismata-a11y` says what a thing is (`Is`), and each is of one of
   the model's twelve roles. In `prismata-ui` a component says `says(view, Is::Switch)`, and its
   words, its state and what can be done with it are read off the screen itself. `Root::read`
