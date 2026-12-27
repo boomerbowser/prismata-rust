@@ -3,7 +3,7 @@
 **Entry:** `handoff-entries.md` S-04. **Run:** 21 December 2026, on an Apple M2
 Pro (Metal), macOS 27.3, Rust 1.100.1, wgpu 30.0.2. **Core read:** `v5.0.1`
 through git objects, read only. **Spike code** (throwaway):
-[`../../spikes/S-04/`](../../spikes/S-04/).
+[`spikes/S-04/` at commit `0cbdcd5`](https://github.com/boomerbowser/prismata-rust/tree/0cbdcd5/spikes/S-04/).
 
 ## Verdict
 
@@ -197,7 +197,7 @@ it was not looked into.
 ## 8. The Pixel 6 Pro
 
 Run on 24 and 25 December 2026: Android 17, a Mali-G78 with driver v1.r54p2, through Vulkan
-and OpenGL ES 3.2. `spikes/pixel.sh` holds the runs.
+and OpenGL ES 3.2. `spikes/pixel.sh`, in the same commit, holds the runs.
 
 **The pictures are right.** Vulkan and OpenGL ES give the same table as each other, and every
 region is within 0.01 of a level of Metal's. Over 172 regions the mean is 0.69, 145 are within

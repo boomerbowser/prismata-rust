@@ -4,9 +4,9 @@
 [workspace]
 resolver = "3"
 members = ["crates/prismata-core", "crates/prismata-codegen", "crates/prismata-motion", "crates/prismata-scene", "crates/prismata-text", "crates/prismata-a11y", "crates/prismata-platform", "crates/prismata-ui", "crates/prismata-shell", "xtask"]
-# Throwaway spikes and the name placeholders are their own workspaces and are
-# never built as part of the library.
-exclude = ["spikes", "reserve"]
+# The name placeholders and the input method that a tool types with are their own
+# workspaces and are never built as part of the library.
+exclude = ["reserve", "tools/linux-ime"]
 
 [workspace.package]
 version = "0.1.0-alpha.0"
@@ -114,3 +114,11 @@ allow_attributes_without_reason = "deny"
 
 [profile.release]
 lto = "thin"
+
+# A build with everything a debugger could want takes tens of gigabytes. This keeps
+# the file and the line of every panic, for the library's own code.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

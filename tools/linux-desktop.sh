@@ -4,7 +4,7 @@
 # machine it runs on is shown or changed.
 #
 #   tools/linux-desktop.sh wayland PROBE IME     PROBE is examples/desktop.rs, and
-#   tools/linux-desktop.sh x11 PROBE             IME spikes/S-01/linux/ime, built
+#   tools/linux-desktop.sh x11 PROBE             IME tools/linux-ime, built
 #   tools/linux-desktop.sh keys PROBE            Wayland on a computer without a mouse
 #
 # It needs, on Debian: sway wtype wl-clipboard dbus; xvfb xdotool xclip.

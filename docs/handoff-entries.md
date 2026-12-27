@@ -1093,9 +1093,17 @@ remaining work is what is listed.
   - Not tried: a scene that iOS has taken away and gives back; a finger on an iPhone and an iPad, which
     `simctl` cannot be; a mouse, a trackpad and a pencil on an iPad and on Android; a hardware keyboard on an
     iPad; a second window on an Android tablet; and real devices.
-- **Still to do in this entry:** the system's fonts are read before the first frame, not beside it; the
-  person's language does not come from the system yet; `verify-idle` for ten seconds on the
-  desktops; and `verify-bundled`. Of design 04 §4.7, a memory warning empties no cache yet,
+- **Beside the first frame.** `Fonts::new` has Manrope at once and reads the system's fonts on another
+  thread. Only a text with a letter that Manrope lacks waits for them, so nothing is laid out twice and
+  nobody sees an empty box. Core's Manrope has 218 letters, those of western Europe: Polish, Greek
+  and Russian wait, and are drawn partly or wholly in a system's face (told to Core & Baseline).
+- **The person's language** comes from the system (`Settings::language`). It chooses how the letters are
+  drawn that Chinese, Japanese and Korean share, where nothing says what the words are in. A screen
+  reader is not told of it, or it would read an English application aloud in Japanese.
+- **Found in Japanese:** a word still being composed when an Android device was turned was replaced
+  by the next letter, because the new activity's keyboard took the composition for its own. What
+  is composed is finished now when its view goes (`Pane::unseat`).
+- **Still to do in this entry:** `verify-idle` for ten seconds on the desktops, and `verify-bundled`. Of design 04 §4.7, a memory warning empties no cache yet,
   and nothing is kept for an application whose process has ended.
 - Does: windows, the event loop, lifecycle, multiple windows, window
   chrome, the local spawner.

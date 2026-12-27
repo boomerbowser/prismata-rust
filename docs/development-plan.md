@@ -296,7 +296,7 @@ a developer's machine alone.
   generated from a build, never written by hand.
 - **Rulings** from Meridian are written into `docs/requirements.md` with their
   date, in the words given, before anything is built on them.
-- **Progress** is kept in the entry's Status line and in `spikes/LEDGER.md`
+- **Progress** is kept in the entry's Status line and in `docs/spikes/LEDGER.md`
   (one line per finished step, every deviation a `Ruling:` line with its cost
   if wrong), so work survives a lost context.
 
@@ -517,5 +517,5 @@ into this repository; type a value in; present a simulated result as a device
 result; merge an entry whose done-when is not met; skip a gate to get green.
 
 **Where it records:** rulings in `requirements.md`; progress in each entry's
-Status and `spikes/LEDGER.md`; defects in `open-issues.md`; gaps in
+Status and `docs/spikes/LEDGER.md`; defects in `open-issues.md`; gaps in
 `export-needs.md`.

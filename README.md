@@ -15,7 +15,7 @@ below is from 2 December 2026. Since then `prismata-core`, `prismata-codegen`,
 proposal on 2 December 2026 ([`docs/design/00-overview.md`](docs/design/00-overview.md)
 §6; the ruling is in [`docs/requirements.md`](docs/requirements.md)). On
 the same day Meridian gave the go-ahead to begin the plan, and the spike phase
-has started: throwaway spike code is in [`spikes/`](spikes/), findings in
+has started: the spikes' findings are in
 [`docs/spikes/`](docs/spikes/). The crate names are not yet reserved and no
 repository has been pushed: Meridian created `boomerbowser/prismata-rust` on
 2 December 2026, empty, and [`docs/m0-walkthrough.md`](docs/m0-walkthrough.md)

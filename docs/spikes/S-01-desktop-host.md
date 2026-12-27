@@ -5,7 +5,7 @@ an Apple M2 Pro; Windows on GitHub's `windows-latest`; Debian trixie in a
 container, with GNOME Shell 48.7, KDE's KWin 6.3.6 and Sway 1.10.1, all headless.
 winit 0.30.13, AccessKit 0.25.2, wgpu 30.0.2, Parley 0.14.0, Rust 1.100.1.
 **Spike code** (throwaway, and no part of it a design):
-[`../../spikes/S-01/`](../../spikes/S-01/).
+[`spikes/S-01/` at commit `0cbdcd5`](https://github.com/boomerbowser/prismata-rust/tree/0cbdcd5/spikes/S-01/).
 
 ## Verdict
 

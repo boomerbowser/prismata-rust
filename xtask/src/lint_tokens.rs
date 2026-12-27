@@ -1,7 +1,7 @@
 //! `lint-tokens`: no design value is typed into library source.
 //!
 //! Brought into the workspace by plan entry F-01 from spike S-06
-//! (`spikes/S-06/s06-codegen/src/lint.rs`), where it was shown to catch a
+//! (`docs/spikes/S-06-generation.md`), where it was shown to catch a
 //! float, a hex colour string, a colour-shaped integer and a unit string.
 //!
 //! It parses each file with `syn`, so comments do not count and literals inside

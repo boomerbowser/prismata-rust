@@ -1,4 +1,8 @@
-# Spike ledger — plan: ../docs/development-plan.md (entries in ../docs/handoff-entries.md)
+# Spike ledger — plan: ../development-plan.md (entries in ../handoff-entries.md)
+
+The spikes' own code was removed on 27 December 2026, when all of those that had any
+were done, because their build output filled the disk (Meridian). Commit `0cbdcd5` is the
+last that has it. The findings are beside this file.
 
 Progress record for the spike phase, kept so work survives a lost context. One
 line per finished step; every deviation from an entry is a `Ruling:` line with

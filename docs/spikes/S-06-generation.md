@@ -5,8 +5,8 @@ Pro, macOS 27.2, Rust 1.100.1 (stable) and 1.98.1 (proposed MSRV), Node
 24.22.2 (V8 13.6.233.17). **Core read:** `@prismata/core` 3.2.1,
 `prismata-design-system` at `8f8dfe1`, read only.
 
-**Spike code** (throwaway, standalone workspace): [`../../spikes/S-06/`](../../spikes/S-06/).
-Progress and rulings: [`../../spikes/LEDGER.md`](../../spikes/LEDGER.md).
+**Spike code** (throwaway, standalone workspace): [`spikes/S-06/` at commit `0cbdcd5`](https://github.com/boomerbowser/prismata-rust/tree/0cbdcd5/spikes/S-06/).
+Progress and rulings: [`LEDGER.md`](LEDGER.md).
 
 Labels as the design uses them: **stated** = shown here by a run whose
 command is given; **reported** = read from a source, not run; **unknown** =
@@ -299,7 +299,7 @@ One file per function, written by core's own code: `tokens/conformance/<module>.
     difference in V8 shows up as a difference between core's own files and is
     never blamed on a port.
 
-The spike's generator is [`../../spikes/S-06/vectors/gen-vectors.mjs`](../../spikes/S-06/vectors/gen-vectors.mjs).
+The spike's generator is [`spikes/S-06/vectors/gen-vectors.mjs` at commit `0cbdcd5`](https://github.com/boomerbowser/prismata-rust/tree/0cbdcd5/spikes/S-06/vectors/gen-vectors.mjs).
 It writes 1.2 MB for 610 cases plus 3,600 maths cases.
 
 ## 8. What this spike did not do

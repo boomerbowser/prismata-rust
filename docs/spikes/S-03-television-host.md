@@ -5,7 +5,7 @@ tvOS 27.2 in the simulator (Apple TV 4K at 1080p); Android TV 16 in its own
 emulator image, and Android 17 on the phone's; both on the Mac's graphics. wgpu
 30.0.2, AccessKit 0.25.2, Parley 0.14, Rust 1.100.1.
 **Spike code** (throwaway, and no part of it a design):
-[`../../spikes/S-03/`](../../spikes/S-03/).
+[`spikes/S-03/` at commit `0cbdcd5`](https://github.com/boomerbowser/prismata-rust/tree/0cbdcd5/spikes/S-03/).
 
 ## Verdict
 
