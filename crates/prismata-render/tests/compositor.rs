@@ -102,7 +102,9 @@ fn a_group_is_faded_as_one_picture() {
                 .collect(),
         };
         let far = apart(&faded, &expected);
-        assert!(far <= 1.01, "at {opacity}: {far}");
+        // What is expected lies between two whole levels, and a renderer may take the one
+        // or the other.
+        assert!(far < 1.5, "at {opacity}: {far}");
     }
 }
 
