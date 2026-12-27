@@ -916,7 +916,7 @@ remaining work is what is listed.
 
 ### F-11 · Text input and accessibility
 
-- Status: **built on every system (27 December 2026)**, in four pull requests: the tree and the
+- Status: **built on every system but Linux (27 December 2026)**, in four pull requests: the tree and the
   field, which are the same on every system, with macOS; iOS and tvOS; Android and Android TV;
   Windows and Linux. The walk-through is in `evidence/0.1.0-alpha.0/walkthroughs/s-01.md`. It is
   complete once VoiceOver was heard on this Mac.
@@ -1013,14 +1013,16 @@ remaining work is what is listed.
   panel, handwriting and voice typing all come through it. Letters that no such keyboard took
   come in through `letter`, from `WM_CHAR`. A password has no keyboard that composes.
   `WindowsReader` and `WindowsClipboard` are the other two.
-- **Linux reads.** `LinuxReader` tells AT-SPI. What is asked comes on another thread and waits for
-  the application's (`deliver`). Typing and the clipboard come with the window in F-12, where
+- **Linux's reader is built and held back**, on the branch `f-11-linux`. It read and worked the
+  screen through AT-SPI, but `accesskit_unix` 0.24.2 needs `zbus` 5, and RUSTSEC-2026-0724 is
+  mended only in 6.9. By it another program of the same person can cut the reader off. It
+  lands when the adapter moves on, or when Meridian accepts the advisory until then. Typing and the clipboard come with the window in F-12, where
   winit 0.31 has both.
 - On Windows and Linux what can be done by name is a button inside the thing, because neither
   has a place for it (`prismata_a11y::Plain`).
 - `tests/windows_window.rs` plays the part of a Text Services keyboard, and reads the screen
-  through UI Automation from another thread. `tests/linux_window.rs` reads it through AT-SPI
-  on a bus of its own.
+  through UI Automation from another thread. On `f-11-linux`,
+  `tests/linux_window.rs` reads it through AT-SPI on a bus of its own.
 - Left out by the adapters themselves, as read in their source on 26 December: only Windows and
   iOS tell whether something is open or closed, none tells that a field is wrong, and
   macOS still has S-01's wrong name for a heading. So what is wrong with a field is told as its
