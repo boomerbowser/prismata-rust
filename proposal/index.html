@@ -9927,12 +9927,28 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <td>A finer kind for each component and part, in the model, that every native library can share; and the two texts put right or this library told otherwise</td>
 <td><code>prismata-a11y::is</code>; every slice</td>
 </tr>
+<tr>
+<td>X-22</td>
+<td><code>extent</code> in <code>icon-geometry.json</code> is too large for 293 of the 1,066 icons</td>
+<td>It takes in the points that a curve is pulled towards, which the line never reaches. <code>fish-symbol</code> says 0 to 24 from top to foot, and its line goes from 7.6 to 16.4; <code>wifi</code> says 2.975, and its line begins at 4.36. A library that measures a floor or a target by it leaves too much room. This one does not read it</td>
+<td>core 5.14.0; <code>reach</code> in <code>crates/prismata-render/tests/content.rs</code></td>
+<td>The curve's own bounds</td>
+<td></td>
+</tr>
+<tr>
+<td>X-23</td>
+<td>Whether words are kerned, and where a line stands, is not in core</td>
+<td>Sketch sets words whose letters have no space of their own between them (every step but the headings) without the typeface's kerning, and headings with it: &quot;Your edits to this report will be lost.&quot; is about 4 pixels longer at 2x than here, and with kerning off here it is the same. It also puts each baseline on a whole point: a heading's is half a point lower than here at 2x. This library kerns every word, as browsers and the systems do, and puts baselines on whole pixels. Nothing says which of the two is meant</td>
+<td>the overlay boards against <code>tests/pictures.rs</code>, 27 December 2026</td>
+<td>One line for each in the type scale</td>
+<td></td>
+</tr>
 </tbody>
 </table></div>
 <p><strong>What is left, 26 December 2026.</strong> X-1, X-2 and X-4 to X-10 are answered. X-3 is drawn and
 approved, and waits for a core release: slices NA, NB and T need it, and nothing before those
 does. X-15 waits on this library's own measurements at M2. X-11,
-X-12, X-13 and X-16 to X-21 block nothing here yet. They are handed to the Core &amp; Baseline session as
+X-12, X-13 and X-16 to X-23 block nothing here yet. They are handed to the Core &amp; Baseline session as
 needs, which is how P-1 is carried since 22 December (c75t3).</p>
 <h2 id="exports--observations-confirmed-or-dropped">Observations confirmed or dropped</h2>
 <div class="table"><table>
@@ -11884,8 +11900,7 @@ CSS is read, but for the width in front of a rim's colour.</li>
 <li>On this Mac, 152 regions of core's twenty overlay pictures are compared: the mean is 0.37 of a
 level of 255, 115 are within the proposed 0.5 and 151 within 1. The worst is 1.11, inside
 Reverie in dark. <code>verify-appearance</code> draws them on every run.</li>
-<li>Left out of that until there is text: what a missing word would be seen through, which is most
-of what lies under glass. The controls on the boards have the builder's values until
+<li>The loader's arc is left out, with what it would be seen through. The controls on the boards have the builder's values until
 the components draw them.</li>
 <li>Frost's grain is worked out from core's own SVG description of it. No picture is
 bundled. Its mean and spread are those of the baseline's.</li>
@@ -11894,7 +11909,30 @@ has a pixel more on every side, because S-04's was up to 2.8 levels off in a
 wide blur's last pixels.</li>
 </ul>
 </li>
-<li>Text and icons, through vello.</li>
+<li><strong>Done: words and icons</strong> (27 December 2026), through Vello 0.5. <code>Content</code> holds them, and
+<code>Paint</code> puts it between the plates, in groups too.
+<ul>
+<li>Each layer of them is drawn on a picture of its own before the plates and then laid where
+it goes. Vello has one set of buffers, so two layers in one submission would both show
+the second's. Slice 4 keeps those pictures until their words change.</li>
+<li><code>vello_gpu</code> draws them. <code>vello_cpu</code> does where the graphics are only imitated, where a letter
+is a picture (0.5.0 panics on an emoji there), and where the other cannot. It is the
+feature <code>software</code>, which is on unless an application turns it off; without it such
+letters are left out and <code>Compositor::trouble</code> says so. The two agree to 3 levels of 255
+in Latin, Arabic and Japanese at six scales.</li>
+<li>The boards' words are set in the library's own styles. All 878 fit the room
+Sketch gave them. In the pictures, 100 are not covered by anything: their ink and
+their sharpness are the baseline's to 2 per cent, and they stand within 0.6 of a pixel
+of it, but for what X-23 lists.</li>
+<li>Glass with words beneath it is compared now: 136 more regions, with a mean of 0.48 of a
+level, 80 within 0.5, 123 within 1 and a worst of 1.64. The 152 without words are as they were.</li>
+<li>An icon is drawn from core's own path data, with lines that are as wide at every size. All 1,066 were
+drawn at 16, 24 and 32 points: each reaches as far as its path says, to a pixel. The boards
+that are compared have no icon. The library has no icon set yet: core brings it to its crate (D-52).</li>
+<li>S-05's figures are those of Vello 0.4. In 0.5 a curve is still followed to a quarter of a pixel, so
+Q-S05-1's known deviation stands. Speed is measured again in slices 4 and 6.</li>
+</ul>
+</li>
 <li>From the element tree to a picture, and onto a window (<code>Painter</code>).</li>
 <li>What is kept from frame to frame: shadows first, then blurs. <code>lite</code> and the four fallbacks.</li>
 <li>The software path, and a lost device.</li>
@@ -12357,7 +12395,7 @@ and ends by itself. 27 December 2026:</p>
 <tr>
 <td>Windows</td>
 <td>GitHub's runner (<code>bundled.yml</code>)</td>
-<td></td>
+<td>7.0 MB</td>
 </tr>
 <tr>
 <td>iPhone, iPad</td>
