@@ -5529,7 +5529,7 @@ realise a row when assistive technology asks for it.</p>
 <td>Linux</td>
 <td>AT-SPI</td>
 <td>Orca</td>
-<td><strong>Stated</strong> by AccessKit; Orca end to end <strong>reported</strong> untested (H-02); S-01. Built in F-11 and held back: the adapter needs <code>zbus</code> 5, which has an advisory (RUSTSEC-2026-0724)</td>
+<td><strong>Stated</strong> by AccessKit; Orca end to end <strong>reported</strong> untested (H-02); S-01. Built in F-11</td>
 </tr>
 <tr>
 <td>macOS</td>
@@ -12150,10 +12150,9 @@ scripts.</li>
 </ul>
 <h3 id="entries--f-11-text-input-and-accessibility">F-11 · Text input and accessibility</h3>
 <ul>
-<li>Status: <strong>built on every system but Linux (27 December 2026)</strong>, in four pull requests: the tree and the
-field, which are the same on every system, with macOS; iOS and tvOS; Android and Android TV;
-Windows and Linux. The walk-through is in <code>evidence/0.1.0-alpha.0/walkthroughs/s-01.md</code>. It is
-complete once VoiceOver was heard on this Mac.</li>
+<li>Status: <strong>done (27 December 2026)</strong>: the tree and the field, which are the same on every
+system; macOS; iOS, iPadOS and tvOS; Android and Android TV; Windows; Linux. The walk-through is
+in <code>evidence/0.1.0-alpha.0/walkthroughs/s-01.md</code>.</li>
 <li><strong>The tree is done.</strong> <code>prismata-a11y</code> says what a thing is (<code>Is</code>), and each is of one of
 the model's twelve roles. In <code>prismata-ui</code> a component says <code>says(view, Is::Switch)</code>, and its
 words, its state and what can be done with it are read off the screen itself. <code>Root::read</code>
@@ -12199,7 +12198,7 @@ to see it they can read it, copy it and hear it, and the other two still have do
 selection and the line under what is composed.</li>
 </ul>
 </li>
-<li><strong>macOS is done</strong>, but for hearing it. <code>MacKeyboard</code> is a clear view over the window's own that the
+<li><strong>macOS is done</strong>, and VoiceOver was heard on it (<code>tools/voiceover.sh</code>). <code>MacKeyboard</code> is a clear view over the window's own that the
 system types into while a field has the focus, so it works in any window, whoever made it.
 <code>MacReader</code> is what VoiceOver reads and works. Both are tried in a real window that is never
 shown, by calling what the system calls.
@@ -12210,7 +12209,7 @@ was composed, and a held accent takes the letter's place.</li>
 is around the field, as a list it opens, hears the key first.</li>
 <li>The keys of a password are kept from other applications while its window has the keyboard,
 and no longer than that. <code>AppleClipboard</code> is the system's clipboard.</li>
-<li>Not done: VoiceOver itself, and a real input method. Both need the Mac's screen, and so Meridian's yes.</li>
+<li>Not done: a real input method and dictation, which need the Mac's screen, and so Meridian's yes.</li>
 </ul>
 </li>
 <li><strong>iOS, iPadOS and tvOS are done</strong>, but for hearing them. <code>tools/simulator.sh</code> puts the screen
@@ -12229,8 +12228,8 @@ it into a dialog. The middle button on a field opens the system's screen for typ
 password nothing is given to it, so that is typed anew. Back that closed a dialog is not also the system's.</li>
 <li>What can be done with something by its name reaches VoiceOver on all four of Apple's
 systems. No adapter passes it on (Windows, Linux and Android neither), which the first
-pull request missed. On a Mac the adapter's object is made to say that it has them. That
-VoiceOver on a Mac offers them is to be heard in the walk-through.</li>
+pull request missed. On a Mac the adapter's object is made to say that it has them. VoiceOver
+on a Mac says that there are actions, and names Remove.</li>
 <li><code>accesskit_ios</code> is built on older bindings than the library is. All that stands between
 the two is in <code>apple/old.rs</code>, and goes when the adapter moves on.</li>
 <li>Not done: VoiceOver's speech, dictation, one-time codes and Scribble, which need a device
@@ -12262,16 +12261,15 @@ has the focus, as a text store of the library's own: composing, corrections, the
 panel, handwriting and voice typing all come through it. Letters that no such keyboard took
 come in through <code>letter</code>, from <code>WM_CHAR</code>. A password has no keyboard that composes.
 <code>WindowsReader</code> and <code>WindowsClipboard</code> are the other two.</li>
-<li><strong>Linux's reader is built and held back</strong>, on the branch <code>f-11-linux</code>. It read and worked the
-screen through AT-SPI, but <code>accesskit_unix</code> 0.24.2 needs <code>zbus</code> 5, and RUSTSEC-2026-0724 is
-mended only in 6.9. By it another program of the same person can cut the reader off. It
-lands when the adapter moves on, or when Meridian accepts the advisory until then. Typing and the clipboard come with the window in F-12, where
+<li><strong>Linux reads.</strong> <code>LinuxReader</code> tells AT-SPI. What is asked comes on another thread and waits for
+the application's (<code>deliver</code>). <code>accesskit_unix</code> 0.24.2 needs <code>zbus</code> 5, and Meridian accepted
+RUSTSEC-2026-0724 for that until the adapter moves on (<code>deny.toml</code>). Typing and the clipboard come with the window in F-12, where
 winit 0.31 has both.</li>
 <li>On Windows and Linux what can be done by name is a button inside the thing, because neither
 has a place for it (<code>prismata_a11y::Plain</code>).</li>
 <li><code>tests/windows_window.rs</code> plays the part of a Text Services keyboard, and reads the screen
-through UI Automation from another thread. On <code>f-11-linux</code>,
-<code>tests/linux_window.rs</code> reads it through AT-SPI on a bus of its own.</li>
+through UI Automation from another thread. <code>tests/linux_window.rs</code>
+reads it through AT-SPI on a bus of its own.</li>
 <li>Left out by the adapters themselves, as read in their source on 26 December: only Windows and
 iOS tell whether something is open or closed, none tells that a field is wrong, and
 macOS still has S-01's wrong name for a heading. So what is wrong with a field is told as its
