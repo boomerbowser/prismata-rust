@@ -10,7 +10,7 @@
 
 mod view;
 
-use std::cell::{Cell, OnceCell, RefCell};
+use std::cell::{OnceCell, RefCell};
 use std::collections::HashMap;
 use std::fmt;
 use std::rc::Rc;
@@ -146,7 +146,6 @@ struct Open {
     pane: Rc<RefCell<Pane>>,
     paints: RefCell<Paints>,
     seat: RefCell<Option<Rc<Seat>>>,
-    hidden: Cell<bool>,
 }
 
 impl Open {
@@ -156,7 +155,7 @@ impl Open {
 
     /// Something happened, and there may be a frame to draw.
     fn poke(&self) {
-        if let Some(seat) = self.seat().filter(|_| !self.hidden.get()) {
+        if let Some(seat) = self.seat() {
             seat.starts();
         }
     }
@@ -169,7 +168,6 @@ impl Open {
     }
 
     fn set_hidden(&self, hidden: bool) {
-        self.hidden.set(hidden);
         let now = running().map_or_default(|r| r.common.now());
         self.pane.borrow_mut().set_hidden(hidden, now);
         let Some(seat) = self.seat() else { return };
@@ -229,7 +227,6 @@ impl Running {
                 pane: Rc::new(RefCell::new((window.make)(&self.common))),
                 paints: RefCell::new(window.paints),
                 seat: RefCell::default(),
-                hidden: Cell::new(false),
             });
             scene.setTitle(Some(&NSString::from_str(&window.title)));
             self.windows.borrow_mut().insert(id, Rc::clone(&open));

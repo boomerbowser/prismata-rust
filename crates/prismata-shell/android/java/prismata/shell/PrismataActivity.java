@@ -48,6 +48,8 @@ public class PrismataActivity extends Activity {
             return WindowInsets.CONSUMED;
         });
         setContentView(all);
+        // Keys go to a view that has the focus, before any keyboard is shown.
+        stage.requestFocus();
         if (!stage.begin(was)) finishAndRemoveTask();
     }
 

@@ -403,7 +403,7 @@ fn small_things_about_words() {
 /// Android's contract: what is composed is not erased by it, and goes on.
 #[test]
 fn what_is_composed_goes_on_when_words_around_it_are_erased() {
-    let mut bench = Bench::new(Form::default(), form);
+    let bench = Bench::new(Form::default(), form);
     bench.focus(0);
     bench.types("abcd");
     bench.does(Change::Select {

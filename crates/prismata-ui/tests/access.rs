@@ -252,7 +252,7 @@ fn a_system_with_fewer_words_has_nodes_in_their_place() {
     assert_eq!(removes.iter().filter(inside).count(), 3);
     let button = removes.iter().find(inside).unwrap().1;
     plain.act(&ask(button, Action::Click, None));
-    let mut change = |tree: &mut Heard| {
+    let change = |tree: &mut Heard| {
         draw(&mut shared.0.borrow_mut());
         let told = plain.changes();
         assert_eq!(told.say, [], "it is said by the reader, or written");

@@ -1062,13 +1062,41 @@ remaining work is what is listed.
     is then kept in the application, and nothing can be pasted from another one.
   - Left to the component that needs it: content in the title bar. The baseline draws no window
     buttons, and on Windows and Linux an application that takes the title bar has to draw them.
-  - Still to do in this entry: the system's fonts are read before the first frame, not beside it;
-    the person's language does not come from the system yet; and `verify-idle` for ten
-    seconds on each host.
   - Not tried: an input method on X11; a panel over a Wayland window, which stands by itself
     because the window has no name to give; and a Windows keyboard that composes, in a window
     of winit's. winit turns the older input-method manager off for its windows, and whether
     Text Services minds is to be seen on a Windows machine.
+- **The phones, tablets and televisions are built**, from the same source: `App`, `Window` and
+  `Opener` are written once, and each system has a host beneath them.
+  - Apple's have a scene for each window, and Android an activity, each with one view that the library
+    draws in. An application names no class on an iPhone. On Android its manifest names
+    `prismata.shell.PrismataActivity`, and `prismata_shell::android!(begin)` makes the function that
+    `main` calls elsewhere the beginning of it.
+  - What a window holds outlives what it is shown in. iOS takes a scene away from an application in the
+    background, and Android makes another activity when a device is turned; both find the
+    window again by the number the system keeps for it.
+  - The display's clock runs only while there is a frame to draw. Whatever happens starts it, and the
+    first tick with nothing to draw stops it.
+  - Android takes a window's surface away when it is not seen. Its painter is dropped before Android
+    has the surface back, and is asked for again with the next one.
+  - The view stays clear of the system's bars and of its keyboard. What is outside it has the
+    system's own colour. Plastic runs beneath those edges once `Screen` insets itself (`safe-area`, C-D).
+  - Android 13 and later ask beforehand whether Back does something. It does while something floats or
+    is held, and otherwise the system shows what is behind.
+  - A second window opens on an iPad and an Android tablet. A phone and a television have one.
+  - `tools/shell.sh iphone|ipad|tv` and `tools/shell-android.sh AVD phone|tv` run the probe as an
+    application: it types, turns, goes dark, leaves, comes back with what it held, and in ten seconds at rest
+    draws no frame and works for no more than a few hundredths of a second, which is `verify-idle` there. On
+    Android a finger presses a button.
+  - Android loses a key now and then in the moment that its keyboard comes back, from a field of its
+    own as well: one of 24 there and two of 24 here.
+  - Not tried: a scene that iOS has taken away and gives back; a finger on an iPhone and an iPad, which
+    `simctl` cannot be; a mouse, a trackpad and a pencil on an iPad and on Android; a hardware keyboard on an
+    iPad; a second window on an Android tablet; and real devices.
+- **Still to do in this entry:** the system's fonts are read before the first frame, not beside it; the
+  person's language does not come from the system yet; `verify-idle` for ten seconds on the
+  desktops; and `verify-bundled`. Of design 04 §4.7, a memory warning empties no cache yet,
+  and nothing is kept for an application whose process has ended.
 - Does: windows, the event loop, lifecycle, multiple windows, window
   chrome, the local spawner.
 - Done when: `verify-bundled` builds a release application for all eight

@@ -51,6 +51,14 @@ tell() { mark; echo "$1" | nc -w 1 localhost $WIRE; }
 quiet() { # what seconds
   local n; mark; sleep "$2"; n=$(frames); [ "$n" = 0 ] || { echo "FAILED $1: $n frames"; cat "$OUT/said.txt"; exit 1; }; echo "  ok $1"
 }
+# How long the processor has worked for it, in hundredths of a second.
+worked() { "$ADB" shell "cat /proc/\$(pidof $APP)/stat" | awk '{ print $14 + $15 }'; }
+rests() { # what
+  local work; work=$(worked); quiet "$1: no frame in ten seconds" 10; work=$(( $(worked) - work ))
+  # A display's clock that is left running draws nothing, and wakes the device all the same.
+  [ $work -le 5 ] || { echo "FAILED $1: it worked for $work hundredths of a second"; exit 1; }
+  echo "     and $work hundredths of a second of work"
+}
 begin() { "$ADB" shell am start -n $ACTIVITY >/dev/null; }
 
 "$ADB" shell settings put global hide_error_dialogs 1
@@ -63,7 +71,7 @@ mark; begin
 heard "a window with a surface" '^one: surface true'
 heard "draws it" '^one: frame [0-9]+ [1-9][0-9]+x[1-9][0-9]+@[0-9.]+ dark='
 sleep 3
-quiet "rests: no frame in ten seconds" 10
+rests "rests"
 tell Milk
 heard "takes work from another thread" '^one: name="" notes="Milk"'
 heard "and draws it" '^one: frame'
@@ -78,21 +86,26 @@ if [ "$KIND" = phone ]; then
 fi
 mark; "$ADB" shell input text s
 heard "keeps what was typed" '^one: name="Teas" notes="Milk"'
+if [ "$KIND" = phone ]; then
+  mark; "$ADB" shell settings put system user_rotation 0
+  heard "turns back" '^one: frame [0-9]+ [0-9]{3}x[0-9]{3}@'
+fi
 mark; "$ADB" shell input keyevent HOME; sleep 3; mark
 echo Eggs | nc -w 1 localhost $WIRE
 quiet "draws nothing in the background" 3
 mark; begin
 heard "comes back, with a surface" '^one: surface true'
 heard "and draws it" '^one: frame'
-# The keys go to a window once it has the focus.
-for _ in $(seq 1 20); do "$ADB" shell dumpsys window | grep -q "mCurrentFocus.*$APP" && break; sleep 0.5; done
+# The keys go to a window once it has the focus. Android loses one now and then
+# while its keyboard comes back, from a field of its own as well.
+for _ in $(seq 1 20); do "$ADB" shell dumpsys window | grep -q "mCurrentFocus.*$APP" && break; sleep 0.5; done; sleep 1.5
 mark; "$ADB" shell input text x
 heard "with what it held" '^one: name="Teasx" notes="Eggs"'
 sleep 3
-quiet "rests again: no frame in ten seconds" 10
+rests "rests again"
 if [ "$KIND" = phone ]; then
   # A finger, where Android's own tree has the button.
-  "$ADB" shell settings put system user_rotation 0; "$ADB" shell input keyevent BACK; sleep 3
+  "$ADB" shell input keyevent BACK; sleep 3
   "$ADB" shell uiautomator dump /sdcard/tree.xml >/dev/null; "$ADB" shell cat /sdcard/tree.xml > "$OUT/tree.xml"
   read -r L T R B < <(sed 's/<node/\n<node/g' "$OUT/tree.xml" | grep -E '(text|content-desc)="Press"' | head -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/')
   mark; "$ADB" shell input tap $(((L + R) / 2)) $(((T + B) / 2))
@@ -103,8 +116,11 @@ if [ "$KIND" = phone ]; then
   echo "  ok Back leaves"
   begin; sleep 2
 fi
-tell end; sleep 2
-"$ADB" shell dumpsys activity activities | grep -q "ActivityRecord.*$APP" && { echo "FAILED: it did not end"; exit 1; }
+tell end
+for n in $(seq 1 20); do
+  "$ADB" shell dumpsys activity activities | grep -q "Hist .*$APP" || break
+  [ "$n" != 20 ] || { echo "FAILED: it did not end"; exit 1; }; sleep 0.5
+done
 echo "  ok ends by itself"
 was=$("$ADB" shell pidof $APP | tr -d '\r' || true); mark; begin
 heard "begins again, with nothing in it" '^one: name="" notes="" pressed=0'

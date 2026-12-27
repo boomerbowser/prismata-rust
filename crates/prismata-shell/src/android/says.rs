@@ -2,9 +2,8 @@
 //! here asks a system.
 
 use prismata_ui::input::{
-    Button, Modifiers, Phase, PointerEvent, PointerKind, WheelEvent, WheelPhase,
+    Button, Key, Modifiers, Phase, PointerEvent, PointerKind, WheelEvent, WheelPhase,
 };
-use prismata_ui::{InputEvent, Key};
 
 /// What was held, as `KeyEvent.getMetaState` has it.
 pub(super) fn modifiers(meta: i32) -> Modifiers {
@@ -103,14 +102,14 @@ pub(super) fn pointer(touch: Touch) -> Option<PointerEvent> {
 }
 
 /// A wheel's notch, or two fingers on a trackpad, which Android tells alike.
-pub(super) fn wheel(at: (f64, f64), by: (f64, f64)) -> InputEvent {
-    InputEvent::Wheel(WheelEvent {
+pub(super) fn wheel(at: (f64, f64), by: (f64, f64)) -> WheelEvent {
+    WheelEvent {
         x: at.0,
         y: at.1,
         by_x: by.0,
         by_y: by.1,
         phase: WheelPhase::Notch,
-    })
+    }
 }
 
 #[cfg(test)]
@@ -173,5 +172,12 @@ mod tests {
         assert_eq!(of(3, 0), Some(Phase::Cancel));
         assert_eq!(of(10, 0), Some(Phase::Leave));
         assert_eq!(of(11, 1), None);
+    }
+
+    #[test]
+    fn a_wheel_goes_as_far_as_it_says() {
+        let event = wheel((1.0, 2.0), (0.0, -2.0));
+        assert!((event.y - 2.0).abs() < f64::EPSILON && event.by_y < 0.0);
+        assert_eq!(event.phase, WheelPhase::Notch);
     }
 }

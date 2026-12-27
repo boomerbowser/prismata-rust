@@ -3,6 +3,7 @@
 //!
 //! It has its own `main` because a system gives its windows to the main thread.
 #![allow(
+    clippy::too_many_lines,
     clippy::unwrap_used,
     clippy::expect_used,
     clippy::panic,

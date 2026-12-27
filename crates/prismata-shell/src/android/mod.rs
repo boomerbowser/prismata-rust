@@ -562,7 +562,7 @@ native!(Java_prismata_shell_Stage_pointer(
 
 native!(Java_prismata_shell_Stage_wheel(_env, window: jlong, x: jfloat, y: jfloat, by_x: jfloat, by_y: jfloat) {
     if let Some(open) = open(window) {
-        let _ = open.input(&says::wheel((x.into(), y.into()), (by_x.into(), by_y.into())));
+        let _ = open.input(&InputEvent::Wheel(says::wheel((x.into(), y.into()), (by_x.into(), by_y.into()))));
     }
     Ok(())
 });
