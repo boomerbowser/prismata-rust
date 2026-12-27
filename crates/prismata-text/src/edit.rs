@@ -126,7 +126,35 @@ enum Last {
     Other,
 }
 
+/// Letters that stand one after the other on one line and are read one way: what
+/// assistive technology reads at once.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Stretch {
+    /// Which line they are on, from the top.
+    pub line: usize,
+    /// Where they begin in what is shown, in bytes.
+    pub start: usize,
+    /// What they are. Those of a password are dots.
+    pub words: String,
+    /// How long each letter is, in bytes.
+    pub lengths: Vec<u8>,
+    /// Where each stands, from the edge that they are read from.
+    pub places: Vec<f32>,
+    /// How wide each is.
+    pub widths: Vec<f32>,
+    /// Which of them begin a word.
+    pub begins: Vec<u8>,
+    /// They are read from the right.
+    pub from_right: bool,
+    /// Where all of them stand, from the block's top left.
+    pub place: Rect,
+}
+
+/// The most letters in one [`Stretch`]: they are counted in a byte.
+const STRETCH: usize = 200;
+
 /// Text that a person changes.
+#[derive(Clone)]
 #[allow(
     clippy::struct_excessive_bools,
     reason = "each is a thing of its own that a field is or is not"
@@ -184,6 +212,14 @@ fn whole(words: &str, at: usize) -> usize {
         at = at.saturating_sub(1);
     }
     at
+}
+
+/// How much of the letters from `at` can be taken without going past `most`
+/// bytes or into the middle of a character.
+fn whole_before(words: &str, from: usize, at: usize, most: usize) -> usize {
+    let at = at.max(from);
+    let end = whole(words, at.saturating_add(most));
+    end.saturating_sub(at)
 }
 
 /// As much of `added` as there is room for in place of `range` of `words`, where
@@ -270,6 +306,23 @@ impl Editor {
     pub fn most(mut self, letters: Option<usize>) -> Self {
         self.most = letters;
         self
+    }
+
+    /// How many letters it takes from now on. Those that are there stay.
+    pub fn set_most(&mut self, letters: Option<usize>) {
+        self.most = letters;
+    }
+
+    /// Whether it holds as many lines as are typed. The words of several become
+    /// one line where it does not.
+    pub fn set_paragraphs(&mut self, fonts: &Fonts, paragraphs: bool) {
+        if self.paragraphs == paragraphs {
+            return;
+        }
+        self.paragraphs = paragraphs;
+        let (style, words) = (self.style.clone(), self.words.clone());
+        self.set_style(fonts, &style);
+        self.set_words(fonts, &words);
     }
 
     /// Whether a word to the right ends at the next word's beginning, as on
@@ -865,20 +918,202 @@ impl Editor {
         all
     }
 
+    /// Everything that is shown, as assistive technology reads it. Even no words
+    /// at all are one stretch, for the caret to be in.
+    #[must_use]
+    pub fn stretches(&self) -> Vec<Stretch> {
+        let mut all = Vec::new();
+        let shown = self.block.shown();
+        for (at, line) in self.block.layout().lines().enumerate() {
+            let m = line.metrics();
+            let (top, tall) = (
+                f64::from(m.block_min_coord),
+                f64::from(m.block_max_coord - m.block_min_coord),
+            );
+            // In the order they are read, and not in the one they are seen.
+            let mut letters = Vec::new();
+            let mut x = f64::from(m.offset);
+            for run in line.runs() {
+                for cluster in run.visual_clusters() {
+                    let left = x;
+                    x += f64::from(cluster.advance());
+                    letters.push((cluster.text_range(), left, x, cluster.is_rtl()));
+                }
+            }
+            letters.sort_by_key(|(range, ..)| range.start);
+            let mut part = Vec::new();
+            let mut parts = Vec::new();
+            for letter in letters {
+                let turns = part
+                    .last()
+                    .is_some_and(|(_, _, _, from_right)| *from_right != letter.3);
+                if turns || part.len() >= STRETCH {
+                    parts.push(std::mem::take(&mut part));
+                }
+                part.push(letter);
+            }
+            if !part.is_empty() || parts.is_empty() {
+                parts.push(part);
+            }
+            for part in parts {
+                let start = part.first().map_or(line.text_range().start, |l| l.0.start);
+                let end = part.last().map_or(start, |l| l.0.end);
+                let left = part.iter().map(|l| l.1).fold(f64::INFINITY, f64::min);
+                let right = part.iter().map(|l| l.2).fold(f64::NEG_INFINITY, f64::max);
+                let edge = f64::from(m.offset);
+                let (left, right) = if left <= right {
+                    (left, right)
+                } else {
+                    (edge, edge)
+                };
+                let from_right = part.first().map_or(self.block.is_right_to_left(), |l| l.3);
+                let mut stretch = Stretch {
+                    line: at,
+                    start,
+                    words: shown.get(start..end).unwrap_or_default().to_owned(),
+                    from_right,
+                    place: Rect {
+                        x: left,
+                        y: top,
+                        width: right - left,
+                        height: tall,
+                    },
+                    ..Stretch::default()
+                };
+                self.spell(&mut stretch, &part, (left, right));
+                all.push(stretch);
+            }
+        }
+        all
+    }
+
+    /// Writes the letters of a stretch, as a person counts them.
+    fn spell(
+        &self,
+        stretch: &mut Stretch,
+        part: &[(Range<usize>, f64, f64, bool)],
+        (left, right): (f64, f64),
+    ) {
+        let start = stretch.start;
+        // What Parley has as several may be one to a person, and the other way.
+        let ends = letters(&stretch.words);
+        for (from, to) in ends.iter().zip(ends.iter().skip(1)) {
+            let (from, to) = (start.saturating_add(*from), start.saturating_add(*to));
+            let of = part.iter().filter(|l| l.0.start < to && l.0.end > from);
+            let (mut l, mut r) = (f64::INFINITY, f64::NEG_INFINITY);
+            for letter in of {
+                l = l.min(letter.1);
+                r = r.max(letter.2);
+            }
+            let (l, r) = if l <= r { (l, r) } else { (left, left) };
+            let place = if stretch.from_right {
+                right - r
+            } else {
+                l - left
+            };
+            let number = u8::try_from(stretch.lengths.len()).unwrap_or(u8::MAX);
+            let edge = |at: usize| {
+                at == 0
+                    || Cluster::from_byte_index(self.block.layout(), at)
+                        .is_some_and(|c| c.is_word_boundary())
+            };
+            let is_space = |at: usize| {
+                let mut words = self.block.shown().get(at..).unwrap_or_default().chars();
+                words.next().is_some_and(char::is_whitespace)
+            };
+            // The space after a word is of the word.
+            if edge(from) && !is_space(from) {
+                stretch.begins.push(number);
+            }
+            // A letter with so many accents that a byte cannot count it is
+            // several, for want of a better answer.
+            let mut long = to.saturating_sub(from);
+            let whole = u8::MAX.into();
+            #[allow(clippy::cast_possible_truncation, reason = "a place on a screen")]
+            let (place, wide) = (place as f32, (r - l) as f32);
+            while long > whole {
+                let cut = whole_before(self.block.shown(), from, to.saturating_sub(long), whole);
+                stretch.lengths.push(u8::try_from(cut).unwrap_or(u8::MAX));
+                stretch.places.push(place);
+                stretch.widths.push(0.0);
+                long = long.saturating_sub(cut.max(1));
+            }
+            stretch.lengths.push(u8::try_from(long).unwrap_or(u8::MAX));
+            stretch.places.push(place);
+            stretch.widths.push(wide);
+        }
+    }
+
+    /// The line that the caret is on, from the top, and where it is in what is
+    /// shown, in bytes. The other end of what is selected is given the same
+    /// way, first.
+    #[must_use]
+    pub fn ends_shown(&self) -> [(usize, usize); 2] {
+        [self.selection.anchor(), self.selection.focus()]
+            .map(|end| (self.line_of(end), end.index()))
+    }
+
+    /// Selects between two places in what is shown, as [`stretches`] has it.
+    ///
+    /// [`stretches`]: Self::stretches
+    pub fn select_shown(&mut self, anchor: usize, focus: usize) {
+        self.select(self.to_words(anchor), self.to_words(focus));
+    }
+
+    /// Where the caret would be after going from a place.
+    #[must_use]
+    pub fn after(&self, at: usize, go: Go) -> usize {
+        let mut other = self.clone();
+        other.select(at, at);
+        other.go(go, false);
+        other.ends().1
+    }
+
+    /// Where a caret at a place in the words would stand.
+    #[must_use]
+    pub fn caret_of(&self, at: usize) -> Rect {
+        // The one that is there knows which of two lines it is on.
+        if at == self.ends().1 {
+            return self.caret_at(self.selection.focus());
+        }
+        self.caret_at(self.cursor(at, Affinity::Downstream))
+    }
+
     // --- Changing it ---
 
     /// How it is set from now on.
     pub fn set_style(&mut self, fonts: &Fonts, style: &Style) {
         let (anchor, focus) = self.ends();
-        self.style = style.clone();
-        self.style.kind.lines = None;
-        self.style.kind.wrap = if self.paragraphs {
+        self.style = self.style_for(style);
+        self.set(fonts);
+        self.put(anchor, focus);
+    }
+
+    /// A style as a field has it: all of its words, on the lines it has.
+    fn style_for(&self, style: &Style) -> Style {
+        let mut style = style.clone();
+        style.kind.lines = None;
+        style.kind.wrap = if self.paragraphs {
             Wrap::Fill
         } else {
             Wrap::Never
         };
-        self.set(fonts);
-        self.put(anchor, focus);
+        style
+    }
+
+    /// Sets it for a style and a width, where either is another than it was.
+    pub fn fit(&mut self, fonts: &Fonts, style: &Style, width: f64) {
+        #[allow(clippy::float_cmp, reason = "the same room is the same number")]
+        if self.width != width || self.style != self.style_for(style) {
+            self.width = width;
+            self.set_style(fonts, style);
+        }
+    }
+
+    /// How wide it is, in points.
+    #[must_use]
+    pub fn width(&self) -> f64 {
+        self.width
     }
 
     /// How wide it is from now on, in points.

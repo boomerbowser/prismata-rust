@@ -272,6 +272,15 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
     /// Scrolls whatever holds an element by as little as brings all of it into
     /// view, clear of the edge that fades (CONTRACT §9).
     pub fn bring_into_view(&mut self, element: ElementId) {
+        self.bring(element, None);
+    }
+
+    /// The same for one place in an element, given in the window.
+    pub(crate) fn bring_place(&mut self, element: ElementId, place: Frame) {
+        self.bring(element, Some(place));
+    }
+
+    fn bring(&mut self, element: ElementId, mut place: Option<Frame>) {
         let mut above = self
             .tree
             .get(element)
@@ -287,7 +296,8 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
             let Some(seen) = measure(&self.tree, scroller).map(|s| s.room) else {
                 continue;
             };
-            let (at, view) = (self.tree.in_window(element), self.tree.in_window(scroller));
+            let whole = self.tree.in_window(element);
+            let (at, view) = (place.unwrap_or(whole), self.tree.in_window(scroller));
             let long = axis.long(at);
             let from = axis.from(at) - axis.from(view);
             let mut fade = component::scroll_area::FADE_DEPTH;
@@ -309,6 +319,12 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
             };
             let turned = axis == Axis::Across && self.tree.theme(scroller).reads_right_to_left();
             self.scroll(scroller, if turned { -by } else { by });
+            // It went with what holds it.
+            let now = self.tree.in_window(element);
+            if let Some(place) = &mut place {
+                place.x += now.x - whole.x;
+                place.y += now.y - whole.y;
+            }
         }
     }
 

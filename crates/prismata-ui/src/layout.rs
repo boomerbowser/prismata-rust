@@ -489,16 +489,20 @@ fn prepare(
     };
     let theme = Rc::clone(tree.scope(element.scope()));
     let mut letters = (0.0, 0.0);
-    if let Kind::Text(words, asked) = &kind
-        && !words.is_empty()
-    {
-        let size = task.measure.words(words, *asked, Room::Widest, &theme);
+    let words = match &kind {
+        Kind::Text(words, asked) if !words.is_empty() => Some((words.as_str(), *asked)),
+        // Whatever will be typed stands as these do.
+        Kind::Field(asked, _) => Some((LETTER, *asked)),
+        _ => None,
+    };
+    if let Some((words, asked)) = words {
+        let size = task.measure.words(words, asked, Room::Widest, &theme);
         letters = (size.above, size.below);
     }
     let arrange = match &kind {
         Kind::Group(arrange) => *arrange,
-        // A list is as wide as it can be.
-        Kind::Rows(_) => Arrange {
+        // A list is as wide as it can be, and so is a field.
+        Kind::Rows(_) | Kind::Field(..) => Arrange {
             fills: true,
             ..Arrange::default()
         },
@@ -510,7 +514,7 @@ fn prepare(
     }
     let mut inline = 0.0;
     let (holds, mut style, given) = match kind {
-        Kind::Text(..) => (
+        Kind::Text(..) | Kind::Field(..) => (
             Holds {
                 text: Some(letters.0.min(letters.1)),
                 ..Holds::default()
@@ -1141,6 +1145,10 @@ impl taffy::LayoutPartialTree for Engine<'_> {
                 Some(Kind::Group(_)) => group_in(engine, id, input),
                 Some(Kind::Rows(_)) => rows_in(engine, id, input),
                 Some(Kind::Scroll(axis)) => scroll_in(engine, id, *axis, input),
+                Some(Kind::Field(asked, lines)) => {
+                    let asked = (*asked, *lines);
+                    field_in(engine, id, asked, input)
+                }
                 kind => {
                     let (words, asked) = match kind {
                         Some(Kind::Text(words, asked)) => (words.as_str(), *asked),
@@ -1546,6 +1554,45 @@ fn width_of(engine: &mut Engine<'_>, id: NodeId, input: LayoutInput, room: Avail
         return widest.fold(0.0, f32::max) + around;
     }
     taffy::compute_flexbox_layout(engine, id, alone).size.width
+}
+
+/// A letter with nothing special about it, for how tall a line is.
+const LETTER: &str = "x";
+
+/// A field takes the width there is, and is as tall as its words, or as the
+/// lines it has at the least.
+fn field_in(
+    engine: &mut Engine<'_>,
+    id: NodeId,
+    (asked, lines): (Type, core::num::NonZeroU32),
+    input: LayoutInput,
+) -> LayoutOutput {
+    let element = element(id);
+    let theme = engine.tree.theme(element);
+    let measure = engine.measure;
+    let words = engine.tree.field(element).map_or("", |k| k.editor.words());
+    let paragraphs = matches!(engine.tree.field(element), Some(k) if k.paragraphs());
+    let line = measure.words(LETTER, asked, Room::Widest, theme).height;
+    let least = line * f64::from(lines.get());
+    let size = |known: Size<Option<f32>>, room: Size<AvailableSpace>| {
+        let wide = known.width.unwrap_or(match room.width {
+            AvailableSpace::Definite(width) => width,
+            // What asks how wide it would be gets no answer that a word it holds
+            // could change.
+            _ => 0.0,
+        });
+        let tall = if paragraphs && wide > 0.0 {
+            let room = Room::Within(f64::from(wide));
+            measure.words(words, asked, room, theme).height
+        } else {
+            0.0
+        };
+        Size {
+            width: wide,
+            height: known.height.unwrap_or(single(tall.max(least))),
+        }
+    };
+    taffy::compute_leaf_layout(input, engine.style(id), |_, _| 0.0, size)
 }
 
 fn words_in(

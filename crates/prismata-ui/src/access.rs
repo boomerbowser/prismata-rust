@@ -11,7 +11,8 @@
 use std::collections::HashMap;
 
 use prismata_a11y::accesskit::{
-    Action, ActionData, ActionRequest, Affine, Node, NodeId, Rect, Role, ScrollUnit, TreeUpdate,
+    Action, ActionData, ActionRequest, Affine, Node, NodeId, Rect, Role, ScrollUnit, TextDirection,
+    TextPosition, TextSelection, TreeUpdate,
 };
 use prismata_a11y::announce::joined;
 use prismata_a11y::{
@@ -25,6 +26,8 @@ use crate::route::steps;
 use crate::scroll::{Axis, axis};
 use crate::tree::{Element, ElementId, Kind, Tree};
 use crate::view::{BuildCx, EventOutcome, View, ViewEvent, ViewId};
+use prismata_text::typing::Change;
+use prismata_text::{Editor, Stretch};
 
 // ------------------------------------------------------------------- views
 
@@ -413,6 +416,53 @@ pub fn node_of(element: ElementId) -> NodeId {
     NodeId(element.to_bits())
 }
 
+/// The bit that no element's name has, unless as many of its place were used as
+/// a machine makes in years.
+const RUN: u64 = 1 << 63;
+
+/// The name of one stretch of a field's words. It has the field's place in it,
+/// some of its generation, and which stretch it is.
+fn run_of(field: ElementId, at: usize) -> NodeId {
+    const WHICH: u32 = 44;
+    let at = u64::try_from(at).unwrap_or(u64::MAX) & 0x7_FFFF;
+    NodeId(RUN | (at << WHICH) | (field.to_bits() & ((1 << WHICH) - 1)))
+}
+
+/// A place in what a field shows, as assistive technology has it: a stretch, and
+/// a letter in it.
+fn position(id: ElementId, all: &[Stretch], line: usize, at: usize) -> TextPosition {
+    let on = all.iter().enumerate().filter(|(_, s)| s.line == line);
+    // The last that begins before it, or the first of its line.
+    let found = on
+        .clone()
+        .rfind(|(_, s)| s.start <= at)
+        .or(on.clone().next());
+    let (which, letter) = found.map_or((0, 0), |(which, stretch)| {
+        let mut end = stretch.start;
+        let before = stretch.lengths.iter().take_while(|long| {
+            end = end.saturating_add(usize::from(**long));
+            end <= at
+        });
+        (which, before.count())
+    });
+    TextPosition {
+        node: run_of(id, which),
+        character_index: letter,
+    }
+}
+
+/// The same, back: where in what is shown, in bytes. Nothing where it is not of
+/// this field, or no longer.
+pub(crate) fn place_in(id: ElementId, editor: &Editor, position: TextPosition) -> Option<usize> {
+    let all = editor.stretches();
+    let named = |(at, _): &(usize, &Stretch)| run_of(id, *at) == position.node;
+    let (_, stretch) = all.iter().enumerate().find(named)?;
+    let before = stretch.lengths.iter().take(position.character_index);
+    Some(before.fold(stretch.start, |at, long| {
+        at.saturating_add(usize::from(*long))
+    }))
+}
+
 fn element_of(node: NodeId) -> ElementId {
     ElementId::from_bits(node.0)
 }
@@ -568,6 +618,7 @@ impl Telling<'_> {
                 vec![self.hold(id, node, holder, here)]
             }
             _ => {
+                self.write(id, &mut node);
                 self.put(id, node, holder, here);
                 // An iPhone reaches nothing in what can be pressed. So what can
                 // be used by itself comes after it, and not in it.
@@ -604,6 +655,60 @@ impl Telling<'_> {
         let name = node_of(id);
         self.nodes.insert(name, node);
         name
+    }
+
+    /// The words of a field, line by line, and what is selected of them.
+    fn write(&mut self, id: ElementId, node: &mut Node) {
+        let Some(kept) = self.tree.field(id) else {
+            return;
+        };
+        let stretches = kept.editor.stretches();
+        let names = |at: usize| {
+            let same = |other: usize| {
+                let line = |at: usize| stretches.get(at).map(|s| s.line);
+                (line(other) == line(at)).then(|| run_of(id, other))
+            };
+            let before = at.checked_sub(1).and_then(same);
+            (before, same(at.saturating_add(1)))
+        };
+        let mut children = Vec::new();
+        for (at, stretch) in stretches.iter().enumerate() {
+            let mut run = Node::new(Role::TextRun);
+            run.set_value(stretch.words.clone());
+            run.set_character_lengths(stretch.lengths.clone());
+            run.set_character_positions(stretch.places.clone());
+            run.set_character_widths(stretch.widths.clone());
+            run.set_word_starts(stretch.begins.clone());
+            run.set_text_direction(if stretch.from_right {
+                TextDirection::RightToLeft
+            } else {
+                TextDirection::LeftToRight
+            });
+            let p = stretch.place;
+            let left = p.x - kept.back;
+            run.set_bounds(Rect::new(left, p.y, left + p.width, p.y + p.height));
+            let (before, after) = names(at);
+            if let Some(before) = before {
+                run.set_previous_on_line(before);
+            }
+            if let Some(after) = after {
+                run.set_next_on_line(after);
+            }
+            let name = run_of(id, at);
+            children.push(name);
+            self.nodes.insert(name, run);
+        }
+        node.set_children(children);
+        let [anchor, focus] = kept
+            .editor
+            .ends_shown()
+            .map(|(line, at)| position(id, &stretches, line, at));
+        node.set_text_selection(TextSelection { anchor, focus });
+        node.add_action(Action::SetTextSelection);
+        if !kept.is_read_only() {
+            node.add_action(Action::ReplaceSelectedText);
+            node.add_action(Action::SetValue);
+        }
     }
 
     /// The window says what the whole is in, and a part what is another.
@@ -692,7 +797,10 @@ impl Telling<'_> {
         }
         says.tell(is, node);
         if is != Is::Field(Takes::Password) {
+            let typed = tree.field(id).is_some();
             let words = match &says.value {
+                // They are told line by line.
+                _ if typed => None,
                 Some(Value::Words(words)) => Some(words.clone()),
                 Some(Value::Number { words, .. }) => words.clone(),
                 None => (is.holds() == Holds::Value).then(|| written(tree, id)),
@@ -922,6 +1030,17 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
             (Action::Decrement, _) => self.send(id, ViewEvent::Adjust(Adjust::Less)),
             (Action::SetValue, Some(ActionData::NumericValue(to))) if to.is_finite() => {
                 self.send(id, ViewEvent::Adjust(Adjust::To(*to)))
+            }
+            (Action::SetTextSelection, Some(ActionData::SetTextSelection(to))) => {
+                done(self.select_as_told(id, to))
+            }
+            (Action::ReplaceSelectedText, Some(ActionData::Value(words))) => {
+                let (words, over) = (words.to_string(), None);
+                done(self.change_in(id, Change::Insert { words, over }))
+            }
+            (Action::SetValue, Some(ActionData::Value(words))) => {
+                let (words, over) = (words.to_string(), Some(0..usize::MAX));
+                done(self.change_in(id, Change::Insert { words, over }))
             }
             (Action::CustomAction, Some(ActionData::CustomAction(which))) => {
                 match usize::try_from(*which) {

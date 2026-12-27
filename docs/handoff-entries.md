@@ -916,9 +916,9 @@ remaining work is what is listed.
 
 ### F-11 · Text input and accessibility
 
-- Status: **in progress (started 26 December 2026)**, in five pull requests: the tree; the
-  field and what a keyboard asks of it; macOS, iOS and tvOS; Android and Android TV; Windows and
-  Linux.
+- Status: **in progress (started 26 December 2026)**, in four pull requests: the tree and the
+  field, which are the same on every system; macOS, iOS and tvOS; Android and Android TV; Windows
+  and Linux.
 - **The tree is done.** `prismata-a11y` says what a thing is (`Is`), and each is of one of
   the model's twelve roles. In `prismata-ui` a component says `says(view, Is::Switch)`, and its
   words, its state and what can be done with it are read off the screen itself. `Root::read`
@@ -935,6 +935,26 @@ remaining work is what is listed.
     with no action, an error that is not said, a number out of its range and a hidden
     button. Each component's slice hands its own screens to `access::unheard`.
   - 500 rows take 0.9 ms on this Mac, and nothing while no screen reader is there.
+- **The field is done.** `field(&s.name, |s, words| ..)` is a view that a person types in. The
+  words are the application's: it is told all of them after each change, and what it
+  puts in their place is shown. What is selected, composed and can be undone is kept with
+  the element.
+  - `prismata_text::Typing` is what a system's keyboard asks, whichever system it is: the
+    words, the selection, what is composed, and where a letter stands. `Change` is all it can
+    do. A bridge to a system knows those and nothing else, and `Watch` says what the system
+    has to be told, because a keyboard that is told of its own typing starts again.
+  - An application that changes what is typed (capitals, digits alone) waits until a composition
+    is finished. Taking a letter away in the middle would break it off.
+  - `Shared` holds the root for both a host and a keyboard. A question that comes while the
+    library is at work has no answer, and does no harm.
+  - Composed text outlives everything that is drawn (Review focus 1, the half that is
+    here): new typefaces, another window and another theme leave it as it was. F-06 tests the same with
+    a real device that is lost.
+  - Each system has its own keys (`change_of`). A mouse selects by letters, words and
+    paragraphs, a finger taps and rests, and a line longer than its room follows its caret.
+  - A password is dots to a keyboard, a clipboard, a screen reader and a log.
+  - Left to the component's slice (C-F): the label, the edge, and the drawing of the caret, the
+    selection and the line under what is composed.
 - Left out by the adapters themselves, as read in their source on 26 December: only Windows and
   iOS tell whether something is open or closed, none tells that a field is wrong, and
   macOS still has S-01's wrong name for a heading. So what is wrong with a field is told as its

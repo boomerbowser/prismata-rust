@@ -123,6 +123,8 @@ pub struct PointerEvent {
     pub y: f64,
     /// How hard it presses, from 0 to 1, where that is measured.
     pub pressure: Option<f64>,
+    /// The keys held with it.
+    pub with: Modifiers,
 }
 
 /// A key, by what it means on the person's own layout.

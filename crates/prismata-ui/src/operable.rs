@@ -257,6 +257,7 @@ fn by_touch<S: 'static, V: View<S>, F: FnMut(&mut S) -> V>(
                 x,
                 y,
                 pressure: None,
+                with: Modifiers::NONE,
             })
         };
         let down = root.input(&touch(Phase::Down(Button::Primary)), now);

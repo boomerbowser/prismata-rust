@@ -263,6 +263,7 @@ fn rings_after(root: &mut Screen, kind: PointerKind) -> Vec<ElementId> {
                 x: f.x + 5.0,
                 y: f.y + 5.0,
                 pressure: None,
+                with: prismata_ui::input::Modifiers::NONE,
             };
             let _ = root.input(&InputEvent::Pointer(event), NOW);
             found.extend(rings(root));

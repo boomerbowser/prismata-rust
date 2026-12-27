@@ -1,6 +1,7 @@
 //! What every component is (design 01 §5, as spike S-08 settled it).
 
 use std::any::Any;
+use std::cell::RefCell;
 use std::ops::Range;
 use std::rc::Rc;
 
@@ -9,6 +10,7 @@ use prismata_text::Type;
 
 use crate::access::Adjust;
 use crate::act::Grip;
+use crate::field::Asks;
 use crate::focus::{Stop, Walk};
 use crate::gesture::{Gesture, Wants};
 use crate::input::KeyEvent;
@@ -40,6 +42,8 @@ pub enum ViewEvent {
     Act(usize),
     /// It goes up or down, without a drag.
     Adjust(Adjust),
+    /// Its words were changed by the person.
+    Typed,
     /// Return was pressed in a field that has no use for it.
     Submit,
     /// A key was pressed while it had the focus, before the key does what it
@@ -251,6 +255,18 @@ impl<'a> BuildCx<'a> {
     /// Changes the gestures an element takes.
     pub fn set_wants(&mut self, element: ElementId, wants: Wants) {
         self.tree.set_wants(element, wants);
+    }
+
+    pub(crate) fn keep_field(&mut self, id: ElementId, asks: Asks, told: &Rc<RefCell<String>>) {
+        self.tree.keep_field(id, asks, told);
+    }
+
+    pub(crate) fn set_field(&mut self, id: ElementId, kind: Kind, asks: Asks) {
+        self.tree.set_field(id, kind, asks);
+    }
+
+    pub(crate) fn set_field_words(&mut self, id: ElementId, words: &str) {
+        self.tree.set_field_words(id, words);
     }
 
     /// Changes what an element says of itself to who does not see it.

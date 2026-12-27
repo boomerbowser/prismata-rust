@@ -345,7 +345,7 @@ pub trait Platform {
     fn menus(&self) -> &dyn SystemMenus;                 // §4.5: a menu bar outside the windows
     fn open(&self, panel: Panel, answer: Answer);        // §4.5: every panel the system draws
     // to come, each with the entry that builds it:
-    fn text_input(&self) -> &dyn TextInput;              // 08 §4, F-11
+    // The keyboard is a bridge of its own for each window: 08 §4, F-11.
     fn media(&self) -> &dyn MediaServices;               // §4.6
     fn window(&self, id: WindowId) -> &dyn WindowServices; // §4.2, F-12
     fn sensors(&self) -> &dyn Sensors;                   // §4.3, F-07

@@ -101,6 +101,7 @@ fn touch(root: &mut Screen, kind: PointerKind, phase: Phase, (x, y): (f64, f64))
         x,
         y,
         pressure: None,
+        with: Modifiers::NONE,
     };
     let _ = root.input(&InputEvent::Pointer(event), NOW);
 }
