@@ -54,8 +54,8 @@ realise a row when assistive technology asks for it.
 
 | System | Interface | Assistive technology walked through | Adapter status |
 |---|---|---|---|
-| Windows | UI Automation | Narrator, NVDA | **Stated** (H-02) |
-| Linux | AT-SPI | Orca | **Stated** by AccessKit; Orca end to end **reported** untested (H-02); S-01 |
+| Windows | UI Automation | Narrator, NVDA | **Stated** (H-02). Built in F-11 |
+| Linux | AT-SPI | Orca | **Stated** by AccessKit; Orca end to end **reported** untested (H-02); S-01. Built in F-11 |
 | macOS | The accessibility protocol on the view | VoiceOver, keyboard, Switch Control | **Stated**. Built in F-11 |
 | Android, Android TV | The accessibility node provider | TalkBack, Switch Access | **Stated** by S-02 on Android with TalkBack. It marks no headings and gives no list positions, so the view adds both, with what a field is called once it has words. Built in F-11, and TalkBack's speech is checked by `tools/emulator.sh`. Android TV: **stated** by S-03, with TalkBack's television edition |
 | iOS, iPadOS, tvOS | UIAccessibility | VoiceOver, Switch Control, Voice Control | **Stated** by S-02 for iOS and iPadOS, text editing included; VoiceOver's own speech waits for a device. tvOS: **stated** by S-03 with the library's own elements, since the adapter's do not follow the focus. Built in F-11 |
@@ -73,9 +73,11 @@ plan fixed its branches in advance:
    published as previews, and core's status record says so.
 
 No adapter passes on what can be done with something by its name (`Remove`, where a
-finger would swipe), so each bridge adds that itself, in its system's own list of
-actions. On Apple's systems it finds the adapter's object by an identifier that the
-library gave the node.
+finger would swipe), so each bridge adds that itself. Apple's systems and Android have a
+list of actions for it. On Apple's systems the bridge finds the adapter's object by an
+identifier that the library gave the node. Windows and Linux have no such list, so there
+each is a small button inside the thing (`prismata_a11y::Plain`). Linux's adapter has no
+way to say what nobody asked for either, and there it is a line that is read as it comes.
 
 ## 4. Text input
 
