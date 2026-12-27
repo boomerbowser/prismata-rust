@@ -19,7 +19,7 @@ use prismata_ui::layer::{Float, Place, floating};
 use prismata_ui::scroll::scroll;
 use prismata_ui::{
     AnyView, DeviceClass, EventOutcome, Feel, Fonts, Guard, InputEvent, Is, Key, KeyEvent, OnPanic,
-    Root, Shared, Space, Takes, View, Viewport,
+    Root, Shared, Takes, View, Viewport,
 };
 
 #[derive(Debug, Default)]
@@ -67,7 +67,6 @@ fn shopping(s: &mut State) -> AnyView<State> {
     let items = says(keyed(items), Is::Options).named("Items");
     let float = Float {
         place: Place::Center,
-        edge: Space::Md,
         modal: true,
         dismissible: true,
     };

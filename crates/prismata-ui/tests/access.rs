@@ -32,8 +32,8 @@ use prismata_ui::list::list;
 use prismata_ui::scroll::{Axis, scroll, scroll_across};
 use prismata_ui::theme::themed;
 use prismata_ui::{
-    AnyView, ElementId, EventOutcome, Guard, Local, Measure, OnPanic, Room, Root, Space, Theme,
-    View, Viewport, Words,
+    AnyView, ElementId, EventOutcome, Guard, Local, Measure, OnPanic, Room, Root, Theme, View,
+    Viewport, Words,
 };
 
 struct Type;
@@ -142,7 +142,6 @@ struct Shopping {
 fn asking() -> Float {
     Float {
         place: Place::Center,
-        edge: Space::Md,
         modal: true,
         dismissible: true,
     }
@@ -609,7 +608,6 @@ fn doing(s: &mut Done) -> AnyView<Done> {
             along: Along::Start,
             as_wide: false,
         },
-        edge: Space::Xs,
         modal: false,
         dismissible: true,
     };

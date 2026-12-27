@@ -196,6 +196,7 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
                 height: viewport.height,
                 trigger: layer.trigger.map_or_default(|t| tree.in_window(t)),
                 gap: layout::floors_of(tree.theme(element), false).gap,
+                edge: crate::space::to_the_window(tree.theme(element).used().density),
                 right_to_left: tree.theme(element).reads_right_to_left(),
             };
             if matches!(layer.float.place, Place::Beside { .. }) && !around.sees_trigger() {

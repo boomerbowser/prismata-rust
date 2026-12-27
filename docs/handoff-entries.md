@@ -804,8 +804,8 @@ remaining work is what is listed.
   with what uses them. Then the overlay layer: `floating` opens a menu, a dialog or a sheet
   from the view it belongs to. It turns to the side with room, stays in the window, follows
   its trigger and closes once that has left the view (core's `floating` rule). Back closes
-  the topmost, and nothing beneath a modal part can be reached. Core does not say how near
-  the window's edge it may come (X-18). Its overlay is painted by F-06's scene, its entrance and exit wait for motion on
+  the topmost, and nothing beneath a modal part can be reached. It keeps core's floor from
+  the window's edges, 16 or in compact 8, and a sheet, which is attached to the foot and both sides, from the top (S-14). Its overlay is painted by F-06's scene, its entrance and exit wait for motion on
   elements, and one taller than its room scrolls with F-09. Then core's sizing contract
   (CONTRACT §10): a group takes a component's own `sizing` from the model, and layout does
   the six kinds, the named minimums and maximums, and `stack`, `reflow`, `wrap` and `grow`.

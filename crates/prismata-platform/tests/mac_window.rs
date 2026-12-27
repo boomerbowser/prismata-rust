@@ -74,8 +74,8 @@ mod mac {
     use prismata_ui::field::field;
     use prismata_ui::layer::{Float, Place, floating};
     use prismata_ui::{
-        AnyView, EventOutcome, Feel, Fonts, Guard, Is, Key, KeyEvent, OnPanic, Root, Shared, Space,
-        Takes, View, Viewport,
+        AnyView, EventOutcome, Feel, Fonts, Guard, Is, Key, KeyEvent, OnPanic, Root, Shared, Takes,
+        View, Viewport,
     };
 
     #[derive(Debug, Default)]
@@ -109,7 +109,6 @@ mod mac {
         let add = on_act(add, "Take back", |s: &mut State| s.added.clear());
         let float = Float {
             place: Place::Center,
-            edge: Space::Md,
             modal: true,
             dismissible: true,
         };

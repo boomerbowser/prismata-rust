@@ -113,6 +113,14 @@ impl Floors {
     }
 }
 
+/// The room between what floats over the screen and the window's edges (S-14).
+pub(crate) fn to_the_window(density: Density) -> f64 {
+    match density {
+        Density::Comfortable => floors::comfortable::WINDOW,
+        Density::Compact => floors::compact::WINDOW,
+    }
+}
+
 /// How far apart two things are, by what they are to each other (core's
 /// `steps`, RS-1). The floors say how close they may come.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

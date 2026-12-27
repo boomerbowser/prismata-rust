@@ -13,7 +13,7 @@ use prismata_ui::input::{Button, Phase, PointerEvent, PointerKind};
 use prismata_ui::layer::{Float, Place, floating};
 use prismata_ui::{
     AnyView, ElementId, EventOutcome, Guard, InputEvent, Interaction, Key, KeyEvent, Measure,
-    OnPanic, Room, Root, Space, Theme, View, ViewEvent, Viewport, Words,
+    OnPanic, Room, Root, Theme, View, ViewEvent, Viewport, Words,
 };
 
 struct Type;
@@ -57,7 +57,6 @@ fn screen(s: &State) -> AnyView<State> {
     .named(1);
     let dialog = Float {
         place: Place::Center,
-        edge: Space::Xs,
         modal: true,
         dismissible: true,
     };

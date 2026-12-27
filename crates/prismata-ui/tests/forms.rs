@@ -28,8 +28,8 @@ use prismata_ui::prismata_form::{Issues, Mutation, PrismataForm, Submission};
 use prismata_ui::theme::{reads, themed};
 use prismata_ui::{
     AnyView, DeviceClass, EventOutcome, Facts, Form, Guard, InputEvent, Interaction, Key, KeyEvent,
-    Local, Measure, Modality, OnPanic, Reading, Room, Root, SizeClass, Space, Theme, View,
-    Viewport, Words,
+    Local, Measure, Modality, OnPanic, Reading, Room, Root, SizeClass, Theme, View, Viewport,
+    Words,
 };
 
 struct Type;
@@ -352,7 +352,6 @@ fn a_component_that_takes_another_form_keeps_its_focus() {
             };
             let float = Float {
                 place: if small { Place::Foot } else { beside },
-                edge: Space::Xs,
                 modal: small,
                 dismissible: true,
             };
