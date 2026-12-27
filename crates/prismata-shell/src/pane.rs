@@ -55,7 +55,7 @@ trait Screen {
     fn bring(&self);
     fn theme(&self, change: &dyn Fn(&Theme) -> Theme);
     fn lay_out(&self, viewport: &Viewport, fonts: &Fonts);
-    fn paint(&self, extent: Extent, painter: &mut dyn Painter);
+    fn paint(&self, extent: Extent, fonts: &Fonts, painter: &mut dyn Painter);
     fn clipboard(&self, clipboard: Rc<dyn Clipboard>);
     fn holds(&self) -> bool;
     fn goes_back(&self) -> bool;
@@ -112,12 +112,14 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Screen for Its<S, V, F> {
         root.take_changes();
     }
 
-    fn paint(&self, extent: Extent, painter: &mut dyn Painter) {
+    fn paint(&self, extent: Extent, fonts: &Fonts, painter: &mut dyn Painter) {
         let root = self.root.0.borrow();
         painter.paint(&Picture {
             tree: root.tree(),
             element: root.element(),
             theme: root.theme(),
+            stage: root.stage(),
+            fonts,
             width: extent.width,
             height: extent.height,
             scale: extent.scale,
@@ -331,7 +333,7 @@ impl Pane {
             height: Some(self.extent.height),
         };
         self.screen.lay_out(&viewport, &self.fonts);
-        self.screen.paint(self.extent, painter);
+        self.screen.paint(self.extent, &self.fonts, painter);
         true
     }
 }

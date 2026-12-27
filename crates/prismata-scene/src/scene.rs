@@ -173,7 +173,7 @@ fn flatten<'a>(
                 transform,
                 clips: clips.to_vec(),
                 opacity,
-                samples: false,
+                samples: matches!(node, Node::Cover(c) if c.samples()),
             }),
         }
     }

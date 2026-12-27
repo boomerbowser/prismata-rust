@@ -25,6 +25,7 @@
 //! - [`operable`]: whether a screen can be worked with one input alone.
 //! - [`route`]: where each input goes.
 //! - [`scroll`]: what is larger than its place.
+//! - [`stage`]: the screen as a scene, for what draws it.
 //! - [`theme`]: what each part of the screen is drawn with.
 //! - [`guard`]: what happens when the application's own code panics.
 //!
@@ -53,6 +54,7 @@ pub mod root;
 pub mod route;
 pub mod scroll;
 pub mod space;
+pub mod stage;
 pub mod theme;
 pub mod tree;
 pub mod view;
@@ -68,10 +70,12 @@ pub use layer::{Float, Place, Why};
 pub use layout::{Measure, Raised, Viewport, Words};
 pub use physics::Feel;
 pub use prismata_a11y::{Checked, Is, Says, Takes, Value};
+pub use prismata_scene::surface::Material;
 pub use prismata_text::{Fonts, Room, Step, Type, Weight, Wrap};
 pub use root::Root;
 pub use route::Interaction;
 pub use space::{Apart, Columns, Floors, Space};
+pub use stage::{Canvas, Stage, Staged};
 pub use theme::{Axes, Local, Reading, Theme};
 pub use tree::{Change, Element, ElementId, Tree};
 pub use view::{AnyView, BuildCx, EventOutcome, View, ViewEvent, ViewId, ViewSeq};

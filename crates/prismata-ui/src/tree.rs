@@ -477,6 +477,16 @@ impl Tree {
             .unwrap_or(&self.root)
     }
 
+    /// The theme of the whole window.
+    pub(crate) fn window_theme(&self) -> &Rc<Theme> {
+        &self.root
+    }
+
+    /// The theme an element is drawn with, to be kept.
+    pub(crate) fn theme_of(&self, id: ElementId) -> &Rc<Theme> {
+        self.scope(self.get(id).map_or_default(|e| e.scope))
+    }
+
     /// The theme an element is drawn with.
     #[must_use]
     pub fn theme(&self, id: ElementId) -> &Theme {

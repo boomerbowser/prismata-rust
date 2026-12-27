@@ -9,6 +9,49 @@ use prismata_core::fidelity::Tier;
 use prismata_core::preferences::AtmosphereStyle;
 use prismata_core::surfaces::{self, Axis, Branch, Fallback, SurfaceRecipe};
 
+/// The five materials (CONTRACT §2).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Material {
+    /// The ground of a window.
+    Plastic,
+    /// Panels, menus and popovers.
+    Frost,
+    /// Controls and docks.
+    Resin,
+    /// What is read, on glass.
+    Haze,
+    /// What backs a label, on glass.
+    Stone,
+}
+
+impl Material {
+    /// All of them.
+    pub const ALL: [Self; 5] = [
+        Self::Plastic,
+        Self::Frost,
+        Self::Resin,
+        Self::Haze,
+        Self::Stone,
+    ];
+
+    /// The id of core's record for it.
+    #[must_use]
+    pub const fn id(self) -> &'static str {
+        match self {
+            Self::Plastic => "plastic",
+            Self::Frost => "frost",
+            Self::Resin => "resin",
+            Self::Haze => "haze",
+            Self::Stone => "stone",
+        }
+    }
+}
+
+/// Which of the themes that go with a scene something is drawn with: its place among
+/// them. The first is the whole window's.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct LookId(pub u32);
+
 /// Which part of a record a surface wears.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Part {

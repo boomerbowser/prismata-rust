@@ -1,6 +1,8 @@
-//! What draws a window. `prismata-render` will be one (plan entry F-06).
+//! What draws a window. [`Renderer`](crate::Renderer) is one, and a product with a
+//! renderer of its own writes another.
 
-use prismata_ui::{Element, ElementId, Theme, Tree};
+use prismata_ui::stage::{Canvas, Stage, Staged};
+use prismata_ui::{Element, ElementId, Fonts, Theme, Tree};
 
 /// A window as it is to be drawn.
 #[derive(Debug, Clone, Copy)]
@@ -11,6 +13,10 @@ pub struct Picture<'a> {
     pub element: Option<ElementId>,
     /// The theme of the whole window.
     pub theme: &'a Theme,
+    /// The same with what is not in the tree, such as the focus.
+    pub stage: Stage<'a>,
+    /// The typefaces it was laid out with.
+    pub fonts: &'a Fonts,
     /// How wide the window is, in points.
     pub width: f64,
     /// How tall it is, in points.
@@ -20,6 +26,17 @@ pub struct Picture<'a> {
 }
 
 impl Picture<'_> {
+    /// Everything there is to draw, as a scene.
+    #[must_use]
+    pub fn write(&self) -> Staged {
+        let canvas = Canvas {
+            width: self.width,
+            height: self.height,
+            scale: self.scale,
+        };
+        self.stage.write(self.fonts, canvas)
+    }
+
     /// Goes through every element, those beneath first, with where each stands
     /// in the window.
     pub fn each(&self, mut see: impl FnMut(ElementId, &Element)) {

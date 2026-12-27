@@ -134,6 +134,7 @@ fn view(desc: &Desc) -> AnyView<Desc> {
                     .surface(Surface {
                         corner,
                         small: look.small,
+                        ..Surface::default()
                     })
                     .any(),
                 None => group.any(),
@@ -379,6 +380,7 @@ fn a_surface_holds_its_longest_word_whatever_the_room() {
     let card = row((text("word incomprehensible"),)).surface(Surface {
         corner: 0.0,
         small: false,
+        ..Surface::default()
     });
     let all = only(column((card,)).align(Align::Start).any(), 100.0);
     assert_eq!(all[1].width, 16.0 * LINE / 2.0 + 2.0 * 24.0);
@@ -537,6 +539,7 @@ fn the_floors_are_cores_and_stay_when_text_grows() {
         let card = column((text("word"),)).surface(Surface {
             corner: 0.0,
             small: false,
+            ..Surface::default()
         });
         let all = only_in(
             card.any(),
@@ -564,6 +567,7 @@ fn a_part_has_the_room_of_its_own_density() {
         column((text("word"),)).surface(Surface {
             corner: 0.0,
             small: false,
+            ..Surface::default()
         })
     };
     let local = Local {
@@ -614,6 +618,7 @@ fn a_button_gets_the_room_core_gives_it() {
             .surface(Surface {
                 corner: 20.0,
                 small,
+                ..Surface::default()
             })
             .height(40.0)
     };
@@ -636,6 +641,7 @@ fn text_wraps_grows_its_surface_and_never_leaves_it() {
         column((text(["word"; 30].join(" ")),)).surface(Surface {
             corner: 18.0,
             small: false,
+            ..Surface::default()
         })
     };
     let mut before = 0.0;
@@ -683,6 +689,7 @@ fn no_number_a_component_gives_breaks_layout() {
         let desc = column((mark(wrong), text("word"))).surface(Surface {
             corner: wrong,
             small: false,
+            ..Surface::default()
         });
         let odd = Viewport {
             width: wrong,

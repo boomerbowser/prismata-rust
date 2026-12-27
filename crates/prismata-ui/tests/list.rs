@@ -470,12 +470,14 @@ fn a_list_on_a_surface_keeps_the_floors_and_leaves_with_it() {
             column((text("Title"), rows)).surface(Surface {
                 corner,
                 small: false,
+                ..Surface::default()
             })
         };
         let row = |_: &bool, i: usize| {
             column((text(format!("row {i}")),)).surface(Surface {
                 corner: 12.0,
                 small: false,
+                ..Surface::default()
             })
         };
         column(open.then(|| card(list(3000, 50.0, row)).grow()))

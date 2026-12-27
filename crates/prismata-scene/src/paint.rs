@@ -4,6 +4,7 @@
 //! recipe's token references into colours itself, so a surface node carries
 //! its recipe by reference and never a colour.
 
+use crate::surface::LookId;
 use alloc::vec::Vec;
 
 use crate::geometry::{Point, finite, length};
@@ -71,6 +72,9 @@ impl Stop {
 /// A fill.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Paint {
+    /// The colour of text, in this theme. The renderer reads it, as it does a
+    /// surface's.
+    Text(LookId),
     /// One colour.
     Solid(Color),
     /// A linear gradient.

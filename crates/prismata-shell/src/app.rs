@@ -11,8 +11,9 @@ use prismata_core::preferences::Preferences;
 use prismata_ui::{Fonts, Guard, OnPanic, View};
 
 use crate::host::{self, Surface};
-use crate::paint::{Painter, Picture};
+use crate::paint::Painter;
 use crate::pane::Pane;
+use crate::renderer::Renderer;
 use crate::task::{Context, Proxy, Spawner, Waken};
 
 /// Why an application did not begin, or a window did not open.
@@ -111,7 +112,7 @@ impl Window {
                     Guard::new(OnPanic::default()),
                 )
             }),
-            paints: Box::new(|_| Box::new(|_: &Picture<'_>| {})),
+            paints: Box::new(|surface| Box::new(Renderer::new(surface))),
         }
     }
 
@@ -137,7 +138,7 @@ impl Window {
         self
     }
 
-    /// Who draws it. Until `prismata-render` is there, nobody does. It is asked for
+    /// Who draws it, where that is not the library's own [`Renderer`]. It is asked for
     /// again where a system takes a window's surface away and gives it another,
     /// as Android does each time an application goes to the background.
     #[must_use]

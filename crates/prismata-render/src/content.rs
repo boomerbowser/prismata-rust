@@ -34,6 +34,17 @@ impl Icon {
     }
 }
 
+impl Icon {
+    /// An area on a grid of one unit.
+    pub(crate) fn filled(path: impl Iterator<Item = vello_gpu::kurbo::PathEl>) -> Self {
+        Self {
+            lines: BezPath::new(),
+            areas: path.collect(),
+            grid: 1.0,
+        }
+    }
+}
+
 /// One thing drawn with ink.
 #[derive(Debug, Clone)]
 pub enum Mark {
@@ -98,7 +109,7 @@ impl Content {
 }
 
 impl Mark {
-    fn bounds(&self, scale: f32) -> Option<Rect> {
+    pub(crate) fn bounds(&self, scale: f32) -> Option<Rect> {
         match self {
             Self::Letters { face, run, .. } => {
                 let [left, up, right, down] = face.reach(run.size);

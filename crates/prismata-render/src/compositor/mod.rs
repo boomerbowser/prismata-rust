@@ -16,6 +16,7 @@ mod uniforms;
 
 use std::collections::{HashMap, VecDeque};
 
+use wgpu::util::DeviceExt;
 use wgpu::{
     BindGroup, Buffer, BufferDescriptor, BufferUsages, CommandEncoder, Device, Extent3d, LoadOp,
     Queue, RenderPass, Texture, TextureDescriptor, TextureDimension, TextureFormat, TextureUsages,
@@ -246,6 +247,44 @@ impl Compositor {
         self.queue.write_buffer(&buffer, 0, &writing.numbers);
         self.queue.submit([encoder.finish()]);
         &self.pictures.insert(pictures).frame
+    }
+
+    /// Puts the last picture on a window's texture, which has the compositor's format. A
+    /// texture of another size shows as much of it as there is room for.
+    pub fn show(&self, onto: &Texture) {
+        let Some(pictures) = &self.pictures else {
+            return;
+        };
+        let (width, height) = pictures.size;
+        let buffer = self
+            .device
+            .create_buffer_init(&wgpu::util::BufferInitDescriptor {
+                label: None,
+                contents: &floats(&[
+                    [0.0; 4],
+                    [0.0; 4],
+                    [points(width), points(height), 0.0, 0.0],
+                    [0.0; 4],
+                ])
+                .chain(std::iter::repeat(0))
+                .take(usize::try_from(BYTES).unwrap_or(0))
+                .collect::<Vec<u8>>(),
+                usage: BufferUsages::UNIFORM,
+            });
+        let bind = self.pipelines.picture_group(
+            &self.device,
+            &buffer,
+            &pictures.frame.create_view(&Default::default()),
+        );
+        let mut encoder = self.device.create_command_encoder(&Default::default());
+        let view = onto.create_view(&Default::default());
+        let clear = LoadOp::Clear(wgpu::Color::TRANSPARENT);
+        let mut pass = begin(&mut encoder, &view, clear);
+        pass.set_pipeline(&self.pipelines.words);
+        pass.set_bind_group(0, &bind, &[0]);
+        pass.draw(0..3, 0..1);
+        drop(pass);
+        self.queue.submit([encoder.finish()]);
     }
 
     /// Lets go of every picture it keeps, as when the system asks for memory.

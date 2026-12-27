@@ -5,9 +5,12 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
+use prismata_core::fidelity::Tier;
+use prismata_core::preferences::Overlay;
+
 use crate::geometry::{Affine, Point, Rect, RoundedRect, finite, length};
 use crate::paint::{Paint, Stroke};
-use crate::surface::{Form, RecipeRef, Resolution};
+use crate::surface::{Form, LookId, RecipeRef, Resolution};
 
 /// A font, as the text system numbers it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -190,6 +193,8 @@ pub struct TextRun {
     paint: Paint,
     glyphs: Vec<Glyph>,
     text: String,
+    embolden: bool,
+    skew: Option<f32>,
 }
 
 impl TextRun {
@@ -213,7 +218,27 @@ impl TextRun {
             paint,
             glyphs,
             text,
+            embolden: false,
+            skew: None,
         }
+    }
+    /// Its font has no weight this heavy, or no slant: its strokes are to be
+    /// thickened, or to lean by so many degrees.
+    #[must_use]
+    pub fn made(mut self, embolden: bool, skew: Option<f32>) -> Self {
+        self.embolden = embolden;
+        self.skew = skew.map(finite);
+        self
+    }
+    /// Whether its strokes are to be thickened.
+    #[must_use]
+    pub fn embolden(&self) -> bool {
+        self.embolden
+    }
+    /// How far it is to lean, in degrees.
+    #[must_use]
+    pub fn skew(&self) -> Option<f32> {
+        self.skew
     }
     /// Its font.
     #[must_use]
@@ -411,6 +436,7 @@ pub struct Surface {
     form: Form,
     resolution: Resolution,
     shape: RoundedRect,
+    look: LookId,
     children: Vec<Node>,
 }
 
@@ -454,8 +480,20 @@ impl Surface {
             form,
             resolution,
             shape,
+            look: LookId::default(),
             children,
         })
+    }
+    /// The same in another theme than the window's.
+    #[must_use]
+    pub fn in_look(mut self, look: LookId) -> Self {
+        self.look = look;
+        self
+    }
+    /// The theme it is drawn with.
+    #[must_use]
+    pub fn look(&self) -> LookId {
+        self.look
     }
     /// Its recipe.
     #[must_use]
@@ -503,6 +541,56 @@ fn resin_opening_within(nodes: &[Node]) -> Option<RecipeRef> {
     })
 }
 
+/// The overlay that a dialog arrives over.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Cover {
+    overlay: Overlay,
+    look: LookId,
+    resolution: Resolution,
+    dest: Rect,
+}
+
+impl Cover {
+    /// `overlay` over `dest`, in the theme `look`, resolved as `resolution`.
+    #[must_use]
+    pub fn new(overlay: Overlay, look: LookId, resolution: Resolution, dest: Rect) -> Self {
+        Self {
+            overlay,
+            look,
+            resolution,
+            dest,
+        }
+    }
+    /// Which one it is.
+    #[must_use]
+    pub fn overlay(self) -> Overlay {
+        self.overlay
+    }
+    /// The theme it is drawn with.
+    #[must_use]
+    pub fn look(self) -> LookId {
+        self.look
+    }
+    /// The branch in force.
+    #[must_use]
+    pub fn resolution(self) -> Resolution {
+        self.resolution
+    }
+    /// What it covers.
+    #[must_use]
+    pub fn dest(self) -> Rect {
+        self.dest
+    }
+    /// Whether it samples what is beneath it: Glimmer and Reverie do, where no branch
+    /// gives them their accessible paint.
+    #[must_use]
+    pub fn samples(self) -> bool {
+        matches!(self.overlay, Overlay::Glimmer | Overlay::Reverie)
+            && self.resolution.fallback().is_none()
+            && self.resolution.fidelity() != Tier::Lite
+    }
+}
+
 /// One node of a scene.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Node {
@@ -510,6 +598,8 @@ pub enum Node {
     Group(Group),
     /// A material surface and what is drawn on it.
     Surface(Surface),
+    /// An overlay.
+    Cover(Cover),
     /// A filled or stroked outline.
     Shape(Shape),
     /// A run of shaped text.
@@ -530,6 +620,7 @@ impl Node {
         match self {
             Self::Group(_) | Self::Hit(_) => None,
             Self::Surface(s) => Some(s.shape.rect()),
+            Self::Cover(c) => Some(c.dest),
             Self::Shape(s) => Some(
                 s.outline
                     .bounds()
@@ -550,6 +641,11 @@ impl From<Group> for Node {
 impl From<Surface> for Node {
     fn from(value: Surface) -> Self {
         Self::Surface(value)
+    }
+}
+impl From<Cover> for Node {
+    fn from(value: Cover) -> Self {
+        Self::Cover(value)
     }
 }
 impl From<Shape> for Node {

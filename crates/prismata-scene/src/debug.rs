@@ -26,17 +26,17 @@ use alloc::vec::Vec;
 use core::fmt::{self, Display, Formatter, Write};
 
 use prismata_core::fidelity::Tier;
-use prismata_core::preferences::AtmosphereStyle;
+use prismata_core::preferences::{AtmosphereStyle, Overlay};
 use prismata_core::surfaces::Fallback;
 
 use crate::geometry::{Affine, Point, Rect, RoundedRect};
 use crate::node::{
-    External, FontId, Glyph, Group, HitId, HitRegion, Image, ImageId, Node, Outline, PathEl,
+    Cover, External, FontId, Glyph, Group, HitId, HitRegion, Image, ImageId, Node, Outline, PathEl,
     Sampling, SceneError, Shape, Surface, TextRun, TextureId,
 };
 use crate::paint::{Color, LinearGradient, Paint, Stop, Stroke};
 use crate::scene::Scene;
-use crate::surface::{Form, Part, RecipeRef, Resolution};
+use crate::surface::{Form, LookId, Part, RecipeRef, Resolution};
 
 /// The first line of every dump, naming the form's version.
 const HEADER: &str = "prismata-scene 1";
@@ -143,6 +143,7 @@ fn write_color(out: &mut impl Write, color: Color) -> fmt::Result {
 
 fn write_paint(out: &mut impl Write, paint: &Paint) -> fmt::Result {
     match paint {
+        Paint::Text(look) => write!(out, "text {}", look.0),
         Paint::Solid(c) => {
             out.write_str("solid ")?;
             write_color(out, *c)
@@ -186,20 +187,33 @@ fn write_surface(out: &mut impl Write, s: &Surface) -> fmt::Result {
             write_str(out, key)?;
         }
     }
-    let r = s.resolution();
+    out.write_str(match s.form() {
+        Form::Opening => " opening",
+        Form::Nested => " nested",
+    })?;
+    write_look(out, s.look())?;
+    write_resolution(out, s.resolution())?;
+    out.write_str(" shape ")?;
+    write_rrect(out, s.shape())?;
+    Ok(())
+}
+
+/// The window's own theme is not written.
+fn write_look(out: &mut impl Write, look: LookId) -> fmt::Result {
+    if look == LookId::default() {
+        return Ok(());
+    }
+    write!(out, " look {}", look.0)
+}
+
+fn write_resolution(out: &mut impl Write, r: Resolution) -> fmt::Result {
     write!(
         out,
-        " {} fallback {} fidelity {} atmosphere {} shape ",
-        match s.form() {
-            Form::Opening => "opening",
-            Form::Nested => "nested",
-        },
+        " fallback {} fidelity {} atmosphere {}",
         r.fallback().map_or("none", Fallback::key),
         r.fidelity().name(),
         r.atmosphere().as_str()
-    )?;
-    write_rrect(out, s.shape())?;
-    Ok(())
+    )
 }
 
 fn write_shape(out: &mut impl Write, s: &Shape) -> fmt::Result {
@@ -260,6 +274,12 @@ fn write_text(out: &mut impl Write, t: &TextRun) -> fmt::Result {
         write!(out, " {}", g.id())?;
         write_point(out, g.offset())?;
     }
+    if t.embolden() {
+        out.write_str(" embolden")?;
+    }
+    if let Some(skew) = t.skew() {
+        write!(out, " skew {skew}")?;
+    }
     out.write_str(" text ")?;
     write_str(out, t.text())?;
     Ok(())
@@ -285,6 +305,14 @@ fn write_node(out: &mut impl Write, node: &Node, depth: usize) -> fmt::Result {
         Node::Surface(s) => {
             write_surface(out, s)?;
             s.children()
+        }
+        Node::Cover(c) => {
+            write!(out, "cover {}", c.overlay().as_str())?;
+            write_look(out, c.look())?;
+            write_resolution(out, c.resolution())?;
+            out.write_str(" dest ")?;
+            write_rect(out, c.dest())?;
+            &[]
         }
         Node::Shape(s) => {
             write_shape(out, s)?;
@@ -501,7 +529,8 @@ impl<'a> Cursor<'a> {
         ))
     }
     fn paint(&mut self) -> Result<Paint, ParseErrorKind> {
-        match self.word("`solid` or `linear`")? {
+        match self.word("`solid`, `linear` or `text`")? {
+            "text" => Ok(Paint::Text(LookId(self.u32()?))),
             "solid" => Ok(Paint::Solid(self.color()?)),
             "linear" => {
                 let (start, end) = (self.point()?, self.point()?);
@@ -534,7 +563,7 @@ struct Line<'a> {
 /// What a group or surface line says, before its children are read.
 enum Head {
     Group(Affine, f32, Option<RoundedRect>),
-    Surface(RecipeRef, Form, Resolution, RoundedRect),
+    Surface(RecipeRef, Form, LookId, Resolution, RoundedRect),
     Leaf(Node),
 }
 
@@ -557,6 +586,21 @@ fn parse_surface(c: &mut Cursor<'_>) -> Result<Head, ParseErrorKind> {
         "nested" => Form::Nested,
         other => return Err(ParseErrorKind::Unknown(other.into())),
     };
+    let (look, resolution) = (parse_look(c)?, parse_resolution(c)?);
+    c.keyword("shape")?;
+    let shape = c.rrect()?;
+    Ok(Head::Surface(recipe, form, look, resolution, shape))
+}
+
+fn parse_look(c: &mut Cursor<'_>) -> Result<LookId, ParseErrorKind> {
+    if !c.peek_is("look") {
+        return Ok(LookId::default());
+    }
+    c.keyword("look")?;
+    Ok(LookId(c.u32()?))
+}
+
+fn parse_resolution(c: &mut Cursor<'_>) -> Result<Resolution, ParseErrorKind> {
     c.keyword("fallback")?;
     let fallback = match c.word("a fallback")? {
         "none" => None,
@@ -574,14 +618,7 @@ fn parse_surface(c: &mut Cursor<'_>) -> Result<Head, ParseErrorKind> {
     let style = c.word("an atmosphere style")?;
     let atmosphere =
         AtmosphereStyle::parse(style).ok_or_else(|| ParseErrorKind::Unknown(style.into()))?;
-    c.keyword("shape")?;
-    let shape = c.rrect()?;
-    Ok(Head::Surface(
-        recipe,
-        form,
-        Resolution::new(fallback, fidelity, atmosphere),
-        shape,
-    ))
+    Ok(Resolution::new(fallback, fidelity, atmosphere))
 }
 
 fn parse_shape(c: &mut Cursor<'_>) -> Result<Head, ParseErrorKind> {
@@ -638,11 +675,20 @@ fn parse_text(c: &mut Cursor<'_>) -> Result<Head, ParseErrorKind> {
         let id = c.u32()?;
         glyphs.push(Glyph::new(id, c.point()?));
     }
+    let embolden = c.peek_is("embolden");
+    if embolden {
+        c.keyword("embolden")?;
+    }
+    let skew = if c.peek_is("skew") {
+        c.keyword("skew")?;
+        Some(c.f32()?)
+    } else {
+        None
+    };
     c.keyword("text")?;
     let text = c.string("the run's text")?;
-    Ok(Head::Leaf(
-        TextRun::new(font, size, origin, bounds, paint, glyphs, text).into(),
-    ))
+    let run = TextRun::new(font, size, origin, bounds, paint, glyphs, text);
+    Ok(Head::Leaf(run.made(embolden, skew).into()))
 }
 
 fn parse_head(text: &str) -> Result<Head, ParseErrorKind> {
@@ -665,6 +711,14 @@ fn parse_head(text: &str) -> Result<Head, ParseErrorKind> {
             Head::Group(Affine::new(m), opacity, clip)
         }
         "surface" => parse_surface(&mut c)?,
+        "cover" => {
+            let name = c.word("an overlay")?;
+            let overlay = Overlay::parse(name);
+            let overlay = overlay.ok_or_else(|| ParseErrorKind::Unknown(name.into()))?;
+            let (look, resolution) = (parse_look(&mut c)?, parse_resolution(&mut c)?);
+            c.keyword("dest")?;
+            Head::Leaf(Cover::new(overlay, look, resolution, c.rect()?).into())
+        }
         "shape" => parse_shape(&mut c)?,
         "text" => parse_text(&mut c)?,
         "image" => {
@@ -725,10 +779,11 @@ fn parse_nodes(lines: &[Line<'_>], at: &mut usize, depth: usize) -> Result<Vec<N
                 let children = parse_nodes(lines, at, depth.saturating_add(1))?;
                 Group::new(transform, clip, opacity, children).into()
             }
-            Head::Surface(recipe, form, resolution, shape) => {
+            Head::Surface(recipe, form, look, resolution, shape) => {
                 let children = parse_nodes(lines, at, depth.saturating_add(1))?;
                 Surface::new(recipe, form, resolution, shape, children)
                     .map_err(|e| fail(ParseErrorKind::Scene(e)))?
+                    .in_look(look)
                     .into()
             }
         };

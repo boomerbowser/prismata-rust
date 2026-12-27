@@ -16,17 +16,17 @@
 )]
 
 use prismata_core::fidelity::Tier;
-use prismata_core::preferences::AtmosphereStyle;
+use prismata_core::preferences::{AtmosphereStyle, Overlay};
 use prismata_core::surfaces::{Fallback, recipes};
 use prismata_scene::Scene;
 use prismata_scene::debug::{MAX_DEPTH, ParseErrorKind};
 use prismata_scene::geometry::{Affine, Point, Rect, RoundedRect};
 use prismata_scene::node::{
-    External, FontId, Glyph, Group, HitId, HitRegion, Image, ImageId, Node, Outline, PathEl,
+    Cover, External, FontId, Glyph, Group, HitId, HitRegion, Image, ImageId, Node, Outline, PathEl,
     Sampling, Shape, Surface, TextRun, TextureId,
 };
 use prismata_scene::paint::{Color, LinearGradient, Paint, Stop, Stroke};
-use prismata_scene::surface::{Form, RecipeRef, Resolution};
+use prismata_scene::surface::{Form, LookId, RecipeRef, Resolution};
 
 fn round_trips(scene: &Scene) {
     let text = scene.to_string();
@@ -230,7 +230,9 @@ impl Rng {
         Color::new(self.f32(), self.f32(), self.f32(), self.f32())
     }
     fn paint(&mut self) -> Paint {
-        if self.below(2) == 0 {
+        if self.below(8) == 0 {
+            Paint::Text(LookId(self.next() as u32))
+        } else if self.below(2) == 0 {
             Paint::Solid(self.color())
         } else {
             let n = self.below(4);
@@ -265,6 +267,11 @@ impl Rng {
     }
     fn node(&mut self, depth: u32) -> Node {
         let leaf = depth >= 4;
+        if self.below(8) == 0 {
+            let overlay = [Overlay::Glimmer, Overlay::Sky][self.below(2) as usize];
+            let look = LookId(self.below(3) as u32);
+            return Cover::new(overlay, look, self.resolution(), self.rect()).into();
+        }
         match self.below(if leaf { 5 } else { 7 }) {
             0 => Shape::new(
                 Outline::Rect(self.rrect()),
@@ -285,6 +292,7 @@ impl Rng {
                     glyphs,
                     self.text(),
                 )
+                .made(self.below(2) == 0, (self.below(2) == 0).then(|| self.f32()))
                 .into()
             }
             2 => Image::new(
@@ -323,6 +331,7 @@ impl Rng {
                     self.nodes(depth + 1),
                 )
                 .unwrap()
+                .in_look(LookId(self.below(3) as u32))
                 .into()
             }
         }

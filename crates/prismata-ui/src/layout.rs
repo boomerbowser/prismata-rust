@@ -10,6 +10,7 @@ use std::rc::Rc;
 
 use prismata_core::model::{self, Below, Sizing, SizingKind};
 use prismata_core::preferences::Density;
+use prismata_scene::surface::Material;
 use prismata_text::{Fonts, Room, Type};
 use taffy::prelude::{
     AlignItems, AlignSelf, AvailableSpace, Dimension, Display, FlexDirection, FlexWrap,
@@ -74,6 +75,9 @@ pub struct Surface {
     /// small ones ([`Floors::small`]). One that comes out taller, because its
     /// text wrapped, takes the others after all.
     pub small: bool,
+    /// What it is made of. Without one its edge is measured and nothing of it is
+    /// seen.
+    pub material: Option<Material>,
 }
 
 /// How a group arranges what it holds.

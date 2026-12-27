@@ -109,6 +109,11 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         self.laid.map(|(viewport, _)| viewport)
     }
 
+    /// What scrolls by itself or past its end.
+    pub(crate) fn scrolling(&self) -> &crate::scroll::Scrolling {
+        &self.router.scrolling
+    }
+
     /// The elements.
     pub fn tree(&self) -> &Tree {
         &self.tree

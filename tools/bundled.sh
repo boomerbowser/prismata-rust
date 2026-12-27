@@ -5,7 +5,8 @@
 #
 #   tools/bundled.sh macos|windows|linux|iphone|ipad|tv|android|androidtv
 #
-# What it builds is removed again. KEEP=1 leaves it. On a Mac the application is
+# What it builds is removed again. KEEP=1 leaves it. SHOWN=file.png writes what is on the
+# screen of a simulator, an emulator or a phone there, to be looked at. On a Mac the application is
 # never seen and never comes to the front; the simulators and the emulators have no
 # window. With ANDROID_SERIAL set, that device is used as it is and left running.
 set -euo pipefail
@@ -65,6 +66,7 @@ P
   xcrun simctl install "$DEVICE" "$app"
   xcrun simctl launch --console-pty "$DEVICE" test.prismata.bundled >> "$LOG" 2>&1 &
   heard 90
+  [ -z "${SHOWN:-}" ] || { sleep 2; xcrun simctl io "$DEVICE" screenshot "$SHOWN" >/dev/null 2>&1; }
 }
 
 android() { # virtual device, port
@@ -96,6 +98,7 @@ android() { # virtual device, port
   "$ADB" shell am start -n prismata.bundled/prismata.shell.PrismataActivity >/dev/null
   for _ in $(seq 1 60); do "$ADB" logcat -d -s bundled:I | sed 's/^.*\(bundled: first frame\)/\1/' > "$LOG"; grep -q "first frame" "$LOG" && break; sleep 0.5; done
   heard 1 || { "$ADB" logcat -d -s AndroidRuntime:E | tail -20; exit 1; }
+  [ -z "${SHOWN:-}" ] || { sleep 2; "$ADB" exec-out screencap -p > "$SHOWN"; }
   # Nothing of it stays on a device that was there before.
   "$ADB" uninstall prismata.bundled >/dev/null
 }

@@ -501,6 +501,7 @@ fn a_part_has_the_theme_of_the_place_it_was_written_in() {
             column((text(t.mode().as_str()),)).surface(Surface {
                 corner: 0.0,
                 small: false,
+                ..Surface::default()
             })
         });
         let place = beside(Side::Below, Along::Start);
