@@ -21,5 +21,5 @@ pub mod says;
 pub use accesskit;
 pub use announce::{Announcement, Occasion};
 pub use is::{Holds, Is, Takes};
-pub use reader::{Reader, Screen};
+pub use reader::{Reader, Screen, Source, Told};
 pub use says::{Checked, Says, Value};

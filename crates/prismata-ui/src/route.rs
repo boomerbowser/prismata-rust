@@ -106,6 +106,8 @@ pub(crate) struct Router {
     clicks: Option<(Duration, (f64, f64), ElementId, u32)>,
     /// The pointer that selects in a field as it goes, and which.
     selecting: Option<(u64, ElementId)>,
+    /// What the system says the key means that is going down now.
+    means: Option<Typed>,
     /// What is to be brought into view, once it has been laid out.
     bring: Option<ElementId>,
     /// What was last told to whatever draws.
@@ -260,6 +262,16 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
         // Only now: what was pressed is still what it was when it was.
         self.see_facts();
         self.show_states();
+        outcome
+    }
+
+    /// Takes a key that a system has given a meaning in a field, as a Mac does
+    /// with a person's own key bindings. Whatever is around the field hears the
+    /// key first, and then it means that.
+    pub fn input_meaning(&mut self, event: KeyEvent, means: Typed, at: Duration) -> EventOutcome {
+        self.router.means = Some(means);
+        let outcome = self.input(&InputEvent::Key(event), at);
+        self.router.means = None;
         outcome
     }
 
@@ -577,7 +589,8 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Root<S, V, F> {
                 .tree
                 .field(field)
                 .is_some_and(crate::field::Kept::paragraphs);
-            if let Some(change) = change_of(&event, self.feel(), paragraphs) {
+            let means = self.router.means.take();
+            if let Some(change) = means.or_else(|| change_of(&event, self.feel(), paragraphs)) {
                 // A shortcut that did nothing is still the field's.
                 let _ = self.change_in(field, change);
                 return EventOutcome::Handled;

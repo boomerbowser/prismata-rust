@@ -13,9 +13,12 @@ keywords = ["prismata", "platform", "accessibility", "settings"]
 categories = ["gui", "os"]
 
 [dependencies]
+prismata-a11y.workspace = true
 prismata-core.workspace = true
+prismata-text.workspace = true
 
 [target.'cfg(target_os = "macos")'.dependencies]
+accesskit_macos.workspace = true
 block2.workspace = true
 objc2.workspace = true
 objc2-app-kit.workspace = true
@@ -57,6 +60,14 @@ windows = { workspace = true, features = ["Win32_System_Threading"] }
 [target.'cfg(target_os = "android")'.dependencies]
 jni.workspace = true
 
+# The bridges are tried on a real screen of the library's.
+[dev-dependencies]
+prismata-ui = { path = "../prismata-ui" }
+
+# A window that is made and never shown.
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+objc2-app-kit = { workspace = true, features = ["NSGraphics", "NSGraphicsContext"] }
+
 # For the probe that tools/simulator.sh runs.
 [target.'cfg(any(target_os = "ios", target_os = "tvos"))'.dev-dependencies]
 objc2-ui-kit = { workspace = true, features = ["UIApplication", "UIScene", "UISceneDefinitions", "UISceneOptions", "UISceneSession", "UIViewController", "UIWindow", "UIWindowScene"] }
@@ -64,6 +75,10 @@ objc2-ui-kit = { workspace = true, features = ["UIApplication", "UIScene", "UISc
 # Runs on the main thread, where AppKit has to be asked.
 [[test]]
 name = "mac"
+harness = false
+
+[[test]]
+name = "mac_window"
 harness = false
 
 # Needs a window, and one thread that runs its messages.

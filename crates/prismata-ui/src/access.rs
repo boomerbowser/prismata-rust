@@ -8,6 +8,7 @@
 //! [`Root::act`] does what comes back. [`unheard`] finds what a person would
 //! miss.
 
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 
 use prismata_a11y::accesskit::{
@@ -16,9 +17,10 @@ use prismata_a11y::accesskit::{
 };
 use prismata_a11y::announce::joined;
 use prismata_a11y::{
-    Announcement, Checked, Holds, Is, Occasion, Reader, Says, Screen, Takes, Value,
+    Announcement, Checked, Holds, Is, Occasion, Reader, Says, Screen, Source, Takes, Told, Value,
 };
 
+use crate::field::Shared;
 use crate::focus;
 use crate::layer::Layer;
 use crate::root::{Root, Scrolled};
@@ -889,15 +891,6 @@ impl Telling<'_> {
     }
 }
 
-/// What an adapter is told, and what is said.
-#[derive(Debug, Clone, PartialEq, Default)]
-pub struct Told {
-    /// What differs from last time. Nothing where nothing does.
-    pub update: Option<TreeUpdate>,
-    /// What is said aloud, the first first.
-    pub say: Vec<Announcement>,
-}
-
 /// How many announcements wait at once. Where nobody listens they are not kept
 /// for ever.
 const WAITING: usize = 8;
@@ -1085,6 +1078,62 @@ fn done(yes: bool) -> EventOutcome {
         EventOutcome::Handled
     } else {
         EventOutcome::Ignored
+    }
+}
+
+/// A [`Shared`] root as a bridge to assistive technology holds it.
+#[derive(Debug)]
+pub struct Listened<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> {
+    root: Shared<S, V, F>,
+    reader: RefCell<Reader>,
+    /// What was said to who asked for all of it, and not yet aloud.
+    waiting: RefCell<Vec<Announcement>>,
+    scale: Cell<f64>,
+}
+
+impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Listened<S, V, F> {
+    /// A root on a screen with so many pixels to a point.
+    #[must_use]
+    pub fn new(root: &Shared<S, V, F>, scale: f64) -> Self {
+        Self {
+            root: root.clone(),
+            reader: RefCell::new(Reader::new()),
+            waiting: RefCell::default(),
+            scale: Cell::new(scale),
+        }
+    }
+
+    /// The window is on another screen.
+    pub fn set_scale(&self, scale: f64) {
+        self.scale.set(scale);
+    }
+
+    fn told(&self) -> Option<Told> {
+        let mut root = self.root.0.try_borrow_mut().ok()?;
+        let mut reader = self.reader.try_borrow_mut().ok()?;
+        Some(root.read(&mut reader, self.scale.get()))
+    }
+}
+
+impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Source for Listened<S, V, F> {
+    fn whole(&self) -> Option<TreeUpdate> {
+        self.reader.try_borrow_mut().ok()?.forget();
+        let told = self.told()?;
+        self.waiting.borrow_mut().extend(told.say);
+        told.update
+    }
+
+    fn changes(&self) -> Told {
+        let mut told = self.told().unwrap_or_default();
+        let mut say = self.waiting.take();
+        say.append(&mut told.say);
+        Told { say, ..told }
+    }
+
+    fn act(&self, request: &ActionRequest) {
+        if let Ok(mut root) = self.root.0.try_borrow_mut() {
+            let _ = root.act(request);
+        }
     }
 }
 

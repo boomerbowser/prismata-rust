@@ -917,8 +917,8 @@ remaining work is what is listed.
 ### F-11 · Text input and accessibility
 
 - Status: **in progress (started 26 December 2026)**, in four pull requests: the tree and the
-  field, which are the same on every system; macOS, iOS and tvOS; Android and Android TV; Windows
-  and Linux.
+  field, which are the same on every system, with macOS; iOS and tvOS; Android and Android TV;
+  Windows and Linux.
 - **The tree is done.** `prismata-a11y` says what a thing is (`Is`), and each is of one of
   the model's twelve roles. In `prismata-ui` a component says `says(view, Is::Switch)`, and its
   words, its state and what can be done with it are read off the screen itself. `Root::read`
@@ -955,6 +955,16 @@ remaining work is what is listed.
   - A password is dots to a keyboard, a clipboard, a screen reader and a log.
   - Left to the component's slice (C-F): the label, the edge, and the drawing of the caret, the
     selection and the line under what is composed.
+- **macOS is done**, but for hearing it. `MacKeyboard` is a clear view over the window's own that the
+  system types into while a field has the focus, so it works in any window, whoever made it.
+  `MacReader` is what VoiceOver reads and works. Both are tried in a real window that is never
+  shown, by calling what the system calls.
+  - What S-01 found lost or wrong is right: emoji and dictation in a field where nothing
+    was composed, and a held accent takes the letter's place.
+  - A person's own key bindings mean in a field what they mean elsewhere on the Mac. What
+    is around the field, as a list it opens, hears the key first.
+  - The keys of a password are kept from other applications while its window has the keyboard.
+  - Not done: VoiceOver itself, and a real input method. Both need the Mac's screen, and so Meridian's yes.
 - Left out by the adapters themselves, as read in their source on 26 December: only Windows and
   iOS tell whether something is open or closed, none tells that a field is wrong, and
   macOS still has S-01's wrong name for a heading. So what is wrong with a field is told as its

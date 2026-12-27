@@ -27,6 +27,7 @@ on every commit.
 | [`accesskit_consumer`](https://github.com/AccessKit/accesskit) | 0.39.3 | MIT OR Apache-2.0 | 1.87 | 2026-12-06 | 21,505,863 | `prismata-ui` and `prismata-a11y`, tests only: reads the tree as every adapter does | Added 26 December 2026 (F-11) |
 | [`accesskit_winit`](https://github.com/AccessKit/accesskit) | 0.34.2 | Apache-2.0 | 1.87 | 2026-10-25 | 9,958,601 | `prismata-shell`: desktop adapters |  |
 | [`accesskit_android`](https://github.com/AccessKit/accesskit) | 0.10.0 | MIT OR Apache-2.0 | 1.87 | 2026-12-06 | 225,765 | `prismata-platform::android` | Used through its lower layer, `Adapter`, so the view can add headings and list positions (S-02) |
+| [`accesskit_macos`](https://github.com/AccessKit/accesskit) | 0.27.3 | MIT OR Apache-2.0 | 1.87 | 2026-12-06 | 9,966,037 | `prismata-platform::apple` (AppKit) | Added 26 December 2026 (F-11). Built on `objc2` 0.5, as the next one is |
 | [`accesskit_ios`](https://github.com/AccessKit/accesskit) | 0.3.0 | MIT OR Apache-2.0 | 1.87 | 2026-12-06 | 2,611,134 | `prismata-platform::apple` (UIKit) | Built on `objc2` 0.5, so two versions of it are compiled until the adapter moves (S-02) |
 | [`icu`](https://github.com/unicode-org/icu4x) | 2.4.0 | Unicode-3.0 | 1.88 | 2026-10-22 | 1,148,463 | `prismata-ui::intl` | `Unicode-3.0`: permissive, added to the allow list explicitly |
 | [`objc2`](https://github.com/madsmtm/objc2) | 0.6.5 | MIT | 1.71 | 2026-10-05 | 75,755,307 | `prismata-platform::apple` |  |

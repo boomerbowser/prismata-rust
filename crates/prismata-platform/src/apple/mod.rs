@@ -7,6 +7,8 @@ mod shared;
 #[cfg(target_os = "macos")]
 pub mod haptics;
 #[cfg(target_os = "macos")]
+pub mod keyboard;
+#[cfg(target_os = "macos")]
 pub mod mac;
 #[cfg(target_os = "macos")]
 mod mac_platform;
@@ -14,6 +16,8 @@ mod mac_platform;
 pub mod menus;
 #[cfg(target_os = "macos")]
 mod panels;
+#[cfg(target_os = "macos")]
+pub mod reader;
 
 #[cfg(target_os = "ios")]
 mod sheets;
@@ -38,3 +42,5 @@ pub use taps::TouchHaptics;
 pub use touch::TouchSettings;
 #[cfg(any(target_os = "ios", target_os = "tvos"))]
 pub use touch_platform::TouchPlatform;
+#[cfg(target_os = "macos")]
+pub use {keyboard::MacKeyboard, reader::MacReader};
