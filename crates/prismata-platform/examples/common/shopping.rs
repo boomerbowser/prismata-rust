@@ -1,7 +1,11 @@
 //! The screen of S-01, made with the library: a heading, fields, a list, two
 //! buttons, a status and a dialog. Every system's probe shows this one, so that
 //! what one system says of it can be laid beside what another does.
-#![allow(dead_code, reason = "each probe uses a part")]
+#![allow(
+    dead_code,
+    clippy::arithmetic_side_effects,
+    reason = "each probe uses a part, and counts"
+)]
 
 use std::rc::Rc;
 use std::time::{Duration, Instant};
