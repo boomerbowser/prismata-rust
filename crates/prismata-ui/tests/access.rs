@@ -22,7 +22,7 @@ use prismata_a11y::{Checked, Is, Occasion, Reader, Takes, Told, Value};
 use prismata_core::model;
 use prismata_core::preferences::Preferences;
 use prismata_ui::access::{
-    Adjust, Fault, WINDOW, node_of, on_act, on_adjust, says, unheard, unspoken,
+    Adjust, Fault, Listened, WINDOW, node_of, on_act, on_adjust, says, unheard, unspoken,
 };
 use prismata_ui::act::{focusable, on_press};
 use prismata_ui::basic::{column, keyed, mark, row, text};
@@ -223,6 +223,57 @@ fn the_screen_is_told_as_it_is_seen() {
     let field = node(&root, "Item name");
     assert!(field.invalid().is_some());
     assert_eq!(field.description(), Some("Write what to buy"));
+}
+
+/// On Windows and Linux what is done by name is a button in the thing, and on
+/// Linux what is said aloud is a line. Read back as every adapter reads it.
+#[test]
+fn a_system_with_fewer_words_has_nodes_in_their_place() {
+    use prismata_a11y::{Plain, Source};
+    use std::rc::Rc;
+    let shared = prismata_ui::Shared::new(shop());
+    let plain = Plain::new(Rc::new(Listened::new(&shared))).writing();
+    let mut tree = Heard::new(plain.whole().unwrap(), true);
+    let called = |tree: &Heard, name: &str| -> Vec<(Role, NodeId, Option<Role>, Live)> {
+        let mut found = Vec::new();
+        let mut waiting = vec![tree.state().root()];
+        while let Some(node) = waiting.pop() {
+            waiting.extend(node.filtered_children(&accesskit_consumer::common_filter));
+            if node.label().or_else(|| node.value()).as_deref() == Some(name) {
+                let parent = node.parent().map(|p| p.role());
+                found.push((node.role(), node.locate().0, parent, node.live()));
+            }
+        }
+        found
+    };
+    // One in each of the three, beside the screen's own.
+    let removes = called(&tree, "Remove");
+    let inside = |r: &&(Role, NodeId, Option<Role>, Live)| r.2 == Some(Role::ListBoxOption);
+    assert_eq!(removes.iter().filter(inside).count(), 3);
+    let button = removes.iter().find(inside).unwrap().1;
+    plain.act(&ask(button, Action::Click, None));
+    let mut change = |tree: &mut Heard| {
+        draw(&mut shared.0.borrow_mut());
+        let told = plain.changes();
+        assert_eq!(told.say, [], "it is said by the reader, or written");
+        if let Some(update) = told.update {
+            tree.update_and_process_changes(update, &mut Nothing);
+        }
+    };
+    change(&mut tree);
+    assert_eq!(called(&tree, "Keep").len(), 1, "the dialog opened");
+    assert_eq!(called(&tree, "Bread"), []);
+    // The same words twice are said twice.
+    let mut lines = Vec::new();
+    for _ in 0..2 {
+        shared.0.borrow_mut().announce("Saved", false);
+        change(&mut tree);
+        let said = called(&tree, "Saved");
+        assert_eq!(said.len(), 1);
+        assert_eq!((said[0].2, said[0].3), (Some(Role::Window), Live::Polite));
+        lines.push(said[0].1);
+    }
+    assert_ne!(lines[0], lines[1]);
 }
 
 /// The systems read what says how it is as it comes. Beneath a dialog it is not

@@ -50,13 +50,16 @@ objc2-uniform-type-identifiers.workspace = true
 objc2-user-notifications.workspace = true
 
 [target.'cfg(target_os = "linux")'.dependencies]
+accesskit_unix.workspace = true
 futures-core.workspace = true
 serde.workspace = true
 zbus.workspace = true
 
 [target.'cfg(windows)'.dependencies]
+accesskit_windows.workspace = true
 windows.workspace = true
 windows-collections.workspace = true
+windows-core.workspace = true
 windows-future.workspace = true
 
 [target.'cfg(target_os = "linux")'.dev-dependencies]
@@ -95,9 +98,18 @@ harness = false
 name = "windows"
 harness = false
 
+# A window that is made and never shown.
+[[test]]
+name = "windows_window"
+harness = false
+
 # Starts itself again on a bus of its own.
 [[test]]
 name = "linux"
+harness = false
+
+[[test]]
+name = "linux_window"
 harness = false
 
 # The probe that tools/emulator.sh runs, which Java loads.
