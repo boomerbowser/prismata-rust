@@ -4,6 +4,7 @@
 mod asking;
 #[cfg(any(target_os = "macos", target_os = "ios"))]
 mod board;
+mod named;
 mod shared;
 
 #[cfg(target_os = "macos")]

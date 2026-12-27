@@ -18,18 +18,20 @@ use objc2::{DefinedClass, MainThreadMarker, MainThreadOnly, define_class, msg_se
 use objc2_core_foundation::{CGPoint, CGRect, CGSize};
 use objc2_foundation::{NSArray, NSObject, NSSet, NSString};
 use objc2_ui_kit::{
-    NSObjectUIAccessibility, NSObjectUIAccessibilityContainer, UIAccessibilityContainerType,
-    UIAccessibilityConvertFrameToScreenCoordinates, UIAccessibilityElement,
-    UIAccessibilityTraitAdjustable, UIAccessibilityTraitButton, UIAccessibilityTraitHeader,
-    UIAccessibilityTraitImage, UIAccessibilityTraitNone, UIAccessibilityTraitNotEnabled,
-    UIAccessibilityTraitSelected, UIAccessibilityTraitStaticText,
+    NSObjectUIAccessibility, NSObjectUIAccessibilityAction, NSObjectUIAccessibilityContainer,
+    UIAccessibilityContainerType, UIAccessibilityConvertFrameToScreenCoordinates,
+    UIAccessibilityElement, UIAccessibilityTraitAdjustable, UIAccessibilityTraitButton,
+    UIAccessibilityTraitHeader, UIAccessibilityTraitImage, UIAccessibilityTraitNone,
+    UIAccessibilityTraitNotEnabled, UIAccessibilityTraitSelected, UIAccessibilityTraitStaticText,
     UIAccessibilityTraitUpdatesFrequently, UIAccessibilityTraits, UIFocusAnimationCoordinator,
     UIFocusEnvironment, UIFocusItem, UIFocusItemContainer, UIFocusUpdateContext, UIPress,
     UIPressType, UIPressesEvent, UITextField, UITextFieldDelegate, UITextFieldDidEndEditingReason,
     UIView,
 };
 use prismata_a11y::Source;
-use prismata_a11y::accesskit::{Action, ActionData, ActionRequest, NodeId, Role, TreeId};
+use prismata_a11y::accesskit::{
+    Action, ActionData, ActionRequest, CustomAction, NodeId, Role, TreeId,
+};
 use prismata_text::{Change, Typing};
 
 /// What a bridge asks of whoever has the window.
@@ -54,6 +56,8 @@ struct Thing {
     /// It holds others, and is not read itself.
     holds: Cell<bool>,
     list: Cell<bool>,
+    /// What can be done with it by name.
+    acts: RefCell<Vec<CustomAction>>,
     view: Weak<TvView>,
 }
 
@@ -162,6 +166,7 @@ impl Item {
             takes: Cell::new(false),
             holds: Cell::new(false),
             list: Cell::new(false),
+            acts: RefCell::default(),
             view: Weak::new(view),
         });
         // SAFETY: the element's own initialiser, with the view it is on.
@@ -521,6 +526,19 @@ impl TvView {
         item.setAccessibilityValue(words(value.flatten()).as_deref());
         item.setAccessibilityHint(words(node.description()).as_deref());
         item.setAccessibilityTraits(self.traits(node));
+        let acts = node.data().custom_actions();
+        if *thing.acts.borrow() != acts {
+            acts.clone_into(&mut thing.acts.borrow_mut());
+            let view = Weak::new(self);
+            let does: Rc<dyn Fn(i32)> = Rc::new(move |which| {
+                if let Some(view) = view.load() {
+                    let asks = super::named::request(id, which);
+                    view.asks(id, asks.action, asks.data);
+                }
+            });
+            let acts = super::named::list(acts, &does, self.mtm());
+            item.setAccessibilityCustomActions(Some(&acts), self.mtm());
+        }
         all.push(item.clone());
         if holds {
             let inside = node.filtered_children(&common_filter);

@@ -6,9 +6,9 @@ use std::ptr::from_ref;
 use std::rc::Rc;
 
 use accesskit_ios::SubclassingAdapter;
-use objc2::MainThreadMarker;
-use objc2::rc::Retained;
+use objc2::rc::{Retained, Weak};
 use objc2::runtime::ProtocolObject;
+use objc2::{MainThreadMarker, MainThreadOnly};
 use objc2_ui_kit::{UITextInputTokenizer, UIView};
 use prismata_a11y::Source;
 use prismata_a11y::accesskit::{
@@ -20,6 +20,8 @@ use prismata_a11y::accesskit::{
 struct Handler {
     source: Rc<dyn Source>,
     active: Rc<Cell<bool>>,
+    /// All of it was told, and what is done by name not yet.
+    fresh: Rc<Cell<bool>>,
     changed: Rc<dyn Fn()>,
 }
 
@@ -28,7 +30,10 @@ impl ActivationHandler for Handler {
         self.active.set(true);
         // This adapter counts in points, as UIKit does.
         self.source.set_scale(1.0);
-        self.source.whole()
+        self.fresh.set(true);
+        let whole = self.source.whole();
+        (self.changed)();
+        whole
     }
 }
 
@@ -50,6 +55,9 @@ pub struct TouchReader {
     adapter: SubclassingAdapter,
     source: Rc<dyn Source>,
     active: Rc<Cell<bool>>,
+    fresh: Rc<Cell<bool>>,
+    changed: Rc<dyn Fn()>,
+    view: Weak<UIView>,
 }
 
 impl core::fmt::Debug for TouchReader {
@@ -72,9 +80,11 @@ impl TouchReader {
         _: MainThreadMarker,
     ) -> Self {
         let active = Rc::new(Cell::new(false));
+        let fresh = Rc::new(Cell::new(false));
         let handler = Handler {
             source: Rc::clone(&source),
             active: Rc::clone(&active),
+            fresh: Rc::clone(&fresh),
             changed: Rc::clone(changed),
         };
         let pointer = from_ref(view).cast_mut().cast();
@@ -87,6 +97,9 @@ impl TouchReader {
             adapter,
             source,
             active,
+            fresh,
+            changed: Rc::clone(changed),
+            view: Weak::new(view),
         }
     }
 
@@ -96,11 +109,15 @@ impl TouchReader {
             return;
         }
         let told = self.source.changes();
+        let gives = self.fresh.take() || told.update.is_some();
         if let Some(update) = told.update {
             let events = self.adapter.update_if_active(|| update);
             if let Some(events) = events {
                 events.raise();
             }
+        }
+        if gives && let Some(view) = self.view.load() {
+            super::named::give(&view, &self.source, &self.changed, view.mtm());
         }
         for announcement in told.say {
             super::spoken::say(&announcement);

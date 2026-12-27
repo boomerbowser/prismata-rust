@@ -13,6 +13,9 @@
 )]
 
 #[cfg(target_os = "ios")]
+#[path = "common/acts.rs"]
+mod acts;
+#[cfg(target_os = "ios")]
 #[path = "common/shopping.rs"]
 mod shopping;
 
@@ -480,6 +483,11 @@ mod probe {
             has("Add", BUTTON);
             has("Bread", SELECTED);
             has("نعناع", 0);
+            let bread = elements.iter().find(|e| e.0 == "Bread").unwrap();
+            super::acts::act(&bread.3, "Remove");
+            self.frame();
+            assert!(self.elements().iter().any(|e| e.0 == "Keep"));
+            self.press("Keep");
             self.press("Remove");
             let elements = self.elements();
             assert!(elements.iter().any(|e| e.0 == "Keep"));

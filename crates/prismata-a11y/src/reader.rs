@@ -138,6 +138,13 @@ pub trait Source {
     /// How many of the units that the system's adapter counts in there are to a
     /// point. The bridge says so, because only it knows the adapter.
     fn set_scale(&self, scale: f64);
+
+    /// What was told last of one node. Nothing where it is not there. No system's
+    /// adapter passes on all that a node says, and a bridge adds the rest.
+    fn node(&self, node: NodeId) -> Option<Node>;
+
+    /// The nodes that were told last with something to be done by its name.
+    fn named(&self) -> Vec<NodeId>;
 }
 
 /// What was told last, for one window.
@@ -168,6 +175,20 @@ impl Reader {
     #[must_use]
     pub fn knows(&self, node: NodeId) -> bool {
         self.told.contains_key(&node)
+    }
+
+    /// What was told last of a node.
+    #[must_use]
+    pub fn node(&self, node: NodeId) -> Option<&Node> {
+        self.told.get(&node)
+    }
+
+    /// The nodes that were told last with something to be done by its name.
+    #[must_use]
+    pub fn named(&self) -> Vec<NodeId> {
+        let told = self.told.iter();
+        let named = told.filter(|(_, node)| !node.custom_actions().is_empty());
+        named.map(|(id, _)| *id).collect()
     }
 
     /// What differs on `screen`, in the order of the nodes' names. Nothing where

@@ -14,6 +14,9 @@
 )]
 
 #[cfg(target_os = "tvos")]
+#[path = "common/acts.rs"]
+mod acts;
+#[cfg(target_os = "tvos")]
 #[path = "common/shopping.rs"]
 mod shopping;
 
@@ -255,6 +258,11 @@ mod probe {
             let own: u64 = unsafe { msg_send![&*UITextField::new(main), accessibilityTraits] };
             println!("a field of the system's own is {own:#x}");
             assert_eq!(self.find("Item name").traits & own, own);
+            super::acts::act(&self.find("Bread").object, "Remove");
+            self.frame();
+            let keep = self.find("Keep");
+            let _: bool = unsafe { msg_send![&*keep.object, accessibilityActivate] };
+            self.frame();
             println!("ok reading");
 
             // The library leads, and the system goes along.

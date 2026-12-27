@@ -39,14 +39,18 @@ struct Handler {
     source: Rc<dyn Source>,
     view: Weak<NSView>,
     active: Rc<Cell<bool>>,
+    fresh: Rc<Cell<bool>>,
     changed: Rc<dyn Fn()>,
 }
 
 impl ActivationHandler for Handler {
     fn request_initial_tree(&mut self) -> Option<TreeUpdate> {
         self.active.set(true);
+        self.fresh.set(true);
         tell_scale(&*self.source, &self.view);
-        self.source.whole()
+        let whole = self.source.whole();
+        (self.changed)();
+        whole
     }
 }
 
@@ -66,6 +70,9 @@ pub struct MacReader {
     source: Rc<dyn Source>,
     active: Rc<Cell<bool>>,
     view: Weak<NSView>,
+    changed: Rc<dyn Fn()>,
+    /// All of it was told, and what is done by name not yet.
+    fresh: Rc<Cell<bool>>,
 }
 
 impl core::fmt::Debug for MacReader {
@@ -87,7 +94,9 @@ impl MacReader {
         _: MainThreadMarker,
     ) -> Self {
         let active = Rc::new(Cell::new(false));
+        let fresh = Rc::new(Cell::new(false));
         let handler = || Handler {
+            fresh: Rc::clone(&fresh),
             source: Rc::clone(&source),
             view: Weak::new(view),
             active: Rc::clone(&active),
@@ -103,6 +112,8 @@ impl MacReader {
             source,
             active,
             view: Weak::new(view),
+            changed: Rc::clone(changed),
+            fresh,
         }
     }
 
@@ -113,12 +124,19 @@ impl MacReader {
         }
         tell_scale(&*self.source, &self.view);
         let told = self.source.changes();
+        let gives = self.fresh.take() || told.update.is_some();
         if let Some(update) = told.update {
             let events = self.adapter.borrow_mut().update_if_active(|| update);
             // It may ask again at once, and so nothing of this is held.
             if let Some(events) = events {
                 events.raise();
             }
+        }
+        if gives
+            && let Some(view) = self.view.load()
+            && let Some(main) = MainThreadMarker::new()
+        {
+            super::named::give(&view, &self.source, &self.changed, main);
         }
         for announcement in told.say {
             self.say(&announcement);

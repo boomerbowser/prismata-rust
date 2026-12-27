@@ -58,8 +58,8 @@ mod mac {
     use objc2::runtime::{AnyObject, Sel};
     use objc2::{MainThreadMarker, MainThreadOnly, msg_send, sel};
     use objc2_app_kit::{
-        NSBackingStoreType, NSEvent, NSEventModifierFlags, NSEventType, NSView, NSWindow,
-        NSWindowStyleMask,
+        NSAccessibilityCustomAction, NSBackingStoreType, NSEvent, NSEventModifierFlags,
+        NSEventType, NSView, NSWindow, NSWindowStyleMask,
     };
     use objc2_foundation::{
         NSArray, NSAttributedString, NSNotFound, NSPoint, NSRange, NSRect, NSSize, NSString,
@@ -68,7 +68,7 @@ mod mac {
     use prismata_platform::apple::{MacKeyboard, MacReader};
     use prismata_text::typing::Content;
     use prismata_text::{Change, Typing};
-    use prismata_ui::access::{Listened, says};
+    use prismata_ui::access::{Listened, on_act, says};
     use prismata_ui::act::{on_key, on_press};
     use prismata_ui::basic::{column, row, text};
     use prismata_ui::field::field;
@@ -106,6 +106,7 @@ mod mac {
         let notes =
             field(&s.notes, |s: &mut State, w| w.clone_into(&mut s.notes)).takes(Takes::Paragraphs);
         let add = on_press(text("Add"), |s: &mut State| s.added.push(s.name.clone()));
+        let add = on_act(add, "Take back", |s: &mut State| s.added.clear());
         let float = Float {
             place: Place::Center,
             edge: Space::Md,
@@ -577,6 +578,23 @@ mod mac {
             let called = |e: &Retained<AnyObject>| says_of(e, sel!(accessibilityTitle)) == name;
             all(&self.above).into_iter().find(called).expect(name)
         }
+
+        /// Chooses what can be done with something by its name, as `VoiceOver`
+        /// does.
+        fn act(&self, name: &str, act: &str) {
+            let element = self.find(name);
+            let asks = sel!(accessibilityCustomActions);
+            let answers: bool =
+                unsafe { msg_send![&*element, isAccessibilitySelectorAllowed: asks] };
+            assert!(answers);
+            let acts: Option<Retained<NSArray<NSAccessibilityCustomAction>>> =
+                unsafe { msg_send![&*element, accessibilityCustomActions] };
+            let acts = acts.map_or_default(|a| a.to_vec());
+            let found = acts.iter().find(|a| a.name().to_string() == act);
+            let block = found.expect(act).handler();
+            assert!(unsafe { (*block).call(()) }.as_bool());
+            self.frame();
+        }
     }
 
     pub(super) fn the_tree_is_read_and_worked() {
@@ -621,6 +639,9 @@ mod mac {
         assert!(read.iter().all(|(_, name)| name != "Add"), "{read:?}");
         press("Keep");
         assert!(bench.read().iter().any(|(_, name)| name == "Add"));
+        // What a swipe would do is offered by its name.
+        bench.act("Add", "Take back");
+        assert_eq!(bench.screen.0.borrow().state().added, [""; 0]);
         // What is written by it is written.
         let name = bench.find("Item name");
         let words = NSString::from_str("Sugar");

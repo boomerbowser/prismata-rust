@@ -375,6 +375,30 @@ fn around((inner, outer): &mut (Option<u32>, Option<u32>)) -> AnyView<(Option<u3
     on_act(outside, "second", |s| s.1 = Some(8)).any()
 }
 
+/// No system's adapter passes on what is done by name, so a bridge finds the
+/// adapter's object by the name that its node has, and gives it that.
+#[test]
+fn a_bridge_finds_what_is_done_by_name() {
+    let mut root = open((None, None), around);
+    let mut reader = prismata_a11y::Reader::new();
+    assert_eq!(reader.named(), []);
+    root.read(&mut reader, 1.0);
+    let named = reader.named();
+    let [only] = named[..] else {
+        panic!("{named:?}");
+    };
+    let node = reader.node(only).unwrap();
+    assert_eq!(node.author_id(), Some(&*only.0.to_string()));
+    let acts: Vec<_> = node
+        .custom_actions()
+        .iter()
+        .map(|a| &*a.description)
+        .collect();
+    assert_eq!(acts, ["first", "second"]);
+    // The window has nothing of the kind, and so no name.
+    assert_eq!(reader.node(WINDOW).unwrap().author_id(), None);
+}
+
 #[test]
 fn the_view_around_is_right_and_the_one_inside_is_not_forgotten() {
     let mut root = open((None, None), around);
