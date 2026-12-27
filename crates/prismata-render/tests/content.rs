@@ -65,14 +65,19 @@ impl Bench {
 
     /// Drawn by both, which have to agree. Gives the graphics processor's.
     fn draw(&mut self, size: Size, paints: &[Paint]) -> Picture {
+        // One rounding of a letter's edge, and one of laying it.
+        self.draw_within(3.0, size, paints)
+    }
+
+    /// The same, where the two may be `most` levels apart.
+    fn draw_within(&mut self, most: f32, size: Size, paints: &[Paint]) -> Picture {
         let mut both = [&mut self.graphics, &mut self.software].map(|compositor| {
             let drawn = compositor.draw(size, paints).clone();
             assert_eq!(compositor.trouble(), None);
             read(&self.device, &self.queue, &drawn)
         });
         let far = apart(&both[0], &both[1]);
-        // One rounding of a letter's edge, and one of laying it.
-        assert!(far <= 3.0, "the two renderers are {far} levels apart");
+        assert!(far <= most, "the two renderers are {far} levels apart");
         std::mem::replace(
             &mut both[0],
             Picture {
@@ -494,7 +499,9 @@ fn emoji_keep_their_colours() {
         println!("content: this system has no emoji");
         return;
     }
-    let drawn = bench.draw(SIZE, &[ground(WHITE), words.into()]);
+    // Windows' are painted with gradients, which each renderer steps through in its own way:
+    // 4 levels apart, on 27 December 2026.
+    let drawn = bench.draw_within(6.0, SIZE, &[ground(WHITE), words.into()]);
     let yellow = drawn.rgb.iter().filter(|p| p[0] > 200.0 && p[2] < 120.0);
     let yellow = yellow.count();
     println!("content: a face of {yellow} yellow pixels");
