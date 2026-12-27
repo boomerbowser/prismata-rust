@@ -1305,6 +1305,7 @@ dependencies = [
 name = "prismata-platform"
 version = "0.1.0-alpha.0"
 dependencies = [
+ "accesskit_consumer",
  "accesskit_ios",
  "accesskit_macos",
  "block2 0.6.2",

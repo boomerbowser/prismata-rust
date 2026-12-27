@@ -34,6 +34,10 @@ objc2.workspace = true
 objc2-foundation.workspace = true
 objc2-ui-kit.workspace = true
 
+[target.'cfg(target_os = "tvos")'.dependencies]
+accesskit_consumer.workspace = true
+objc2-core-foundation.workspace = true
+
 [target.'cfg(target_os = "ios")'.dependencies]
 accesskit_ios.workspace = true
 objc2-core-foundation.workspace = true
