@@ -158,6 +158,21 @@ final class Script {
         type(0);
         is(info.inputType, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES | InputType.TYPE_TEXT_FLAG_AUTO_CORRECT);
         is(info.imeOptions & EditorInfo.IME_MASK_ACTION, EditorInfo.IME_ACTION_DONE);
+        // Told of its own typing a keyboard begins again, and loses its place.
+        yes(view.hasWindowFocus() && view.isFocused(), "no keyboard would come here");
+        int made = view.made;
+        for (String letter : "Rice".split("")) { typist.commitText(letter, 1); view.now(); }
+        press(KeyEvent.KEYCODE_S, 0);
+        is(view.made, made);
+        // What the application changes it cannot know.
+        does("Add", AccessibilityNodeInfo.ACTION_CLICK, null);
+        yes(view.made > made, "the keyboard has words that are gone");
+        is(before(), "");
+        does("Rices", AccessibilityNodeInfo.ACTION_CLICK, null);
+        does("Remove", AccessibilityNodeInfo.ACTION_CLICK, null);
+        does("Take off", AccessibilityNodeInfo.ACTION_CLICK, null);
+        yes(!there("Rices"), "it is still there");
+        does("Bread", AccessibilityNodeInfo.ACTION_CLICK, null);
         type(1);
         is(info.inputType, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         yes((info.imeOptions & EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0, "a password is learnt from");
@@ -250,6 +265,7 @@ final class Script {
     }
 
     private Seen find(String name) {
+        view.now();
         for (Seen s : seen()) if (name(s.node).equals(name)) return s;
         throw new AssertionError("no " + name);
     }
