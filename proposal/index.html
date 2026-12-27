@@ -5535,7 +5535,7 @@ realise a row when assistive technology asks for it.</p>
 <td>macOS</td>
 <td>The accessibility protocol on the view</td>
 <td>VoiceOver, keyboard, Switch Control</td>
-<td><strong>Stated</strong></td>
+<td><strong>Stated</strong>. Built in F-11</td>
 </tr>
 <tr>
 <td>Android, Android TV</td>
@@ -5547,7 +5547,7 @@ realise a row when assistive technology asks for it.</p>
 <td>iOS, iPadOS, tvOS</td>
 <td>UIAccessibility</td>
 <td>VoiceOver, Switch Control, Voice Control</td>
-<td><strong>Stated</strong> by S-02 for iOS and iPadOS, text editing included; VoiceOver's own speech waits for a device. tvOS: <strong>stated</strong> by S-03 with the library's own elements, since the adapter's do not follow the focus</td>
+<td><strong>Stated</strong> by S-02 for iOS and iPadOS, text editing included; VoiceOver's own speech waits for a device. tvOS: <strong>stated</strong> by S-03 with the library's own elements, since the adapter's do not follow the focus. Built in F-11</td>
 </tr>
 </tbody>
 </table></div>
@@ -5563,6 +5563,10 @@ upstream; and</li>
 <li>until one of those passes the walk-through, iOS, iPadOS and tvOS builds are
 published as previews, and core's status record says so.</li>
 </ol>
+<p>No adapter passes on what can be done with something by its name (<code>Remove</code>, where a
+finger would swipe), so each bridge adds that itself, in its system's own list of
+actions. On Apple's systems it finds the adapter's object by an identifier that the
+library gave the node.</p>
 <h2 id="accessibility--4-text-input">4. Text input</h2>
 <p>Text entry is the third constraint of 00 §4. The library owns the editing
 model and the pixels; the operating system owns composition, correction,
@@ -12219,6 +12223,10 @@ read, because <code>AccessKit</code>'s are not focus items (S-03). A field is an
 system's own, and a list is a container. The library's focus follows the system's, and leads
 it into a dialog. The middle button on a field opens the system's screen for typing. Of a
 password nothing is given to it, so that is typed anew. Back that closed a dialog is not also the system's.</li>
+<li>What can be done with something by its name reaches VoiceOver on all four of Apple's
+systems. No adapter passes it on (Windows, Linux and Android neither), which the first
+pull request missed. On a Mac the adapter's object is made to say that it has them. That
+VoiceOver on a Mac offers them is to be heard in the walk-through.</li>
 <li><code>accesskit_ios</code> is built on older bindings than the library is. All that stands between
 the two is in <code>apple/old.rs</code>, and goes when the adapter moves on.</li>
 <li>Not done: VoiceOver's speech, dictation, one-time codes and Scribble, which need a device
