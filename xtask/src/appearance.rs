@@ -8,16 +8,18 @@
 //! than the bottom, as `read-depth.mjs` asks). The tolerances are data, in
 //! `docs/conformance/native-tolerances.json`, `proposed` until Meridian rules.
 //!
-//! The scenes are drawn when `prismata-render` exists (F-06). Until then the
-//! gate proves the pictures and the comparisons, and says that it compared no
-//! render.
+//! Then the boards are drawn by `prismata-render` and compared with them. What is on
+//! a board comes from the builder that draws it in Sketch, run by `tools/boards.mjs`.
+//! Where there is no graphics processor the gate says that it compared no render.
 
 use crate::{Result, core, root, stamp};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 
 const REPOSITORY: &str = "https://raw.githubusercontent.com/boomerbowser/prismata";
 const RECORD: &str = "baseline/record";
+const BUILDER: &str = "baseline/PrismataBaseline.sketchplugin/Contents/Sketch";
 
 /// A picture, eight bits a channel, over nothing (alpha is dropped: every
 /// conformance board is opaque).
@@ -97,6 +99,11 @@ fn check_hash(name: &str, bytes: &[u8], expected: &str) -> Result<()> {
 /// The file `name` of the record, fetched if it is not cached with the right
 /// bytes.
 fn record_file(dir: &Path, tag: &str, name: &str, expected: &str) -> Result<Vec<u8>> {
+    file_of(RECORD, dir, tag, name, expected)
+}
+
+/// The same of any folder of core's repository.
+fn file_of(folder: &str, dir: &Path, tag: &str, name: &str, expected: &str) -> Result<Vec<u8>> {
     let path = dir.join(name);
     if let Ok(bytes) = std::fs::read(&path)
         && check_hash(name, &bytes, expected).is_ok()
@@ -106,7 +113,7 @@ fn record_file(dir: &Path, tag: &str, name: &str, expected: &str) -> Result<Vec<
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
     }
-    core::download(&format!("{REPOSITORY}/{tag}/{RECORD}/{name}"), &path)?;
+    core::download(&format!("{REPOSITORY}/{tag}/{folder}/{name}"), &path)?;
     let bytes = std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
     check_hash(name, &bytes, expected)?;
     Ok(bytes)
@@ -348,6 +355,64 @@ fn planted(name: &str, scale: f64, bytes: &[u8], sha: &str, t: &Tolerances) -> R
     Ok(missed)
 }
 
+/// Draws the boards and compares them. Gives how many regions were compared, which is
+/// none where there is nothing to draw with.
+fn drawn() -> Result<usize> {
+    let tag = core::member("baseline", "tag")?;
+    let pin = core::member("baseline", "manifest")?;
+    let dir: PathBuf = root().join("target").join("baseline").join(&pin);
+    file_of(
+        BUILDER,
+        &dir,
+        &tag,
+        "build.js",
+        &core::member("baseline", "builder")?,
+    )?;
+    record_file(&dir, &tag, "seed.json", &core::member("baseline", "seed")?)?;
+    let recipes = core::fetch()?.join("tokens").join("surface-recipes.json");
+    let boards = dir.join("boards.json");
+    let mut node = Command::new("node");
+    node.arg(root().join("tools").join("boards.mjs"))
+        .arg(dir.join("build.js"))
+        .arg(dir.join("seed.json"))
+        .arg(recipes)
+        .arg(&boards);
+    crate::run(node, "node tools/boards.mjs")?;
+    let mut test = crate::cargo();
+    test.args([
+        "test",
+        "--locked",
+        "--package",
+        "prismata-render",
+        "--tests",
+    ])
+    .args(["--", "--nocapture"])
+    .env("PRISMATA_BOARDS", &boards)
+    .env("PRISMATA_PICTURES", dir.join("reference"));
+    let ran = test.output().map_err(|e| format!("cargo test: {e}"))?;
+    let said = String::from_utf8_lossy(&ran.stdout);
+    let told = |line: &&str| line.contains("pictures: ") || line.contains("values: ");
+    let told: Vec<&str> = said.lines().filter(told).collect();
+    println!("{}", told.join("\n"));
+    if !ran.status.success() {
+        let why = String::from_utf8_lossy(&ran.stderr);
+        return Err(format!(
+            "the boards are not as the baseline draws them:\n{said}\n{why}"
+        ));
+    }
+    if !told
+        .iter()
+        .any(|line| line.contains("plates compared, 0 differ"))
+    {
+        return Err("no value was compared with the baseline's".to_owned());
+    }
+    let regions = told.iter().find_map(|line| {
+        let (_, after) = line.split_once("pictures: ")?;
+        after.split_once(" regions, mean")?.0.parse().ok()
+    });
+    Ok(regions.unwrap_or(0))
+}
+
 /// The gate.
 pub(crate) fn verify() -> Result<()> {
     let tolerances = tolerances()?;
@@ -360,17 +425,25 @@ pub(crate) fn verify() -> Result<()> {
         .min_by_key(|(_, _, bytes)| bytes.len())
         .ok_or("the baseline has no conformance picture")?;
     let missed = planted(name, *scale, bytes, &stamp::sha256_of(bytes), &tolerances)?;
+    let drawn = drawn();
+    let regions = drawn.as_ref().copied().unwrap_or(0);
     stamp::write(
         "verify-appearance",
-        missed.is_empty(),
+        missed.is_empty() && drawn.is_ok(),
         "E2",
-        &[("pictures", pictures.len()), ("scenes_compared", 0)],
+        &[("pictures", pictures.len()), ("regions_compared", regions)],
     )?;
+    drawn?;
     if missed.is_empty() {
         println!(
-            "verify-appearance: {} conformance pictures match core's hashes, and every planted fault is found (tolerances: {}). No scene is compared yet: they are drawn with F-06",
+            "verify-appearance: {} conformance pictures match core's hashes, and every planted fault is found (tolerances: {}). {}",
             pictures.len(),
-            tolerances.status
+            tolerances.status,
+            if regions == 0 {
+                "NO RENDER WAS COMPARED: there is no graphics processor here".to_owned()
+            } else {
+                format!("{regions} regions of the boards were drawn and compared")
+            }
         );
         Ok(())
     } else {

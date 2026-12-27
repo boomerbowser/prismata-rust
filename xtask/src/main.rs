@@ -270,7 +270,7 @@ fn verify_font() -> Result<()> {
     stamp::write("verify-font", outcome.is_ok(), "E1", &[])?;
     if outcome.is_ok() {
         println!(
-            "verify-font: Manrope is as core {} publishes it",
+            "verify-font: Manrope and Frost's grain are as core {} publishes them",
             pin.version
         );
     }
