@@ -1,7 +1,7 @@
 # S-09 · Platform services
 
 **Entry:** `handoff-entries.md` S-09. **Run:** 22 and 23 December 2026.
-**Spike code** (throwaway): [`../../spikes/S-09/`](../../spikes/S-09/).
+**Spike code** (throwaway): [`spikes/S-09/` at commit `0cbdcd5`](https://github.com/boomerbowser/prismata-rust/tree/0cbdcd5/spikes/S-09/).
 
 | System | Where | What was done |
 |---|---|---|

@@ -4,10 +4,10 @@
 Pro (integrated GPU, Metal), macOS 27.2, Rust 1.100.1 and 1.98.1, Node 24.22.2.
 **Core read:** `@prismata/core` 3.2.1 at `8f8dfe1`, read only.
 
-**Spike code** (throwaway): [`../../spikes/S-07/`](../../spikes/S-07/). It
+**Spike code** (throwaway): [`spikes/S-07/` at commit `0cbdcd5`](https://github.com/boomerbowser/prismata-rust/tree/0cbdcd5/spikes/S-07/). It
 reuses S-06's JavaScript-semantics and maths modules, its vector format and
 its comparison rule ([`S-06-generation.md`](S-06-generation.md) §3, §7).
-Progress and rulings: [`../../spikes/LEDGER.md`](../../spikes/LEDGER.md).
+Progress and rulings: [`LEDGER.md`](LEDGER.md).
 
 ## Verdict
 

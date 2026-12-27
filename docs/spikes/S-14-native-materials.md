@@ -1,7 +1,7 @@
 # S-14 · Native materials
 
 **Entry:** `handoff-entries.md` S-14. **Run:** 23 December 2026. **Core read:** 5.8.0.
-**Spike code** (throwaway): [`../../spikes/S-14/`](../../spikes/S-14/). Its scene and
+**Spike code** (throwaway): [`spikes/S-14/` at commit `0cbdcd5`](https://github.com/boomerbowser/prismata-rust/tree/0cbdcd5/spikes/S-14/). Its scene and
 Prismata's paint are Prismata SwiftUI's glass spike, read from that repository at `f0bdb79`.
 
 Vendors' names are used here because this is the evidence (ruling N-1). They describe

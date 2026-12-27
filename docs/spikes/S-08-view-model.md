@@ -4,7 +4,7 @@
 with Rust 1.100.1. The Mac was shared and busy, so build times are the least
 processor time of five rounds (four for depth), and never the clock.
 **Spike code** (throwaway, and no part of it a design):
-[`../../spikes/S-08/`](../../spikes/S-08/).
+[`spikes/S-08/` at commit `0cbdcd5`](https://github.com/boomerbowser/prismata-rust/tree/0cbdcd5/spikes/S-08/).
 
 ## Verdict
 

@@ -7,8 +7,8 @@ Vulkan, llvmpipe for OpenGL and OpenGL ES 3.0). In GitHub Actions (x86_64:
 lavapipe and llvmpipe on Ubuntu, WARP on Windows). **Core read:** Manrope from
 `@prismata/core` 3.2.1, read only.
 
-**Spike code** (a throwaway, standalone workspace): [`../../spikes/S-05/`](../../spikes/S-05/).
-**Progress and rulings:** [`../../spikes/LEDGER.md`](../../spikes/LEDGER.md).
+**Spike code** (a throwaway, standalone workspace): [`spikes/S-05/` at commit `0cbdcd5`](https://github.com/boomerbowser/prismata-rust/tree/0cbdcd5/spikes/S-05/).
+**Progress and rulings:** [`LEDGER.md`](LEDGER.md).
 
 Labels are used as the design uses them:
 - **stated**: shown here by a run whose command is given;

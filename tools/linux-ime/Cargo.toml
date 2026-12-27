@@ -1,4 +1,4 @@
-# A scripted input method for S-01: it composes and commits through Wayland's input-method protocol, as Fcitx does.
+# A scripted input method for `tools/linux-desktop.sh`, from S-01: it composes and commits through Wayland's input-method protocol, as Fcitx does.
 [package]
 name = "s01-ime"
 version = "0.0.0"

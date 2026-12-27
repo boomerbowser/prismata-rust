@@ -5,7 +5,7 @@ iOS and iPadOS 27.2 in the simulator (iPhone 17 and iPad mini); Android 17 in th
 emulator, on the Mac's graphics. AccessKit 0.25.2 with `accesskit_ios` 0.3.0 and
 `accesskit_android` 0.10.0, winit 0.30.13, wgpu 30.0.2, Parley 0.14.0, NDK 30.
 **Spike code** (throwaway, and no part of it a design):
-[`../../spikes/S-02/`](../../spikes/S-02/).
+[`spikes/S-02/` at commit `0cbdcd5`](https://github.com/boomerbowser/prismata-rust/tree/0cbdcd5/spikes/S-02/).
 
 ## Verdict
 
