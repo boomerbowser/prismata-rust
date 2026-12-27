@@ -220,6 +220,13 @@ impl Pane {
         self.screen.theme(&|theme| theme.clone().system(settings));
     }
 
+    /// The person's own language, which some letters are drawn by.
+    pub fn set_language(&self, language: Option<String>) {
+        let language: Option<Rc<str>> = language.map(Into::into);
+        self.screen
+            .theme(&|theme| theme.clone().reader(language.clone()));
+    }
+
     /// What the person did. `at` is on the host's own clock, which only goes on.
     pub fn input(&self, event: &InputEvent, at: Duration) -> EventOutcome {
         self.screen.input(event, at)
@@ -269,6 +276,20 @@ impl Pane {
             let _ = self.screen.input(&InputEvent::Away, now);
         }
         self.hidden = hidden;
+    }
+
+    /// The view it was shown in is gone, and there may be another. What a keyboard
+    /// was composing is finished: the next one knows nothing of it, and would put
+    /// its own first letter in the place of all of it.
+    pub fn unseat(&mut self) {
+        if self
+            .typing
+            .standing()
+            .is_some_and(|s| s.composing.is_some())
+        {
+            self.typing.change(Change::Finish);
+        }
+        self.stale = true;
     }
 
     /// What was drawn is gone, as when the graphics processor was lost.

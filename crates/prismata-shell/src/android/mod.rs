@@ -411,6 +411,7 @@ fn seat(
     let watcher = Watcher::new(platform.settings());
     let pane = open.pane.borrow();
     pane.set_settings(watcher.last());
+    pane.set_language(platform.settings().language());
     pane.set_clipboard(Rc::new(clipboard));
     let noticed = Rc::new(Cell::new(false));
     let (notes, whose) = (Rc::clone(&noticed), Rc::downgrade(open));
@@ -484,6 +485,7 @@ native!(Java_prismata_shell_Stage_leave(_env, window: jlong, ends: jboolean) {
     if let Some(open) = open(window) {
         let seat = open.seat.borrow_mut().take();
         drop(seat);
+        open.pane.borrow_mut().unseat();
     }
     if ends {
         for running in all() {

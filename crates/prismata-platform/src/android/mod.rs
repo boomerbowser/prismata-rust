@@ -18,7 +18,7 @@ use std::io;
 use std::rc::Rc;
 use std::time::Instant;
 
-use jni::objects::{JClass, JDoubleArray, JIntArray, JLongArray, JObject};
+use jni::objects::{JClass, JDoubleArray, JIntArray, JLongArray, JObject, JString};
 use jni::sys::jlong;
 use jni::{Env, EnvUnowned, JavaVM, jni_sig, jni_str};
 use prismata_core::haptics::{Cue, Plays};
@@ -202,6 +202,20 @@ impl Settings for AndroidSettings {
             Ok(said)
         });
         said.as_ref().map_or_else(SystemSettings::default, read)
+    }
+
+    fn language(&self) -> Option<String> {
+        self.java.ask(|env, services| {
+            let said = env
+                .call_method(
+                    services,
+                    jni_str!("language"),
+                    jni_sig!("()Ljava/lang/String;"),
+                    &[],
+                )?
+                .l()?;
+            env.cast_local::<JString<'_>>(said)?.try_to_string(env)
+        })
     }
 
     fn on_notice(&self, notice: Box<dyn Fn()>) -> Notices {

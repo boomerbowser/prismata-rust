@@ -67,3 +67,9 @@ fn watch(
     };
     (centre.retain(), token)
 }
+
+/// The first of the languages that the person put in order.
+pub(super) fn language() -> Option<String> {
+    let all = objc2_foundation::NSLocale::preferredLanguages();
+    all.firstObject().map(|first| first.to_string())
+}

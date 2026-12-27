@@ -285,6 +285,8 @@ impl Running {
         pane.borrow().set_clipboard(bridge.clipboard());
         let watcher = Watcher::new(bridge.platform().settings());
         pane.borrow().set_settings(watcher.last());
+        pane.borrow()
+            .set_language(bridge.platform().settings().language());
         let noticed = Rc::new(Cell::new(false));
         let (notes, waken) = (Rc::clone(&noticed), Arc::clone(&self.common.waken));
         let telling = bridge.platform().settings().on_notice(Box::new(move || {

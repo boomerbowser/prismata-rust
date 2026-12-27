@@ -142,6 +142,18 @@ fn a_change_of_step_or_language_or_typeface_is_laid_out_again() {
     );
     let style = |theme: &Theme| theme.style(prismata_ui::Type::default());
     assert_ne!(style(&theme), style(&japanese));
+    // The person's own language chooses the letters where nothing says what the
+    // words are in, and is never said to be that.
+    let read = theme.clone().reader(Some("ja"));
+    assert_eq!(theme.differs(&read), Axes::LANGUAGE);
+    assert_eq!(style(&read), style(&japanese));
+    assert_eq!(
+        (read.reader_name(), read.language_name()),
+        (Some("ja"), None)
+    );
+    let arabic = read.clone().language("ar");
+    assert_eq!(style(&arabic), style(&theme.clone().language("ar")));
+    assert_eq!(style(&read.with(&local)), style(&japanese.with(&local)));
     let system = Theme::new(Preferences {
         font: Font::System,
         ..Preferences::defaults()

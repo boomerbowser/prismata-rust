@@ -329,6 +329,7 @@ define_class!(
             if let Some(open) = running().and_then(|r| r.of(scene)) {
                 let seat = open.seat.borrow_mut().take();
                 drop(seat);
+                open.pane.borrow_mut().unseat();
             }
         }
 

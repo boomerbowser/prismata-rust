@@ -49,7 +49,7 @@ mod probe {
     use objc2::rc::Retained;
     use objc2::{MainThreadMarker, Message, msg_send};
     use objc2_foundation::NSString;
-    use objc2_ui_kit::{UIApplication, UIView};
+    use objc2_ui_kit::{UIApplication, UIApplicationState, UIView};
     use prismata_shell::{Opener, Proxy};
 
     use super::common::{self, State, say};
@@ -81,6 +81,11 @@ mod probe {
                 if let Some(view) = typed_in {
                     let _: () = unsafe { msg_send![&*view, insertText: &*words] };
                 }
+            }),
+            "where" => DispatchQueue::main().exec_async(|| {
+                let app = UIApplication::sharedApplication(MainThreadMarker::new().unwrap());
+                let behind = app.applicationState() == UIApplicationState::Background;
+                say(if behind { "behind" } else { "in front" });
             }),
             // Work beside the window, from this thread.
             "work" => proxy.update(move |s| s.notes = with),
