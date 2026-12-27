@@ -757,6 +757,17 @@ pub fn resolve(value: &JsValue, mode: &JsValue) -> Result<Vec<(String, JsValue)>
         );
     }
     t.text("--pr-field-rim", dpx(&["floors", "fieldRim", density]));
+    // How far apart things are by what they are to each other (RS-1).
+    for (key, v) in data(&["steps", density]).as_object().unwrap_or(&[]) {
+        match v.as_object() {
+            Some(ends) => {
+                for (end, v) in ends {
+                    t.text(format!("--pr-step-{key}-{end}"), px(num_of(*v)));
+                }
+            }
+            None => t.text(format!("--pr-step-{key}"), px(num_of(*v))),
+        }
+    }
     t.text("--pr-target-min", px(num_of(data(&["target", "min"]))));
     // The sizing contract (CONTRACT §10): each minimum and maximum for the
     // density. The bubble's maximum is a share of its thread.

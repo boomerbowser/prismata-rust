@@ -177,7 +177,7 @@ fn a_minimum_is_the_densitys_and_gives_way_to_a_narrower_place() {
 }
 
 fn gap(density: Density) -> f64 {
-    prismata_ui::Floors::of(density, false, 1.0).gap
+    prismata_ui::Floors::of(density, false).gap
 }
 
 /// Nothing is clipped: a maximum gives way to what has to fit in it, also to
@@ -407,4 +407,51 @@ fn a_view_described_for_its_room_can_hold_another() {
         );
         assert_eq!(tree.get(id).expect("it lives").kind(), &expected);
     }
+}
+
+/// RS-1: once a rule has moved the parts of a component, what is between them is
+/// the step that core names, and not what was between them side by side.
+#[test]
+fn parts_that_have_moved_are_a_step_apart() {
+    use prismata_core::model::Between;
+    use prismata_ui::Apart;
+    let mut named = 0;
+    let mut left_open = 0;
+    for entry in prismata_core::model::components() {
+        let Some(sizing) = entry.sizing() else {
+            continue;
+        };
+        if !matches!(sizing.below(), Some(Below::Stack | Below::Reflow)) {
+            continue;
+        }
+        let between = sizing.between().expect("core names one, or leaves it open");
+        let step = Apart::named(between).unwrap_or(Apart::Group);
+        if between == Between::Relationship {
+            left_open += 1;
+        } else {
+            named += 1;
+        }
+        // Too wide together for the place, whichever component it is.
+        let mut root = still(move || {
+            let parts = row((text("Volume"), text("Volume"))).gap(Space::Xs);
+            column((parts.sizing(Some(sizing)).apart(Apart::Group),)).any()
+        });
+        let all = at(&mut root, 100.0);
+        let [.., first, second] = all.as_slice() else {
+            panic!("{all:?}");
+        };
+        let apart = second.y - first.y - first.height;
+        assert_eq!(apart, step.points(Density::Comfortable), "{}", entry.id());
+    }
+    assert!(named > 0 && left_open > 0, "{named} {left_open}");
+}
+
+#[test]
+fn room_is_counted_on_the_container() {
+    use prismata_ui::Columns;
+    let within = [320.0, 623.0, 624.0, 975.0, 976.0].map(Columns::within);
+    let (one, two, three) = (Columns::One, Columns::Two, Columns::Three);
+    assert_eq!(within, [one, one, two, two, three]);
+    // Less than the smallest screen is still one, and so is no number.
+    assert_eq!([0.0, f64::NAN].map(Columns::within), [one, one]);
 }

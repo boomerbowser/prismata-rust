@@ -797,9 +797,10 @@ remaining work is what is listed.
   both densities and four text sizes no floor is crossed, and in 2,500 more, laying out what
   changed ends where laying out everything does. Read here, not ruled: core's `smallUnder`
   grows with enlarged text, as the floors do (S-11). (Ruled otherwise on 26 December 2026,
-  RS-1: floors and steps stay as they are when text is enlarged, and a component takes its
-  narrower arrangement sooner. This library follows with core 5.12.0, which carries it:
-  `Floors::small` and `Floors::of` stop reading the text scale.) Then the theme scope: `Theme` holds the
+  RS-1, and so since core 5.12.0: the floors stay as they are when text is enlarged. `Apart` has
+  core's five steps between things by what they are to each other, `Columns` how many a
+  container has room for, and a component whose rule moves its parts has core's step
+  between them. The pin input's own rule, `Below::Shrink`, is built with it in C-G.) Then the theme scope: `Theme` holds the
   product's choices with the person's on top, `themed` changes some of it for a part, and
   `reads` describes a view again only for the axes it read. No part can give movement or
   transparency back to somebody who asked for less. In 4,000 random screens with six changes

@@ -208,6 +208,27 @@ words! {
         Truncate = "truncate",
         /// It grows taller instead.
         Grow = "grow",
+        /// Its boxes narrow until they fit, and stay as tall.
+        Shrink = "shrink",
+    }
+}
+
+words! {
+    /// The step between the parts of a component once its rule has moved them
+    /// (CONTRACT §10).
+    Between {
+        /// A line that moves under what it belongs to.
+        Bound = "bound",
+        /// Things of a kind.
+        Item = "item",
+        /// Actions under their text.
+        Group = "group",
+        /// Blocks of a view.
+        Section = "section",
+        /// Parts of a view that stand by themselves.
+        Region = "region",
+        /// One of the first three, by what the parts are to each other.
+        Relationship = "relationship",
     }
 }
 
@@ -275,6 +296,11 @@ impl Sizing {
     #[must_use]
     pub fn below(&self) -> Option<Below> {
         text(self.0, "below").and_then(Below::parse)
+    }
+    /// The step between its parts once [`below`](Self::below) has moved them.
+    #[must_use]
+    pub fn between(&self) -> Option<Between> {
+        text(self.0, "between").and_then(Between::parse)
     }
     /// The name of its minimum.
     #[must_use]

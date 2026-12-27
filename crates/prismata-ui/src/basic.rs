@@ -12,7 +12,7 @@ use prismata_text::{Step, Type, Weight, Wrap};
 
 pub use crate::act::{OnPress, on_press};
 use crate::layout::{Align, Arrange, Direction, Justify, Surface};
-use crate::space::Space;
+use crate::space::{Apart, Space};
 use crate::tree::{ElementId, Kind};
 use crate::view::{BuildCx, EventOutcome, View, ViewEvent, ViewId, ViewSeq};
 
@@ -179,6 +179,14 @@ impl<V> Group<V> {
     #[must_use]
     pub fn gap(mut self, gap: Space) -> Self {
         self.arrange.gap = gap;
+        self
+    }
+
+    /// What they are to each other. Where core's rule for the component moves its
+    /// parts and leaves the step between them to that, it is this one.
+    #[must_use]
+    pub fn apart(mut self, step: Apart) -> Self {
+        self.arrange.apart = Some(step);
         self
     }
 

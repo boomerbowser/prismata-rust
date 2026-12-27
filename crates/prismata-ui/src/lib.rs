@@ -71,7 +71,7 @@ pub use prismata_a11y::{Checked, Is, Says, Takes, Value};
 pub use prismata_text::{Fonts, Room, Step, Type, Weight, Wrap};
 pub use root::Root;
 pub use route::Interaction;
-pub use space::{Floors, Space};
+pub use space::{Apart, Columns, Floors, Space};
 pub use theme::{Axes, Local, Reading, Theme};
 pub use tree::{Change, Element, ElementId, Tree};
 pub use view::{AnyView, BuildCx, EventOutcome, View, ViewEvent, ViewId, ViewSeq};

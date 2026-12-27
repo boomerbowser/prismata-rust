@@ -2299,7 +2299,7 @@ fn emit_entries(out: &mut String, map: &Map<String, Value>, at: &str, depth: usi
 /// Fails on a field of a component's `sizing`, `grows`, `follows` or `keyboard` that
 /// `prismata_core::model` does not know.
 fn check_sizing(entry: &Map<String, Value>, id: &str) -> Result<()> {
-    const SIZING: &[&str] = &["kind", "below", "min", "max", "exception"];
+    const SIZING: &[&str] = &["kind", "below", "between", "min", "max", "exception"];
     const GROWTH: &[&str] = &[
         "state",
         "pattern",

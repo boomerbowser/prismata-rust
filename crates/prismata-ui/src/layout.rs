@@ -21,7 +21,7 @@ use crate::audit::things;
 use crate::layer::Limits;
 use crate::list::Rows;
 use crate::scroll::Axis;
-use crate::space::{Floors, Space};
+use crate::space::{Apart, Floors, Space};
 use crate::theme::Theme;
 use crate::tree::{Change, Element, ElementId, Kind, Tree};
 
@@ -106,6 +106,9 @@ pub struct Arrange {
     /// How it takes width, and what it does without enough, as core says for
     /// the component it is.
     pub sizing: Option<Sizing>,
+    /// What its parts are to each other, where core leaves the step between them
+    /// to that once they have moved.
+    pub apart: Option<Apart>,
     /// How wide it is for its height, where it keeps its proportions.
     pub ratio: Option<f64>,
     /// It takes all the width there is, by itself.
@@ -121,6 +124,14 @@ impl Arrange {
     pub(crate) fn holds_alike(&self, other: &Self) -> bool {
         (self.direction, self.align, self.stacks())
             == (other.direction, other.align, other.stacks())
+    }
+
+    /// The room between its parts once its rule has moved them, in points: the
+    /// step that core names, or the one that suits what they are to each other.
+    fn moved(&self, density: Density) -> Option<f64> {
+        let between = self.sizing.and_then(|s| s.between())?;
+        let step = Apart::named(between).or(self.apart)?;
+        Some(step.points(density))
     }
 
     /// Its parts go onto further rows. A column has nothing to do for that.
@@ -557,7 +568,8 @@ fn prepare(
     }
     let taken = Taken::of(&arrange, theme.used().density, found);
     let bounds = (id == task.root).then_some(task.bounds);
-    let ready = ready(style, &arrange, &above, taken, bounds);
+    let mut ready = ready(style, &arrange, &above, taken, bounds);
+    step_apart(&mut ready, &arrange, inside, &theme);
     tree.laid_out(id);
     if let Some(laid) = tree.laid_mut(id) {
         laid.found = found;
@@ -725,6 +737,27 @@ impl Taken {
             style.max_size.width = LengthPercentageAuto::percent(single(share));
         }
         style.aspect_ratio = self.ratio.map(single);
+    }
+}
+
+/// Puts the step of a component between its parts, for where its rule has moved
+/// them (RS-1).
+fn step_apart(ready: &mut Ready, arrange: &Arrange, inside: Holds, theme: &Theme) {
+    let Some(step) = arrange.moved(theme.used().density) else {
+        return;
+    };
+    // Two surfaces keep their floor, whatever the step is.
+    let least = if inside.surface {
+        floors_of(theme, false).beside
+    } else {
+        0.0
+    };
+    let step = LengthPercentage::length(single(step.max(least)));
+    if arrange.wraps() {
+        ready.style.gap.height = step;
+    }
+    if let Some(stacked) = &mut ready.stacked {
+        stacked.gap.height = step;
     }
 }
 
@@ -978,7 +1011,7 @@ fn look_again(tree: &mut Tree, root: ElementId, coarse: bool) -> bool {
             continue;
         };
         let whole = element.frame();
-        let small = Floors::small(whole.width, whole.height, theme.text_scale());
+        let small = Floors::small(whole.width, whole.height);
         found.large |= surface.small && !small;
         let floor = floors_of(theme, small).corner;
         let radius = round(surface.corner, whole);
@@ -1017,7 +1050,7 @@ fn look_again(tree: &mut Tree, root: ElementId, coarse: bool) -> bool {
 
 /// Core's floors for a surface drawn with `theme`.
 pub(crate) fn floors_of(theme: &Theme, small: bool) -> Floors {
-    Floors::of(theme.used().density, small, theme.text_scale())
+    Floors::of(theme.used().density, small)
 }
 
 /// How round the corners of a surface of this size really are.
