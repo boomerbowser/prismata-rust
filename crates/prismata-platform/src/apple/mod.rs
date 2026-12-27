@@ -2,6 +2,8 @@
 
 #[cfg(any(target_os = "macos", target_os = "ios"))]
 mod asking;
+#[cfg(any(target_os = "macos", target_os = "ios"))]
+mod board;
 mod shared;
 
 #[cfg(target_os = "macos")]
@@ -28,6 +30,8 @@ pub mod touch;
 #[cfg(any(target_os = "ios", target_os = "tvos"))]
 mod touch_platform;
 
+#[cfg(any(target_os = "macos", target_os = "ios"))]
+pub use board::AppleClipboard;
 #[cfg(target_os = "macos")]
 pub use haptics::MacHaptics;
 #[cfg(target_os = "macos")]

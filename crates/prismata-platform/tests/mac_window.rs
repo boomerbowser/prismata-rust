@@ -19,7 +19,7 @@ fn main() {}
 
 #[cfg(target_os = "macos")]
 fn main() {
-    let tests: [(&str, fn()); 9] = [
+    let tests: [(&str, fn()); 12] = [
         ("words come in however they are sent", mac::words_come_in),
         ("composing", mac::japanese_is_composed_in_place),
         ("where it is", mac::the_system_finds_the_letters),
@@ -31,6 +31,12 @@ fn main() {
         ),
         ("passwords", mac::a_password_is_dots),
         ("read aloud", mac::the_tree_is_read_and_worked),
+        ("where things are", mac::everything_is_where_it_is_seen),
+        (
+            "secure input",
+            mac::keys_are_kept_only_while_a_password_is_typed,
+        ),
+        ("the clipboard", mac::the_clipboard_keeps_words),
         ("the heading", mac::the_adapters_heading_has_another_name),
     ];
     let count = tests.len();
@@ -155,6 +161,15 @@ mod mac {
         }
     }
 
+    thread_local! {
+        /// What would have been asked of the whole Mac.
+        static KEPT: RefCell<Vec<bool>> = const { RefCell::new(Vec::new()) };
+    }
+
+    fn note(secret: bool) {
+        KEPT.with(|k| k.borrow_mut().push(secret));
+    }
+
     struct Bench {
         window: Retained<NSWindow>,
         above: Retained<NSView>,
@@ -193,8 +208,8 @@ mod mac {
                 frames: Cell::new(0),
             });
             let typing = Rc::new(screen.clone());
-            let keyboard = MacKeyboard::new(&above, typing, Rc::clone(&keys) as _, main);
-            let source = Rc::new(Listened::new(&screen, 1.0));
+            let keyboard = MacKeyboard::keeping(&above, typing, Rc::clone(&keys) as _, note, main);
+            let source = Rc::new(Listened::new(&screen));
             let changed: Rc<dyn Fn()> = Rc::new(|| {});
             let reader = MacReader::new(&above, source, &changed, main);
             let bench = Self {
@@ -609,6 +624,108 @@ mod mac {
         bench.frame();
         assert_eq!(bench.name(), "Sugar");
         assert_eq!(bench.screen.words(0..9), "Sugar");
+    }
+
+    /// In a window whose view counts from the bottom, on whatever screen the Mac
+    /// has: the reader's ring is around what is seen.
+    pub(super) fn everything_is_where_it_is_seen() {
+        let bench = Bench::new();
+        let _ = bench.read();
+        bench.frame();
+        bench.focus(2);
+        bench.insert("one\ntwo", NONE);
+        assert!(!bench.above.isFlipped());
+        for name in ["Item name", "Notes", "Add"] {
+            let element = bench.find(name);
+            let frame: NSRect = unsafe { msg_send![&*element, accessibilityFrame] };
+            // The same place, by the library's own account.
+            let root = bench.screen.0.borrow();
+            let screen = root.screen(1.0);
+            let called = |n: &prismata_a11y::accesskit::Node| n.label() == Some(name);
+            let (id, _) = screen.nodes.iter().find(|(_, n)| called(n)).unwrap();
+            let mut waiting: Vec<_> = root.element().into_iter().collect();
+            let mut found = None;
+            while let Some(at) = waiting.pop() {
+                if prismata_ui::access::node_of(at) == *id {
+                    found = Some(root.tree().in_window(at));
+                }
+                waiting.extend(root.tree().get(at).unwrap().children());
+            }
+            let f = found.unwrap();
+            let tall = bench.above.bounds().size.height;
+            let seen = NSRect::new(
+                NSPoint::new(f.x, tall - f.y - f.height),
+                NSSize::new(f.width, f.height),
+            );
+            let seen = bench.above.convertRect_toView(seen, None);
+            let seen = bench.window.convertRectToScreen(seen);
+            let near = |a: f64, b: f64| (a - b).abs() < 0.6;
+            assert!(
+                near(frame.origin.x, seen.origin.x)
+                    && near(frame.origin.y, seen.origin.y)
+                    && near(frame.size.width, seen.size.width)
+                    && near(frame.size.height, seen.size.height),
+                "{name}: {frame:?} and {seen:?}"
+            );
+            // And what is under the pointer there is that.
+            let middle = NSPoint::new(
+                frame.origin.x + frame.size.width / 2.0,
+                frame.origin.y + frame.size.height / 2.0,
+            );
+            drop(root);
+            let hit: Option<Retained<AnyObject>> =
+                unsafe { msg_send![&*bench.above, accessibilityHitTest: middle] };
+            let hit = hit.expect("something is there");
+            assert_eq!(says_of(&hit, sel!(accessibilityTitle)), name);
+        }
+    }
+
+    /// The window is told that it has the keyboard and that it does not, by the
+    /// notices the system sends. It never really has it.
+    pub(super) fn keys_are_kept_only_while_a_password_is_typed() {
+        use objc2_app_kit::{NSWindowDidBecomeKeyNotification, NSWindowDidResignKeyNotification};
+        use objc2_foundation::NSNotificationCenter;
+        let kept = || KEPT.with(|k| std::mem::take(&mut *k.borrow_mut()));
+        let bench = Bench::new();
+        let has = |key: bool| {
+            let center = NSNotificationCenter::defaultCenter();
+            unsafe {
+                let name = if key {
+                    NSWindowDidBecomeKeyNotification
+                } else {
+                    NSWindowDidResignKeyNotification
+                };
+                center.postNotificationName_object(name, Some(bench.window.as_ref()));
+            }
+        };
+        bench.focus(1);
+        assert_eq!(kept(), [] as [bool; 0], "it has no keyboard");
+        has(true);
+        assert_eq!(kept(), [true]);
+        // At once, and not at the next frame.
+        has(false);
+        assert_eq!(kept(), [false]);
+        has(true);
+        bench.focus(0);
+        assert_eq!(kept(), [true, false], "another field");
+        bench.focus(1);
+        assert_eq!(kept(), [true]);
+        drop(bench);
+        assert_eq!(kept(), [false], "it is gone");
+    }
+
+    pub(super) fn the_clipboard_keeps_words() {
+        use objc2_app_kit::NSPasteboard;
+        use prismata_platform::apple::AppleClipboard;
+        use prismata_text::typing::Clipboard;
+        // One of the test's own. The Mac's is not touched.
+        let board = NSPasteboard::pasteboardWithUniqueName();
+        let clipboard = AppleClipboard::on(board.clone());
+        assert_eq!(clipboard.words(), None);
+        clipboard.put("Tea 日本 🍵");
+        clipboard.put("نعناع");
+        assert_eq!(clipboard.words().as_deref(), Some("نعناع"));
+        let _: () = unsafe { msg_send![&*board, releaseGlobally] };
     }
 
     /// The role of a heading is `AXHeading`, and the adapter of 26 December 2026

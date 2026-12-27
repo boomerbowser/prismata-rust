@@ -134,6 +134,10 @@ pub trait Source {
 
     /// Does what is asked.
     fn act(&self, request: &ActionRequest);
+
+    /// How many of the units that the system's adapter counts in there are to a
+    /// point. The bridge says so, because only it knows the adapter.
+    fn set_scale(&self, scale: f64);
 }
 
 /// What was told last, for one window.

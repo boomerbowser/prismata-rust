@@ -17,6 +17,7 @@ use std::rc::Rc;
 use prismata_a11y::accesskit::TextSelection;
 use prismata_a11y::{Is, Says, Takes};
 use prismata_text::typing::{Capitals, Change, Content, Entry, Keys, Returns, Standing, Typing};
+pub use prismata_text::typing::{Clipboard, OwnClipboard};
 use prismata_text::{Editor, Erase, Fonts, Go, Rect, Type, Unit};
 
 use crate::access;
@@ -27,34 +28,13 @@ use crate::root::Root;
 use crate::tree::{self, ElementId, Kind, Tree};
 use crate::view::{BuildCx, EventOutcome, View, ViewEvent, ViewId};
 
-/// What a clipboard is to a field.
-pub trait Clipboard {
-    /// The words on it, where there are some.
-    fn words(&self) -> Option<String>;
-
-    /// Puts words on it.
-    fn put(&self, words: &str);
-}
-
-/// A clipboard of the application's own, until a host gives it the system's.
-#[derive(Debug, Default)]
-pub struct OwnClipboard(RefCell<Option<String>>);
-
-impl Clipboard for OwnClipboard {
-    fn words(&self) -> Option<String> {
-        self.0.borrow().clone()
-    }
-
-    fn put(&self, words: &str) {
-        *self.0.borrow_mut() = Some(words.to_owned());
-    }
-}
-
 /// How a field is, as its view says.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct Asks {
     kind: Type,
     entry: Entry,
+    /// It is drawn as dots.
+    dots: bool,
     most: Option<usize>,
     lines: NonZeroU32,
 }
@@ -187,6 +167,7 @@ pub fn field<S: 'static, F: Fn(&mut S, &str) + 'static>(
         asks: Asks {
             kind: Type::default(),
             entry: Entry::default(),
+            dots: false,
             most: None,
             lines: NonZeroU32::MIN,
         },
@@ -229,6 +210,7 @@ impl<F> Field<F> {
             Capitals::None
         };
         entry.secret = takes == Takes::Password;
+        self.asks.dots = entry.secret;
         entry.paragraphs = takes == Takes::Paragraphs;
         self
     }
@@ -280,12 +262,13 @@ impl<F> Field<F> {
         self
     }
 
-    /// A password that the person asked to see. It is still nobody else's: the
-    /// system learns nothing from it, and a screen reader is told of dots.
+    /// A password that the person asked to see. They can read it, copy it and have
+    /// it read aloud, because they asked. It is still nobody else's: the system's
+    /// keyboard sees dots and learns nothing, and it is in no log.
     #[must_use]
     pub fn shown(mut self, shown: bool) -> Self {
         if self.takes == Takes::Password {
-            self.asks.entry.secret = !shown;
+            self.asks.dots = !shown;
         }
         self
     }
@@ -361,7 +344,15 @@ impl<F> Field<F> {
 
     fn says(&self) -> Says {
         Says {
-            is: Some(Is::Field(self.takes)),
+            // The adapters make dots of a password themselves, and this one was
+            // asked for.
+            is: Some(Is::Field(
+                if self.takes == Takes::Password && !self.asks.dots {
+                    Takes::Words
+                } else {
+                    self.takes
+                },
+            )),
             read_only: self.asks.entry.read_only,
             ..Says::default()
         }
@@ -445,6 +436,7 @@ impl Tree {
             editor = editor.paragraphs(&fonts);
         }
         editor = editor.secret(&fonts, asks.entry.secret);
+        editor.set_secret(&fonts, asks.dots);
         editor.set_words(&fonts, &told.borrow());
         let kept = Kept {
             editor,
@@ -468,8 +460,10 @@ impl Tree {
         if was.most != asks.most {
             editor.set_most(asks.most);
         }
-        if was.entry.secret != asks.entry.secret {
-            editor.set_secret(&fonts, asks.entry.secret);
+        if (was.dots, was.entry.secret) != (asks.dots, asks.entry.secret) {
+            // Once it is a password, it is in no log.
+            editor.set_secret(&fonts, asks.entry.secret || asks.dots);
+            editor.set_secret(&fonts, asks.dots);
         }
         if was.entry.paragraphs != asks.entry.paragraphs {
             editor.set_paragraphs(&fonts, asks.entry.paragraphs);

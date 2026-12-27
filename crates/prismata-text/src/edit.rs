@@ -174,6 +174,8 @@ pub struct Editor {
     style: Style,
     width: f64,
     secret: bool,
+    /// It was dots at some time, and is in no log even while it can be read.
+    private: bool,
     paragraphs: bool,
     most: Option<usize>,
     past_spaces: bool,
@@ -188,7 +190,7 @@ impl core::fmt::Debug for Editor {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         let mut out = f.debug_struct("Editor");
         // A password is in no log.
-        if !self.secret {
+        if !self.private {
             out.field("words", &self.words);
         }
         out.field("selected", &self.selected())
@@ -267,6 +269,7 @@ impl Editor {
             style: style.clone(),
             width,
             secret: false,
+            private: false,
             paragraphs: false,
             most: None,
             past_spaces: cfg!(windows),
@@ -1133,6 +1136,7 @@ impl Editor {
     pub fn set_secret(&mut self, fonts: &Fonts, secret: bool) {
         let (anchor, focus) = self.ends();
         self.secret = secret;
+        self.private |= secret;
         self.forget();
         self.set(fonts);
         self.put(anchor, focus);

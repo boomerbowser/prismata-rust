@@ -17,10 +17,11 @@ use objc2_app_kit::{
     NSAutoresizingMaskOptions, NSEvent, NSResponder, NSTextContent, NSTextContentType,
     NSTextContentTypeNewPassword, NSTextContentTypeOneTimeCode, NSTextContentTypePassword,
     NSTextContentTypeUsername, NSTextInputClient, NSTextInputTraitType, NSView,
+    NSWindowDidBecomeKeyNotification, NSWindowDidResignKeyNotification,
 };
 use objc2_foundation::{
-    NSArray, NSAttributedString, NSAttributedStringKey, NSNotFound, NSPoint, NSRange,
-    NSRangePointer, NSRect, NSSize, NSString, NSUInteger,
+    NSArray, NSAttributedString, NSAttributedStringKey, NSNotFound, NSNotification,
+    NSNotificationCenter, NSPoint, NSRange, NSRangePointer, NSRect, NSSize, NSString, NSUInteger,
 };
 use prismata_text::typing::{Content, Notice, Watch};
 use prismata_text::{Change, Entry, Erase, Go, Rect, Typing};
@@ -42,8 +43,12 @@ struct Client {
     watch: RefCell<Watch>,
     /// The key that is going down, until something takes it.
     event: RefCell<Option<Retained<NSEvent>>>,
+    /// This window has the keyboard.
+    key: Cell<bool>,
     /// It asks for a password now, and no other application sees the keys.
     secret: Cell<bool>,
+    /// Keeps the keys from other applications, or no longer.
+    keep: fn(bool),
 }
 
 /// The change that one of the system's commands means in a field.
@@ -154,6 +159,22 @@ define_class!(
         #[unsafe(method(hitTest:))]
         fn hit_test(&self, _: NSPoint) -> *mut NSView {
             std::ptr::null_mut()
+        }
+
+        #[unsafe(method(prismataHasKeys:))]
+        fn has_keys(&self, _: &NSNotification) {
+            self.has_window(true);
+        }
+
+        #[unsafe(method(prismataLostKeys:))]
+        fn lost_keys(&self, _: &NSNotification) {
+            self.has_window(false);
+        }
+
+        #[unsafe(method(viewDidMoveToWindow))]
+        fn moved(&self) {
+            self.stop_listening();
+            self.listen();
         }
 
         // The window's view has the tree. This one is not in it.
@@ -358,6 +379,7 @@ impl TypingView {
     fn new(
         typing: Rc<dyn Typing>,
         keys: Rc<dyn MacKeys>,
+        keep: fn(bool),
         frame: NSRect,
         main: MainThreadMarker,
     ) -> Retained<Self> {
@@ -366,7 +388,9 @@ impl TypingView {
             keys,
             watch: RefCell::default(),
             event: RefCell::default(),
+            key: Cell::new(false),
             secret: Cell::new(false),
+            keep,
         });
         // SAFETY: `NSView`'s own initialiser.
         unsafe { msg_send![super(this), initWithFrame: frame] }
@@ -457,21 +481,61 @@ impl TypingView {
         unsafe { msg_send![&*above, accessibilityFocusedUIElement] }
     }
 
-    /// Keeps the keys of a password from other applications, while this window
-    /// has the keyboard.
-    #[allow(unsafe_code, reason = "Carbon's call, which has no other name")]
-    fn keep_secret(&self, secret: bool) {
-        let key = self.window().is_some_and(|w| w.isKeyWindow());
-        let secret = secret && key;
-        if self.ivars().secret.replace(secret) != secret {
-            // SAFETY: they take nothing, and each is called once for the other.
-            unsafe {
-                if secret {
-                    EnableSecureEventInput();
-                } else {
-                    DisableSecureEventInput();
-                }
+    /// Keeps the keys of a password from other applications, while this window has
+    /// the keyboard. That is so for every application on the Mac until it is
+    /// taken back, so it is taken back the moment the window has it no longer
+    /// (Apple's TN2150), and not at the next frame: there may be none.
+    fn keep_secret(&self) {
+        let client = self.ivars();
+        let entry = client.typing.entry();
+        let secret = client.key.get() && entry.is_some_and(|e| e.secret);
+        if client.secret.replace(secret) != secret {
+            (client.keep)(secret);
+        }
+    }
+
+    fn has_window(&self, key: bool) {
+        self.ivars().key.set(key);
+        self.keep_secret();
+    }
+
+    /// Hears when the window has the keyboard, and when it does not.
+    #[allow(unsafe_code, reason = "names of AppKit's, and methods of this view")]
+    fn listen(&self) {
+        let center = NSNotificationCenter::defaultCenter();
+        let window = self.window();
+        self.ivars()
+            .key
+            .set(window.as_ref().is_some_and(|w| w.isKeyWindow()));
+        let window = window.as_deref().map(AsRef::as_ref);
+        // SAFETY: this view has both methods, which take the notice, and is taken
+        // off the list before it is gone.
+        unsafe {
+            for (name, method) in [
+                (NSWindowDidBecomeKeyNotification, sel!(prismataHasKeys:)),
+                (NSWindowDidResignKeyNotification, sel!(prismataLostKeys:)),
+            ] {
+                center.addObserver_selector_name_object(self, method, Some(name), window);
             }
+        }
+    }
+
+    #[allow(unsafe_code, reason = "a call that takes any object")]
+    fn stop_listening(&self) {
+        // SAFETY: taking off what is not on the list does nothing.
+        unsafe { NSNotificationCenter::defaultCenter().removeObserver(self) };
+    }
+}
+
+/// The system's own call for it. Each is made once for the other.
+#[allow(unsafe_code, reason = "Carbon's call, which has no other name")]
+fn keep_keys(secret: bool) {
+    // SAFETY: they take nothing.
+    unsafe {
+        if secret {
+            EnableSecureEventInput();
+        } else {
+            DisableSecureEventInput();
         }
     }
 }
@@ -499,7 +563,21 @@ impl MacKeyboard {
         keys: Rc<dyn MacKeys>,
         main: MainThreadMarker,
     ) -> Self {
-        let view = TypingView::new(typing, keys, above.bounds(), main);
+        Self::keeping(above, typing, keys, keep_keys, main)
+    }
+
+    /// The same, with another way to keep the keys of a password from other
+    /// applications: a test must not do that to the whole Mac.
+    #[doc(hidden)]
+    #[must_use]
+    pub fn keeping(
+        above: &NSView,
+        typing: Rc<dyn Typing>,
+        keys: Rc<dyn MacKeys>,
+        keep: fn(bool),
+        main: MainThreadMarker,
+    ) -> Self {
+        let view = TypingView::new(typing, keys, keep, above.bounds(), main);
         let all = NSAutoresizingMaskOptions::ViewWidthSizable
             | NSAutoresizingMaskOptions::ViewHeightSizable;
         view.setAutoresizingMask(all);
@@ -541,8 +619,7 @@ impl MacKeyboard {
                 }
             }
         }
-        let entry = client.typing.entry();
-        self.view.keep_secret(entry.is_some_and(|e| e.secret));
+        self.view.keep_secret();
     }
 
     fn begin(&self) {
@@ -581,7 +658,8 @@ impl MacKeyboard {
 
 impl Drop for MacKeyboard {
     fn drop(&mut self) {
-        self.view.keep_secret(false);
+        self.view.stop_listening();
+        self.view.has_window(false);
         self.end();
         self.view.removeFromSuperview();
     }

@@ -27,8 +27,17 @@ unsafe extern "C-unwind" {
     );
 }
 
+/// The adapter counts in pixels, and divides by the window's own number of them.
+fn tell_scale(source: &dyn Source, view: &Weak<NSView>) {
+    let window = view.load().and_then(|view| view.window());
+    if let Some(window) = window {
+        source.set_scale(window.backingScaleFactor());
+    }
+}
+
 struct Handler {
     source: Rc<dyn Source>,
+    view: Weak<NSView>,
     active: Rc<Cell<bool>>,
     changed: Rc<dyn Fn()>,
 }
@@ -36,6 +45,7 @@ struct Handler {
 impl ActivationHandler for Handler {
     fn request_initial_tree(&mut self) -> Option<TreeUpdate> {
         self.active.set(true);
+        tell_scale(&*self.source, &self.view);
         self.source.whole()
     }
 }
@@ -79,6 +89,7 @@ impl MacReader {
         let active = Rc::new(Cell::new(false));
         let handler = || Handler {
             source: Rc::clone(&source),
+            view: Weak::new(view),
             active: Rc::clone(&active),
             changed: Rc::clone(changed),
         };
@@ -100,6 +111,7 @@ impl MacReader {
         if !self.active.get() {
             return;
         }
+        tell_scale(&*self.source, &self.view);
         let told = self.source.changes();
         if let Some(update) = told.update {
             let events = self.adapter.borrow_mut().update_if_active(|| update);
