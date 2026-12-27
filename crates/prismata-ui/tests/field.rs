@@ -791,6 +791,43 @@ fn a_finger_taps_rests_and_scrolls() {
     assert_eq!(bench.root(|r| r.wakes()), None);
 }
 
+/// An iPhone selects by itself in the field that has the focus, with its own
+/// handles and menu. The first tap is still the library's: it gives the focus.
+#[test]
+fn an_iphone_selects_by_itself() {
+    let state = Form {
+        name: "One two three".into(),
+        ..Form::default()
+    };
+    let mut bench = Bench::new(state, form);
+    bench.root(|r| r.set_feel(Feel::Ios));
+    bench.focus(0);
+    let (two, three) = (bench.on(5), bench.on(10));
+    bench.root(prismata_ui::Root::blur);
+    let (finger, none) = (PointerKind::Touch, Modifiers::NONE);
+    bench.pointer(finger, DOWN, two, none);
+    bench.pointer(finger, UP, two, none);
+    let at = bench.screen.standing().unwrap().focus;
+    assert!((4..=6).contains(&at));
+    // From here on every tap and every hold is the system's.
+    bench.pointer(finger, DOWN, two, none);
+    bench.pointer(finger, UP, two, none);
+    assert_eq!(bench.selected(), "");
+    bench.now += Duration::from_secs(2);
+    bench.pointer(finger, DOWN, three, none);
+    bench.now += Duration::from_secs(2);
+    let now = bench.now;
+    bench.root(|r| r.advance(now));
+    bench.pointer(finger, UP, three, none);
+    assert_eq!(
+        (
+            bench.selected().as_str(),
+            bench.screen.standing().unwrap().focus
+        ),
+        ("", at)
+    );
+}
+
 // --------------------------------------------------------------- where it is
 
 /// A line that is longer than its room goes along with the caret, whichever way
