@@ -22,10 +22,15 @@ heard() { # what pattern
 mark() { FROM=$(( $(wc -l < "$LOG") + 1 )); }
 tell() { mark; echo "$1" >&3; }
 frames() { grep -c ': frame ' "$LOG" || true; }
+# How long the processor has worked for it, in hundredths of a second.
+worked() { ps -o cputime= -p "$(pgrep -f "$DEVICE.*probe.app/probe" | head -1)" | tr -d ' ' | awk -F'[:.]' '{ print $1 * 6000 + $2 * 100 + $3 }'; }
 idle() { # what
-  sleep 2; local before; before=$(frames); sleep 10; local after; after=$(frames)
+  sleep 2; local before; before=$(frames); local work; work=$(worked); sleep 10; local after; after=$(frames)
+  work=$(( $(worked) - work ))
+  # A display's clock that is left running draws nothing, and wakes the device all the same.
+  [ $work -le 3 ] || { echo "FAILED $1: it worked for $work hundredths of a second"; exit 1; }
   [ "$before" = "$after" ] || { echo "FAILED $1: $((after - before)) frames in ten seconds"; exit 1; }
-  echo "  ok $1: no frame in ten seconds"
+  echo "  ok $1: no frame in ten seconds, and $work hundredths of a second of work"
 }
 
 case $which in
