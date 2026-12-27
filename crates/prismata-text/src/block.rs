@@ -11,7 +11,7 @@ use parley::{
 };
 
 use crate::fonts::{FaceId, Fonts, Inner};
-use crate::style::{Align, Leading, Style, Wrap};
+use crate::style::{Align, Family, Leading, Style, Wrap};
 
 /// What stands for the words that were cut.
 const ELLIPSIS: char = '…';
@@ -152,8 +152,37 @@ impl Style {
     }
 }
 
+/// Whether a letter has no glyph in the fonts there are. What is not drawn, as the
+/// end of a line, needs none.
+fn lacks(layout: &Layout<()>, words: &str) -> bool {
+    let mut layout = layout.clone();
+    layout.break_all_lines(None);
+    let drawn = |c: char| !c.is_whitespace() && !c.is_control();
+    layout.lines().any(|line| {
+        line.runs().any(|run| {
+            run.clusters().any(|cluster| {
+                let its = words.get(cluster.text_range()).unwrap_or_default();
+                its.contains(drawn) && cluster.glyphs().any(|glyph| glyph.id == 0)
+            })
+        })
+    })
+}
+
 impl Inner {
     pub(crate) fn shape(&mut self, words: &str, style: &Style) -> Shaped {
+        // Its own face is one of the system's, or a mark asks for a picture that
+        // Manrope has only as a letter.
+        let system = style.family == Family::System || words.contains(['\u{FE0F}', '\u{20E3}']);
+        self.arrive(system);
+        let shaped = self.shape_with_these(words, style);
+        if self.waits() && lacks(&shaped.layout, words) {
+            self.arrive(true);
+            return self.shape_with_these(words, style);
+        }
+        shaped
+    }
+
+    fn shape_with_these(&mut self, words: &str, style: &Style) -> Shaped {
         let capital = self.capital(style);
         let layout = self.layout_of(words, style, LineHeight::Absolute(capital.line));
         Shaped {

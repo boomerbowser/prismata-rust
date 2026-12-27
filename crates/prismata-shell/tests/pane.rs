@@ -244,6 +244,16 @@ fn what_is_composed_outlives_the_window() {
     bench.frame(6);
     assert_eq!(typing.standing(), Some(before));
     assert_eq!(typing.words(0..9), "にほ");
+    // Another view has another keyboard, which knows nothing of what this one
+    // had begun, and must not put its own in the place of it.
+    bench.pane.unseat();
+    assert_eq!(typing.standing().unwrap().composing, None);
+    assert!(typing.change(Change::Compose {
+        words: "ん".into(),
+        selected: Some(1..1),
+        over: None,
+    }));
+    assert_eq!(typing.words(0..9), "にほん");
 }
 
 #[test]

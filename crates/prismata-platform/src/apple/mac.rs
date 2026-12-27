@@ -76,6 +76,10 @@ impl Settings for MacSettings {
         }
     }
 
+    fn language(&self) -> Option<String> {
+        super::shared::language()
+    }
+
     fn on_notice(&self, notice: Box<dyn Fn()>) -> Notices {
         // The light or dark change is told to every process, under a name that
         // AppKit has no constant for.

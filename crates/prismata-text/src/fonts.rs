@@ -5,6 +5,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
+use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
 use parley::fontique::{Blob, Collection, CollectionOptions, FontInfoOverride, SourceCache};
 use parley::{FontContext, FontData, FontFamilyName, GenericFamily, LayoutContext};
@@ -125,6 +126,10 @@ pub(crate) struct Inner {
     /// Families asked before the system's, in order.
     added: Vec<String>,
     has_system: bool,
+    /// The system's fonts, which another thread reads. None once they are here.
+    waits: Option<Receiver<Collection>>,
+    /// The files that are not the system's, Manrope the first.
+    files: Vec<Blob<u8>>,
     kept: Kept,
     pub(crate) capitals: HashMap<Cast, Capital>,
 }
@@ -148,9 +153,38 @@ impl Default for Fonts {
 
 impl Fonts {
     /// Manrope and the system's fonts.
+    ///
+    /// Manrope is there at once. The system's are read beside it, on another
+    /// thread, because that takes longer than a frame does. Only a text that has a
+    /// letter Manrope lacks waits for them, and so nobody sees an empty box.
     #[must_use]
     pub fn new() -> Self {
-        Self::with_system(true)
+        Self::beside(|| {
+            Collection::new(CollectionOptions {
+                shared: false,
+                system_fonts: true,
+            })
+        })
+    }
+
+    fn beside(read: impl FnOnce() -> Collection + Send + 'static) -> Self {
+        let this = Self::bundled();
+        let (gives, waits) = channel();
+        let reads = std::thread::Builder::new().name("prismata-fonts".to_owned());
+        let begun = reads.spawn(move || {
+            // Nobody waits for them any more where the application is over.
+            let _ = gives.send(read());
+        });
+        let mut inner = this.inner.borrow_mut();
+        if begun.is_ok() {
+            inner.waits = Some(waits);
+        } else {
+            // There is no thread to be had, and so they are read here.
+            inner.fonts.collection.load_system_fonts();
+            inner.has_system = true;
+        }
+        drop(inner);
+        this
     }
 
     /// Manrope alone. Every machine sets text alike with it, so a test that
@@ -158,22 +192,12 @@ impl Fonts {
     /// box, unless [`add`](Self::add) brings a font that has it.
     #[must_use]
     pub fn bundled() -> Self {
-        Self::with_system(false)
-    }
-
-    fn with_system(system_fonts: bool) -> Self {
         let mut collection = Collection::new(CollectionOptions {
             shared: false,
-            system_fonts,
+            system_fonts: false,
         });
-        collection.register_fonts(
-            Blob::new(Arc::new(MANROPE)),
-            // The file calls its default instance "Manrope ExtraLight".
-            Some(FontInfoOverride {
-                family_name: Some(FAMILY),
-                ..FontInfoOverride::default()
-            }),
-        );
+        let manrope: Blob<u8> = Blob::new(Arc::new(MANROPE));
+        register_manrope(&mut collection, manrope.clone());
         Self {
             inner: RefCell::new(Inner {
                 fonts: FontContext {
@@ -183,7 +207,9 @@ impl Fonts {
                 layouts: LayoutContext::new(),
                 faces: Faces::default(),
                 added: Vec::new(),
-                has_system: system_fonts,
+                has_system: false,
+                waits: None,
+                files: vec![manrope],
                 kept: Kept::default(),
                 capitals: HashMap::new(),
             }),
@@ -195,10 +221,9 @@ impl Fonts {
     /// none when it is not a font.
     pub fn add(&self, file: Vec<u8>) -> Vec<String> {
         let mut inner = self.inner.borrow_mut();
-        let found = inner
-            .fonts
-            .collection
-            .register_fonts(Blob::new(Arc::new(file)), None);
+        let file: Blob<u8> = Blob::new(Arc::new(file));
+        inner.files.push(file.clone());
+        let found = inner.fonts.collection.register_fonts(file, None);
         let names: Vec<String> = found
             .iter()
             .filter_map(|(id, _)| {
@@ -248,7 +273,53 @@ impl Fonts {
     }
 }
 
+/// The file calls its default instance `Manrope ExtraLight`.
+fn register_manrope(to: &mut Collection, file: Blob<u8>) {
+    to.register_fonts(
+        file,
+        Some(FontInfoOverride {
+            family_name: Some(FAMILY),
+            ..FontInfoOverride::default()
+        }),
+    );
+}
+
 impl Inner {
+    /// Whether the system's fonts are still being read.
+    pub(crate) fn waits(&self) -> bool {
+        self.waits.is_some()
+    }
+
+    /// Has the system's fonts from now on, if they are read, and otherwise waits
+    /// for them where the text `needs` them. What was shaped without them had every
+    /// letter, and stays as it is.
+    pub(crate) fn arrive(&mut self, needs: bool) {
+        let Some(waits) = &self.waits else { return };
+        let read = if needs {
+            waits.recv().map_err(|_| TryRecvError::Disconnected)
+        } else {
+            waits.try_recv()
+        };
+        match read {
+            Ok(mut collection) => {
+                // The same files, so that a face keeps its number.
+                for (at, file) in self.files.iter().enumerate() {
+                    if at == 0 {
+                        register_manrope(&mut collection, file.clone());
+                    } else {
+                        collection.register_fonts(file.clone(), None);
+                    }
+                }
+                self.fonts.collection = collection;
+                self.has_system = true;
+            }
+            Err(TryRecvError::Empty) => return,
+            // The thread is gone, and there are no more fonts than these.
+            Err(TryRecvError::Disconnected) => {}
+        }
+        self.waits = None;
+    }
+
     /// The families to ask for each letter, in order. After the last, the
     /// letter's script is asked of the system.
     pub(crate) fn families(&self, family: Family) -> Vec<FontFamilyName<'static>> {
@@ -289,5 +360,97 @@ impl Style {
             right_to_left: self.right_to_left,
             language: self.language.clone(),
         }
+    }
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used, reason = "a test: it may panic")]
+mod tests {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::mpsc::Sender;
+    use std::time::Duration;
+
+    use super::*;
+    use crate::style::{Setting, Type};
+
+    fn style(family: Family) -> Style {
+        let setting = Setting {
+            family,
+            ..Setting::default()
+        };
+        Style::new(Type::default(), &setting)
+    }
+
+    /// Fonts whose system's are read when they are told to be, and whether they
+    /// were.
+    fn held() -> (Fonts, Sender<()>, Arc<AtomicBool>) {
+        let (go, waits) = channel();
+        let read = Arc::new(AtomicBool::new(false));
+        let was = Arc::clone(&read);
+        let fonts = Fonts::beside(move || {
+            // Long enough to see that somebody waits, and no longer.
+            let _ = waits.recv_timeout(Duration::from_secs(2));
+            was.store(true, Ordering::Release);
+            Collection::new(CollectionOptions::default())
+        });
+        (fonts, go, read)
+    }
+
+    #[test]
+    fn a_text_that_manrope_has_does_not_wait_for_the_systems_fonts() {
+        let (fonts, _go, read) = held();
+        for words in ["Inbox", "Größe,\nnaïve", "1\t2", "", "© 2026 – “so”"] {
+            let _ = fonts.shaped(words, &style(Family::Manrope));
+            assert!(!read.load(Ordering::Acquire), "{words:?} waited");
+        }
+        assert!(fonts.inner.borrow().waits());
+    }
+
+    #[test]
+    fn a_letter_that_it_lacks_waits_and_so_does_the_systems_own_face() {
+        for (words, family) in [
+            ("日本", Family::Manrope),
+            // Core's file of it has the letters of western Europe.
+            ("żółć", Family::Manrope),
+            ("Tea 🍵", Family::Manrope),
+            // Manrope has these, and the picture is asked for.
+            ("©\u{FE0F}", Family::Manrope),
+            ("Inbox", Family::System),
+        ] {
+            let (fonts, go, read) = held();
+            let before = fonts.shaped("Inbox", &style(Family::Manrope));
+            let tells = std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_millis(30));
+                go.send(()).unwrap();
+            });
+            let _ = fonts.shaped(words, &style(family));
+            assert!(read.load(Ordering::Acquire), "{words}");
+            assert!(fonts.inner.borrow().has_system && !fonts.inner.borrow().waits());
+            // What was shaped before is not shaped again.
+            let after = fonts.shaped("Inbox", &style(Family::Manrope));
+            assert!(Rc::ptr_eq(&before, &after));
+            tells.join().unwrap();
+        }
+    }
+
+    #[test]
+    fn a_font_of_the_applications_own_stays_when_they_come() {
+        let (fonts, go, _) = held();
+        let names = fonts.add(MANROPE.to_vec());
+        assert_ne!(names, [""; 0]);
+        go.send(()).unwrap();
+        fonts.inner.borrow_mut().arrive(true);
+        let mut inner = fonts.inner.borrow_mut();
+        for name in names.iter().map(String::as_str).chain([FAMILY]) {
+            assert!(inner.fonts.collection.family_id(name).is_some(), "{name}");
+        }
+    }
+
+    /// Where the system's cannot be read there is still Manrope.
+    #[test]
+    fn a_thread_that_is_gone_is_not_waited_for() {
+        let fonts = Fonts::beside(|| std::panic::resume_unwind(Box::new(())));
+        let _ = fonts.shaped("日本", &style(Family::Manrope));
+        assert!(!fonts.inner.borrow().waits() && !fonts.inner.borrow().has_system);
     }
 }

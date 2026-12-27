@@ -189,6 +189,9 @@ impl Seat {
         let platform = TouchPlatform::new(&above);
         let watcher = Watcher::new(platform.settings());
         open.pane.borrow().set_settings(watcher.last());
+        open.pane
+            .borrow()
+            .set_language(platform.settings().language());
         let noticed = Rc::new(Cell::new(false));
         let (notes, of) = (Rc::clone(&noticed), Rc::downgrade(open));
         let telling = platform.settings().on_notice(Box::new(move || {

@@ -80,11 +80,12 @@ pub(crate) fn counted(window: Window, name: &'static str) -> Window {
             count.set(count.get().saturating_add(1));
             let dark = p.theme.used().mode == Mode::Dark;
             say(&format!(
-                "{name}: frame {} {:.0}x{:.0}@{} dark={dark}",
+                "{name}: frame {} {:.0}x{:.0}@{} dark={dark} reads={}",
                 count.get(),
                 p.width,
                 p.height,
-                p.scale
+                p.scale,
+                p.theme.reader_name().unwrap_or("nothing")
             ));
         }
     })

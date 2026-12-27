@@ -25,7 +25,7 @@ frames() { grep -c ': frame ' "$LOG" || true; }
 # How long the processor has worked for it, in hundredths of a second.
 worked() { ps -o cputime= -p "$(pgrep -f "$DEVICE.*probe.app/probe" | head -1)" | tr -d ' ' | awk -F'[:.]' '{ print $1 * 6000 + $2 * 100 + $3 }'; }
 idle() { # what
-  sleep 2; local before; before=$(frames); local work; work=$(worked); sleep 10; local after; after=$(frames)
+  local before=-1; until [ "$(frames)" = "$before" ]; do before=$(frames); sleep 2; done; local work; work=$(worked); sleep 10; local after; after=$(frames)
   work=$(( $(worked) - work ))
   # A display's clock that is left running draws nothing, and wakes the device all the same.
   [ $work -le 3 ] || { echo "FAILED $1: it worked for $work hundredths of a second"; exit 1; }
@@ -59,11 +59,12 @@ xcrun simctl bootstatus "$DEVICE" -b >/dev/null
 [ $which = tv ] || xcrun simctl ui "$DEVICE" appearance light
 xcrun simctl install "$DEVICE" "$APP"
 rm -f "$OUT/in"; mkfifo "$OUT/in"
-xcrun simctl launch --console-pty "$DEVICE" test.prismata.shell "$OUT/in" >> "$LOG" 2>&1 &
+xcrun simctl launch --console-pty "$DEVICE" test.prismata.shell "$OUT/in" -AppleLanguages "(ja-JP)" >> "$LOG" 2>&1 &
 exec 3<> "$OUT/in"
 
 heard "a window with a surface" '^one: surface true'
 heard "draws it" '^one: frame [0-9]+ [1-9][0-9]+x[1-9][0-9]+@[23] dark='
+heard "knows the person's language" '^one: frame .* reads=ja-JP'
 idle "rests"
 tell "work Milk"
 heard "takes work from another thread" '^one: name="" notes="Milk"'
@@ -86,7 +87,12 @@ if [ $which = ipad ]; then
 fi
 # Another application is in front, and this one is not seen.
 mark; xcrun simctl launch "$DEVICE" com.apple.$([ $which = tv ] && echo TVSettings || echo Preferences) >/dev/null
-sleep 4; before=$(frames)
+for n in $(seq 1 60); do
+  echo where >&3; sleep 0.5
+  tail -n "+$FROM" "$LOG" | grep -q '^behind' && break
+  [ "$n" != 60 ] || { echo "FAILED: it does not go to the background"; exit 1; }
+done
+sleep 1; before=$(frames)
 tell "work Eggs"; sleep 3
 [ "$(frames)" = "$before" ] || { echo "FAILED: it draws what nobody sees"; exit 1; }
 echo "  ok draws nothing in the background"

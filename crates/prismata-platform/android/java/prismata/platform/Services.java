@@ -64,6 +64,9 @@ public final class Services {
         };
     }
 
+    /** The language that the person wants before all others. */
+    String language() { return configuration().getLocales().get(0).toLanguageTag(); }
+
     private Configuration configuration() {
         return activity.getResources().getConfiguration();
     }

@@ -115,6 +115,8 @@ pub struct Theme {
     system: SystemSettings,
     right_to_left: bool,
     language: Option<Rc<str>>,
+    /// The person's own language, which the words need not be in.
+    reader: Option<Rc<str>>,
     form: Form,
     pub(crate) facts: Facts,
     /// The product's choices, with the person's on top.
@@ -138,6 +140,7 @@ impl Theme {
             system: SystemSettings::default(),
             right_to_left: false,
             language: None,
+            reader: None,
             form: Form::Auto,
             facts: Facts::default(),
         }
@@ -152,6 +155,22 @@ impl Theme {
         self.system = system;
         self.used = system.over(&self.product);
         self
+    }
+
+    /// The person's own language, from their system. Letters that Chinese, Japanese and
+    /// Korean share are drawn by it where nothing says what the words are in. A
+    /// screen reader is not told of it: an application in English is not to be
+    /// read aloud in Japanese.
+    #[must_use]
+    pub fn reader(mut self, language: Option<impl Into<Rc<str>>>) -> Self {
+        self.reader = language.map(Into::into);
+        self
+    }
+
+    /// The person's own language, where their system says it.
+    #[must_use]
+    pub fn reader_name(&self) -> Option<&str> {
+        self.reader.as_deref()
     }
 
     /// The language the words are in, where it is said.
@@ -226,7 +245,7 @@ impl Theme {
                 density: self.used.density,
                 scale: self.text_scale(),
                 right_to_left: self.right_to_left,
-                language: self.language.as_deref(),
+                language: self.language.as_deref().or(self.reader.as_deref()),
             },
         )
     }
@@ -314,7 +333,10 @@ impl Theme {
             (self.fidelity != other.fidelity, Axes::FIDELITY),
             (self.text_scale() != other.text_scale(), Axes::TEXT_SCALE),
             (self.right_to_left != other.right_to_left, Axes::DIRECTION),
-            (self.language != other.language, Axes::LANGUAGE),
+            (
+                self.language != other.language || self.reader != other.reader,
+                Axes::LANGUAGE,
+            ),
             (self.system != other.system, Axes::SYSTEM),
             (self.takes() != other.takes(), Axes::FORM),
             (self.facts.size != other.facts.size, Axes::SIZE),

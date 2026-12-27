@@ -81,6 +81,10 @@ impl Settings for TouchSettings {
         }
     }
 
+    fn language(&self) -> Option<String> {
+        super::shared::language()
+    }
+
     fn on_notice(&self, notice: Box<dyn Fn()>) -> Notices {
         let notice: Rc<dyn Fn()> = notice.into();
         // SAFETY: the names are constant strings the frameworks export for the

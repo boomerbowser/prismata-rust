@@ -82,6 +82,11 @@ impl Settings for WindowsSettings {
         }
     }
 
+    fn language(&self) -> Option<String> {
+        let all = windows::System::UserProfile::GlobalizationPreferences::Languages().ok()?;
+        all.GetAt(0).ok().map(|first| first.to_string_lossy())
+    }
+
     fn on_notice(&self, notice: Box<dyn Fn()>) -> Notices {
         if hidden::window().is_err() {
             return Notices::none();

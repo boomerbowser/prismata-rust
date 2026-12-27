@@ -107,6 +107,13 @@ pub trait Settings {
     /// Reads every setting now.
     fn read(&self) -> SystemSettings;
 
+    /// The language that the person wants before all others, as `"ja"` or
+    /// `"zh-Hant-TW"`. It is not the language that the application is in. A system
+    /// begins an application anew when this changes, so there is no notice of it.
+    fn language(&self) -> Option<String> {
+        None
+    }
+
     /// Calls `notice` whenever the system says that some setting may have
     /// changed, until the returned [`Notices`] is dropped. The notice carries
     /// no value: see [`Watcher`].

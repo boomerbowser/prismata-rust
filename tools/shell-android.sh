@@ -53,11 +53,27 @@ quiet() { # what seconds
 }
 # How long the processor has worked for it, in hundredths of a second.
 worked() { "$ADB" shell "cat /proc/\$(pidof $APP)/stat" | awk '{ print $14 + $15 }'; }
+sizes() { grep -oE '[0-9]+x[0-9]+@' "$OUT/said.txt" | uniq; }
 rests() { # what
-  local work; work=$(worked); quiet "$1: no frame in ten seconds" 10; work=$(( $(worked) - work ))
+  local n=1 try before work
+  for try in 1 2 3; do
+    before=$(sizes | tail -1)
+    n=1; while [ "$n" != 0 ]; do mark; sleep 3; n=$(frames); [ "$n" = 0 ] || before=$(sizes | tail -1); done
+    work=$(worked); mark; sleep 10; n=$(frames); work=$(( $(worked) - work ))
+    # A system that has just begun may show or hide its keyboard, and then the
+    # window has another size. That is no rest, and it is measured again.
+    [ "$n" != 0 ] && [ "$try" != 3 ] && [ -n "$(sizes | grep -vx "$before")" ] && continue
+    break
+  done
+  [ "$n" = 0 ] || { echo "FAILED $1: $n frames in ten seconds"; cat "$OUT/said.txt"; exit 1; }
   # A display's clock that is left running draws nothing, and wakes the device all the same.
   [ $work -le 5 ] || { echo "FAILED $1: it worked for $work hundredths of a second"; exit 1; }
-  echo "     and $work hundredths of a second of work"
+  echo "  ok $1: no frame in ten seconds, and $work hundredths of a second of work"
+}
+# The keys go to a window once it has the focus. Android loses one now and then while
+# its keyboard comes back, from a field of its own as well.
+settled() {
+  for _ in $(seq 1 20); do "$ADB" shell dumpsys window | grep -q "mCurrentFocus.*$APP" && break; sleep 0.5; done; sleep 1.5
 }
 begin() { "$ADB" shell am start -n $ACTIVITY >/dev/null; }
 
@@ -67,9 +83,11 @@ begin() { "$ADB" shell am start -n $ACTIVITY >/dev/null; }
 "$ADB" shell settings put system accelerometer_rotation 0; "$ADB" shell settings put system user_rotation 0
 "$ADB" forward tcp:$WIRE localabstract:prismata-shell >/dev/null
 
+"$ADB" shell cmd locale set-app-locales $APP --locales ja-JP >/dev/null
 mark; begin
 heard "a window with a surface" '^one: surface true'
 heard "draws it" '^one: frame [0-9]+ [1-9][0-9]+x[1-9][0-9]+@[0-9.]+ dark='
+heard "knows the person's language" '^one: frame .* reads=ja-JP'
 sleep 3
 rests "rests"
 tell Milk
@@ -84,8 +102,11 @@ if [ "$KIND" = phone ]; then
   heard "turns, in another activity" '^one: surface true'
   heard "and is as wide" '^one: frame [0-9]+ [0-9]{3,4}x[0-9]{2,3}@'
 fi
+settled
+# In Japanese the keyboard composes it, and a letter may be a wide one. What was
+# composed before the device was turned is not to be taken for the new one's.
 mark; "$ADB" shell input text s
-heard "keeps what was typed" '^one: name="Teas" notes="Milk"'
+heard "keeps what was typed" '^one: name="Tea.+" notes="Milk"'
 if [ "$KIND" = phone ]; then
   mark; "$ADB" shell settings put system user_rotation 0
   heard "turns back" '^one: frame [0-9]+ [0-9]{3}x[0-9]{3}@'
@@ -96,11 +117,9 @@ quiet "draws nothing in the background" 3
 mark; begin
 heard "comes back, with a surface" '^one: surface true'
 heard "and draws it" '^one: frame'
-# The keys go to a window once it has the focus. Android loses one now and then
-# while its keyboard comes back, from a field of its own as well.
-for _ in $(seq 1 20); do "$ADB" shell dumpsys window | grep -q "mCurrentFocus.*$APP" && break; sleep 0.5; done; sleep 1.5
+settled
 mark; "$ADB" shell input text x
-heard "with what it held" '^one: name="Teasx" notes="Eggs"'
+heard "with what it held" '^one: name="Tea.+" notes="Eggs"'
 sleep 3
 rests "rests again"
 if [ "$KIND" = phone ]; then
