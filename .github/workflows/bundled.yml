@@ -1,0 +1,42 @@
+# A release application against the packaged crates, built and launched on Windows
+# and on Linux (`verify-bundled`). The other six systems run on Meridian's Mac. It is
+# asked for by hand before a release, and runs by itself only where it changes.
+name: Bundled
+
+on:
+  pull_request:
+    paths: ["tools/bundled/**", "tools/bundled.sh", ".github/workflows/bundled.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bundled-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bundled:
+    name: Bundled (${{ matrix.system }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: linux, os: ubuntu-latest }
+          - { system: windows, os: windows-latest }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the pinned toolchain
+        run: rustup toolchain install
+      - name: A desktop to open a window on
+        if: matrix.system == 'linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends xvfb xauth libxkbcommon-x11-0 libx11-xcb1 libxcursor1 libxi6 libxrandr2
+      - name: Build it and launch it
+        if: matrix.system == 'linux'
+        run: xvfb-run -a tools/bundled.sh linux
+      - name: Build it and launch it
+        if: matrix.system == 'windows'
+        shell: bash
+        run: tools/bundled.sh windows

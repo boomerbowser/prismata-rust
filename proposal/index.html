@@ -9898,7 +9898,7 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <tr>
 <td>X-18</td>
 <td>The room a floating part leaves to the window's edge</td>
-<td><strong>In core 5.14.0</strong> (S-14): <code>floors.comfortable.window</code> is 16 and <code>floors.compact.window</code> 8, for a menu, popover, tooltip or dialog; a sheet keeps it from the edges it is not attached to. Building it here is the next change. Before: Core 5.11 gives the gap to its trigger (one column in the model, so the density's floor), how it follows and closes (<code>floating</code>), and how wide it may be (<code>sizing.max</code>). It does not say how near the window's edge a menu, a dialog or a sheet may come. Every library places its own, so each would pick a number (F-08)</td>
+<td><strong>In core 5.14.0</strong> (S-14): <code>floors.comfortable.window</code> is 16 and <code>floors.compact.window</code> 8, for a menu, popover, tooltip or dialog; a sheet keeps it from the edges it is not attached to. Built here on 27 December 2026, with a sheet attached to the foot and both sides. Before: Core 5.11 gives the gap to its trigger (one column in the model, so the density's floor), how it follows and closes (<code>floating</code>), and how wide it may be (<code>sizing.max</code>). It does not say how near the window's edge a menu, a dialog or a sheet may come. Every library places its own, so each would pick a number (F-08)</td>
 <td><code>tokens/components/index.json</code> (<code>floating</code>), <code>sizing</code></td>
 <td>One value, drawn, or the rule that gives it, for each kind that differs</td>
 <td>Slices with a menu, a popover, a tooltip, a dialog or a sheet</td>
@@ -11952,8 +11952,8 @@ of state or theme each, the result is as if made anew. <code>motion_tier</code> 
 with what uses them. Then the overlay layer: <code>floating</code> opens a menu, a dialog or a sheet
 from the view it belongs to. It turns to the side with room, stays in the window, follows
 its trigger and closes once that has left the view (core's <code>floating</code> rule). Back closes
-the topmost, and nothing beneath a modal part can be reached. Core does not say how near
-the window's edge it may come (X-18). Its overlay is painted by F-06's scene, its entrance and exit wait for motion on
+the topmost, and nothing beneath a modal part can be reached. It keeps core's floor from
+the window's edges, 16 or in compact 8, and a sheet, which is attached to the foot and both sides, from the top (S-14). Its overlay is painted by F-06's scene, its entrance and exit wait for motion on
 elements, and one taller than its room scrolls with F-09. Then core's sizing contract
 (CONTRACT §10): a group takes a component's own <code>sizing</code> from the model, and layout does
 the six kinds, the named minimums and maximums, and <code>stack</code>, <code>reflow</code>, <code>wrap</code> and <code>grow</code>.
@@ -12205,9 +12205,12 @@ recorded at the tiers of plan §12; composed text survives device loss.</li>
 </ul>
 <h3 id="entries--f-12-prismata-shell">F-12 · <code>prismata-shell</code></h3>
 <ul>
-<li>Status: <strong>in progress (started 27 December 2026)</strong>, in three pull requests: the shell and the
-desktop's windows; the phones, tablets and televisions; <code>verify-bundled</code>.</li>
-<li><strong>The desktop is built.</strong> <code>App::new()?.window(Window::new(&quot;Inbox&quot;, state, inbox)).run()</code> is an application.
+<li>
+<p>Status: <strong>in progress (started 27 December 2026)</strong>, in three pull requests: the shell and the
+desktop's windows; the phones, tablets and televisions; <code>verify-bundled</code>.</p>
+</li>
+<li>
+<p><strong>The desktop is built.</strong> <code>App::new()?.window(Window::new(&quot;Inbox&quot;, state, inbox)).run()</code> is an application.</p>
 <ul>
 <li><code>Pane</code> is one window's life with no window in it, so it is tried on every system and every
 host drives the same one. It says when there is a frame to draw, when to wake, and
@@ -12238,8 +12241,9 @@ of winit's. winit turns the older input-method manager off for its windows, and 
 Text Services minds is to be seen on a Windows machine.</li>
 </ul>
 </li>
-<li><strong>The phones, tablets and televisions are built</strong>, from the same source: <code>App</code>, <code>Window</code> and
-<code>Opener</code> are written once, and each system has a host beneath them.
+<li>
+<p><strong>The phones, tablets and televisions are built</strong>, from the same source: <code>App</code>, <code>Window</code> and
+<code>Opener</code> are written once, and each system has a host beneath them.</p>
 <ul>
 <li>Apple's have a scene for each window, and Android an activity, each with one view that the library
 draws in. An application names no class on an iPhone. On Android its manifest names
@@ -12268,23 +12272,89 @@ own as well: one of 24 there and two of 24 here.</li>
 iPad; a second window on an Android tablet; and real devices.</li>
 </ul>
 </li>
-<li><strong>Beside the first frame.</strong> <code>Fonts::new</code> has Manrope at once and reads the system's fonts on another
+<li>
+<p><strong>Beside the first frame.</strong> <code>Fonts::new</code> has Manrope at once and reads the system's fonts on another
 thread. Only a text with a letter that Manrope lacks waits for them, so nothing is laid out twice and
 nobody sees an empty box. Core's Manrope has 218 letters, those of western Europe: Polish, Greek
-and Russian wait, and are drawn partly or wholly in a system's face (told to Core &amp; Baseline).</li>
-<li><strong>The person's language</strong> comes from the system (<code>Settings::language</code>). It chooses how the letters are
+and Russian wait, and are drawn partly or wholly in a system's face (told to Core &amp; Baseline).</p>
+</li>
+<li>
+<p><strong>The person's language</strong> comes from the system (<code>Settings::language</code>). It chooses how the letters are
 drawn that Chinese, Japanese and Korean share, where nothing says what the words are in. A screen
-reader is not told of it, or it would read an English application aloud in Japanese.</li>
-<li><strong>Found in Japanese:</strong> a word still being composed when an Android device was turned was replaced
+reader is not told of it, or it would read an English application aloud in Japanese.</p>
+</li>
+<li>
+<p><strong>Found in Japanese:</strong> a word still being composed when an Android device was turned was replaced
 by the next letter, because the new activity's keyboard took the composition for its own. What
-is composed is finished now when its view goes (<code>Pane::unseat</code>).</li>
-<li><strong>Still to do in this entry:</strong> <code>verify-idle</code> for ten seconds on the desktops, and <code>verify-bundled</code>. Of design 04 §4.7, a memory warning empties no cache yet,
-and nothing is kept for an application whose process has ended.</li>
-<li>Does: windows, the event loop, lifecycle, multiple windows, window
-chrome, the local spawner.</li>
-<li>Done when: <code>verify-bundled</code> builds a release application for all eight
+is composed is finished now when its view goes (<code>Pane::unseat</code>).</p>
+</li>
+<li>
+<p><strong><code>verify-bundled</code></strong> is <code>tools/bundled.sh SYSTEM</code>. It packages the crates, unpacks them, builds
+<code>tools/bundled</code> against those alone in release mode, launches it and waits for its first
+frame. On a desktop it then rests for ten seconds with no frame and next to no work (<code>verify-idle</code>),
+and ends by itself. 27 December 2026:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>System</th>
+<th>Launched on</th>
+<th>The program</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>macOS</td>
+<td>this Mac, unseen</td>
+<td>7.1 MB</td>
+</tr>
+<tr>
+<td>Linux</td>
+<td>Debian in a container, X11</td>
+<td>14.3 MB</td>
+</tr>
+<tr>
+<td>Windows</td>
+<td>GitHub's runner (<code>bundled.yml</code>)</td>
+<td></td>
+</tr>
+<tr>
+<td>iPhone, iPad</td>
+<td>simulators, iOS 27.3</td>
+<td>6.5 MB</td>
+</tr>
+<tr>
+<td>Apple TV</td>
+<td>simulator, tvOS 27.3</td>
+<td>6.3 MB</td>
+</tr>
+<tr>
+<td>Android</td>
+<td>emulator, Android 17</td>
+<td>6.8 MB</td>
+</tr>
+<tr>
+<td>Android TV</td>
+<td>emulator, Android 16</td>
+<td>6.8 MB</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p><strong>Still to do in this entry:</strong> the same on the Pixel, when it is connected. Of design 04 §4.7, a
+memory warning empties no cache yet, and nothing is kept for an application whose
+process has ended. Before the first release each package needs the licences' texts in it, which
+they do not have yet.</p>
+</li>
+<li>
+<p>Does: windows, the event loop, lifecycle, multiple windows, window
+chrome, the local spawner.</p>
+</li>
+<li>
+<p>Done when: <code>verify-bundled</code> builds a release application for all eight
 systems (E1) and launches it on macOS, the Pixel, the simulators, the emulator
-and the Windows and Linux runners.</li>
+and the Windows and Linux runners.</p>
+</li>
 </ul>
 <h3 id="entries--f-13-prismata-testkit-and-the-gates">F-13 · <code>prismata-testkit</code> and the gates</h3>
 <ul>

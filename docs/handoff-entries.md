@@ -1099,8 +1099,25 @@ remaining work is what is listed.
 - **Found in Japanese:** a word still being composed when an Android device was turned was replaced
   by the next letter, because the new activity's keyboard took the composition for its own. What
   is composed is finished now when its view goes (`Pane::unseat`).
-- **Still to do in this entry:** `verify-idle` for ten seconds on the desktops, and `verify-bundled`. Of design 04 §4.7, a memory warning empties no cache yet,
-  and nothing is kept for an application whose process has ended.
+- **`verify-bundled`** is `tools/bundled.sh SYSTEM`. It packages the crates, unpacks them, builds
+  `tools/bundled` against those alone in release mode, launches it and waits for its first
+  frame. On a desktop it then rests for ten seconds with no frame and next to no work (`verify-idle`),
+  and ends by itself. 27 December 2026:
+
+  | System | Launched on | The program |
+  |---|---|---|
+  | macOS | this Mac, unseen | 7.1 MB |
+  | Linux | Debian in a container, X11 | 14.3 MB |
+  | Windows | GitHub's runner (`bundled.yml`) | |
+  | iPhone, iPad | simulators, iOS 27.3 | 6.5 MB |
+  | Apple TV | simulator, tvOS 27.3 | 6.3 MB |
+  | Android | emulator, Android 17 | 6.8 MB |
+  | Android TV | emulator, Android 16 | 6.8 MB |
+
+- **Still to do in this entry:** the same on the Pixel, when it is connected. Of design 04 §4.7, a
+  memory warning empties no cache yet, and nothing is kept for an application whose
+  process has ended. Before the first release each package needs the licences' texts in it, which
+  they do not have yet.
 - Does: windows, the event loop, lifecycle, multiple windows, window
   chrome, the local spawner.
 - Done when: `verify-bundled` builds a release application for all eight
