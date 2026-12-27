@@ -969,6 +969,23 @@ remaining work is what is listed.
   - The keys of a password are kept from other applications while its window has the keyboard,
     and no longer than that. `AppleClipboard` is the system's clipboard.
   - Not done: VoiceOver itself, and a real input method. Both need the Mac's screen, and so Meridian's yes.
+- **iOS, iPadOS and tvOS are done**, but for hearing them. `tools/simulator.sh` puts the screen
+  of S-01, made with the library, in an iPhone, an iPad and an Apple TV, and asks what each
+  system would ask.
+  - `TouchKeyboard` is a clear view over the field that has the focus. The system corrects,
+    composes, dictates and offers what it has kept, and draws its own caret, handles, loupe and
+    menu. So nothing here draws those, and the library leaves the selecting by finger in that
+    field to the system. By hand on 27 December: "Teh" became "The", a double tap gave the handles and
+    the menu, and the system's own inspector read the whole screen right.
+  - `TvBridge` makes each thing on the screen one object that the focus comes to and that is
+    read, because `AccessKit`'s are not focus items (S-03). A field is announced as one of the
+    system's own, and a list is a container. The library's focus follows the system's, and leads
+    it into a dialog. The middle button on a field opens the system's screen for typing. Of a
+    password nothing is given to it, so that is typed anew. Back that closed a dialog is not also the system's.
+  - `accesskit_ios` is built on older bindings than the library is. All that stands between
+    the two is in `apple/old.rs`, and goes when the adapter moves on.
+  - Not done: VoiceOver's speech, dictation, one-time codes and Scribble, which need a device
+    (TestFlight's list). A remote's hold is not tried on tvOS: no component has one yet.
 - Left out by the adapters themselves, as read in their source on 26 December: only Windows and
   iOS tell whether something is open or closed, none tells that a field is wrong, and
   macOS still has S-01's wrong name for a heading. So what is wrong with a field is told as its
