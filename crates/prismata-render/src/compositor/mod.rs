@@ -12,6 +12,7 @@
 )]
 
 mod pipelines;
+mod shades;
 mod uniforms;
 
 use std::collections::{HashMap, VecDeque};
@@ -27,6 +28,7 @@ use crate::content::{Area, Content, ContentRasterizer, Drawn, Graphics};
 use crate::grain::Grain;
 use crate::plate::{Paint, Plate, Rect};
 use pipelines::Pipelines;
+use shades::{Has, Shade, Shades};
 use uniforms::{Canvas, Four, Numbers, PLACES};
 
 /// Four numbers of four bytes for each place.
@@ -89,6 +91,13 @@ pub enum Letters {
     Software,
 }
 
+/// What a picture was drawn for that was not kept from the one before it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Made {
+    /// Plates whose outer shadows were worked out, for the picture or to be kept.
+    pub shadows: usize,
+}
+
 /// A layer of words and icons that is drawn already, and where it goes.
 type Layer = Option<(Texture, Area)>;
 
@@ -104,6 +113,8 @@ pub struct Compositor {
     pictures: Option<Pictures>,
     /// Pictures for the blurs, by their size. A pane's are free again once it is painted.
     blurs: HashMap<(u32, u32), Vec<Texture>>,
+    shades: Shades,
+    made: Made,
     letters: Letters,
     /// Each is made when its first word is drawn.
     rasterizers: HashMap<Letters, Box<dyn ContentRasterizer>>,
@@ -143,8 +154,9 @@ impl Writing<'_> {
 fn passes(of: &[Paint]) -> u64 {
     of.iter()
         .map(|paint| match paint {
-            Paint::Plate(plate) if plate.glass.is_some() => 4,
-            Paint::Plate(_) | Paint::Content(_) => 1,
+            Paint::Plate(plate) if plate.glass.is_some() => 5,
+            Paint::Plate(_) => 2,
+            Paint::Content(_) => 1,
             Paint::Group { of, .. } => passes(of).saturating_add(1),
         })
         .sum()
@@ -170,6 +182,8 @@ impl Compositor {
             format,
             pictures: None,
             blurs: HashMap::new(),
+            shades: Shades::default(),
+            made: Made::default(),
             letters: usual(device),
             rasterizers: HashMap::new(),
             trouble: None,
@@ -188,6 +202,18 @@ impl Compositor {
     #[must_use]
     pub fn trouble(&self) -> Option<&str> {
         self.trouble.as_deref()
+    }
+
+    /// What the last picture was drawn for that could not be kept.
+    #[must_use]
+    pub fn made(&self) -> Made {
+        self.made
+    }
+
+    /// How much is kept for the next picture besides what every picture needs, in bytes.
+    #[must_use]
+    pub fn keeps(&self) -> u64 {
+        self.shades.bytes()
     }
 
     fn texture(&self, (width, height): (u32, u32), usage: TextureUsages) -> Texture {
@@ -212,6 +238,8 @@ impl Compositor {
     pub fn draw(&mut self, size: Size, paints: &[Paint]) -> &Texture {
         let of = size.in_pixels();
         self.trouble = None;
+        self.made = Made::default();
+        self.shades.begin();
         let mut layers = VecDeque::new();
         self.write(paints, size, &mut layers);
         let copied = TextureUsages::COPY_SRC | TextureUsages::COPY_DST;
@@ -291,6 +319,7 @@ impl Compositor {
     pub fn empty(&mut self) {
         self.pictures = None;
         self.blurs.clear();
+        self.shades.empty();
         for rasterizer in self.rasterizers.values_mut() {
             rasterizer.empty();
         }
@@ -389,7 +418,9 @@ impl Compositor {
         for paint in paints {
             match paint {
                 Paint::Plate(plate) => {
-                    let mut numbers = Numbers::of(plate, self.canvas(writing.size));
+                    let shade = self.shade(writing, &mut pass, plate);
+                    let lies = shade.as_ref().map(|(_, lies)| *lies);
+                    let mut numbers = Numbers::of(plate, self.canvas(writing.size), lies);
                     let blurred = plate.glass.map(|glass| {
                         // What is beneath has to be finished before it is read.
                         pass = None;
@@ -402,6 +433,7 @@ impl Compositor {
                         writing.buffer,
                         behind,
                         &self.grained,
+                        shade.as_ref().map_or(&self.nothing, |(view, _)| view),
                     );
                     let on =
                         pass.get_or_insert_with(|| begin(writing.encoder, &view, LoadOp::Load));
@@ -435,6 +467,54 @@ impl Compositor {
                 Paint::Group { .. } => {}
             }
         }
+    }
+
+    /// The picture of a plate's outer shadows, where there is one, and where it lies. It is
+    /// drawn first if it is wanted.
+    fn shade(
+        &mut self,
+        writing: &mut Writing<'_>,
+        pass: &mut Option<RenderPass<'static>>,
+        plate: &Plate,
+    ) -> Option<(TextureView, Four)> {
+        let shade = Shade::of(plate, writing.size.scale)?;
+        let lies = shade.lies;
+        match self.shades.find(&shade) {
+            Has::Kept(view) => return Some((view, lies)),
+            Has::Not => {
+                self.made.shadows = self.made.shadows.saturating_add(1);
+                return None;
+            }
+            Has::Wanted => {}
+        }
+        self.made.shadows = self.made.shadows.saturating_add(1);
+        *pass = None;
+        let scale = writing.size.scale;
+        let (width, height) = shade.size;
+        let own = Size {
+            width: points(width) / scale,
+            height: points(height) / scale,
+            scale,
+        };
+        let numbers = Numbers::of(&shade.plate, self.canvas(own), None);
+        let at = writing.put(numbers.bytes());
+        let texture = self.texture(shade.size, TextureUsages::empty());
+        let view = texture.create_view(&Default::default());
+        let bind = self.pipelines.plate_group(
+            &self.device,
+            writing.buffer,
+            &self.nothing,
+            &self.grained,
+            &self.nothing,
+        );
+        let clear = LoadOp::Clear(wgpu::Color::TRANSPARENT);
+        let mut on = begin(writing.encoder, &view, clear);
+        on.set_pipeline(&self.pipelines.shade);
+        on.set_bind_group(0, &bind, &[at]);
+        on.draw(0..4, 0..1);
+        drop(on);
+        self.shades.keep(shade, view.clone());
+        Some((view, lies))
     }
 
     fn canvas(&self, size: Size) -> Canvas {

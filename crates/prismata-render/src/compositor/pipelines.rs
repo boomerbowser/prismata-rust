@@ -26,6 +26,8 @@ pub(super) struct Pipelines {
     /// All but its plain middle.
     pub(super) ring: RenderPipeline,
     pub(super) middle: RenderPipeline,
+    /// The outer shadows by themselves.
+    pub(super) shade: RenderPipeline,
     pub(super) reduce: RenderPipeline,
     pub(super) line: RenderPipeline,
     pub(super) lay: RenderPipeline,
@@ -76,6 +78,7 @@ impl Pipelines {
             entry(2, picture),
             entry(3, sampler),
             entry(4, sampler),
+            entry(5, picture),
         ]);
         let pictures = layout(&[entry(0, numbers), entry(1, picture), entry(2, sampler)]);
         let make = |on: &BindGroupLayout, shape: Shape| pipeline(device, format, on, &shape);
@@ -106,6 +109,13 @@ impl Pipelines {
             plate: make(&plates, plate("vs", "fs")),
             ring: make(&plates, plate("vs_ring", "fs")),
             middle: make(&plates, plate("vs_middle", "fs_middle")),
+            shade: make(
+                &plates,
+                Shape {
+                    blend: None,
+                    ..plate("vs", "fs_shade")
+                },
+            ),
             reduce: make(&pictures, whole("reduce", None)),
             line: make(&pictures, whole("line", None)),
             lay: make(
@@ -138,6 +148,7 @@ impl Pipelines {
         buffer: &Buffer,
         behind: &TextureView,
         grain: &TextureView,
+        shade: &TextureView,
     ) -> BindGroup {
         group(
             device,
@@ -148,6 +159,7 @@ impl Pipelines {
                 BindingResource::TextureView(grain),
                 BindingResource::Sampler(&self.smooth),
                 BindingResource::Sampler(&self.tiled),
+                BindingResource::TextureView(shade),
             ],
         )
     }

@@ -113,6 +113,8 @@ impl Bench {
             height: TALL,
             scale: SCALE,
         };
+        // Each is drawn with nothing kept from the one before it.
+        self.compositor.empty();
         let drawn = self.compositor.draw(size, paints).clone();
         assert_eq!(self.compositor.trouble(), None);
         read(&self.device, &self.queue, &drawn)
