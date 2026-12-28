@@ -42,20 +42,31 @@ fn count(many: usize) -> f32 {
 }
 
 impl Numbers {
-    pub(super) fn of(plate: &Plate, canvas: Canvas) -> Self {
+    /// `lies` says where the plate's outer shadows are in the picture of them, where
+    /// there is one. They are not worked out again then.
+    pub(super) fn of(plate: &Plate, canvas: Canvas, lies: Option<Four>) -> Self {
         let mut this = Self {
             all: [[0.0; 4]; PLACES],
             split: false,
         };
         let radius = plate.radius.min(plate.rect.short_side() / 2.0);
         let fills = plate.fills.len().min(Plate::FILLS);
-        let shadows = plate.shadows.len().min(Plate::SHADOWS);
+        let shadows = plate.shadows.iter().take(Plate::SHADOWS);
+        let many = count(shadows.len());
         this.put(0, four(plate.rect));
-        this.put(1, [radius, plate.feather, 0.0, count(fills)]);
-        let mut more = [0.0, 0.0, count(shadows), plate.grain];
+        this.put(
+            1,
+            [
+                radius,
+                plate.feather,
+                f32::from(lies.is_some()),
+                count(fills),
+            ],
+        );
+        let mut more = [0.0, 0.0, many, plate.grain];
         if let Some(clip) = plate.clip {
             this.put(2, four(clip.rect));
-            more = [clip.radius, 1.0, count(shadows), plate.grain];
+            more = [clip.radius, 1.0, many, plate.grain];
         }
         this.put(3, more);
         let rim = plate.rim.map_or(0.0, |rim| rim.width);
@@ -69,6 +80,7 @@ impl Numbers {
             this.put(6, [bend.strength, bend.band, bend.falloff, bend.softness]);
         }
         this.put(7, [canvas.width, canvas.height, canvas.scale, canvas.grain]);
+        this.put(11, lies.unwrap_or_default());
         let all = Rect::new(0.0, 0.0, canvas.width, canvas.height);
         this.put(8, four(plate.rect.grown(plate.reach()).within(all)));
         if let Some(middle) = middle(plate, radius) {
@@ -80,7 +92,7 @@ impl Numbers {
             this.fill(at, fill, plate.rect);
         }
         let places = (SHADOWS..PLACES).step_by(2);
-        for (at, shadow) in places.zip(plate.shadows.iter().take(shadows)) {
+        for (at, shadow) in places.zip(shadows) {
             this.shadow(at, shadow);
         }
         this

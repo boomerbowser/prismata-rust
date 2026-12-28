@@ -3,11 +3,12 @@
 // the design: they are all in `op`, which `uniforms.rs` writes. What is written here is
 // arithmetic, from S-04 (docs/spikes/S-04-materials.md).
 //
-//  0 rectangle            1 radius, feather, -, fills    2 clip rectangle
+//  0 rectangle            1 radius, feather, shaded, fills    2 clip rectangle
 //  3 clip radius, is clipped, shadows, grain             4 rim colour
 //  5 rim width, is glass, saturation, brightness         6 bend
 //  7 picture size, scale, the grain's side               8 what is drawn
 //  9 where the blurred picture lies                     10 the plain middle
+// 11 the picture of the outer shadows: what of each half side it leaves out, its middle
 // 12.. fills, ten each
 // 62.. shadows, two each
 struct Op { v: array<vec4f, 96> }
@@ -16,6 +17,7 @@ struct Op { v: array<vec4f, 96> }
 @group(0) @binding(2) var grain: texture_2d<f32>;
 @group(0) @binding(3) var smooth_: sampler;
 @group(0) @binding(4) var tiled: sampler;
+@group(0) @binding(5) var shades: texture_2d<f32>;
 
 const FILLS = 12u;
 const SHADOWS = 62u;
@@ -151,6 +153,31 @@ fn grained(body: vec4f, p: vec2f) -> vec4f {
   return over(body, vec4f(g.rgb, g.a * much));
 }
 
+// How much of an outer shadow there is. A feathered shape is blurred with its shadow,
+// which was first cut out from under it.
+fn thrown(i: u32, c: vec2f, h: vec2f, r: f32, f: f32, edge: f32) -> f32 {
+  let s = op.v[SHADOWS + i * 2u];
+  let sigma = s.z - 0.001; let wide = sqrt(sigma * sigma + f * f);
+  let k = soft(c - s.xy, h + s.w, r + s.w, wide);
+  if (f <= 0.0) { return k; }
+  return clamp(both(inv_norm(k), -inv_norm(edge), -f / wide) / max(1.0 - edge, 1e-3), 0.0, 1.0);
+}
+// The same of the first four, from the picture of them. The straight part of a side is the
+// same all along.
+fn shaded(c: vec2f) -> vec4f {
+  let lies = op.v[11];
+  let q = sign(c) * max(abs(c) - lies.xy, vec2f(0.0));
+  return textureSampleLevel(shades, smooth_, (q + lies.zw) * op.v[7].z / vec2f(textureDimensions(shades)), 0.0);
+}
+// What is in that picture: one shadow in each channel, without its colour.
+@fragment fn fs_shade(in: Out) -> @location(0) vec4f {
+  let rect = op.v[0]; let a = op.v[1];
+  let h = rect.zw * 0.5; let c = in.p - rect.xy - h; let edge = soft(c, h, a.x, a.y);
+  var all = vec4f(0.0);
+  for (var i = 0u; i < u32(op.v[3].z); i++) { all[i] = thrown(i, c, h, a.x, a.y, edge); }
+  return all;
+}
+
 @fragment fn fs(in: Out) -> @location(0) vec4f {
   let rect = op.v[0]; let a = op.v[1]; let m = op.v[3]; let e = op.v[5]; let g = op.v[9];
   var mask = 1.0;
@@ -164,6 +191,8 @@ fn grained(body: vec4f, p: vec2f) -> vec4f {
   }
   for (var i = 0u; i < u32(a.w) && edge > 0.0; i++) { body = over(body, fill(FILLS + i * 10u, (in.p - rect.xy) / rect.zw, rect.zw)); }
   var outer = vec4f(0.0);
+  var kept = vec4f(0.0); var nth = 0u;
+  if (a.z > 0.0 && edge < 1.0) { kept = shaded(c); }
   for (var i = 0u; i < u32(m.z); i++) {
     let s = op.v[SHADOWS + i * 2u]; let ink = op.v[SHADOWS + 1u + i * 2u];
     let sigma = abs(s.z) - 0.001; let q = c - s.xy;
@@ -175,9 +204,8 @@ fn grained(body: vec4f, p: vec2f) -> vec4f {
       body = over(body, vec4f(ink.rgb, ink.a * k));
     } else {
       if (edge >= 1.0) { continue; }
-      // a feathered shape is blurred with its shadow, which was first cut out from under it
-      var k = soft(q, h + s.w, r + s.w, wide);
-      if (f > 0.0) { k = clamp(both(inv_norm(k), -inv_norm(edge), -f / wide) / max(1.0 - edge, 1e-3), 0.0, 1.0); }
+      var k = 0.0;
+      if (a.z > 0.0) { k = kept[nth]; nth++; } else { k = thrown(i, c, h, r, f, edge); }
       outer = over(outer, vec4f(ink.rgb, ink.a * k));
     }
   }

@@ -198,9 +198,9 @@ impl Plate {
     #[must_use]
     pub fn reach(&self) -> f32 {
         let outer = self.shadows.iter().filter(|s| !s.inner);
-        outer.fold(self.spill(self.feather), |most, s| {
+        outer.fold(spill(self.feather), |most, s| {
             let sigma = s.sigma.hypot(self.feather);
-            most.max(s.x.abs().max(s.y.abs()) + s.spread + self.spill(sigma))
+            most.max(s.x.abs().max(s.y.abs()) + s.spread + spill(sigma))
         })
     }
 
@@ -209,21 +209,21 @@ impl Plate {
     #[must_use]
     pub fn depth(&self) -> f32 {
         let rim = self.rim.map_or(0.0, |r| r.width);
-        let edge = self.spill(self.feather) + rim;
+        let edge = spill(self.feather) + rim;
         let bend = self
             .glass
             .map_or(0.0, |g| g.bend.band + SOFT * g.bend.softness + 1.0);
         let inner = self.shadows.iter().filter(|s| s.inner);
         inner.fold(edge.max(bend), |most, s| {
             let sigma = s.sigma.hypot(self.feather);
-            most.max(s.x.abs().max(s.y.abs()) + s.spread + self.spill(sigma))
+            most.max(s.x.abs().max(s.y.abs()) + s.spread + spill(sigma))
         })
     }
+}
 
-    #[allow(clippy::unused_self, reason = "read as a property of the plate")]
-    fn spill(&self, sigma: f32) -> f32 {
-        GAUSSIAN_ENDS * sigma + 1.0
-    }
+/// How far a Gaussian of `sigma` is seen.
+pub(crate) fn spill(sigma: f32) -> f32 {
+    GAUSSIAN_ENDS * sigma + 1.0
 }
 
 /// Past so many sigmas a Gaussian is less than a fifth of a level of 255. The

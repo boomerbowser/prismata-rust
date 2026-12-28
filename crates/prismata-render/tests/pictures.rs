@@ -351,7 +351,11 @@ fn the_boards_are_as_the_baseline_draws_them() {
             scale: SCALE,
         };
         let mut draw = |paints: &[Paint]| {
+            // The third time everything that can be kept is, as it is in an application.
+            compositor.draw(size, paints);
+            compositor.draw(size, paints);
             let drawn = compositor.draw(size, paints).clone();
+            assert_eq!(compositor.made().shadows, 0, "{}", board.name);
             assert_eq!(compositor.trouble(), None, "{}", board.name);
             read(&device, &queue, &drawn)
         };
