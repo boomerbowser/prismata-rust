@@ -42,7 +42,7 @@ pub(super) struct Under {
 
 /// Words and icons, wherever `area` is: they are drawn once for a card that moves by whole
 /// pixels.
-pub(super) fn content(of: &Content, area: Area, scale: f32) -> u64 {
+pub(crate) fn content(of: &Content, area: Area, scale: f32) -> u64 {
     let mut all = Digest::default();
     #[allow(
         clippy::cast_precision_loss,

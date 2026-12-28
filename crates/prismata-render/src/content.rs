@@ -11,9 +11,9 @@ use vello_gpu::kurbo::{Affine, BezPath, Shape as _};
 
 use crate::plate::{Clip, Ink, Rect};
 
-#[cfg(feature = "software")]
-pub(crate) use vello::Software;
 pub(crate) use vello::{Area, ContentRasterizer, Drawn, Graphics};
+#[cfg(feature = "software")]
+pub(crate) use vello::{Software, rasterize};
 
 /// An icon as core draws it: lines and areas on a square grid.
 #[derive(Debug, Clone, PartialEq)]

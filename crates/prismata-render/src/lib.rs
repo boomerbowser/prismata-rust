@@ -10,6 +10,9 @@
 //! - [`picture`]: from a scene to all of those.
 //! - [`compositor`]: [`Compositor`](compositor::Compositor), which draws all of it.
 //!
+//! - [`software`]: [`Software`](software::Software), which draws it without a graphics
+//!   processor.
+//!
 //! Plan entry F-06. No value of the design is written here: they come from
 //! `prismata-core`, and the shaders are given all of them.
 #![deny(unsafe_code)]
@@ -20,5 +23,8 @@ pub mod grain;
 pub mod look;
 pub mod picture;
 pub mod plate;
+mod shade;
+#[cfg(feature = "software")]
+pub mod software;
 
 pub use wgpu;

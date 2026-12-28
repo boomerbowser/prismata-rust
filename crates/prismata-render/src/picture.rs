@@ -3,11 +3,12 @@
 use std::sync::Arc;
 
 use prismata_core::fidelity::Tier;
+use prismata_core::surfaces::Fallback;
 use prismata_scene::Scene;
 use prismata_scene::geometry::{Affine, RoundedRect};
 use prismata_scene::node::{Cover, FontId, Node, Outline, PathEl, Shape, Surface, TextRun};
 use prismata_scene::paint::Paint as ScenePaint;
-use prismata_scene::surface::{Form, LookId, Material};
+use prismata_scene::surface::{Form, LookId, Material, Resolution};
 use prismata_text::{Face, FaceId, Run};
 
 use crate::content::{Content, Icon, Mark};
@@ -38,6 +39,8 @@ struct Spot {
 }
 
 struct Drawer<'a> {
+    /// It can blur what is behind glass.
+    blurs: bool,
     looks: &'a [Look],
     face: &'a dyn Fn(FontId) -> Option<Face>,
     /// How many pixels there are to a point.
@@ -106,7 +109,30 @@ pub fn draw(
     face: &dyn Fn(FontId) -> Option<Face>,
     scale: f32,
 ) -> Drawing {
+    drawn(scene, looks, face, scale, true)
+}
+
+/// The same for whoever cannot blur, as without a graphics processor: glass is in core's
+/// own branch for that, unless a person's settings pick another.
+#[must_use]
+pub fn draw_plain(
+    scene: &Scene,
+    looks: &[Look],
+    face: &dyn Fn(FontId) -> Option<Face>,
+    scale: f32,
+) -> Drawing {
+    drawn(scene, looks, face, scale, false)
+}
+
+fn drawn(
+    scene: &Scene,
+    looks: &[Look],
+    face: &dyn Fn(FontId) -> Option<Face>,
+    scale: f32,
+    blurs: bool,
+) -> Drawing {
     let mut drawer = Drawer {
+        blurs,
         looks,
         face,
         scale,
@@ -177,6 +203,14 @@ impl Spot {
 }
 
 impl Drawer<'_> {
+    fn how(&self, asked: Resolution) -> Resolution {
+        if self.blurs || asked.fallback().is_some() {
+            return asked;
+        }
+        let none = Some(Fallback::NoBackdropFilter);
+        Resolution::new(none, asked.fidelity(), asked.atmosphere())
+    }
+
     fn look(&self, id: LookId) -> Option<&Look> {
         let at = usize::try_from(id.0).ok()?;
         self.looks.get(at).or_else(|| self.looks.first())
@@ -258,7 +292,12 @@ impl Drawer<'_> {
         // Resin on Frost, on Haze or on Resin shows what it is on.
         let ground = self.ground.filter(|_| !(resin && (nested || spot.frozen)));
         let ground = ground.and_then(|(id, rect)| Some((self.look(id)?, rect)));
-        let mut plate = look.wear(surface.recipe(), shape, surface.resolution(), ground)?;
+        let mut plate = look.wear(
+            surface.recipe(),
+            shape,
+            self.how(surface.resolution()),
+            ground,
+        )?;
         if nested {
             plate.glass = None;
         }
@@ -268,8 +307,11 @@ impl Drawer<'_> {
 
     fn cover(&self, cover: Cover, spot: Spot) -> Option<Paint> {
         let look = self.look(cover.look())?;
-        let (mut plate, opacity) =
-            look.cover(cover.overlay(), spot.rect(cover.dest()), cover.resolution());
+        let (mut plate, opacity) = look.cover(
+            cover.overlay(),
+            spot.rect(cover.dest()),
+            self.how(cover.resolution()),
+        );
         plate.clip = spot.clip;
         Some(Paint::Group {
             opacity,

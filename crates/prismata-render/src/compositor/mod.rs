@@ -11,7 +11,7 @@
     reason = "a descriptor of wgpu's names each of its own parts already"
 )]
 
-mod digest;
+pub(crate) mod digest;
 mod pipelines;
 mod shades;
 mod uniforms;
@@ -28,9 +28,10 @@ use wgpu::{
 use crate::content::{Area, Content, ContentRasterizer, Drawn, Graphics};
 use crate::grain::Grain;
 use crate::plate::{Paint, Plate, Rect};
+use crate::shade::Shade;
 use digest::{Digest, Under};
 use pipelines::Pipelines;
-use shades::{Has, Shade, Shades};
+use shades::{Has, Shades};
 use uniforms::{Canvas, Four, Numbers, PLACES};
 
 /// Four numbers of four bytes for each place.
@@ -69,7 +70,7 @@ impl Size {
         (side(self.width), side(self.height))
     }
 
-    fn all(self) -> Rect {
+    pub(crate) fn all(self) -> Rect {
         Rect::new(0.0, 0.0, self.width, self.height)
     }
 }
@@ -894,7 +895,7 @@ fn floats(all: &[Four]) -> impl Iterator<Item = u8> + '_ {
 }
 
 /// The pixels that a rectangle covers, or nothing where it covers none.
-fn cut(rect: Rect, scale: f32, (w, h): (u32, u32)) -> Option<(u32, u32, u32, u32)> {
+pub(crate) fn cut(rect: Rect, scale: f32, (w, h): (u32, u32)) -> Option<(u32, u32, u32, u32)> {
     if rect.width <= 0.0 || rect.height <= 0.0 {
         return None;
     }
