@@ -61,6 +61,9 @@ fn words(fonts: &Fonts, look: &Look, text: &str, at: (f64, f64), scale: f32) -> 
 fn everything(fonts: &Fonts, look: &Look, size: Size, by: f32) -> Vec<Paint> {
     let all = Rect::new(0.0, 0.0, size.width, size.height);
     let mut paints: Vec<Paint> = vec![look.plate(Material::Plastic, all, 0.0).into()];
+    // Longer than its corners are felt, so its shadow is drawn from a shorter one's.
+    let long = Rect::new(8.0 + by, 6.0, 244.0, 168.0);
+    paints.push(clear(look, Material::Haze, long, 4.0).into());
     let frost = clear(
         look,
         Material::Frost,
@@ -79,6 +82,10 @@ fn everything(fonts: &Fonts, look: &Look, size: Size, by: f32) -> Vec<Paint> {
         Rect::new(130.0, 20.0 + by, 110.0, 44.0),
         22.0,
     );
+    // Core's own light within an edge has no spread. The shader knows of one.
+    for shadow in resin.shadows.iter_mut().filter(|s| s.inner) {
+        shadow.spread = 2.0;
+    }
     paints.extend([frost.into(), haze.into(), resin.clone().into()]);
     paints.push(words(fonts, look, "Tea for two", (40.0, 44.0), size.scale).into());
     resin.rect = Rect::new(140.0, 84.0, 100.0, 70.0);
@@ -171,13 +178,16 @@ fn only_what_changed_is_drawn_again() {
         (part.left, part.top, part.right, part.foot),
         (0, 0, 520, 360)
     );
-    software.draw(SIZE, &paints);
-    assert_eq!(software.changed(), None);
+    assert_eq!(software.words(), 2);
+    for _ in 0..3 {
+        software.draw(SIZE, &paints);
+        assert_eq!((software.changed(), software.words()), (None, 0));
+    }
     // One thing at a time, from the lowest up: what it is, where it is, and that it is.
     for at in 1..paints.len() {
         let was = paints[at].clone();
         match &mut paints[at] {
-            Paint::Plate(plate) => plate.rect.x += 9.5,
+            Paint::Plate(plate) => plate.rect.x += 70.5,
             Paint::Content(content) => content.marks.clear(),
             Paint::Group { opacity, .. } => *opacity = 0.9,
         }
