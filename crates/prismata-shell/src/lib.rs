@@ -13,6 +13,11 @@
 
 pub mod paint;
 pub mod pane;
+#[cfg(all(
+    feature = "software",
+    any(target_os = "macos", target_os = "linux", windows)
+))]
+mod plain;
 pub mod renderer;
 pub mod task;
 

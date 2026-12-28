@@ -1,5 +1,5 @@
 //! The library's own painter: a window's screen, drawn by `prismata-render` on the
-//! graphics processor.
+//! graphics processor, or without one.
 
 use std::fmt;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -9,7 +9,7 @@ use prismata_core::preferences::{Mode, Preferences};
 use prismata_platform::settings::{Accent, Contrast};
 use prismata_render::compositor::{Compositor, Size};
 use prismata_render::look::{Look, Missing};
-use prismata_render::picture::{Drawing, draw};
+use prismata_render::picture::{Drawing, draw, draw_plain};
 use prismata_render::wgpu;
 use prismata_text::FaceId;
 use prismata_ui::Theme;
@@ -17,6 +17,11 @@ use wgpu::{CurrentSurfaceTexture, TextureFormat};
 
 use crate::host::Surface;
 use crate::paint::{Painter, Picture};
+#[cfg(all(
+    feature = "software",
+    any(target_os = "macos", target_os = "linux", windows)
+))]
+use crate::plain::Plain;
 
 /// The graphics processor, which an application's windows share.
 #[derive(Clone)]
@@ -96,6 +101,48 @@ struct On {
     refused: bool,
 }
 
+/// A window that is drawn without a graphics processor, on a system that has no way for it.
+#[cfg(not(all(
+    feature = "software",
+    any(target_os = "macos", target_os = "linux", windows)
+)))]
+enum Plain {}
+
+#[cfg(not(all(
+    feature = "software",
+    any(target_os = "macos", target_os = "linux", windows)
+)))]
+impl Plain {
+    fn new(_: &Surface) -> Result<Self, String> {
+        Err("This system has no other way to draw a window.".to_owned())
+    }
+
+    fn draw(&mut self, _: Size, _: &Drawing) -> Option<String> {
+        match *self {}
+    }
+
+    fn empty(&mut self) {
+        match *self {}
+    }
+}
+
+/// Whether a window can be drawn without a graphics processor here.
+const PLAIN: bool = cfg!(all(
+    feature = "software",
+    any(target_os = "macos", target_os = "linux", windows)
+));
+
+/// What a window is drawn with.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum By {
+    /// The graphics processor.
+    Graphics,
+    /// The processor: nothing is blurred, and glass is a solid surface. A desktop has this
+    /// where there is no graphics processor, or one that the processor only imitates, or
+    /// where it was lost and none was found again.
+    Processor,
+}
+
 /// Draws a window with the library's own renderer.
 ///
 /// Where the graphics processor is lost, as when its driver is updated, everything is made
@@ -103,6 +150,7 @@ struct On {
 pub struct Renderer {
     window: Surface,
     on: Option<On>,
+    plain: Option<Plain>,
     again: usize,
     /// The colours of each theme that was drawn lately.
     looks: Vec<(Preferences, Option<Contrast>, Look)>,
@@ -112,7 +160,7 @@ pub struct Renderer {
 impl fmt::Debug for Renderer {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("Renderer")
-            .field("draws", &self.on.is_some())
+            .field("by", &self.by())
             .field("trouble", &self.trouble)
             .finish_non_exhaustive()
     }
@@ -149,6 +197,10 @@ fn begun(surface: Surface) -> Result<On, String> {
             graphics
         }
     };
+    // The library does the processor's work much sooner than an imitated graphics processor.
+    if PLAIN && graphics.adapter.get_info().device_type == wgpu::DeviceType::Cpu {
+        return Err("The graphics are only imitated.".to_owned());
+    }
     let can = surface.get_capabilities(&graphics.adapter);
     let format = FORMATS.into_iter().find(|f| can.formats.contains(f));
     let format = format.ok_or("The window has no format that can be drawn in.")?;
@@ -276,23 +328,55 @@ impl Renderer {
     /// [`trouble`](Self::trouble) says why.
     #[must_use]
     pub fn new(surface: Surface) -> Self {
-        let (on, trouble) = match begun(surface.clone()) {
-            Ok(on) => (Some(on), None),
-            Err(why) => (None, Some(why)),
-        };
-        Self {
+        let mut this = Self {
             window: surface,
-            on,
+            on: None,
+            plain: None,
             again: 0,
             looks: Vec::new(),
-            trouble,
+            trouble: None,
+        };
+        match begun(this.window.clone()) {
+            Ok(on) => this.on = Some(on),
+            Err(why) => this.do_without(&why),
         }
+        this
+    }
+
+    /// One that has no use for a graphics processor.
+    #[must_use]
+    pub fn without_graphics(surface: Surface) -> Self {
+        let mut this = Self {
+            window: surface,
+            on: None,
+            plain: None,
+            again: 0,
+            looks: Vec::new(),
+            trouble: None,
+        };
+        this.do_without("");
+        this
+    }
+
+    /// Draws on the processor from now on. `why` is said where there is no way for that.
+    fn do_without(&mut self, why: &str) {
+        match Plain::new(&self.window) {
+            Ok(plain) => self.plain = Some(plain),
+            Err(also) => self.trouble = Some(format!("{why} {also}").trim().to_owned()),
+        }
+    }
+
+    /// What the window is drawn with. Nothing where there is no way to draw it.
+    #[must_use]
+    pub fn by(&self) -> Option<By> {
+        let graphics = self.on.as_ref().map(|_| By::Graphics);
+        graphics.or(self.plain.as_ref().map(|_| By::Processor))
     }
 
     /// Whether there is something to draw the window with.
     #[must_use]
     pub fn draws(&self) -> bool {
-        self.on.is_some()
+        self.by().is_some()
     }
 
     /// What the last picture lacks, in words. Nothing where all of it is there.
@@ -385,15 +469,13 @@ impl On {
         }
         // It says that it is gone when it is asked, and not by itself. Nothing is waited for.
         let _ = self.graphics.device.poll(wgpu::PollType::Poll);
-        let left = drawing.left_out;
-        let left = (left > 0).then(|| format!("{left} things cannot be drawn yet"));
-        self.graphics.health.said().or(left).or(lacks)
+        self.graphics.health.said().or(lacks)
     }
 }
 
 impl Painter for Renderer {
     fn paint(&mut self, picture: &Picture<'_>) {
-        if self.on.is_none() {
+        if !self.draws() {
             return;
         }
         let staged = picture.write();
@@ -412,11 +494,41 @@ impl Painter for Renderer {
             scale: single(picture.scale),
         };
         let face = |font: prismata_scene::node::FontId| picture.fonts.face(FaceId(font.0));
-        let drawing = draw(&staged.scene, &looks, &face, size.scale);
-        for _ in 0..TRIES {
+        if self.on.is_some() {
+            let drawing = draw(&staged.scene, &looks, &face, size.scale);
+            self.on_graphics(size, &drawing);
+        }
+        if let Some(plain) = &mut self.plain {
+            let drawing = draw_plain(&staged.scene, &looks, &face, size.scale);
+            self.trouble = plain.draw(size, &drawing).or_else(|| left(&drawing));
+        }
+    }
+
+    fn spare_memory(&mut self) {
+        if let Some(on) = &mut self.on {
+            on.compositor.empty();
+        }
+        if let Some(plain) = &mut self.plain {
+            plain.empty();
+        }
+    }
+}
+
+/// What of a scene there is no way to draw.
+fn left(drawing: &Drawing) -> Option<String> {
+    let left = drawing.left_out;
+    (left > 0).then(|| format!("{left} things cannot be drawn yet"))
+}
+
+impl Renderer {
+    /// Draws a picture on the graphics processor, and on another where that is lost. Where
+    /// none is found it is given up for good.
+    fn on_graphics(&mut self, size: Size, drawing: &Drawing) {
+        let mut why = String::new();
+        for _ in 0..=TRIES {
             if let Some(on) = &mut self.on {
                 if !on.is_gone() {
-                    self.trouble = on.draw(size, &drawing);
+                    self.trouble = on.draw(size, drawing).or_else(|| left(drawing));
                 }
                 if !on.is_gone() {
                     return;
@@ -432,18 +544,12 @@ impl Painter for Renderer {
                     self.on = Some(on);
                     self.again = self.again.saturating_add(1);
                 }
-                Err(why) => self.trouble = Some(why),
+                Err(says) => why = says,
             }
         }
-        // The last one that was found has drawn nothing yet.
-        if let Some(on) = &mut self.on {
-            self.trouble = on.draw(size, &drawing);
+        if let Some(on) = self.on.take() {
+            on.leave();
         }
-    }
-
-    fn spare_memory(&mut self) {
-        if let Some(on) = &mut self.on {
-            on.compositor.empty();
-        }
+        self.do_without(&why);
     }
 }

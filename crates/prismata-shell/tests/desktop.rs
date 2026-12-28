@@ -22,6 +22,7 @@ fn main() {
     use std::sync::mpsc::{Sender, channel};
     use std::time::{Duration, Instant};
 
+    use prismata_shell::renderer::By;
     use prismata_shell::{App, Context, Error, Painter, Picture, Proxy, Renderer, Window};
     use prismata_ui::basic::{column, text};
     use prismata_ui::tree::Kind;
@@ -74,25 +75,34 @@ fn main() {
             let drawn = Rc::clone(&drawn);
             assert!(surface.window_handle().is_ok() && surface.display_handle().is_ok());
             // The library's own, on the window itself.
-            let mut renderer = Renderer::new(surface);
+            let again = surface.clone();
+            // The second has it that there is no graphics processor.
+            let mut renderer = if name == "two" {
+                Renderer::without_graphics(surface)
+            } else {
+                Renderer::new(surface)
+            };
+            assert!(name == "one" || renderer.by() == Some(By::Processor));
             println!("  {renderer:?}");
             let mut lost = false;
             move |picture: &Picture<'_>| {
                 // No graphics processor has a picture so wide, so the window cannot be made
-                // ready for its first. That is said, and the next is drawn.
-                if !lost {
+                // ready for its first. The processor draws it then.
+                if renderer.by() == Some(By::Graphics) && !lost {
                     let wide = Picture {
                         width: 100_000.0,
                         height: 2.0,
                         ..*picture
                     };
                     renderer.paint(&wide);
-                    assert!(renderer.trouble().is_some() || !renderer.draws());
+                    assert_eq!(renderer.by(), Some(By::Processor));
+                    assert!(renderer.trouble().is_none(), "{:?}", renderer.trouble());
+                    renderer = Renderer::new(again.clone());
                 }
-                // Each window loses the graphics processor of all of them once, between
+                // The first window loses the graphics processor of all of them once, between
                 // two pictures. The second is drawn all the same.
                 renderer.paint(picture);
-                if renderer.draws() && !lost {
+                if renderer.by() == Some(By::Graphics) && !lost {
                     lost = true;
                     let before = renderer.found_again();
                     renderer.lose();
@@ -103,7 +113,7 @@ fn main() {
                 }
                 renderer.spare_memory();
                 let trouble = renderer.trouble();
-                assert!(trouble.is_none() || !renderer.draws(), "{trouble:?}");
+                assert!(trouble.is_none() && renderer.draws(), "{trouble:?}");
                 assert!(picture.scale >= 1.0 && picture.width > 0.0, "{picture:?}");
                 picture.each(|_, element| {
                     if let Kind::Text(words, _) = element.kind() {
