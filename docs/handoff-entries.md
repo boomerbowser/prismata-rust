@@ -819,7 +819,8 @@ remaining work is what is listed.
        light, dark and contrast, with a dialog and without. Core's words and its recipe differ about the
        edge when the system asks for less transparency (X-27).
      - **Not drawn:** the `full` tier, and the atmospheres other than Aurora.
-  5. **The first half is done: a lost graphics processor, and short memory** (28 December 2026).
+  5. **Done: a lost graphics processor, short memory, and no graphics processor at all**
+     (28 December 2026).
      - Where the graphics processor is lost, `Renderer` finds one again and draws the same picture, in the same
        call, up to three times. No host knows of it. The real-window test destroys the device of
        every window between two pictures and is not told, and both windows are drawn. A window that
@@ -835,8 +836,18 @@ remaining work is what is listed.
        memory is short. The probes on an iPhone and an Apple TV simulator and on the Android
        emulator hear it. Windows, macOS and Linux do not say it.
 
-     The second half is the software path, for a machine without a graphics processor and for one
-     that cannot be found again. Until then such a window stays as it was.
+     - **Without a graphics processor** (`software::Software`) glass is a solid surface, in core's own
+       branch for whoever cannot blur, and everything else is as it was. The plates are worked out by
+       the shader's own arithmetic on every core, and Vello's `vello_cpu` draws the words. Only the part of
+       the picture that changed is drawn again.
+     - Beside the graphics processor's picture of the same twelve screens, in light, dark and contrast, it is 2
+       levels of 255 off at the most and 0.07 on average.
+     - A window of a desktop's takes it where there is no graphics processor, where the processor only
+       imitates one, and where a lost one is not found again (`Renderer::by`). The system is handed the
+       pixels through `softbuffer`. A phone or a television has no such way, and none was found
+       without a graphics processor.
+     - On this Mac, at S-04's window size and 2x, a whole window that scrolls takes 46 ms and one card that changes
+       18. S-04 measured 285 ms and 2.1 seconds for one picture at 1x on imitated graphics.
   6. OpenGL ES on the Pixel, and its timing.
 
   The tolerance for glass is still proposed. The shaders (`.wgsl`) are not read by

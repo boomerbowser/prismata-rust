@@ -1905,8 +1905,8 @@ feathers by the same closed forms. It is used:</p>
 <ul>
 <li>when no adapter can be created, or the device is lost and cannot be restored
 (09 §3);</li>
-<li>under remote desktop sessions that expose no GPU;</li>
-<li>for golden-image tests, because it is deterministic across machines.</li>
+<li>where the adapter is only imitated by the processor, as in a virtual machine or a
+remote desktop session: the library does that work many times sooner.</li>
 </ul>
 <p>It is a complete Prismata, in the sense CONTRACT §2 gives the fallbacks:
 geometry and hierarchy are kept.</p>
@@ -11921,10 +11921,9 @@ refused at construction; strata; hit testing; a debug form that round-trips;
 <p>Status: <strong>in progress (started 27 December 2026)</strong>, in six slices, each a pull request but the
 fourth, which is two.</p>
 <ol>
-<li>
-<p><strong>Done: the materials.</strong> <code>Look</code> reads the five materials and the five overlays from core's
+<li><strong>Done: the materials.</strong> <code>Look</code> reads the five materials and the five overlays from core's
 crate, for any palette and mode, and hands out plates. <code>Compositor</code> draws them with wgpu,
-asking for no more than OpenGL ES 3.0 has.</p>
+asking for no more than OpenGL ES 3.0 has.
 <ul>
 <li>All 228 plates of the baseline's boards that are a material or an overlay have the
 builder's own numbers, in eight palettes and both modes. No value is typed here and no
@@ -11941,9 +11940,8 @@ has a pixel more on every side, because S-04's was up to 2.8 levels off in a
 wide blur's last pixels.</li>
 </ul>
 </li>
-<li>
-<p><strong>Done: words and icons</strong> (27 December 2026), through Vello 0.5. <code>Content</code> holds them, and
-<code>Paint</code> puts it between the plates, in groups too.</p>
+<li><strong>Done: words and icons</strong> (27 December 2026), through Vello 0.5. <code>Content</code> holds them, and
+<code>Paint</code> puts it between the plates, in groups too.
 <ul>
 <li>Each layer of them is drawn on a picture of its own before the plates and then laid where
 it goes. Vello has one set of buffers, so two layers in one submission would both show
@@ -11966,8 +11964,7 @@ that are compared have no icon. Core's set is in its crate since 5.16.0, and <co
 Q-S05-1's known deviation stands. Speed is measured again in slices 4 and 6.</li>
 </ul>
 </li>
-<li>
-<p><strong>Done: from the element tree to a window</strong> (27 December 2026).</p>
+<li><strong>Done: from the element tree to a window</strong> (27 December 2026).
 <ul>
 <li><code>Root::stage</code> writes the screen as a <code>Scene</code>: the window's Plastic, each surface in its material,
 words, fields, what scrolls and what floats. <code>picture::draw</code> turns that into paint. The
@@ -11995,8 +11992,7 @@ The last two come with the components. <code>Renderer::trouble</code> says when 
 something that there is no way to draw.</li>
 </ul>
 </li>
-<li>
-<p><strong>Done: what is kept from frame to frame, <code>lite</code> and the four fallbacks</strong> (28 December 2026).</p>
+<li><strong>Done: what is kept from frame to frame, <code>lite</code> and the four fallbacks</strong> (28 December 2026).
 <ul>
 <li>
 <p><strong>Outer shadows.</strong> A picture holds how much there is of each shadow, one in each channel, and the plate's
@@ -12048,30 +12044,54 @@ edge when the system asks for less transparency (X-27).</p>
 </li>
 </ul>
 </li>
-<li>
-<p><strong>The first half is done: a lost graphics processor, and short memory</strong> (28 December 2026).</p>
+<li><strong>Done: a lost graphics processor, short memory, and no graphics processor at all</strong>
+(28 December 2026).
 <ul>
-<li>Where the graphics processor is lost, <code>Renderer</code> finds one again and draws the same picture, in the same
+<li>
+<p>Where the graphics processor is lost, <code>Renderer</code> finds one again and draws the same picture, in the same
 call, up to three times. No host knows of it. The real-window test destroys the device of
 every window between two pictures and is not told, and both windows are drawn. A window that
 refuses its next picture is the first sign. <code>wgpu</code> says that a device is gone only when it is asked,
-and only once all that it had to do is done, which on Windows' imitated graphics was a picture too late.</li>
-<li>A lost graphics processor holds on to its window until what it had begun is done, and on Windows no other
-can have the window meanwhile. So it is given up to a second. A window that cannot be made ready is
-never asked for a picture, because <code>wgpu</code> ends the application then.</li>
-<li>An error of the graphics' that nobody asked about ended the application, which is what <code>wgpu</code> does by
-itself. Now <code>Renderer::trouble</code> says it. Where there was no memory for something, what is
-kept is let go of before the next picture.</li>
-<li><code>Painter::spare_memory</code> is called when an iPhone, an iPad, an Apple TV or Android says that
-memory is short. The probes on an iPhone and an Apple TV simulator and on the Android
-emulator hear it. Windows, macOS and Linux do not say it.</li>
-</ul>
-<p>The second half is the software path, for a machine without a graphics processor and for one
-that cannot be found again. Until then such a window stays as it was.</p>
+and only once all that it had to do is done, which on Windows' imitated graphics was a picture too late.</p>
 </li>
 <li>
-<p>OpenGL ES on the Pixel, and its timing.</p>
+<p>A lost graphics processor holds on to its window until what it had begun is done, and on Windows no other
+can have the window meanwhile. So it is given up to a second. A window that cannot be made ready is
+never asked for a picture, because <code>wgpu</code> ends the application then.</p>
 </li>
+<li>
+<p>An error of the graphics' that nobody asked about ended the application, which is what <code>wgpu</code> does by
+itself. Now <code>Renderer::trouble</code> says it. Where there was no memory for something, what is
+kept is let go of before the next picture.</p>
+</li>
+<li>
+<p><code>Painter::spare_memory</code> is called when an iPhone, an iPad, an Apple TV or Android says that
+memory is short. The probes on an iPhone and an Apple TV simulator and on the Android
+emulator hear it. Windows, macOS and Linux do not say it.</p>
+</li>
+<li>
+<p><strong>Without a graphics processor</strong> (<code>software::Software</code>) glass is a solid surface, in core's own
+branch for whoever cannot blur, and everything else is as it was. The plates are worked out by
+the shader's own arithmetic on every core, and Vello's <code>vello_cpu</code> draws the words. Only the part of
+the picture that changed is drawn again.</p>
+</li>
+<li>
+<p>Beside the graphics processor's picture of the same twelve screens, in light, dark and contrast, it is 2
+levels of 255 off at the most and 0.07 on average.</p>
+</li>
+<li>
+<p>A window of a desktop's takes it where there is no graphics processor, where the processor only
+imitates one, and where a lost one is not found again (<code>Renderer::by</code>). The system is handed the
+pixels through <code>softbuffer</code>. A phone or a television has no such way, and none was found
+without a graphics processor.</p>
+</li>
+<li>
+<p>On this Mac, at S-04's window size and 2x, a whole window that scrolls takes 46 ms and one card that changes
+18. S-04 measured 285 ms and 2.1 seconds for one picture at 1x on imitated graphics.</p>
+</li>
+</ul>
+</li>
+<li>OpenGL ES on the Pixel, and its timing.</li>
 </ol>
 <p>The tolerance for glass is still proposed. The shaders (<code>.wgsl</code>) are not read by
 <code>lint-tokens</code>; every value of the design reaches them as a number from core.</p>

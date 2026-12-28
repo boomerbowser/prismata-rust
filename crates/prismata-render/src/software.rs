@@ -157,6 +157,7 @@ pub struct Software {
     /// is met first has none yet.
     shades: HashMap<Vec<u32>, (Option<Arc<Covers>>, u64)>,
     frame: u64,
+    written: usize,
     changed: Option<Part>,
     trouble: Option<String>,
 }
@@ -180,6 +181,7 @@ impl Default for Software {
             words: HashMap::new(),
             shades: HashMap::new(),
             frame: 0,
+            written: 0,
             changed: None,
             trouble: None,
         }
@@ -192,6 +194,7 @@ impl Software {
     pub fn draw(&mut self, size: Size, paints: &[Paint]) -> &[u8] {
         let of = size.in_pixels();
         self.trouble = None;
+        self.written = 0;
         for (_, used) in self.words.values_mut() {
             *used = false;
         }
@@ -225,6 +228,12 @@ impl Software {
     #[must_use]
     pub fn changed(&self) -> Option<Part> {
         self.changed
+    }
+
+    /// How many layers of words and icons the last picture had to be drawn for.
+    #[must_use]
+    pub fn words(&self) -> usize {
+        self.written
     }
 
     /// What the last picture lacks, in words. Nothing where all of it is there.
@@ -299,6 +308,7 @@ impl Software {
             *used = true;
             return Some((what, Arc::clone(words), part));
         }
+        self.written = self.written.saturating_add(1);
         let (pixels, missing) = rasterize(&mut self.resources, content, area, size.scale);
         if missing > 0 {
             self.trouble = Some(format!("{missing} letters could not be drawn"));

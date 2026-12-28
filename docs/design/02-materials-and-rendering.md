@@ -324,8 +324,8 @@ feathers by the same closed forms. It is used:
 
 - when no adapter can be created, or the device is lost and cannot be restored
   (09 §3);
-- under remote desktop sessions that expose no GPU;
-- for golden-image tests, because it is deterministic across machines.
+- where the adapter is only imitated by the processor, as in a virtual machine or a
+  remote desktop session: the library does that work many times sooner.
 
 It is a complete Prismata, in the sense CONTRACT §2 gives the fallbacks:
 geometry and hierarchy are kept.
