@@ -11,11 +11,12 @@
     reason = "a descriptor of wgpu's names each of its own parts already"
 )]
 
+mod digest;
 mod pipelines;
 mod shades;
 mod uniforms;
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 
 use wgpu::util::DeviceExt;
 use wgpu::{
@@ -27,6 +28,7 @@ use wgpu::{
 use crate::content::{Area, Content, ContentRasterizer, Drawn, Graphics};
 use crate::grain::Grain;
 use crate::plate::{Paint, Plate, Rect};
+use digest::{Digest, Under};
 use pipelines::Pipelines;
 use shades::{Has, Shade, Shades};
 use uniforms::{Canvas, Four, Numbers, PLACES};
@@ -96,10 +98,38 @@ pub enum Letters {
 pub struct Made {
     /// Plates whose outer shadows were worked out, for the picture or to be kept.
     pub shadows: usize,
+    /// Panes of glass whose blur was worked out.
+    pub blurs: usize,
+    /// Layers of words and icons that were drawn.
+    pub words: usize,
 }
 
 /// A layer of words and icons that is drawn already, and where it goes.
-type Layer = Option<(Texture, Area)>;
+type Layer = Option<Laid>;
+
+#[derive(Clone)]
+struct Laid {
+    drawn: Texture,
+    area: Area,
+    /// What it depends on.
+    what: u64,
+}
+
+/// A picture that is kept while what it shows stays as it is.
+struct Kept {
+    texture: Texture,
+    /// The last frame that it was in.
+    last: u64,
+}
+
+/// The pictures of one kind that are kept, by what they depend on.
+type Keeps = HashMap<u64, Kept>;
+
+fn bytes(textures: &Keeps) -> u64 {
+    let of = |t: &Texture| u64::from(t.width()).saturating_mul(u64::from(t.height()));
+    let all = textures.values().map(|kept| of(&kept.texture));
+    all.sum::<u64>().saturating_mul(4)
+}
 
 /// Draws on a picture of its own, which can then be shown or read.
 pub struct Compositor {
@@ -113,7 +143,16 @@ pub struct Compositor {
     pictures: Option<Pictures>,
     /// Pictures for the blurs, by their size. A pane's are free again once it is painted.
     blurs: HashMap<(u32, u32), Vec<Texture>>,
+    /// Which of their sizes this frame asked for.
+    asked: HashSet<(u32, u32)>,
     shades: Shades,
+    /// The panes whose blur is kept, and those that were met in this frame and the last.
+    /// A blur that stays as it is for two frames is kept from the second. While what is
+    /// beneath moves, none is, and all panes have one set of textures between them.
+    behind: Keeps,
+    met: [HashSet<u64>; 2],
+    words: Keeps,
+    frame: u64,
     made: Made,
     letters: Letters,
     /// Each is made when its first word is drawn.
@@ -182,7 +221,12 @@ impl Compositor {
             format,
             pictures: None,
             blurs: HashMap::new(),
+            asked: HashSet::new(),
             shades: Shades::default(),
+            behind: HashMap::new(),
+            met: Default::default(),
+            words: HashMap::new(),
+            frame: 0,
             made: Made::default(),
             letters: usual(device),
             rasterizers: HashMap::new(),
@@ -213,7 +257,8 @@ impl Compositor {
     /// How much is kept for the next picture besides what every picture needs, in bytes.
     #[must_use]
     pub fn keeps(&self) -> u64 {
-        self.shades.bytes()
+        let kept = [self.shades.bytes(), bytes(&self.behind), bytes(&self.words)];
+        kept.into_iter().sum()
     }
 
     fn texture(&self, (width, height): (u32, u32), usage: TextureUsages) -> Texture {
@@ -239,7 +284,7 @@ impl Compositor {
         let of = size.in_pixels();
         self.trouble = None;
         self.made = Made::default();
-        self.shades.begin();
+        self.begin();
         let mut layers = VecDeque::new();
         self.write(paints, size, &mut layers);
         let copied = TextureUsages::COPY_SRC | TextureUsages::COPY_DST;
@@ -271,10 +316,37 @@ impl Compositor {
             &frame.create_view(&Default::default()),
             LoadOp::Clear(wgpu::Color::TRANSPARENT),
         ));
-        self.paint(&mut writing, &frame, &mut pictures.copies, 0, paints);
+        let mut under = Vec::new();
+        self.paint(
+            &mut writing,
+            &frame,
+            &mut pictures.copies,
+            &mut under,
+            0,
+            paints,
+        );
         self.queue.write_buffer(&buffer, 0, &writing.numbers);
         self.queue.submit([encoder.finish()]);
+        self.end();
         &self.pictures.insert(pictures).frame
+    }
+
+    fn begin(&mut self) {
+        self.frame = self.frame.saturating_add(1);
+        self.shades.begin();
+        self.asked.clear();
+        self.met.swap(0, 1);
+        if let Some(now) = self.met.first_mut() {
+            now.clear();
+        }
+    }
+
+    /// Lets go of what this frame had no use for.
+    fn end(&mut self) {
+        let now = self.frame;
+        self.behind.retain(|_, kept| kept.last == now);
+        self.words.retain(|_, kept| kept.last == now);
+        self.blurs.retain(|size, _| self.asked.contains(size));
     }
 
     /// Puts the last picture on a window's texture, which has the compositor's format. A
@@ -320,6 +392,9 @@ impl Compositor {
         self.pictures = None;
         self.blurs.clear();
         self.shades.empty();
+        self.behind.clear();
+        self.met = Default::default();
+        self.words.clear();
         for rasterizer in self.rasterizers.values_mut() {
             rasterizer.empty();
         }
@@ -345,6 +420,13 @@ impl Compositor {
             width: u16::try_from(width).ok()?,
             height: u16::try_from(height).ok()?,
         };
+        let what = digest::content(content, area, size.scale);
+        if let Some(kept) = self.words.get_mut(&what) {
+            kept.last = self.frame;
+            let drawn = kept.texture.clone();
+            return Some(Laid { drawn, area, what });
+        }
+        self.made.words = self.made.words.saturating_add(1);
         let by = self.letters;
         #[cfg(feature = "software")]
         let by = if content.has_pictures() {
@@ -360,10 +442,18 @@ impl Compositor {
             made
         };
         let (drawn, trouble) = made;
-        if trouble.is_some() {
+        let Some(drawn) = drawn else {
             self.trouble = trouble;
+            return None;
+        };
+        if trouble.is_some() {
+            // It is tried again in the next frame, and said again.
+            self.trouble = trouble;
+        } else {
+            let (texture, last) = (drawn.clone(), self.frame);
+            self.words.insert(what, Kept { texture, last });
         }
-        Some((drawn?, area))
+        Some(Laid { drawn, area, what })
     }
 
     fn rasterize(&mut self, by: Letters, content: &Content, area: Area, scale: f32) -> Drawn {
@@ -382,7 +472,7 @@ impl Compositor {
         writing: &mut Writing<'_>,
         view: &TextureView,
         pass: &mut Option<RenderPass<'static>>,
-        (drawn, area): &(Texture, Area),
+        Laid { drawn, area, .. }: &Laid,
     ) {
         let (width, height) = (area.width.into(), area.height.into());
         let at = writing.put(floats(&[
@@ -404,12 +494,14 @@ impl Compositor {
         on.set_scissor_rect(0, 0, all_across, all_down);
     }
 
-    /// Paints on `to`. `deep` is how many groups this is inside.
+    /// Paints on `to`. `deep` is how many groups this is inside, and `under` what is painted
+    /// there already.
     fn paint(
         &mut self,
         writing: &mut Writing<'_>,
         to: &Texture,
         copies: &mut Vec<Texture>,
+        under: &mut Vec<Under>,
         deep: usize,
         paints: &[Paint],
     ) {
@@ -422,12 +514,25 @@ impl Compositor {
                     let lies = shade.as_ref().map(|(_, lies)| *lies);
                     let mut numbers = Numbers::of(plate, self.canvas(writing.size), lies);
                     let blurred = plate.glass.map(|glass| {
-                        // What is beneath has to be finished before it is read.
-                        pass = None;
-                        self.blur(writing, to, plate, glass.sigma, &mut numbers)
+                        self.blur(
+                            writing,
+                            (to, under),
+                            &mut pass,
+                            (plate, glass.sigma),
+                            &mut numbers,
+                        )
+                    });
+                    let mut what = Digest::default();
+                    what.floats(&numbers.what().collect::<Vec<_>>());
+                    what.number(blurred.as_ref().map_or(0, |blurred| blurred.what));
+                    under.push(Under {
+                        covers: paint.bounds(writing.size.scale),
+                        what: what.done(),
                     });
                     let at = writing.put(numbers.bytes());
-                    let behind = blurred.as_ref().map_or(&self.nothing, |(view, _)| view);
+                    let behind = blurred
+                        .as_ref()
+                        .map_or(&self.nothing, |blurred| &blurred.view);
                     let bind = self.pipelines.plate_group(
                         &self.device,
                         writing.buffer,
@@ -438,8 +543,8 @@ impl Compositor {
                     let on =
                         pass.get_or_insert_with(|| begin(writing.encoder, &view, LoadOp::Load));
                     self.lay_plate(on, &bind, at, numbers.split);
-                    if let Some((_, used)) = blurred {
-                        for texture in used {
+                    if let Some(blurred) = blurred {
+                        for texture in blurred.free {
                             let size = (texture.width(), texture.height());
                             self.blurs.entry(size).or_default().push(texture);
                         }
@@ -448,11 +553,19 @@ impl Compositor {
                 Paint::Content(_) => {
                     if let Some(layer) = writing.layers.pop_front().flatten() {
                         self.lay_content(writing, &view, &mut pass, &layer);
+                        let mut what = Digest::default();
+                        what.number(layer.what);
+                        what.number(layer.area.x.into());
+                        what.number(layer.area.y.into());
+                        under.push(Under {
+                            covers: paint.bounds(writing.size.scale),
+                            what: what.done(),
+                        });
                     }
                 }
                 Paint::Group { opacity, of } if *opacity >= 1.0 => {
                     pass = None;
-                    self.paint(writing, to, copies, deep, of);
+                    self.paint(writing, to, copies, under, deep, of);
                 }
                 Paint::Group { opacity, of } if *opacity > 0.0 => {
                     pass = None;
@@ -460,6 +573,7 @@ impl Compositor {
                         writing,
                         to,
                         copies,
+                        under,
                         deep,
                         (*opacity, paint.bounds(writing.size.scale), of),
                     );
@@ -543,6 +657,7 @@ impl Compositor {
         writing: &mut Writing<'_>,
         to: &Texture,
         copies: &mut Vec<Texture>,
+        under: &mut Vec<Under>,
         deep: usize,
         (opacity, bounds, of): (f32, Rect, &[Paint]),
     ) {
@@ -559,7 +674,19 @@ impl Compositor {
             copy.as_image_copy(),
             to.size(),
         );
-        self.paint(writing, &copy, copies, deep.saturating_add(1), of);
+        let before = under.len();
+        let deeper = deep.saturating_add(1);
+        self.paint(writing, &copy, copies, under, deeper, of);
+        // Outside the group it is one picture.
+        let mut what = Digest::default();
+        what.floats(&[opacity]);
+        for inside in under.drain(before..) {
+            what.number(inside.what);
+        }
+        under.push(Under {
+            covers: bounds,
+            what: what.done(),
+        });
         let seen = bounds.within(writing.size.all());
         let Some(cut) = cut(seen, writing.size.scale, whole) else {
             return;
@@ -585,16 +712,15 @@ impl Compositor {
         pass.draw(0..3, 0..1);
     }
 
-    /// Blurs what is under a plate. Gives the picture of it, and the textures that are
-    /// free once the plate is painted.
+    /// Blurs what is under a plate, unless that is kept.
     fn blur(
         &mut self,
         writing: &mut Writing<'_>,
-        from: &Texture,
-        plate: &Plate,
-        sigma: f32,
+        (from, beneath): (&Texture, &[Under]),
+        pass: &mut Option<RenderPass<'static>>,
+        (plate, sigma): (&Plate, f32),
         numbers: &mut Numbers,
-    ) -> (TextureView, Vec<Texture>) {
+    ) -> Blurred {
         let scale = writing.size.scale;
         let sigma = sigma * scale;
         let Rect {
@@ -621,6 +747,30 @@ impl Compositor {
         // Sizes in steps, so that a pane that grows takes the same textures again.
         let stepped = |side: f32| pixels(side).next_multiple_of(STEP);
         let size = (stepped(w), stepped(h));
+        let (across, down) = (points(size.0), points(size.1));
+        let back = factor / scale;
+        numbers.behind([
+            under.x / scale - AROUND * back,
+            under.y / scale - AROUND * back,
+            across * back,
+            down * back,
+        ]);
+        let what = seen(beneath, under, [whole.width, whole.height, scale, sigma]);
+        if let Some(kept) = self.behind.get_mut(&what) {
+            kept.last = self.frame;
+            return Blurred {
+                view: kept.texture.create_view(&Default::default()),
+                free: Vec::new(),
+                what,
+            };
+        }
+        self.made.blurs = self.made.blurs.saturating_add(1);
+        let [now, last] = &mut self.met;
+        now.insert(what);
+        let stays = last.contains(&what);
+        // What is beneath has to be finished before it is read.
+        *pass = None;
+        self.asked.insert(size);
         let mut used: Vec<Texture> = Vec::new();
         for _ in 0..3 {
             let free = self.blurs.get_mut(&size).and_then(Vec::pop);
@@ -630,7 +780,6 @@ impl Compositor {
             .chain(&used)
             .map(|texture| texture.create_view(&Default::default()))
             .collect();
-        let (across, down) = (points(size.0), points(size.1));
         let own = [0.0, 0.0, w, h];
         let under_it = [under.x, under.y, under.width, under.height];
         let reads = (GAUSSIAN_IS * small).ceil();
@@ -666,16 +815,49 @@ impl Compositor {
             pass.set_bind_group(0, &bind, &[at]);
             pass.draw(0..3, 0..1);
         }
-        let back = factor / scale;
-        numbers.behind([
-            under.x / scale - AROUND * back,
-            under.y / scale - AROUND * back,
-            across * back,
-            down * back,
-        ]);
         let last = views.into_iter().next_back();
-        (last.unwrap_or_else(|| self.nothing.clone()), used)
+        if stays && let Some(texture) = used.pop() {
+            let last = self.frame;
+            self.behind.insert(what, Kept { texture, last });
+        }
+        Blurred {
+            view: last.unwrap_or_else(|| self.nothing.clone()),
+            free: used,
+            what,
+        }
     }
+}
+
+/// What a pane's blur depends on: where the pane is, in pixels, and all that can be seen
+/// there. `how` is the size of the picture, its scale and the blur's own sigma.
+fn seen(beneath: &[Under], pane: Rect, how: [f32; 4]) -> u64 {
+    let [.., scale, _] = how;
+    let mut what = Digest::default();
+    what.floats(&[pane.x, pane.y, pane.width, pane.height]);
+    what.floats(&how);
+    for thing in beneath {
+        let covers = thing.covers;
+        let covers = Rect::new(
+            covers.x * scale,
+            covers.y * scale,
+            covers.width * scale,
+            covers.height * scale,
+        );
+        let there = covers.grown(1.0).within(pane);
+        if there.width > 0.0 && there.height > 0.0 {
+            what.number(thing.what);
+        }
+    }
+    what.done()
+}
+
+/// What is behind a pane, blurred.
+struct Blurred {
+    view: TextureView,
+    /// The textures that are free again once the pane is painted.
+    free: Vec<Texture>,
+    /// What it depends on.
+    what: u64,
 }
 
 /// Where the graphics are imitated by the processor, Vello's own way of using the processor

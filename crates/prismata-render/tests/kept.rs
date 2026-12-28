@@ -17,7 +17,7 @@ mod gpu;
 
 use gpu::{Picture, device, read};
 use prismata_core::preferences::{PaletteChoice, Preferences};
-use prismata_render::compositor::{Compositor, Size};
+use prismata_render::compositor::{Compositor, Made, Size};
 use prismata_render::content::Content;
 use prismata_render::look::{Look, Material};
 use prismata_render::plate::{Clip, Paint, Rect};
@@ -198,6 +198,8 @@ fn a_picture_is_what_it_is_with_nothing_kept() {
         return;
     };
     let mut worst = (0.0f32, 0.0f32);
+    // Emptied each time, which is as good as a new one and much sooner there.
+    let mut empty = bench.compositor();
     for seed in 1..=4u64 {
         let mut dice = Dice(seed.wrapping_mul(0x9E37_79B9_7F4A_7C15));
         let mut compositor = bench.compositor();
@@ -224,7 +226,10 @@ fn a_picture_is_what_it_is_with_nothing_kept() {
             }
             let paints = bench.paints(&things, look, size);
             let kept = bench.draw(&mut compositor, size, &paints);
-            let fresh = bench.draw(&mut bench.compositor(), size, &paints);
+            let fresh = {
+                empty.empty();
+                bench.draw(&mut empty, size, &paints)
+            };
             let far = apart(&kept, &fresh);
             let near = far.0 <= NEAR.0 && far.1 <= NEAR.1;
             assert!(
@@ -306,7 +311,7 @@ fn a_kept_shadow_is_the_shadow() {
                         let fresh = bench.draw(&mut compositor, size, &paints);
                         bench.draw(&mut compositor, size, &paints);
                         let kept = bench.draw(&mut compositor, size, &paints);
-                        assert_eq!(compositor.made().shadows, 0);
+                        assert_eq!(compositor.made(), Made::default());
                         let far = apart(&kept, &fresh);
                         assert!(
                             far.0 <= 1.0,
@@ -319,4 +324,86 @@ fn a_kept_shadow_is_the_shadow() {
         }
     }
     println!("kept: a shadow is {worst:.3} of a level off on average, at the most");
+}
+
+/// A screen of everything there is: the third picture of it is made of what was kept, and
+/// what changes on it is all that is drawn again.
+#[test]
+fn only_what_changed_is_drawn_again() {
+    let Some(bench) = Bench::new() else {
+        return;
+    };
+    let at = |material, x: f32, word| Thing {
+        material,
+        rect: Rect::new(x, 30.0, 80.0, 60.0),
+        radius: 16.0,
+        clip: None,
+        opacity: 1.0,
+        word: Some(word),
+    };
+    // Two that are apart, and glass over the second.
+    let mut things = vec![
+        at(Material::Frost, 20.0, "Tea"),
+        at(Material::Haze, 180.0, "Coffee"),
+        Thing {
+            rect: Rect::new(200.0, 60.0, 100.0, 90.0),
+            ..at(Material::Resin, 0.0, "Milk")
+        },
+        Thing {
+            opacity: 0.8,
+            rect: Rect::new(210.0, 70.0, 60.0, 50.0),
+            ..at(Material::Frost, 0.0, "Oat")
+        },
+    ];
+    let mut compositor = bench.compositor();
+    let mut made = |things: &[Thing]| {
+        bench.draw(&mut compositor, SIZE, &bench.paints(things, 0, SIZE));
+        let kept = compositor.keeps();
+        (compositor.made(), kept)
+    };
+    let (first, _) = made(&things);
+    let all = Made {
+        shadows: 4,
+        blurs: 3,
+        words: 4,
+    };
+    assert_eq!(first, all);
+    // Blurs and shadows are kept once they were met twice, and words at once.
+    assert_eq!(made(&things).0, Made { words: 0, ..all });
+    assert_eq!(made(&things).0, Made::default());
+    // Another word on the first pane is beneath nothing.
+    things[0].word = Some("Mint");
+    assert_eq!(
+        made(&things).0,
+        Made {
+            words: 1,
+            ..Made::default()
+        }
+    );
+    // One on the second is seen through the glass over it, and through the glass on that.
+    things[1].word = Some("Cocoa and much more");
+    assert_eq!(
+        made(&things).0,
+        Made {
+            words: 1,
+            blurs: 2,
+            ..Made::default()
+        }
+    );
+    // What moves by a whole pixel keeps its words and its shadow.
+    made(&things);
+    let (last, before) = made(&things);
+    assert_eq!(last, Made::default());
+    things[0].rect.x += 0.5;
+    assert_eq!(
+        made(&things).0,
+        Made {
+            blurs: 1,
+            ..Made::default()
+        }
+    );
+    // What is gone is let go of.
+    things.truncate(1);
+    made(&things);
+    assert!(made(&things).1 < before);
 }
