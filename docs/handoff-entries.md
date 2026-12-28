@@ -725,7 +725,8 @@ remaining work is what is listed.
 
 ### F-06 · `prismata-render`
 
-- Status: **in progress (started 27 December 2026)**, in six slices, each a pull request.
+- Status: **in progress (started 27 December 2026)**, in six slices, each a pull request but the
+  fourth, which is two.
   1. **Done: the materials.** `Look` reads the five materials and the five overlays from core's
      crate, for any palette and mode, and hands out plates. `Compositor` draws them with wgpu,
      asking for no more than OpenGL ES 3.0 has.
@@ -760,7 +761,7 @@ remaining work is what is listed.
        level, 80 within 0.5, 123 within 1 and a worst of 1.64. The 152 without words are as they were.
      - An icon is drawn from core's own path data, with lines that are as wide at every size. All 1,066 were
        drawn at 16, 24 and 32 points: each reaches as far as its path says, to a pixel. The boards
-       that are compared have no icon. The library has no icon set yet: core brings it to its crate (D-52).
+       that are compared have no icon. Core's set is in its crate since 5.16.0, and `icon` puts one of it on a screen.
      - S-05's figures are those of Vello 0.4. In 0.5 a curve is still followed to a quarter of a pixel, so
        Q-S05-1's known deviation stands. Speed is measured again in slices 4 and 6.
   3. **Done: from the element tree to a window** (27 December 2026).
@@ -781,11 +782,15 @@ remaining work is what is listed.
        At rest on the Mac it draws nothing, and works for less than a hundredth of a second in ten. The renderer makes a
        program about 6 MB larger: 13.1 MB on a Mac, 12.5 MB on an iPhone and 13.9 MB on Android. The sizes
        in F-12's table are from before it. On a phone the ground still ends at the safe area (C-D).
-     - **Not drawn yet:** icons (D-52), what is selected in a field (X-24), the fade where
+     - Icons came with core 5.16.0 (28 December 2026). An icon is written into the scene as paths, in the
+       colour of the text around it, with core's small drawing at 16 points and under. A program
+       that uses none does not carry the set.
+     - **Not drawn yet:** an icon turned round in right-to-left (X-26), what is selected in a field (X-24), the fade where
        something scrolls, Android's stretch, pictures, the focus ring and a component's states.
        The last two come with the components. `Renderer::trouble` says when a scene has
        something that there is no way to draw.
-  4. What is kept from frame to frame: shadows first, then blurs. `lite` and the four fallbacks.
+  4. What is kept from frame to frame: shadows first, then blurs and words. Then, in a pull
+     request of its own, `lite` and the four fallbacks.
   5. The software path, and a lost device.
   6. OpenGL ES on the Pixel, and its timing.
 

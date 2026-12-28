@@ -277,12 +277,12 @@ impl Drawer<'_> {
     }
 
     fn shape(&self, shape: &Shape, spot: Spot, pile: &mut Pile) -> Option<()> {
-        if shape.stroke().is_some() {
-            return None;
-        }
-        let ink = self.ink(shape.fill()?)?;
         match shape.outline() {
             Outline::Rect(outline) => {
+                if shape.stroke().is_some() {
+                    return None;
+                }
+                let ink = self.ink(shape.fill()?)?;
                 let (rect, radius) = spot.round(*outline);
                 let plate = Plate {
                     rect,
@@ -294,19 +294,33 @@ impl Drawer<'_> {
                 pile.plate(plate, self.scale);
             }
             Outline::Path(path) => {
-                let icon = Arc::new(Icon::filled(path.iter().map(of_kurbo)));
                 let at = Rect::new(spot.x, spot.y, spot.by, spot.by);
-                let line = 0.0;
-                pile.mark(
-                    Mark::Icon {
+                let path = || path.iter().map(of_kurbo);
+                let mut mark = |icon, line, ink| {
+                    let icon = Arc::new(icon);
+                    let mark = Mark::Icon {
                         icon,
                         at,
                         line,
                         ink,
-                    },
-                    spot.clip,
-                    self.scale,
-                );
+                    };
+                    pile.mark(mark, spot.clip, self.scale);
+                };
+                // Both, or neither.
+                let fill = match shape.fill() {
+                    Some(fill) => Some(self.ink(fill)?),
+                    None => None,
+                };
+                let stroke = match shape.stroke() {
+                    Some(line) => Some((line.width() * spot.by, self.ink(line.paint())?)),
+                    None => None,
+                };
+                if let Some(ink) = fill {
+                    mark(Icon::filled(path()), 0.0, ink);
+                }
+                if let Some((line, ink)) = stroke {
+                    mark(Icon::drawn(path()), line, ink);
+                }
             }
         }
         Some(())

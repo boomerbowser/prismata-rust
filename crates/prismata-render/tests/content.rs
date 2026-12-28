@@ -18,6 +18,7 @@ mod gpu;
 use std::sync::Arc;
 
 use gpu::{Picture, device, read};
+use prismata_core::icons::{GRID, ICONS, STROKE_WIDTH};
 use prismata_render::compositor::{Compositor, Letters, Size};
 use prismata_render::content::{Content, Icon, Mark};
 use prismata_render::plate::{Clip, Fill, Ink, Paint, Plate, Rect};
@@ -374,13 +375,13 @@ fn a_missing_weight_and_slant_are_made() {
 
 /// How far an icon's own lines reach on its grid. Core's `extent` is further for 293 of
 /// them, because it takes in what a curve is pulled towards (`docs/export-needs.md`).
-fn reach(icon: &serde_json::Value) -> [f32; 4] {
+fn reach(icon: &prismata_core::icons::Icon) -> [f32; 4] {
     let mut all = [f32::MAX, f32::MAX, f32::MIN, f32::MIN];
     let mut see = |x: f32, y: f32| {
         all = [all[0].min(x), all[1].min(y), all[2].max(x), all[3].max(y)];
     };
-    for part in ["stroke", "fill"] {
-        let mut words = icon[part].as_str().unwrap_or("").split(' ');
+    for part in [icon.stroke, icon.fill] {
+        let mut words = part.split(' ');
         let mut from = [0.0; 2];
         while let Some(command) = words.next() {
             let mut point = || [(); 2].map(|()| words.next().unwrap().parse::<f32>().unwrap());
@@ -412,16 +413,10 @@ fn reach(icon: &serde_json::Value) -> [f32; 4] {
 /// Every icon of core's, whole and with lines as wide at each size.
 #[test]
 fn icons_are_as_core_draws_them() {
-    let Some(file) = std::env::var_os("PRISMATA_ICONS") else {
-        println!("icons: nothing here to compare with, so nothing is compared");
-        return;
-    };
     let Some(mut bench) = Bench::new() else {
         return;
     };
-    let all: serde_json::Value = serde_json::from_slice(&std::fs::read(file).unwrap()).unwrap();
-    let grid = all["grid"]["size"].as_f64().unwrap() as f32;
-    let icons = all["icons"].as_object().unwrap();
+    let (grid, icons) = (GRID as f32, ICONS);
     let across = 34;
     let room = 48.0;
     let scale = 1.0;
@@ -431,12 +426,12 @@ fn icons_are_as_core_draws_them() {
         scale,
     };
     for side in [16.0, 24.0, 32.0] {
-        let line = all["grid"]["strokeWidth"].as_f64().unwrap() as f32;
+        let line = STROKE_WIDTH as f32;
         let mut content = Content::default();
         let mut places = Vec::new();
-        for (at, (name, icon)) in icons.iter().enumerate() {
-            let part = |of: &str| icon[of].as_str().unwrap_or("");
-            let read = Icon::read(part("stroke"), part("fill"), grid);
+        for (at, icon) in icons.iter().enumerate() {
+            let name = icon.id;
+            let read = Icon::read(icon.stroke, icon.fill, grid);
             let read = read.unwrap_or_else(|| panic!("{name} cannot be read"));
             let (x, y) = ((at % across) as f32 * room, (at / across) as f32 * room);
             let rect = Rect::new(x + 8.0, y + 8.0, side, side);
@@ -455,8 +450,8 @@ fn icons_are_as_core_draws_them() {
             let cell = [x, y, x + room, y + room].map(|n| n as usize);
             let ink = inked(&drawn, 255.0, cell);
             let ink = ink.unwrap_or_else(|| panic!("{name} has no ink"));
-            let lines = icon["stroke"].as_str().is_some_and(|s| !s.is_empty());
-            let areas = icon["fill"].as_str().is_some_and(|s| !s.is_empty());
+            let lines = !icon.stroke.is_empty();
+            let areas = !icon.fill.is_empty();
             let extent = reach(icon);
             for (edge, ink) in ink.into_iter().enumerate() {
                 let extent = extent[edge];

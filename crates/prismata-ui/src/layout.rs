@@ -538,12 +538,12 @@ fn prepare(
             Style::default(),
             Vec::new(),
         ),
-        Kind::Mark(size) => (
+        Kind::Mark(mark) => (
             Holds {
                 mark: true,
                 ..Holds::default()
             },
-            square(size),
+            square(mark.size()),
             Vec::new(),
         ),
         Kind::Rows(rows) => {

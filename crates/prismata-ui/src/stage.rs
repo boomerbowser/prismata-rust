@@ -3,11 +3,12 @@
 
 use std::rc::Rc;
 
+use prismata_core::icons::{GRID, Icon, STROKE_WIDTH};
 use prismata_scene::Scene;
 use prismata_scene::geometry::{Affine, Point, Rect, RoundedRect};
 use prismata_scene::node::{Cover, FontId, Glyph, Group, Node, Outline, Shape, Surface, TextRun};
 use prismata_scene::overlay;
-use prismata_scene::paint::Paint;
+use prismata_scene::paint::{Paint, Stroke};
 use prismata_scene::surface::{Form, LookId, Material, RecipeRef, Resolution};
 use prismata_text::{Block, Fonts, Room, Run};
 
@@ -185,8 +186,13 @@ impl Writer<'_> {
                 let paint = Paint::Text(self.look(id));
                 self.block(&block, (frame.x, frame.y), &paint, out);
             }
-            // An icon waits for core's set (D-52).
-            Kind::Text(..) | Kind::Mark(_) => {}
+            Kind::Text(..) => {}
+            Kind::Mark(mark) => {
+                if let Some(icon) = mark.drawing() {
+                    let paint = Paint::Text(self.look(id));
+                    out.extend(drawing(icon, frame, &paint).map(Node::from));
+                }
+            }
             Kind::Rows(_) | Kind::Scroll(_) => {
                 let past = self.stage.scrolling.past(id);
                 let within = match axis(tree, id) {
@@ -311,6 +317,18 @@ impl Writer<'_> {
         )
         .made(run.embolden, run.skew)
     }
+}
+
+/// An icon in its box: its areas, and then its lines, which are as wide at every size. It
+/// may reach past the box, and is not cut.
+fn drawing(icon: &Icon, frame: Frame, paint: &Paint) -> impl Iterator<Item = Shape> {
+    let by = single(frame.width / GRID);
+    let at = Point::new(single(frame.x), single(frame.y));
+    let read = |data: &str| (!data.is_empty()).then(|| Outline::read(data, by, at))?;
+    let line = Stroke::new(single(STROKE_WIDTH), paint.clone());
+    let areas = read(icon.fill).map(|path| Shape::new(path, Some(paint.clone()), None));
+    let lines = read(icon.stroke).map(|path| Shape::new(path, None, Some(line)));
+    areas.into_iter().chain(lines)
 }
 
 fn material_of(element: &Element) -> Option<Material> {

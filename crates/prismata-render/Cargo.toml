@@ -30,6 +30,7 @@ vello_gpu.workspace = true
 wgpu.workspace = true
 
 [dev-dependencies]
+prismata-core = { workspace = true, features = ["icons"] }
 png.workspace = true
 pollster.workspace = true
 serde_json.workspace = true

@@ -19,7 +19,7 @@ authors = ["Meridian Digital"]
 # Versions read from crates.io on 2 December 2026 (docs/dependencies.md).
 [workspace.dependencies]
 # The workspace's own crates, at the one version they are published together at.
-prismata-core = "=5.15.0"
+prismata-core = "=5.16.0"
 prismata-platform = { path = "crates/prismata-platform", version = "=0.1.0-alpha.0" }
 prismata-text = { path = "crates/prismata-text", version = "=0.1.0-alpha.0" }
 prismata-scene = { path = "crates/prismata-scene", version = "=0.1.0-alpha.0" }
@@ -80,18 +80,11 @@ proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
 sha2 = "0.11.3"
 png = "0.18.1"
 
-# Core's npm package, for the icons alone, which its crate does not have yet. A test
-# reads them (`verify-appearance`) and no crate holds them. It is of the same release as
-# `prismata-core` above, and a new release is a pull request of its own.
-[workspace.metadata.prismata.core]
-version = "5.15.0"
-integrity = "sha512-8kPkJJMRwn7cVV3p2ZGzp1NUq/nJ6OaC6PJ7xzC79fuZlEL8CIE37IOvT3Gog5V7JQLkVKRxuf1oo/KCC39ENg=="
-
 # The Sketch baseline's conformance pictures (plan entry U-7), read from core's
 # repository at this tag. The hash is of `reference-hashes.json`, which holds
 # every picture's own, so a tag that moves cannot change what is compared.
 [workspace.metadata.prismata.baseline]
-tag = "v5.15.0"
+tag = "v5.16.0"
 manifest = "bb1cfe988f4610323240f1d6e46fba125f9e48853f6fc353653bc14e66350db3"
 # The builder and the record that say what is on each board (tools/boards.mjs).
 builder = "2c931059e0b3dca55006c63cb6c525348237e36516c7049ce1d861d0727f4221"

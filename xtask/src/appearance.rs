@@ -370,7 +370,6 @@ fn drawn() -> Result<usize> {
     )?;
     record_file(&dir, &tag, "seed.json", &core::member("baseline", "seed")?)?;
     let recipes = core::krate()?.join("assets").join("surface-recipes.json");
-    let icons = core::fetch()?.join("tokens").join("icon-geometry.json");
     let boards = dir.join("boards.json");
     let mut node = Command::new("node");
     node.arg(root().join("tools").join("boards.mjs"))
@@ -389,8 +388,7 @@ fn drawn() -> Result<usize> {
     ])
     .args(["--", "--nocapture"])
     .env("PRISMATA_BOARDS", &boards)
-    .env("PRISMATA_PICTURES", dir.join("reference"))
-    .env("PRISMATA_ICONS", icons);
+    .env("PRISMATA_PICTURES", dir.join("reference"));
     let ran = test.output().map_err(|e| format!("cargo test: {e}"))?;
     let said = String::from_utf8_lossy(&ran.stdout);
     let told = |line: &&str| {
@@ -421,6 +419,7 @@ fn drawn() -> Result<usize> {
 
 /// The gate.
 pub(crate) fn verify() -> Result<()> {
+    core::release()?;
     let tolerances = tolerances()?;
     let pictures = pictures()?;
     for (name, _, bytes) in &pictures {

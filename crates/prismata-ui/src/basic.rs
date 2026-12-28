@@ -4,6 +4,7 @@
 use std::collections::HashMap;
 use std::collections::hash_map::Entry;
 
+use prismata_core::icons::Icon;
 use prismata_core::model::Sizing;
 
 use core::num::NonZeroU32;
@@ -106,22 +107,66 @@ impl<S: 'static> View<S> for Text {
     }
 }
 
-/// An icon or an indicator, before it has a picture (F-10).
+/// An icon, or the place of an indicator.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Mark(f64);
+pub struct Mark {
+    size: f64,
+    icon: Option<&'static Icon>,
+    /// The same icon as it is drawn where it is small.
+    small: Option<&'static Icon>,
+}
 
-/// An icon or an indicator, a square `size` points wide. The size is core's:
+/// The place of an indicator, a square `size` points wide. The size is core's:
 /// a component reads it and passes it on.
 #[must_use]
 pub const fn mark(size: f64) -> Mark {
-    Mark(size)
+    Mark {
+        size,
+        icon: None,
+        small: None,
+    }
+}
+
+/// An icon of core's set, in the colour of text. It is as large as core's own icons are,
+/// unless [`Mark::sized`] says otherwise.
+///
+/// Its small drawing is looked up here and not where it is drawn, so that a program
+/// without icons does not carry the set.
+#[must_use]
+pub fn icon(of: &'static Icon) -> Mark {
+    Mark {
+        size: prismata_core::generated::flat::component::icon::SIZE,
+        icon: Some(of),
+        small: of.small.and_then(prismata_core::icons::icon),
+    }
+}
+
+impl Mark {
+    /// The same, a square `size` points wide.
+    #[must_use]
+    pub const fn sized(self, size: f64) -> Self {
+        Self { size, ..self }
+    }
+
+    /// How wide it is, in points.
+    pub(crate) const fn size(self) -> f64 {
+        self.size
+    }
+
+    /// What is drawn in its place: at 16 points and under the small drawing, where core
+    /// has one.
+    pub(crate) fn drawing(self) -> Option<&'static Icon> {
+        const SMALL: f64 = 16.0; // lint-tokens: allow(the size that core's small drawings are for)
+        let small = self.small.filter(|_| self.size <= SMALL);
+        small.or(self.icon)
+    }
 }
 
 impl<S: 'static> View<S> for Mark {
     type Memo = ();
 
     fn build(&self, _: &S, cx: &mut BuildCx<'_>) -> (ElementId, ()) {
-        (cx.insert(Kind::Mark(self.0), Vec::new()), ())
+        (cx.insert(Kind::Mark(*self), Vec::new()), ())
     }
 
     fn rebuild(
@@ -133,7 +178,7 @@ impl<S: 'static> View<S> for Mark {
         element: ElementId,
     ) -> ElementId {
         if self != prev {
-            cx.set_mark(element, self.0);
+            cx.set_mark(element, *self);
         }
         element
     }

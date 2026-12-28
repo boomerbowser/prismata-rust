@@ -1383,9 +1383,9 @@ and surfaces, the motion recipes, the states, the component model, and the resol
 arithmetic. Core generates it from the baseline's record, checks it, and publishes it to
 crates.io with each release. <code>Cargo.toml</code> pins the exact version, and following a new
 release is a pull request of its own.</p>
-<p>The crate carries the typeface, the description of Frost's grain and the catalogue as well.
-The library uses core's own bytes and keeps no copy of them. The icons are not in the crate yet:
-a test reads them from core's npm package of the same release, pinned by its integrity.</p>
+<p>The crate carries the typeface, the icons, the description of Frost's grain and the catalogue
+as well. The library uses core's own bytes, keeps no copy of them, and reads nothing from any
+other package of core's.</p>
 <p>A change to the crate is made in core. This library sends it a need and waits.</p>
 <h2 id="architecture--10-errors">10. Errors</h2>
 <ul>
@@ -6324,7 +6324,7 @@ releases through the same automation Prismata React uses.</p>
 <p><strong>Generated. Do not edit.</strong> Written by <code>tools/build-disposition.mjs</code> from
 <code>tools/disposition.txt</code> and core's catalogue. Change the text file and run the
 script. It fails if core has an entry this file lacks, or the reverse.</p>
-<p>Core read: the crate <code>prismata-core</code> 5.15.0, which the workspace pins.</p>
+<p>Core read: the crate <code>prismata-core</code> 5.16.0, which the workspace pins.</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -9947,6 +9947,22 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <td>Both as data, for every field</td>
 <td>The text inputs (C-F)</td>
 </tr>
+<tr>
+<td>X-25</td>
+<td>One item for each icon in the crate</td>
+<td><code>prismata_core::icons</code> has the set as one table, and <code>icon(id)</code> finds one by its name. A program that uses a single icon therefore carries all 1,066, which is about half a megabyte, and a name that is misspelled is found out when the program runs. With one <code>static</code> for each icon (<code>icons::HOME</code>), whose <code>small</code> points at the other drawing and does not name it, the linker leaves out what is not used and the compiler checks the name</td>
+<td>core 5.16.0, <code>src/icons.rs</code>; <code>icon</code> in <code>crates/prismata-ui/src/basic.rs</code></td>
+<td>A <code>static</code> for each icon, beside the table</td>
+<td></td>
+</tr>
+<tr>
+<td>X-26</td>
+<td>The rules of an icon that are only written as prose</td>
+<td>Two of them. A small drawing is for 16 points and under: the crate says so in a comment, and this library had to write the number itself. And which icons turn round in right-to-left, as an arrow does and a tick does not, is said nowhere: <code>docs/accessibility.md</code> asks for &quot;mirrored directional geometry&quot;, and design 05 §1 for icons with direction to mirror. Until core says which, none is mirrored here</td>
+<td>core 5.16.0, <code>src/icons.rs</code>; <code>packages/npm/docs/icons.md</code></td>
+<td>The size as a constant, and a mark on each icon that turns</td>
+<td>Icons in right-to-left</td>
+</tr>
 </tbody>
 </table></div>
 <p><strong>What is left, 26 December 2026.</strong> X-1, X-2 and X-4 to X-10 are answered. X-3 is drawn and
@@ -11894,7 +11910,8 @@ refused at construction; strata; hit testing; a debug form that round-trips;
 <h3 id="entries--f-06-prismata-render">F-06 · <code>prismata-render</code></h3>
 <ul>
 <li>
-<p>Status: <strong>in progress (started 27 December 2026)</strong>, in six slices, each a pull request.</p>
+<p>Status: <strong>in progress (started 27 December 2026)</strong>, in six slices, each a pull request but the
+fourth, which is two.</p>
 <ol>
 <li><strong>Done: the materials.</strong> <code>Look</code> reads the five materials and the five overlays from core's
 crate, for any palette and mode, and hands out plates. <code>Compositor</code> draws them with wgpu,
@@ -11934,7 +11951,7 @@ of it, but for what X-23 lists.</li>
 level, 80 within 0.5, 123 within 1 and a worst of 1.64. The 152 without words are as they were.</li>
 <li>An icon is drawn from core's own path data, with lines that are as wide at every size. All 1,066 were
 drawn at 16, 24 and 32 points: each reaches as far as its path says, to a pixel. The boards
-that are compared have no icon. The library has no icon set yet: core brings it to its crate (D-52).</li>
+that are compared have no icon. Core's set is in its crate since 5.16.0, and <code>icon</code> puts one of it on a screen.</li>
 <li>S-05's figures are those of Vello 0.4. In 0.5 a curve is still followed to a quarter of a pixel, so
 Q-S05-1's known deviation stands. Speed is measured again in slices 4 and 6.</li>
 </ul>
@@ -11958,13 +11975,17 @@ thread ends, and the first test on a real window crashed there.</li>
 At rest on the Mac it draws nothing, and works for less than a hundredth of a second in ten. The renderer makes a
 program about 6 MB larger: 13.1 MB on a Mac, 12.5 MB on an iPhone and 13.9 MB on Android. The sizes
 in F-12's table are from before it. On a phone the ground still ends at the safe area (C-D).</li>
-<li><strong>Not drawn yet:</strong> icons (D-52), what is selected in a field (X-24), the fade where
+<li>Icons came with core 5.16.0 (28 December 2026). An icon is written into the scene as paths, in the
+colour of the text around it, with core's small drawing at 16 points and under. A program
+that uses none does not carry the set.</li>
+<li><strong>Not drawn yet:</strong> an icon turned round in right-to-left (X-26), what is selected in a field (X-24), the fade where
 something scrolls, Android's stretch, pictures, the focus ring and a component's states.
 The last two come with the components. <code>Renderer::trouble</code> says when a scene has
 something that there is no way to draw.</li>
 </ul>
 </li>
-<li>What is kept from frame to frame: shadows first, then blurs. <code>lite</code> and the four fallbacks.</li>
+<li>What is kept from frame to frame: shadows first, then blurs and words. Then, in a pull
+request of its own, <code>lite</code> and the four fallbacks.</li>
 <li>The software path, and a lost device.</li>
 <li>OpenGL ES on the Pixel, and its timing.</li>
 </ol>

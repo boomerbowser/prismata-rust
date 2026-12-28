@@ -4,7 +4,7 @@
 `tools/disposition.txt` and core's catalogue. Change the text file and run the
 script. It fails if core has an entry this file lacks, or the reverse.
 
-Core read: the crate `prismata-core` 5.15.0, which the workspace pins.
+Core read: the crate `prismata-core` 5.16.0, which the workspace pins.
 
 | | Entries |
 |---|---|
