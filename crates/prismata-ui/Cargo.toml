@@ -14,7 +14,7 @@ categories = ["gui"]
 
 [dependencies]
 prismata-a11y.workspace = true
-prismata-core.workspace = true
+prismata-core = { workspace = true, features = ["icons"] }
 prismata-platform.workspace = true
 prismata-scene.workspace = true
 prismata-text.workspace = true

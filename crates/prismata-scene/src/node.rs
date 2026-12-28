@@ -87,6 +87,34 @@ pub enum Outline {
 }
 
 impl Outline {
+    /// Core's path data: the commands M, L, C and Z with a space between any two words,
+    /// each coordinate `by` times as large and then moved to `at`. Nothing if it is
+    /// anything else.
+    #[must_use]
+    pub fn read(data: &str, by: f32, at: Point) -> Option<Self> {
+        let mut words = data.split_ascii_whitespace();
+        let mut path = Vec::new();
+        while let Some(command) = words.next() {
+            let mut point = || {
+                let mut along = |from: f32| {
+                    let read = words.next()?.parse::<f32>().ok()?;
+                    read.is_finite().then_some(from + read * by)
+                };
+                Some(Point::new(along(at.x())?, along(at.y())?))
+            };
+            path.push(match command {
+                "M" => PathEl::MoveTo(point()?),
+                "L" => PathEl::LineTo(point()?),
+                "C" => PathEl::CubicTo(point()?, point()?, point()?),
+                "Z" => PathEl::Close,
+                _ => return None,
+            });
+        }
+        // Everything after the first point is drawn from the one before it.
+        let begins = matches!(path.first(), None | Some(PathEl::MoveTo(_)));
+        begins.then_some(Self::Path(path))
+    }
+
     /// The smallest rectangle holding it (for a path, holding its points and
     /// control points, which hold its curves).
     #[must_use]

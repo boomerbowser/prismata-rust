@@ -43,6 +43,15 @@ impl Icon {
             grid: 1.0,
         }
     }
+
+    /// Lines on a grid of one unit.
+    pub(crate) fn drawn(path: impl Iterator<Item = vello_gpu::kurbo::PathEl>) -> Self {
+        Self {
+            lines: path.collect(),
+            areas: BezPath::new(),
+            grid: 1.0,
+        }
+    }
 }
 
 /// One thing drawn with ink.

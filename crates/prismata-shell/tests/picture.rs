@@ -32,10 +32,10 @@ use prismata_shell::pane::{Extent, Kind};
 use prismata_shell::{Pane, Picture, Proxy};
 use prismata_text::FaceId;
 use prismata_ui::act::on_press;
-use prismata_ui::basic::{Group, column, row, text};
+use prismata_ui::basic::{Group, column, icon, row, text};
 use prismata_ui::field::field;
 use prismata_ui::layer::{Float, Place, Why, floating};
-use prismata_ui::layout::{Justify, Surface};
+use prismata_ui::layout::{Align, Justify, Surface};
 use prismata_ui::theme::themed;
 use prismata_ui::{
     AnyView, DeviceClass, Feel, Fonts, Guard, Local, Material, OnPanic, Space, Staged, Step, View,
@@ -63,12 +63,17 @@ fn button(words: &str) -> impl View<State> + use<> {
     on_press(pad, |s: &mut State| s.asks = true)
 }
 
+fn entry(id: &str, words: &str) -> impl View<State> + use<> {
+    let of = prismata_core::icons::icon(id).unwrap();
+    row((icon(of), text(words).weight(Weight::Label))).align(Align::Center)
+}
+
 fn screen(s: &mut State) -> AnyView<State> {
     let side = made(
         column((
-            text("Overview").weight(Weight::Label),
-            text("Projects").weight(Weight::Label),
-            text("Settings").weight(Weight::Label),
+            entry("home", "Overview"),
+            entry("folder", "Projects"),
+            entry("settings", "Settings"),
         ))
         .gap(Space::Lg),
         Material::Frost,

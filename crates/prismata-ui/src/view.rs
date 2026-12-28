@@ -10,6 +10,7 @@ use prismata_text::Type;
 
 use crate::access::Adjust;
 use crate::act::Grip;
+use crate::basic::Mark;
 use crate::field::Asks;
 use crate::focus::{Stop, Walk};
 use crate::gesture::{Gesture, Wants};
@@ -237,9 +238,9 @@ impl<'a> BuildCx<'a> {
         self.tree.set_arrange(element, arrange);
     }
 
-    /// Changes the size of a mark.
-    pub fn set_mark(&mut self, element: ElementId, size: f64) {
-        self.tree.set_mark(element, size);
+    /// Changes an icon, or the place of an indicator.
+    pub fn set_mark(&mut self, element: ElementId, mark: Mark) {
+        self.tree.set_mark(element, mark);
     }
 
     /// Changes what a person can do with an element.

@@ -11,6 +11,7 @@ use std::rc::Rc;
 use prismata_a11y::Says;
 use prismata_text::{Fonts, Type};
 
+use crate::basic::Mark;
 use crate::field::Kept;
 use crate::focus::{Spot, Stop, Walk};
 use crate::gesture::Wants;
@@ -98,8 +99,8 @@ pub enum Kind {
     Group(Arrange),
     /// Words, and how they ask to be set.
     Text(String, Type),
-    /// An icon or an indicator: a square this many points wide.
-    Mark(f64),
+    /// An icon, or the place of an indicator.
+    Mark(Mark),
     /// Rows, of which those in view are there.
     Rows(Rows),
     /// It holds one that may be longer than it is this way.
@@ -841,15 +842,16 @@ impl Tree {
         self.layers.iter().find(within)
     }
 
-    /// Changes the size of a mark.
-    pub(crate) fn set_mark(&mut self, id: ElementId, size: f64) {
+    /// Changes a mark: its size, or its icon alone.
+    pub(crate) fn set_mark(&mut self, id: ElementId, mark: Mark) {
         let Some(element) = self.get_mut(id) else {
             return;
         };
         if let Kind::Mark(now) = &mut element.kind {
-            *now = size;
+            let moves = *now != now.sized(mark.size());
+            *now = mark;
             self.wrote();
-            self.mark(id, Change::ALL);
+            self.mark(id, if moves { Change::ALL } else { Change::PAINT });
         }
     }
 

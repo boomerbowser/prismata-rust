@@ -2595,9 +2595,9 @@ dependencies = [
 
 [[package]]
 name = "prismata-core"
-version = "5.15.0"
+version = "5.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "77c5726911e561f49a5089f20f7a51d569c43e5d15c945b8f6e752a19e6ebe84"
+checksum = "bcaebdd224430966b75cc2eb579984a6b9528a3d79e5135a3af98432e52b17ba"
 dependencies = [
  "libm",
  "regex-automata",

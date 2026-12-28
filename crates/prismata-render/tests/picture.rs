@@ -16,8 +16,10 @@
 mod gpu;
 
 use gpu::{Picture, device, read};
+use prismata_core::icons::{GRID, STROKE_WIDTH, icon as named};
 use prismata_core::preferences::{Overlay, PaletteChoice, Preferences};
 use prismata_render::compositor::{Compositor, Size};
+use prismata_render::content::{Content, Icon, Mark};
 use prismata_render::look::Look;
 use prismata_render::picture::{Drawing, draw};
 use prismata_render::plate::{Paint, Rect as Place};
@@ -25,7 +27,7 @@ use prismata_render::wgpu;
 use prismata_scene::Scene;
 use prismata_scene::geometry::{Affine, Point, Rect, RoundedRect};
 use prismata_scene::node::{Cover, FontId, Glyph, Group, Node, Outline, Shape, Surface, TextRun};
-use prismata_scene::paint::{Color, Paint as Ink};
+use prismata_scene::paint::{Color, Paint as Ink, Stroke};
 use prismata_scene::surface::{Form, LookId, Material, RecipeRef, Resolution};
 use prismata_text::{FaceId, Fonts, Room, Setting, Step, Style, Type};
 
@@ -335,6 +337,51 @@ fn a_surface_has_its_theme_and_its_form() {
     let (veil, seen) = looks[1].overlay(Overlay::Glimmer, place);
     assert_eq!(*opacity, seen);
     assert!(matches!(&of[..], [Paint::Plate(p)] if *p == veil));
+}
+
+/// An icon's paths are the very picture of the icon, and in a group that makes things
+/// larger its lines are wider too.
+#[test]
+fn an_icon_is_drawn_from_its_paths() {
+    let Some(mut bench) = Bench::new() else {
+        return;
+    };
+    let fonts = Fonts::bundled();
+    let of = named("heart-filled").unwrap();
+    let both = named("tag").unwrap();
+    let ink = Ink::Solid(Color::new(0.0, 0.0, 0.0, 1.0));
+    let (grid, line) = (GRID as f32, STROKE_WIDTH as f32);
+    for (icon, by) in [(of, 1.0), (both, 1.0), (both, 2.0)] {
+        let read = |data| Outline::read(data, 24.0 / grid, Point::new(20.0, 10.0)).unwrap();
+        let areas = Shape::new(read(icon.fill), Some(ink.clone()), None);
+        let lines = Shape::new(
+            read(icon.stroke),
+            None,
+            Some(Stroke::new(line, ink.clone())),
+        );
+        let larger = Affine::scale(by, by);
+        let group = Group::new(larger, None, 1.0, vec![areas.into(), lines.into()]);
+        let drawing = drawn(&fonts, vec![ground(), group.into()]);
+        assert_eq!(drawing.left_out, 0);
+        let whole = Mark::Icon {
+            icon: std::sync::Arc::new(Icon::read(icon.stroke, icon.fill, grid).unwrap()),
+            at: Place::new(20.0 * by, 10.0 * by, 24.0 * by, 24.0 * by),
+            line: line * by,
+            ink: [0.0, 0.0, 0.0, 1.0],
+        };
+        let mut paints = drawn(&fonts, vec![ground()]).paints;
+        let empty = bench.see(&paints);
+        paints.push(
+            Content {
+                marks: vec![whole],
+                clip: None,
+            }
+            .into(),
+        );
+        let (a, b) = (bench.see(&drawing.paints), bench.see(&paints));
+        assert!(apart(&a, &b) <= 1.0, "{}: {}", icon.id, apart(&a, &b));
+        assert!(apart(&a, &empty) > 100.0, "{} is not there", icon.id);
+    }
 }
 
 /// What cannot be drawn yet is counted, and what is not seen is not.
