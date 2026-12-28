@@ -122,6 +122,11 @@ fn apart(software: &[u8], graphics: &gpu::Picture) -> (f32, f32) {
     (most, sum / (ours.len() * 3) as f32)
 }
 
+/// How far the two may be apart on average, in levels of 255. It was 0.21 on a Mac on
+/// 28 December 2026. Windows is tested on graphics that are imitated, which round in a way of
+/// their own: 0.36 there, and less than half a level is rounding.
+const MEAN: f32 = if cfg!(windows) { 0.5 } else { 0.3 };
+
 /// The arithmetic is the shader's. The graphics round after each thing that is laid, and
 /// this rounds once.
 #[test]
@@ -152,7 +157,7 @@ fn it_is_the_picture_that_the_graphics_draw() {
                 println!("software: {palette} {dark} at {scale} by {by}: {first:?}, {kept:?}");
                 assert_eq!(software.trouble(), None);
                 for far in [first, kept] {
-                    assert!(far.0 <= 3.0 && far.1 < 0.3, "{far:?}");
+                    assert!(far.0 <= 3.0 && far.1 < MEAN, "{far:?}");
                 }
             }
         }
