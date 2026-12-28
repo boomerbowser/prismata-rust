@@ -75,18 +75,35 @@ pub(crate) fn counted(window: Window, name: &'static str) -> Window {
         use raw_window_handle::HasWindowHandle;
         let has = surface.window_handle().is_ok();
         say(&format!("{name}: surface {has}"));
-        let count = Rc::clone(&count);
-        move |p: &prismata_shell::Picture<'_>| {
-            count.set(count.get().saturating_add(1));
-            let dark = p.theme.used().mode == Mode::Dark;
-            say(&format!(
-                "{name}: frame {} {:.0}x{:.0}@{} dark={dark} reads={}",
-                count.get(),
-                p.width,
-                p.height,
-                p.scale,
-                p.theme.reader_name().unwrap_or("nothing")
-            ));
+        Says {
+            name,
+            count: Rc::clone(&count),
         }
     })
+}
+
+/// A painter that says what it is asked for, and draws nothing.
+struct Says {
+    name: &'static str,
+    count: Rc<Cell<u32>>,
+}
+
+impl prismata_shell::Painter for Says {
+    fn paint(&mut self, p: &prismata_shell::Picture<'_>) {
+        let (name, count) = (self.name, &self.count);
+        count.set(count.get().saturating_add(1));
+        let dark = p.theme.used().mode == Mode::Dark;
+        say(&format!(
+            "{name}: frame {} {:.0}x{:.0}@{} dark={dark} reads={}",
+            count.get(),
+            p.width,
+            p.height,
+            p.scale,
+            p.theme.reader_name().unwrap_or("nothing")
+        ));
+    }
+
+    fn spare_memory(&mut self) {
+        say(&format!("{}: spares memory", self.name));
+    }
 }

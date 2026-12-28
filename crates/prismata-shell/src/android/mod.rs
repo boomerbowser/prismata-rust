@@ -576,6 +576,16 @@ native!(Java_prismata_shell_Stage_away(_env, window: jlong) {
     Ok(())
 });
 
+native!(Java_prismata_shell_Stage_spare(_env, window: jlong) {
+    if let Some(open) = open(window)
+        && let Some(seat) = open.seat()
+        && let Some(painter) = seat.painter.borrow_mut().as_deref_mut()
+    {
+        painter.spare_memory();
+    }
+    Ok(())
+});
+
 native!(Java_prismata_shell_Stage_back(_env, window: jlong) {
     if let Some(open) = open(window) {
         let _ = open.input(&InputEvent::Key(KeyEvent::down(Key::Back)));

@@ -58,6 +58,9 @@ impl Picture<'_> {
 pub trait Painter {
     /// Draws all of it.
     fn paint(&mut self, picture: &Picture<'_>);
+
+    /// The system is short of memory. Whatever can be made again is let go of.
+    fn spare_memory(&mut self) {}
 }
 
 impl<F: FnMut(&Picture<'_>)> Painter for F {

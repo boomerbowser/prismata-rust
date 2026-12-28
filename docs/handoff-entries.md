@@ -819,7 +819,20 @@ remaining work is what is listed.
        light, dark and contrast, with a dialog and without. Core's words and its recipe differ about the
        edge when the system asks for less transparency (X-27).
      - **Not drawn:** the `full` tier, and the atmospheres other than Aurora.
-  5. The software path, a lost device, and the system's memory warning, which no host passes on yet.
+  5. **The first half is done: a lost graphics processor, and short memory** (28 December 2026).
+     - Where the graphics processor is lost, `Renderer` finds one again and draws the same picture, in the same
+       call, up to three times. No host knows of it. The real-window test destroys the device of
+       every window between two pictures and is not told, and both windows are drawn. `wgpu` says
+       that a device is gone only when it is asked, so it is asked after each picture.
+     - An error of the graphics' that nobody asked about ended the application, which is what `wgpu` does by
+       itself. Now `Renderer::trouble` says it. Where there was no memory for something, what is
+       kept is let go of before the next picture.
+     - `Painter::spare_memory` is called when an iPhone, an iPad, an Apple TV or Android says that
+       memory is short. The probes on an iPhone and an Apple TV simulator and on the Android
+       emulator hear it. Windows, macOS and Linux do not say it.
+
+     The second half is the software path, for a machine without a graphics processor and for one
+     that cannot be found again. Until then such a window stays as it was.
   6. OpenGL ES on the Pixel, and its timing.
 
   The tolerance for glass is still proposed. The shaders (`.wgsl`) are not read by
@@ -1215,7 +1228,7 @@ remaining work is what is listed.
   | Android TV | emulator, Android 16 | 6.8 MB |
 
 - **Still to do in this entry:** the same on the Pixel, when it is connected. Of design 04 §4.7, a
-  memory warning empties no cache yet, and nothing is kept for an application whose
+  memory warning empties what the renderer keeps (F-06), and nothing is kept for an application whose
   process has ended. Before the first release each package needs the licences' texts in it, which
   they do not have yet.
 - Does: windows, the event loop, lifecycle, multiple windows, window

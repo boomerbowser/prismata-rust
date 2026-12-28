@@ -76,8 +76,21 @@ fn main() {
             // The library's own, on the window itself.
             let mut renderer = Renderer::new(surface);
             println!("  {renderer:?}");
+            let mut lost = false;
             move |picture: &Picture<'_>| {
+                // Each window loses the graphics processor of all of them once, between
+                // two pictures. The second is drawn all the same.
                 renderer.paint(picture);
+                if renderer.draws() && !lost {
+                    lost = true;
+                    let before = renderer.found_again();
+                    renderer.lose();
+                    renderer.paint(picture);
+                    assert!(renderer.draws(), "{:?}", renderer.trouble());
+                    assert_eq!(renderer.found_again(), before + 1);
+                    println!("  the graphics processor was lost and found");
+                }
+                renderer.spare_memory();
                 let trouble = renderer.trouble();
                 assert!(trouble.is_none() || !renderer.draws(), "{trouble:?}");
                 assert!(picture.scale >= 1.0 && picture.width > 0.0, "{picture:?}");

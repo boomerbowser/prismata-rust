@@ -71,6 +71,8 @@ public class PrismataActivity extends Activity {
 
     @Override protected void onStart() { super.onStart(); stage.seen(true); }
     @Override protected void onStop() { stage.seen(false); super.onStop(); }
+    /** Android is short of memory, or the window is not seen and what it keeps is wanted elsewhere. */
+    @Override public void onTrimMemory(int level) { super.onTrimMemory(level); if (stage != null) stage.spare(); }
     @Override protected void onDestroy() { stage.leave(isFinishing()); super.onDestroy(); }
 
     @Override public void onWindowFocusChanged(boolean has) { super.onWindowFocusChanged(has); if (!has) stage.away(); }

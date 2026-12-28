@@ -75,6 +75,8 @@ if [ $which != tv ]; then
   mark; xcrun simctl ui "$DEVICE" appearance dark
   heard "goes dark" '^one: frame .*dark=true'
 fi
+tell short
+heard "is told that memory is short" '^one: spares memory'
 # An iPad does not turn for an application whose windows can be of any size.
 if [ $which = iphone ]; then
   tell turn
