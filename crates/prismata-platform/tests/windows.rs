@@ -56,6 +56,8 @@ mod asked {
         assert!(platform.capabilities().major.is_some());
         assert!(now.scheme.is_some() && now.reduced_motion.is_some());
         assert!(now.reduced_transparency.is_some() && now.forced_colours.is_some());
+        // The colours of a contrast theme are there while one is on.
+        assert_eq!(now.contrast.is_some(), now.forced_colours == Some(true));
         assert!(now.text_scale.is_some_and(|t| t >= 1.0));
         assert!(now.screen_reader.is_some() && now.power_saving.is_some());
         assert!(now.accent.is_some());

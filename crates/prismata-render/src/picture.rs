@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 
+use prismata_core::fidelity::Tier;
 use prismata_scene::Scene;
 use prismata_scene::geometry::{Affine, RoundedRect};
 use prismata_scene::node::{Cover, FontId, Node, Outline, PathEl, Shape, Surface, TextRun};
@@ -32,6 +33,8 @@ struct Spot {
     y: f32,
     by: f32,
     clip: Option<Clip>,
+    /// It is on Frost or on Haze that `lite` painted the ground under already.
+    frozen: bool,
 }
 
 struct Drawer<'a> {
@@ -40,6 +43,8 @@ struct Drawer<'a> {
     /// How many pixels there are to a point.
     scale: f32,
     left_out: usize,
+    /// The Plastic that was met last, and whose it is.
+    ground: Option<(LookId, Rect)>,
 }
 
 /// Paints, with the words that were met last held back, so that more can join them.
@@ -106,6 +111,7 @@ pub fn draw(
         face,
         scale,
         left_out: 0,
+        ground: None,
     };
     let mut pile = Pile::default();
     let spot = Spot {
@@ -113,6 +119,7 @@ pub fn draw(
         y: 0.0,
         by: 1.0,
         clip: None,
+        frozen: false,
     };
     drawer.nodes(scene.nodes(), spot, &mut pile);
     Drawing {
@@ -207,7 +214,22 @@ impl Drawer<'_> {
                 Node::Surface(surface) => {
                     let plate = self.surface(surface, spot);
                     let drawn = plate.map(|plate| pile.plate(plate, self.scale));
-                    self.nodes(surface.children(), spot, pile);
+                    let id = surface.recipe().id();
+                    let around = self.ground;
+                    if id == Material::Plastic.id() {
+                        self.ground = Some((surface.look(), spot.rect(surface.shape().rect())));
+                    }
+                    let lite = surface.resolution().fidelity() == Tier::Lite;
+                    let freezes = [Material::Frost, Material::Haze].map(Material::id);
+                    let inside = Spot {
+                        frozen: spot.frozen || lite && freezes.contains(&id),
+                        ..spot
+                    };
+                    self.nodes(surface.children(), inside, pile);
+                    // One with nothing in it is the ground of what comes after it.
+                    if !surface.children().is_empty() {
+                        self.ground = around;
+                    }
                     drawn
                 }
                 Node::Cover(cover) => self.cover(*cover, spot).map(|paint| {
@@ -230,15 +252,14 @@ impl Drawer<'_> {
 
     fn surface(&self, surface: &Surface, spot: Spot) -> Option<Plate> {
         let look = self.look(surface.look())?;
-        let id = surface.recipe().id();
-        let (rect, radius) = spot.round(surface.shape());
-        let mut plate = if id == "dialog" {
-            look.dialog(rect, radius)
-        } else {
-            let material = Material::ALL.into_iter().find(|m| m.id() == id)?;
-            look.plate(material, rect, radius)
-        };
-        if surface.form() == Form::Nested {
+        let shape = spot.round(surface.shape());
+        let nested = surface.form() == Form::Nested;
+        let resin = surface.recipe().is_made_of("Resin");
+        // Resin on Frost, on Haze or on Resin shows what it is on.
+        let ground = self.ground.filter(|_| !(resin && (nested || spot.frozen)));
+        let ground = ground.and_then(|(id, rect)| Some((self.look(id)?, rect)));
+        let mut plate = look.wear(surface.recipe(), shape, surface.resolution(), ground)?;
+        if nested {
             plate.glass = None;
         }
         plate.clip = spot.clip;
@@ -247,7 +268,8 @@ impl Drawer<'_> {
 
     fn cover(&self, cover: Cover, spot: Spot) -> Option<Paint> {
         let look = self.look(cover.look())?;
-        let (mut plate, opacity) = look.overlay(cover.overlay(), spot.rect(cover.dest()));
+        let (mut plate, opacity) =
+            look.cover(cover.overlay(), spot.rect(cover.dest()), cover.resolution());
         plate.clip = spot.clip;
         Some(Paint::Group {
             opacity,

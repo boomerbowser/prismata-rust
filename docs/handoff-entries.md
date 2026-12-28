@@ -789,7 +789,7 @@ remaining work is what is listed.
        something scrolls, Android's stretch, pictures, the focus ring and a component's states.
        The last two come with the components. `Renderer::trouble` says when a scene has
        something that there is no way to draw.
-  4. **The first half is done: what is kept from frame to frame** (28 December 2026).
+  4. **Done: what is kept from frame to frame, `lite` and the four fallbacks** (28 December 2026).
      - **Outer shadows.** A picture holds how much there is of each shadow, one in each channel, and the plate's
        shader gives it its colour. The straight part of a side is left out, so all plates with the
        same corners share one, wherever they are and in every theme. It is made when a
@@ -806,7 +806,19 @@ remaining work is what is listed.
      - In motion, at S-04's window size on this Mac: nine Resin cards that scroll take 7.4 ms and took
        9.8, a card that moves in an application 3.4 and 4.7, and a word that changes in a dialog 4.5 and 7.0.
 
-     The second half is `lite` and the four fallbacks, in a pull request of its own.
+     - **The four fallbacks.** The renderer reads each branch of core's recipe: which layer goes, and which
+       colour fills a surface and draws its edge. A test fails when core says something there that is not
+       read. `Theme::resolution` picks the branch from the person's settings and the product's. A contrast
+       theme has its own two colours, which Windows gives (`SystemSettings::contrast`); no other system
+       has one. Nothing picks `noBackdropFilter` before the software path (slice 5).
+     - **`lite`** paints the ground again under Frost, under a dialog and under Resin that stands by itself, and
+       blurs nothing. On bare Plastic such a pane is within a level of 255 of one that is seen
+       through. A product asks for it (`Local::fidelity`). No device takes it by itself yet: that
+       rule waits for the Pixel's timing, which Meridian sees first (slice 6).
+     - The baseline has no board of a single pane in any of these. What was drawn was looked at, in
+       light, dark and contrast, with a dialog and without. Core's words and its recipe differ about the
+       edge when the system asks for less transparency (X-27).
+     - **Not drawn:** the `full` tier, and the atmospheres other than Aurora.
   5. The software path, a lost device, and the system's memory warning, which no host passes on yet.
   6. OpenGL ES on the Pixel, and its timing.
 

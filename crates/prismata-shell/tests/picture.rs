@@ -22,13 +22,17 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
+use prismata_core::fidelity::Tier;
 use prismata_core::preferences::{Mode, Overlay, PaletteChoice, Preferences};
+use prismata_platform::SystemSettings;
+use prismata_platform::settings::{Accent, Contrast};
 use prismata_render::compositor::{Compositor, Size};
 use prismata_render::look::Look;
 use prismata_render::picture::{Drawing, draw};
 use prismata_render::plate::Paint;
 use prismata_render::wgpu;
 use prismata_shell::pane::{Extent, Kind};
+use prismata_shell::renderer::look_of;
 use prismata_shell::{Pane, Picture, Proxy};
 use prismata_text::FaceId;
 use prismata_ui::act::on_press;
@@ -45,6 +49,7 @@ use prismata_ui::{
 struct State {
     name: String,
     asks: bool,
+    fidelity: Option<Tier>,
 }
 
 fn made<V>(of: Group<V>, material: Material, corner: f64) -> Group<V> {
@@ -126,7 +131,15 @@ fn screen(s: &mut State) -> AnyView<State> {
         modal: true,
         dismissible: true,
     };
-    floating(page, float, asks, |s: &mut State, _: Why| s.asks = false).any()
+    let all = floating(page, float, asks, |s: &mut State, _: Why| s.asks = false);
+    if s.fidelity.is_none() {
+        return all.any();
+    }
+    let part = Local {
+        fidelity: s.fidelity,
+        ..Local::default()
+    };
+    themed(part, all).any()
 }
 
 /// What was last written for a screen, and what it is painted with.
@@ -139,9 +152,21 @@ const EXTENT: Extent = Extent {
 };
 
 fn shown(product: Preferences, asks: bool, extent: Extent) -> (Staged, Drawing, Vec<Look>) {
+    shown_to(product, asks, extent, SystemSettings::default(), None)
+}
+
+/// The same for a person with these settings, in a product that asks for this fidelity.
+fn shown_to(
+    product: Preferences,
+    asks: bool,
+    extent: Extent,
+    settings: SystemSettings,
+    fidelity: Option<Tier>,
+) -> (Staged, Drawing, Vec<Look>) {
     let state = State {
         name: "Tea for two".to_owned(),
         asks,
+        fidelity,
     };
     let fonts = Rc::new(Fonts::bundled());
     let kind = Kind {
@@ -151,16 +176,13 @@ fn shown(product: Preferences, asks: bool, extent: Extent) -> (Staged, Drawing, 
     let guard = Guard::new(OnPanic::default());
     let proxy = Proxy::new(Arc::new(|| {}));
     let mut pane = Pane::new(state, screen, product, kind, fonts, proxy, guard);
+    pane.set_settings(settings);
     pane.resize(extent);
     let seen: Seen = Rc::default();
     let sees = Rc::clone(&seen);
     let mut painter = move |picture: &Picture<'_>| {
         let staged = picture.write();
-        let looks: Vec<Look> = staged
-            .looks
-            .iter()
-            .map(|t| Look::new(t.used(), t.used().mode == Mode::Dark).unwrap())
-            .collect();
+        let looks: Vec<Look> = staged.looks.iter().map(|t| look_of(t).unwrap()).collect();
         let face = |font: prismata_scene::node::FontId| picture.fonts.face(FaceId(font.0));
         let drawing = draw(&staged.scene, &looks, &face, extent.scale as f32);
         *sees.borrow_mut() = Some((staged, drawing, looks));
@@ -187,13 +209,49 @@ fn a_screen_is_drawn() {
     };
     let (device, queue) = pollster::block_on(adapter.request_device(&Default::default())).unwrap();
     let mut compositor = Compositor::new(&device, &queue, wgpu::TextureFormat::Rgba8Unorm);
-    for (name, mode, asks) in [
-        ("screen-light", Mode::Light, false),
-        ("screen-dark", Mode::Dark, false),
-        ("dialog-light", Mode::Light, true),
-        ("dialog-dark", Mode::Dark, true),
+    let usual = SystemSettings::default();
+    let clear = SystemSettings {
+        reduced_transparency: Some(true),
+        ..usual
+    };
+    let grey = |much| Accent {
+        red: much,
+        green: much,
+        blue: much,
+    };
+    let contrast = SystemSettings {
+        forced_colours: Some(true),
+        contrast: Some(Contrast {
+            canvas: grey(0.0),
+            text: grey(1.0),
+        }),
+        ..usual
+    };
+    for (name, mode, asks, settings, tier) in [
+        ("screen-light", Mode::Light, false, usual, None),
+        ("screen-dark", Mode::Dark, false, usual, None),
+        ("dialog-light", Mode::Light, true, usual, None),
+        ("dialog-dark", Mode::Dark, true, usual, None),
+        ("lite-light", Mode::Light, false, usual, Some(Tier::Lite)),
+        ("lite-dark", Mode::Dark, false, usual, Some(Tier::Lite)),
+        ("lite-dialog", Mode::Light, true, usual, Some(Tier::Lite)),
+        ("opaque-light", Mode::Light, false, clear, None),
+        ("opaque-dark", Mode::Dark, false, clear, Some(Tier::Lite)),
+        ("opaque-dialog", Mode::Light, true, clear, None),
+        ("contrast", Mode::Dark, false, contrast, None),
+        ("contrast-dialog", Mode::Dark, true, contrast, None),
     ] {
-        let (staged, drawing, _) = shown(product(mode, Overlay::Glimmer), asks, EXTENT);
+        let product = product(mode, Overlay::Glimmer);
+        let (staged, drawing, _) = shown_to(product, asks, EXTENT, settings, tier);
+        let blurs = |paint: &Paint| match paint {
+            Paint::Plate(plate) => plate.glass.is_some(),
+            Paint::Group { of, .. } => of
+                .iter()
+                .any(|p| matches!(p, Paint::Plate(p) if p.glass.is_some())),
+            Paint::Content(_) => false,
+        };
+        let plain = settings != usual || tier.is_some();
+        assert_eq!(drawing.paints.iter().any(blurs), !plain, "{name}");
         assert_eq!(drawing.left_out, 0, "{}", staged.scene);
         let size = Size {
             width: EXTENT.width as f32,
@@ -359,6 +417,7 @@ fn a_field_has_its_caret_when_it_has_the_focus() {
     let state = State {
         name: "Tea".to_owned(),
         asks: false,
+        fidelity: None,
     };
     let describe = |s: &mut State| -> AnyView<State> {
         column((

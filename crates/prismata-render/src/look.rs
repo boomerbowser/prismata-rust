@@ -4,6 +4,7 @@
 
 use std::fmt;
 
+use prismata_core::fidelity::Tier;
 use prismata_core::generated::data::DATA;
 use prismata_core::generated::flat::{light, material, overlay};
 use prismata_core::js::JsValue;
@@ -11,7 +12,8 @@ use prismata_core::json::Json;
 use prismata_core::preferences::{Overlay, Preferences};
 use prismata_core::presets::parse_shadow;
 use prismata_core::resolver::resolve;
-use prismata_core::surfaces;
+use prismata_core::surfaces::{self, Branch, Fallback};
+use prismata_scene::surface::{RecipeRef, Resolution};
 
 pub use prismata_scene::surface::Material;
 
@@ -83,6 +85,13 @@ pub struct Look {
     dim: Ink,
     /// The five overlays' accessible paints, in the order of [`OVERLAYS`].
     accessible: [Ink; 5],
+    /// What core's fallbacks fill a surface with, and draw its edge in.
+    surface: Ink,
+    outline: Ink,
+    /// The two colours of a contrast theme: what is behind words, and words.
+    contrast: Option<[Ink; 2]>,
+    /// How much of an overlay is seen in a contrast theme.
+    veil: f32,
 }
 
 const OVERLAYS: [Overlay; 5] = [
@@ -270,7 +279,7 @@ fn lamps(resolved: &Resolved) -> Found<Vec<Lamp>> {
 
 /// Resin's own light, which comes over what every floating plate has: from the top
 /// left, and less of it from the other side.
-fn inner_light([r, g, b, a]: Ink) -> [Shadow; 2] {
+fn inner_light([r, g, b, a]: Ink) -> [Shadow; RESINS_OWN] {
     use light::resin_inner_light::{BLUR, LIT, SHADE, X, Y};
     [(1.0, LIT), (-1.0, SHADE)].map(|(toward, strength)| Shadow {
         inner: true,
@@ -288,6 +297,18 @@ fn rim_width() -> Found<f32> {
     let width = rim.and_then(|rim| rim.split("px").next()?.trim().parse().ok());
     width.ok_or_else(|| missing("frost.rim"))
 }
+
+/// How much of an overlay is seen in a contrast theme, which only its recipe says.
+fn veil() -> Found<f32> {
+    let branch = surfaces::recipe("mirage").and_then(|r| r.fallback(Fallback::ForcedColors));
+    let says = branch.and_then(|b| b.layers().get("::before")?.get("opacity")?.parse().ok());
+    says.ok_or_else(|| missing("mirage.forcedColors"))
+}
+
+/// The record of the Resin that a dialog is on.
+const DIALOG: &str = "dialog";
+/// How many layers of light Resin has of its own.
+const RESINS_OWN: usize = 2;
 
 impl Look {
     /// The look that `preferences` have in light or in dark.
@@ -352,13 +373,179 @@ impl Look {
             stone: resolved.ink("--pr-stone-fill")?,
             dim: resolved.ink("--pr-overlay-dim")?,
             accessible,
+            surface: resolved.ink("--pr-surface")?,
+            outline: resolved.ink("--pr-outline")?,
+            contrast: None,
+            veil: veil()?,
         })
+    }
+
+    /// The same for a person whose system has a contrast theme: its colour behind words,
+    /// and that of words.
+    #[must_use]
+    pub fn in_contrast(mut self, canvas: Ink, text: Ink) -> Self {
+        self.contrast = Some([canvas, text]);
+        self
     }
 
     /// The colour of text.
     #[must_use]
     pub fn text(&self) -> Ink {
-        self.text
+        self.contrast.map_or(self.text, |[_, text]| text)
+    }
+
+    /// The surface that `recipe` describes, in the branch of it that `how` picks. `ground`
+    /// is the Plastic that it is on, which `lite` paints again under it. Nothing where it is
+    /// more than a material, which a component draws.
+    #[must_use]
+    pub fn wear(
+        &self,
+        recipe: RecipeRef,
+        (rect, radius): (Rect, f32),
+        how: Resolution,
+        ground: Option<(&Self, Rect)>,
+    ) -> Option<Plate> {
+        let id = recipe.id();
+        let (mut plate, material) = if id == DIALOG {
+            (self.dialog(rect, radius), Material::Resin)
+        } else {
+            let material = Material::ALL.into_iter().find(|m| m.id() == id)?;
+            (self.plate(material, rect, radius), material)
+        };
+        if let Some(branch) = how.fallback_branch(&recipe) {
+            self.fall_back(&mut plate, branch);
+        } else if how.fidelity() == Tier::Lite && plate.glass.take().is_some() {
+            let (fill, sheen) = match material {
+                Material::Frost => (self.frost.fill, None),
+                _ => (self.resin.fill, Some(self.sheen(rect))),
+            };
+            if let Some((plastic, whole)) = ground {
+                plate.fills = plastic.frozen(whole, rect, fill);
+                plate.fills.extend(sheen);
+            }
+        }
+        Some(plate)
+    }
+
+    /// One of core's fallbacks: what it says of the surface, and which layers it takes away.
+    fn fall_back(&self, plate: &mut Plate, branch: Branch) {
+        let says = branch.declarations();
+        if says.get("background") == Some("Canvas") {
+            let [canvas, text] = self.contrast.unwrap_or([self.surface, self.text]);
+            *plate = Plate {
+                rect: plate.rect,
+                radius: plate.radius,
+                fills: vec![Fill::Solid(canvas)],
+                rim: Some(Rim {
+                    width: self.rim.width,
+                    ink: text,
+                }),
+                clip: plate.clip,
+                ..Plate::default()
+            };
+            return;
+        }
+        if branch.removes_backdrop() || says.get("background").is_some() {
+            plate.glass = None;
+        }
+        if let Some(fill) = says.get("background").and_then(|token| self.token(token)) {
+            plate.fills = vec![Fill::Solid(fill)];
+        }
+        if let (Some(rim), Some(ink)) = (
+            &mut plate.rim,
+            says.get("border-color").and_then(|token| self.token(token)),
+        ) {
+            rim.ink = ink;
+        }
+        for (layer, says) in branch.layers().iter() {
+            let gone = says.get("display") == Some("none");
+            match layer {
+                // The blur, the grain and the sheen, or all of Haze and of Stone.
+                "::before" if gone => plate.grain = 0.0,
+                "::before" => {
+                    if let Some(fill) = says.get("background").and_then(|t| self.token(t)) {
+                        plate.fills = vec![Fill::Solid(fill)];
+                    }
+                    if says.get("filter") == Some("none") {
+                        plate.feather = 0.0;
+                    }
+                }
+                // Resin's own light, which was put on last.
+                "::after" if gone => {
+                    let own = plate.shadows.len().saturating_sub(RESINS_OWN);
+                    plate.shadows.truncate(own);
+                }
+                _ => {}
+            }
+        }
+    }
+
+    /// A colour that a fallback names.
+    fn token(&self, named: &str) -> Option<Ink> {
+        match named {
+            "var(--pr-surface)" => Some(self.surface),
+            "var(--pr-outline)" => Some(self.outline),
+            _ => None,
+        }
+    }
+
+    /// Plastic's ground over `whole` as it is seen at `rect`, under a fill of this colour.
+    /// The fill is mixed into each of the ground's own colours, which is the same as laying
+    /// it over them.
+    fn frozen(&self, whole: Rect, rect: Rect, [r, g, b, much]: Ink) -> Vec<Fill> {
+        let mixed = |[x, y, z, alpha]: Ink| {
+            let mix = |under: f32, over: f32| under + (over - under) * much;
+            [mix(x, r), mix(y, g), mix(z, b), alpha]
+        };
+        let (width, height) = (rect.width.max(f32::EPSILON), rect.height.max(f32::EPSILON));
+        let ground = self.ground().into_iter();
+        let ground = ground.map(|fill| match fill {
+            Fill::Solid(ink) => Fill::Solid(mixed(ink)),
+            Fill::Radial { at, reach, stops } => Fill::Radial {
+                at: [
+                    (whole.x + at[0] * whole.width - rect.x) / width,
+                    (whole.y + at[1] * whole.height - rect.y) / height,
+                ],
+                reach: [
+                    reach[0] * whole.width / width,
+                    reach[1] * whole.height / height,
+                ],
+                stops: stops
+                    .into_iter()
+                    .map(|stop| Stop {
+                        ink: mixed(stop.ink),
+                        ..stop
+                    })
+                    .collect(),
+            },
+            // Plastic has none.
+            other @ Fill::Linear { .. } => other,
+        });
+        ground.collect()
+    }
+
+    /// The overlay that covers `rect` in the branch that `how` picks, and how much of it is
+    /// seen.
+    #[must_use]
+    pub fn cover(&self, overlay: Overlay, rect: Rect, how: Resolution) -> (Plate, f32) {
+        let blurs = matches!(overlay, Overlay::Glimmer | Overlay::Reverie);
+        match how.fallback() {
+            Some(Fallback::ForcedColors) => {
+                let [canvas, _] = self.contrast.unwrap_or([self.surface, self.text]);
+                let plate = Plate {
+                    rect,
+                    fills: vec![Fill::Solid(canvas)],
+                    ..Plate::default()
+                };
+                (plate, self.veil)
+            }
+            Some(Fallback::Opaque | Fallback::ReducedTransparency) => {
+                self.accessible_overlay(overlay, rect)
+            }
+            Some(Fallback::NoBackdropFilter) if blurs => self.accessible_overlay(overlay, rect),
+            None if blurs && how.fidelity() == Tier::Lite => self.accessible_overlay(overlay, rect),
+            _ => self.overlay(overlay, rect),
+        }
     }
 
     /// A plate of `material`, at rest.

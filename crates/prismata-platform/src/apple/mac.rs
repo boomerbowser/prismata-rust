@@ -67,6 +67,7 @@ impl Settings for MacSettings {
             more_contrast: Some(workspace.accessibilityDisplayShouldIncreaseContrast()),
             // Increase Contrast keeps the application's colours.
             forced_colours: None,
+            contrast: None,
             // macOS has no text size for every application.
             text_scale: None,
             screen_reader: Some(workspace.isVoiceOverEnabled()),

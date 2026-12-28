@@ -103,6 +103,9 @@ impl Stage {
     }
 }
 
+/// What it is, and what is painted once it has moved this far.
+type Scene<'a> = (&'a str, &'a dyn Fn(f32) -> Vec<Paint>);
+
 #[test]
 #[ignore = "a measurement"]
 fn how_long_a_picture_takes() {
@@ -115,7 +118,7 @@ fn how_long_a_picture_takes() {
         look: Look::new(&Preferences::defaults(), false).unwrap(),
         fonts: Fonts::bundled(),
     };
-    let scenes: [(&str, &dyn Fn(f32) -> Vec<Paint>); 3] = [
+    let scenes: [Scene<'_>; 3] = [
         ("nine Resin cards scroll under a Frost bar", &|by| {
             stage.list(by)
         }),
