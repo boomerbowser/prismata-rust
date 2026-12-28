@@ -153,6 +153,17 @@ impl Numbers {
         self.put(at.saturating_add(1), shadow.ink);
     }
 
+    /// All that says what it looks like. Whether its shadows are kept says only how it is
+    /// drawn.
+    pub(super) fn what(&self) -> impl Iterator<Item = f32> + '_ {
+        let all = self.all.iter().enumerate();
+        all.flat_map(|(at, four)| match (at, *four) {
+            (1, [radius, feather, _, fills]) => [radius, feather, 0.0, fills],
+            (11, _) => [0.0; 4],
+            (_, four) => four,
+        })
+    }
+
     pub(super) fn bytes(&self) -> impl Iterator<Item = u8> + '_ {
         self.all.iter().flatten().flat_map(|n| n.to_le_bytes())
     }

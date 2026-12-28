@@ -44,6 +44,11 @@ impl Icon {
         }
     }
 
+    /// Its lines and its areas, and how many units its grid has.
+    pub(crate) fn parts(&self) -> ([&BezPath; 2], f32) {
+        ([&self.lines, &self.areas], self.grid)
+    }
+
     /// Lines on a grid of one unit.
     pub(crate) fn drawn(path: impl Iterator<Item = vello_gpu::kurbo::PathEl>) -> Self {
         Self {
