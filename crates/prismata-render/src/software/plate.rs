@@ -6,10 +6,11 @@
     reason = "it has the names and the terms of the shader, to be read beside it"
 )]
 
-use std::f32::consts::{FRAC_1_SQRT_2, TAU};
+use std::f32::consts::FRAC_1_SQRT_2;
 
 use std::sync::Arc;
 
+use super::sums::{both, erf, inverse_normal, long};
 use super::{Premultiplied, lay, rounded};
 use crate::grain::Grain;
 use crate::plate::{Fill, Ink, Plate, Rect, Shadow, Stop};
@@ -17,55 +18,8 @@ use crate::shade::Shade;
 
 type Two = [f32; 2];
 
-/// Error function, to 1.5 parts in ten million.
-fn erf(x: f32) -> f32 {
-    let a = x.abs();
-    let t = 1.0 / (1.0 + 0.327_591_1 * a);
-    let y =
-        ((((1.061_405_4 * t - 1.453_152) * t) + 1.421_413_8) * t - 0.284_496_72) * t + 0.254_829_6;
-    let y = 1.0 - y * t * (-a * a).exp();
-    if x < 0.0 { -y } else { y }
-}
-
-/// How long a line is. `hypot` guards against numbers that no picture has, and takes ten
-/// times as long.
-#[allow(clippy::imprecise_flops, reason = "as above")]
-fn long(x: f32, y: f32) -> f32 {
-    (x * x + y * y).sqrt()
-}
-
-fn phi(x: f32) -> f32 {
-    0.5 + 0.5 * erf(x * FRAC_1_SQRT_2)
-}
-
-fn inverse_normal(v: f32) -> f32 {
-    let p = v.clamp(1e-5, 0.999_99);
-    let t = (-2.0 * p.min(1.0 - p).ln()).sqrt();
-    let above = (0.010_328 * t + 0.802_853) * t + 2.515_517;
-    let below = ((0.001_308 * t + 0.189_269) * t + 1.432_788) * t + 1.0;
-    let x = t - above / below;
-    if p < 0.5 { -x } else { x }
-}
-
-/// The chance that two normals with correlation `rho` are below `a` and `b`.
-fn both(a: f32, b: f32, rho: f32) -> f32 {
-    const AT: [(f32, f32); 5] = [
-        (0.046_910_08, 0.118_463_44),
-        (0.230_765_34, 0.239_314_34),
-        (0.5, 0.284_444_44),
-        (0.769_234_66, 0.239_314_34),
-        (0.953_089_9, 0.118_463_44),
-    ];
-    let top = rho.asin();
-    let sum: f32 = AT
-        .iter()
-        .map(|(x, weight)| {
-            let s = (top * x).sin();
-            weight * ((a * b * s - 0.5 * (a * a + b * b)) / (1.0 - s * s)).exp()
-        })
-        .sum();
-    (phi(a) * phi(b) + sum * top / TAU).clamp(0.0, 1.0)
-}
+/// Nothing is divided by less than this.
+const LEAST: f32 = 1e-3; // lint-tokens: allow(as in the shader: it keeps a division from nought)
 
 fn distance([x, y]: Two, [w, h]: Two, r: f32) -> f32 {
     let (across, down) = (x.abs() - (w - r), y.abs() - (h - r));
@@ -95,6 +49,7 @@ impl Shape {
     /// The same after a Gaussian of `sigma`.
     fn soft(self, at: Two, sigma: f32, scale: f32) -> f32 {
         const NONE: f32 = 0.02; // lint-tokens: allow(as in the shader: it is no blur at all)
+        const SQUARE: f32 = 0.01; // lint-tokens: allow(as in the shader: it has no corner)
         const FAR: f32 = 3.2; // lint-tokens: allow(where a Gaussian is no longer seen)
         const ROWS: u8 = 24;
         let [w, h] = self.half;
@@ -116,7 +71,7 @@ impl Shape {
         }
         let [x, y] = at;
         let span = |x: f32, half: f32| 0.5 * (erf((x + half) * k) - erf((x - half) * k));
-        if r < 0.01 || x.abs() + far < w - r || y.abs() + far < h - r {
+        if r < SQUARE || x.abs() + far < w - r || y.abs() + far < h - r {
             return span(x, w) * span(y, h);
         }
         let (low, high) = ((-h).max(y - far), h.min(y + far));
@@ -353,7 +308,7 @@ impl Drawn {
         if let Some(rim) = self.plate.rim.filter(|rim| rim.width > 0.0) {
             let whole = self.shape.covers(at, self.scale);
             let within = self.shape.grown(-rim.width).covers(at, self.scale);
-            let line = (whole - within).clamp(0.0, 1.0) / whole.max(1e-4);
+            let line = (whole - within).clamp(0.0, 1.0) / whole.max(LEAST);
             let [r, g, b, a] = rim.ink;
             body = lay(body, multiplied([r, g, b, a * line]));
         }
@@ -377,7 +332,7 @@ impl Drawn {
             return much;
         }
         let together = both(inverse_normal(much), inverse_normal(edge), -feather / wide);
-        (together / edge.max(1e-3)).clamp(0.0, 1.0)
+        (together / edge.max(LEAST)).clamp(0.0, 1.0)
     }
 
     fn thrown(&self, shadow: &Shadow, [x, y]: Two, edge: f32) -> f32 {
@@ -389,7 +344,7 @@ impl Drawn {
             return much;
         }
         let together = both(inverse_normal(much), -inverse_normal(edge), -feather / wide);
-        (together / (1.0 - edge).max(1e-3)).clamp(0.0, 1.0)
+        (together / (1.0 - edge).max(LEAST)).clamp(0.0, 1.0)
     }
 }
 
@@ -416,7 +371,7 @@ fn colour(fill: &Fill, [x, y]: Two, rect: Rect) -> Ink {
     for stop in stops {
         if along <= stop.at {
             return before.map_or(stop.ink, |last| {
-                let by = (along - last.at) / (stop.at - last.at).max(1e-6);
+                let by = (along - last.at) / (stop.at - last.at).max(f32::EPSILON);
                 let mut ink = last.ink;
                 for (a, b) in ink.iter_mut().zip(stop.ink) {
                     *a = mix(*a, b, by);
