@@ -303,7 +303,7 @@ this is their shape.
 | Frame time | Within the display's interval on the matrix's older device at `baseline`; if it is not, that device's rule is `lite` |
 | At rest | Zero frames, zero GPU work, the display link stopped |
 | Blurs | One set of textures reused from pane to pane; a pane is blurred again only when what is beneath it changed |
-| Shadows | An outer shadow is drawn once and reused while its shape stands: it is more than half the cost of a list of Resin cards (S-04 §5) |
+| Shadows | An outer shadow is drawn once and reused while its shape stands, wherever the plate goes: it is more than half the cost of a list of Resin cards (S-04 §5) |
 | Scrolling under Frost | Panes above the stratum that scrolled are blurred again; strata above it are recomposited, not re-rasterised |
 | Memory | Pyramids, the glyph atlas and decoded images are caches with a ceiling, emptied on the platform's memory warning |
 | Text entry | No optical effect on a field being typed into |

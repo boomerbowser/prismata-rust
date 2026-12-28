@@ -407,3 +407,97 @@ fn only_what_changed_is_drawn_again() {
     made(&things);
     assert!(made(&things).1 < before);
 }
+
+/// Two screens with one thing between them. The second, drawn where all of the first is
+/// kept, has nothing of the first in it.
+#[test]
+fn one_thing_that_changes_is_seen() {
+    let Some(bench) = Bench::new() else {
+        return;
+    };
+    let look = &bench.looks[0];
+    let small = Rect::new(40.0, 40.0, 60.0, 60.0);
+    let haze = |radius, feather| {
+        let mut plate = look.plate(Material::Haze, small, radius);
+        plate.feather = feather;
+        vec![Paint::Plate(plate)]
+    };
+    // Glass over a part that is faded.
+    let faded = |material| {
+        let pane = Rect::new(60.0, 50.0, 90.0, 70.0);
+        vec![
+            Paint::Group {
+                opacity: 0.8,
+                of: vec![look.plate(material, small, 12.0).into()],
+            },
+            look.plate(Material::Resin, pane, 12.0).into(),
+        ]
+    };
+    let letter = |text| vec![bench.words(text, (40.0, 40.0), 2.0, look.text()).into()];
+    // Only the round corner reaches the words, so as much of the picture has them.
+    let cut = |by: f32| {
+        let mut words = bench.words("Quarterly", (40.0, 40.0), 2.0, look.text());
+        words.clip = Some(Clip {
+            rect: Rect::new(30.0 - by, 20.0 - by, 260.0, 220.0),
+            radius: 110.0,
+        });
+        vec![words.into()]
+    };
+    let pairs = [
+        ("a radius", haze(4.0, 1.0), haze(28.0, 1.0)),
+        ("a feather", haze(12.0, 1.0), haze(12.0, 6.0)),
+        (
+            "what is in a group",
+            faded(Material::Haze),
+            faded(Material::Stone),
+        ),
+        ("a letter", letter("a"), letter("c")),
+        ("where words are cut", cut(0.0), cut(20.0)),
+    ];
+    for (what, first, second) in pairs {
+        let [first, second] = [first, second].map(|paints| {
+            let ground = bench.ground(0, SIZE);
+            std::iter::once(ground).chain(paints).collect::<Vec<_>>()
+        });
+        let mut compositor = bench.compositor();
+        let fresh = bench.draw(&mut compositor, SIZE, &second);
+        compositor.empty();
+        let mut before = bench.draw(&mut compositor, SIZE, &first);
+        for _ in 0..3 {
+            before = bench.draw(&mut compositor, SIZE, &first);
+        }
+        assert!(apart(&before, &fresh).0 > 4.0, "{what} is not seen at all");
+        for _ in 0..3 {
+            let after = bench.draw(&mut compositor, SIZE, &second);
+            let far = apart(&after, &fresh);
+            assert!(far.0 <= 1.0, "{what}: {far:?}");
+        }
+    }
+}
+
+/// A pane that rests in one place after another leaves nothing behind.
+#[test]
+fn what_is_gone_is_let_go_of() {
+    let Some(bench) = Bench::new() else {
+        return;
+    };
+    let mut compositor = bench.compositor();
+    let mut kept = Vec::new();
+    for place in 0..6u16 {
+        let rect = Rect::new(f32::from(place) * 20.0, 30.0, 100.0, 80.0);
+        let pane = bench.looks[0].plate(Material::Frost, rect, 16.0);
+        let words = bench.words(
+            "Tea",
+            (f64::from(rect.x) + 20.0, 50.0),
+            2.0,
+            [0.0, 0.0, 0.0, 1.0],
+        );
+        let paints = [bench.ground(0, SIZE), pane.into(), words.into()];
+        for _ in 0..4 {
+            bench.draw(&mut compositor, SIZE, &paints);
+        }
+        assert_eq!(compositor.made(), Made::default());
+        kept.push(compositor.keeps());
+    }
+    assert!(kept.iter().all(|k| *k == kept[0] && *k > 0), "{kept:?}");
+}
