@@ -233,6 +233,10 @@ impl Seat {
         }
     }
 
+    pub(super) fn spares(&self) {
+        self.painter.borrow_mut().spare_memory();
+    }
+
     pub(super) fn look_again(&self) {
         self.noticed.set(true);
     }

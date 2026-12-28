@@ -2,13 +2,14 @@
 //! graphics processor.
 
 use std::fmt;
-use std::sync::{Mutex, MutexGuard, PoisonError};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use prismata_core::preferences::{Mode, Preferences};
 use prismata_platform::settings::{Accent, Contrast};
 use prismata_render::compositor::{Compositor, Size};
 use prismata_render::look::{Look, Missing};
-use prismata_render::picture::draw;
+use prismata_render::picture::{Drawing, draw};
 use prismata_render::wgpu;
 use prismata_text::FaceId;
 use prismata_ui::Theme;
@@ -24,6 +25,55 @@ struct Graphics {
     adapter: wgpu::Adapter,
     device: wgpu::Device,
     queue: wgpu::Queue,
+    health: Arc<Health>,
+}
+
+/// What a graphics processor said of itself, from whatever thread it said it on.
+#[derive(Debug, Default)]
+struct Health {
+    /// It is gone, and everything on it.
+    lost: AtomicBool,
+    /// It has no memory left.
+    full: AtomicBool,
+    /// What went wrong last.
+    said: Mutex<Option<String>>,
+}
+
+impl Health {
+    fn is_lost(&self) -> bool {
+        self.lost.load(Ordering::Acquire)
+    }
+
+    fn says(&self, what: String) {
+        *self.said.lock().unwrap_or_else(PoisonError::into_inner) = Some(what);
+    }
+
+    fn said(&self) -> Option<String> {
+        let mut said = self.said.lock().unwrap_or_else(PoisonError::into_inner);
+        said.take()
+    }
+}
+
+/// Listens to a graphics processor. Without this `wgpu` ends the application at the first
+/// error that nobody asked about.
+fn listen(device: &wgpu::Device) -> Arc<Health> {
+    let health = Arc::new(Health::default());
+    let hears = Arc::clone(&health);
+    device.set_device_lost_callback(move |_, why| {
+        hears.says(format!("The graphics processor was lost. {why}"));
+        hears.lost.store(true, Ordering::Release);
+    });
+    let hears = Arc::clone(&health);
+    device.on_uncaptured_error(Arc::new(move |error: wgpu::Error| {
+        if matches!(error, wgpu::Error::OutOfMemory { .. }) {
+            hears.full.store(true, Ordering::Release);
+        }
+        // What is asked of one that is gone fails, too, and says less.
+        if !hears.is_lost() {
+            hears.says(error.to_string());
+        }
+    }));
+    health
 }
 
 /// It is there for as long as the application is. Kept by the thread, it would be let go
@@ -45,8 +95,13 @@ struct On {
 }
 
 /// Draws a window with the library's own renderer.
+///
+/// Where the graphics processor is lost, as when its driver is updated, everything is made
+/// again and the same picture is drawn, in the same call.
 pub struct Renderer {
+    window: Surface,
     on: Option<On>,
+    again: usize,
     /// The colours of each theme that was drawn lately.
     looks: Vec<(Preferences, Option<Contrast>, Look)>,
     trouble: Option<String>,
@@ -69,7 +124,8 @@ const FORMATS: [TextureFormat; 2] = [TextureFormat::Bgra8Unorm, TextureFormat::R
 const LOOKS: usize = 16;
 
 fn begun(surface: Surface) -> Result<On, String> {
-    let had = shared().clone();
+    // Another window may have found a new one already.
+    let had = shared().clone().filter(|had| !had.health.is_lost());
     let instance = had.as_ref().map_or_else(
         || {
             let display = Box::new(surface.clone());
@@ -118,11 +174,13 @@ fn found(instance: wgpu::Instance, surface: &wgpu::Surface<'_>) -> Result<Graphi
     };
     let (device, queue) =
         pollster::block_on(adapter.request_device(&wants)).map_err(|e| e.to_string())?;
+    let health = listen(&device);
     Ok(Graphics {
         instance,
         adapter,
         device,
         queue,
+        health,
     })
 }
 
@@ -171,12 +229,14 @@ impl Renderer {
     /// [`trouble`](Self::trouble) says why.
     #[must_use]
     pub fn new(surface: Surface) -> Self {
-        let (on, trouble) = match begun(surface) {
+        let (on, trouble) = match begun(surface.clone()) {
             Ok(on) => (Some(on), None),
             Err(why) => (None, Some(why)),
         };
         Self {
+            window: surface,
             on,
+            again: 0,
             looks: Vec::new(),
             trouble,
         }
@@ -192,6 +252,21 @@ impl Renderer {
     #[must_use]
     pub fn trouble(&self) -> Option<&str> {
         self.trouble.as_deref()
+    }
+
+    /// How often it had to find a graphics processor anew.
+    #[must_use]
+    pub fn found_again(&self) -> usize {
+        self.again
+    }
+
+    /// Takes the graphics processor away from every window, as a system does when its driver
+    /// is updated. Nothing is told of it before the next picture is drawn. A test does this,
+    /// to see that nothing comes of it.
+    pub fn lose(&self) {
+        if let Some(on) = &self.on {
+            on.graphics.device.destroy();
+        }
     }
 }
 
@@ -246,12 +321,34 @@ fn single(value: f64) -> f32 {
     value as f32
 }
 
+/// How often a picture is begun again before it is given up.
+const TRIES: usize = 3;
+
+impl On {
+    /// Draws a picture and puts it on the window. Gives what it lacks.
+    fn draw(&mut self, size: Size, drawing: &Drawing) -> Option<String> {
+        if self.graphics.health.full.swap(false, Ordering::AcqRel) {
+            self.compositor.empty();
+        }
+        self.compositor.draw(size, &drawing.paints);
+        let lacks = self.compositor.trouble().map(str::to_owned);
+        if let Some(next) = self.next(size.in_pixels()) {
+            self.compositor.show(&next.texture);
+            self.graphics.queue.present(next);
+        }
+        // It says that it is gone when it is asked, and not by itself. Nothing is waited for.
+        let _ = self.graphics.device.poll(wgpu::PollType::Poll);
+        let left = drawing.left_out;
+        let left = (left > 0).then(|| format!("{left} things cannot be drawn yet"));
+        self.graphics.health.said().or(left).or(lacks)
+    }
+}
+
 impl Painter for Renderer {
     fn paint(&mut self, picture: &Picture<'_>) {
-        let Some(on) = &mut self.on else {
+        if self.on.is_none() {
             return;
-        };
-        self.trouble = None;
+        }
         let staged = picture.write();
         let looks = staged.looks.iter();
         let looks: Result<Vec<_>, _> = looks.map(|t| look(&mut self.looks, t)).collect();
@@ -269,14 +366,35 @@ impl Painter for Renderer {
         };
         let face = |font: prismata_scene::node::FontId| picture.fonts.face(FaceId(font.0));
         let drawing = draw(&staged.scene, &looks, &face, size.scale);
-        on.compositor.draw(size, &drawing.paints);
-        self.trouble = on.compositor.trouble().map(str::to_owned);
-        if drawing.left_out > 0 {
-            self.trouble = Some(format!("{} things cannot be drawn yet", drawing.left_out));
+        for _ in 0..TRIES {
+            if let Some(on) = &mut self.on {
+                if !on.graphics.health.is_lost() {
+                    self.trouble = on.draw(size, &drawing);
+                }
+                if !on.graphics.health.is_lost() {
+                    return;
+                }
+                // The window's surface was of the one that is gone, and a window has one
+                // at a time.
+                self.on = None;
+            }
+            match begun(self.window.clone()) {
+                Ok(on) => {
+                    self.on = Some(on);
+                    self.again = self.again.saturating_add(1);
+                }
+                Err(why) => self.trouble = Some(why),
+            }
         }
-        if let Some(next) = on.next(size.in_pixels()) {
-            on.compositor.show(&next.texture);
-            on.graphics.queue.present(next);
+        // The last one that was found has drawn nothing yet.
+        if let Some(on) = &mut self.on {
+            self.trouble = on.draw(size, &drawing);
+        }
+    }
+
+    fn spare_memory(&mut self) {
+        if let Some(on) = &mut self.on {
+            on.compositor.empty();
         }
     }
 }

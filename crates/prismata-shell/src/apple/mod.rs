@@ -182,6 +182,16 @@ impl Open {
 }
 
 impl Running {
+    /// The system is short of memory.
+    fn spares(&self) {
+        let windows: Vec<_> = self.windows.borrow().values().cloned().collect();
+        for open in windows {
+            if let Some(seat) = open.seat.borrow().as_ref() {
+                seat.spares();
+            }
+        }
+    }
+
     fn woken(&self) {
         self.common.spawner.run();
         let windows: Vec<_> = self.windows.borrow().values().cloned().collect();
@@ -272,6 +282,13 @@ define_class!(
             _: &UISceneConnectionOptions,
         ) -> Retained<UISceneConfiguration> {
             configured(session, self.mtm())
+        }
+
+        #[unsafe(method(applicationDidReceiveMemoryWarning:))]
+        fn short_of_memory(&self, _: &UIApplication) {
+            if let Some(running) = running() {
+                running.spares();
+            }
         }
 
         /// The person closed these, or the system did for good.

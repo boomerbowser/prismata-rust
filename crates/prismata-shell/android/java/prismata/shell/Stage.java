@@ -39,6 +39,7 @@ final class Stage extends PrismataView implements SurfaceHolder.Callback, Choreo
     private static native void wheel(long window, float x, float y, float byX, float byY);
     private static native void away(long window);
     private static native void back(long window);
+    private static native void spare(long window);
     private static native boolean goesBack(long window);
     private static native void woken();
 
@@ -75,6 +76,7 @@ final class Stage extends PrismataView implements SurfaceHolder.Callback, Choreo
 
     void away() { away(window); soon(); }
     void back() { back(window); soon(); }
+    void spare() { spare(window); }
 
     private void rest() {
         due = false;

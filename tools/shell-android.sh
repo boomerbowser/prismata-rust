@@ -90,6 +90,8 @@ heard "draws it" '^one: frame [0-9]+ [1-9][0-9]+x[1-9][0-9]+@[0-9.]+ dark='
 heard "knows the person's language" '^one: frame .* reads=ja-JP'
 sleep 3
 rests "rests"
+mark; "$ADB" shell am send-trim-memory $APP RUNNING_LOW >/dev/null
+heard "is told that memory is short" '^one: spares memory'
 tell Milk
 heard "takes work from another thread" '^one: name="" notes="Milk"'
 heard "and draws it" '^one: frame'

@@ -87,6 +87,13 @@ mod probe {
                 let behind = app.applicationState() == UIApplicationState::Background;
                 say(if behind { "behind" } else { "in front" });
             }),
+            // What the Simulator's menu does. It is no call for an application to make, and this
+            // one goes to nobody.
+            "short" => DispatchQueue::main().exec_async(|| {
+                let app = UIApplication::sharedApplication(MainThreadMarker::new().unwrap());
+                // SAFETY: it takes nothing and gives nothing.
+                let _: () = unsafe { msg_send![&*app, _performMemoryWarning] };
+            }),
             // Work beside the window, from this thread.
             "work" => proxy.update(move |s| s.notes = with),
             "open" => DispatchQueue::main().exec_async(|| {
