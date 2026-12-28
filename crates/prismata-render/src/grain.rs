@@ -141,6 +141,40 @@ impl Default for Grain {
 }
 
 impl Grain {
+    /// The grain at a place, in points, between the pixels nearest to it.
+    #[cfg(feature = "software")]
+    pub(crate) fn at(&self, x: f32, y: f32) -> [f32; 4] {
+        let (x, y) = (x - 0.5, y - 0.5);
+        let (left, top) = (x.floor(), y.floor());
+        #[allow(
+            clippy::cast_possible_truncation,
+            reason = "a place on a plate, in points"
+        )]
+        let whole = |n: f32| n as i64;
+        let side = i64::from(self.side);
+        let pixel = |across: i64, down: i64| {
+            let along = |n: i64| usize::try_from(n.rem_euclid(side)).unwrap_or(0);
+            let row = along(down).saturating_mul(along(side.saturating_sub(1)).saturating_add(1));
+            let at = row.saturating_add(along(across)).saturating_mul(4);
+            let four = self.pixels.get(at..at.saturating_add(4)).unwrap_or(&[0; 4]);
+            std::array::from_fn(|c| {
+                f32::from(four.get(c).copied().unwrap_or(0)) / f32::from(u8::MAX)
+            })
+        };
+        let (across, down) = (whole(left), whole(top));
+        let (right, foot) = (across.saturating_add(1), down.saturating_add(1));
+        let mix = |a: [f32; 4], b: [f32; 4], by: f32| {
+            let mut all = a;
+            for (a, b) in all.iter_mut().zip(b) {
+                *a += (b - *a) * by;
+            }
+            all
+        };
+        let above = mix(pixel(across, down), pixel(right, down), x - left);
+        let below = mix(pixel(across, foot), pixel(right, foot), x - left);
+        mix(above, below, y - top)
+    }
+
     /// Core's grain, a pixel for each point.
     #[must_use]
     pub fn new() -> Self {

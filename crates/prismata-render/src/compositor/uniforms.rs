@@ -1,6 +1,6 @@
 //! A plate as the shader's numbers, in the places that `plate.wgsl` lists.
 
-use crate::plate::{Fill, Plate, Rect, Shadow, Stop};
+use crate::plate::{Fill, Plate, Rect, Shadow, Stop, plain};
 
 /// Four numbers, which is what a shader reads at once.
 pub(super) type Four = [f32; 4];
@@ -83,7 +83,7 @@ impl Numbers {
         this.put(11, lies.unwrap_or_default());
         let all = Rect::new(0.0, 0.0, canvas.width, canvas.height);
         this.put(8, four(plate.rect.grown(plate.reach()).within(all)));
-        if let Some(middle) = middle(plate, radius) {
+        if let Some(middle) = plain(plate, radius) {
             this.put(10, four(middle));
             this.split = true;
         }
@@ -170,23 +170,3 @@ impl Numbers {
 }
 
 const SLIVER: f32 = 0.001; // lint-tokens: allow(takes the place of a minus nought, and the shader takes it off)
-/// A middle that is smaller saves nothing.
-const WORTH_IT: f32 = 8.0; // lint-tokens: allow(a saving of time, which changes no pixel)
-
-/// The part of a plate that nothing of its edge reaches. It is drawn with a shader that
-/// knows of no edge, which takes a third of the time.
-fn middle(plate: &Plate, radius: f32) -> Option<Rect> {
-    let deep = plate.depth();
-    // At a corner the inset grows, so that the middle's own corner is as deep.
-    let inset = if deep < radius {
-        radius - (radius - deep) * std::f32::consts::FRAC_1_SQRT_2
-    } else {
-        deep
-    };
-    // Whole points, so that both halves cover whole pixels at 1x and 2x.
-    let (x, y) = ((plate.rect.x + inset).ceil(), (plate.rect.y + inset).ceil());
-    let right = (plate.rect.x + plate.rect.width - inset).floor();
-    let foot = (plate.rect.y + plate.rect.height - inset).floor();
-    let middle = Rect::new(x, y, right - x, foot - y);
-    (middle.width > WORTH_IT && middle.height > WORTH_IT).then_some(middle)
-}

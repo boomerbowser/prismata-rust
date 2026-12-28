@@ -232,6 +232,27 @@ const GAUSSIAN_ENDS: f32 = 3.2; // lint-tokens: allow(where a Gaussian is no lon
 /// And the corner that a bend is read from.
 const SOFT: f32 = 3.0; // lint-tokens: allow(core's own rule for the bend: band + 3 softness + 1)
 
+/// A middle that is smaller saves nothing.
+const WORTH_IT: f32 = 8.0; // lint-tokens: allow(a saving of time, which changes no pixel)
+
+/// The part of a plate that nothing of its edge reaches. It is drawn with a shader that
+/// knows of no edge, which takes a third of the time.
+pub(crate) fn plain(plate: &Plate, radius: f32) -> Option<Rect> {
+    let deep = plate.depth();
+    // At a corner the inset grows, so that the middle's own corner is as deep.
+    let inset = if deep < radius {
+        radius - (radius - deep) * std::f32::consts::FRAC_1_SQRT_2
+    } else {
+        deep
+    };
+    // Whole points, so that both halves cover whole pixels at 1x and 2x.
+    let (x, y) = ((plate.rect.x + inset).ceil(), (plate.rect.y + inset).ceil());
+    let right = (plate.rect.x + plate.rect.width - inset).floor();
+    let foot = (plate.rect.y + plate.rect.height - inset).floor();
+    let middle = Rect::new(x, y, right - x, foot - y);
+    (middle.width > WORTH_IT && middle.height > WORTH_IT).then_some(middle)
+}
+
 /// What a picture is made of, from the lowest up.
 #[derive(Debug, Clone)]
 pub enum Paint {

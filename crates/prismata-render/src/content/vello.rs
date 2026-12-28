@@ -194,6 +194,23 @@ impl ContentRasterizer for Graphics {
     }
 }
 
+/// The part of `content` that is in `area`, with its colours multiplied by their alpha,
+/// and how many letters it lacks.
+#[cfg(feature = "software")]
+pub(crate) fn rasterize(
+    resources: &mut vello_cpu::Resources,
+    content: &Content,
+    area: Area,
+    scale: f32,
+) -> (vello_cpu::Pixmap, usize) {
+    let mut canvas = vello_cpu::RenderContext::new(area.width, area.height);
+    let missing = write_on!(&mut canvas, &mut *resources, content, area, scale, true);
+    let mut pixels = vello_cpu::Pixmap::new(area.width, area.height);
+    canvas.flush();
+    canvas.render(&mut pixels, resources);
+    (pixels, missing)
+}
+
 /// On the processor, and then handed to the graphics.
 #[cfg(feature = "software")]
 pub(crate) struct Software {
@@ -216,11 +233,7 @@ impl Software {
 #[cfg(feature = "software")]
 impl ContentRasterizer for Software {
     fn draw(&mut self, content: &Content, area: Area, scale: f32) -> Drawn {
-        let mut canvas = vello_cpu::RenderContext::new(area.width, area.height);
-        let missing = write_on!(&mut canvas, &mut self.resources, content, area, scale, true);
-        let mut pixels = vello_cpu::Pixmap::new(area.width, area.height);
-        canvas.flush();
-        canvas.render(&mut pixels, &mut self.resources);
+        let (pixels, missing) = rasterize(&mut self.resources, content, area, scale);
         let format = TextureFormat::Rgba8Unorm;
         let drawn = texture(&self.device, area, format, TextureUsages::COPY_DST);
         self.queue.write_texture(

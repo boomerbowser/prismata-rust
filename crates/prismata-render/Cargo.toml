@@ -40,5 +40,9 @@ serde_json.workspace = true
 name = "content"
 required-features = ["software"]
 
+[[test]]
+name = "software"
+required-features = ["software"]
+
 [lints]
 workspace = true
