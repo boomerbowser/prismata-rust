@@ -28,7 +28,7 @@ use prismata_platform::SystemSettings;
 use prismata_platform::settings::{Accent, Contrast};
 use prismata_render::compositor::{Compositor, Size};
 use prismata_render::look::Look;
-use prismata_render::picture::{Drawing, draw};
+use prismata_render::picture::{Drawing, draw, draw_plain};
 use prismata_render::plate::Paint;
 use prismata_render::wgpu;
 use prismata_shell::pane::{Extent, Kind};
@@ -143,7 +143,9 @@ fn screen(s: &mut State) -> AnyView<State> {
 }
 
 /// What was last written for a screen, and what it is painted with.
-type Seen = Rc<RefCell<Option<(Staged, Drawing, Vec<Look>)>>>;
+type Seen = Rc<RefCell<Option<Shown>>>;
+/// The last is what whoever cannot blur paints it with.
+type Shown = (Staged, Drawing, Vec<Look>, Drawing);
 
 const EXTENT: Extent = Extent {
     width: 640.0,
@@ -152,7 +154,9 @@ const EXTENT: Extent = Extent {
 };
 
 fn shown(product: Preferences, asks: bool, extent: Extent) -> (Staged, Drawing, Vec<Look>) {
-    shown_to(product, asks, extent, SystemSettings::default(), None)
+    let (staged, drawing, looks, _) =
+        shown_to(product, asks, extent, SystemSettings::default(), None);
+    (staged, drawing, looks)
 }
 
 /// The same for a person with these settings, in a product that asks for this fidelity.
@@ -162,7 +166,7 @@ fn shown_to(
     extent: Extent,
     settings: SystemSettings,
     fidelity: Option<Tier>,
-) -> (Staged, Drawing, Vec<Look>) {
+) -> Shown {
     let state = State {
         name: "Tea for two".to_owned(),
         asks,
@@ -185,10 +189,24 @@ fn shown_to(
         let looks: Vec<Look> = staged.looks.iter().map(|t| look_of(t).unwrap()).collect();
         let face = |font: prismata_scene::node::FontId| picture.fonts.face(FaceId(font.0));
         let drawing = draw(&staged.scene, &looks, &face, extent.scale as f32);
-        *sees.borrow_mut() = Some((staged, drawing, looks));
+        let plain = draw_plain(&staged.scene, &looks, &face, extent.scale as f32);
+        *sees.borrow_mut() = Some((staged, drawing, looks, plain));
     };
     assert!(pane.frame(Duration::ZERO, &mut painter));
     seen.take().unwrap()
+}
+
+/// Writes a picture where `PRISMATA_DRAWN` says, if it does.
+fn save(name: &str, size: Size, pixels: &[u8]) {
+    let Some(into) = std::env::var_os("PRISMATA_DRAWN") else {
+        return;
+    };
+    let path = std::path::Path::new(&into).join(format!("{name}.png"));
+    let (width, height) = size.in_pixels();
+    let mut encoder = png::Encoder::new(std::fs::File::create(path).unwrap(), width, height);
+    encoder.set_color(png::ColorType::Rgba);
+    let mut writer = encoder.write_header().unwrap();
+    writer.write_image_data(pixels).unwrap();
 }
 
 fn product(mode: Mode, overlay: Overlay) -> Preferences {
@@ -242,7 +260,7 @@ fn a_screen_is_drawn() {
         ("contrast-dialog", Mode::Dark, true, contrast, None),
     ] {
         let product = product(mode, Overlay::Glimmer);
-        let (staged, drawing, _) = shown_to(product, asks, EXTENT, settings, tier);
+        let (staged, drawing, _, without) = shown_to(product, asks, EXTENT, settings, tier);
         let blurs = |paint: &Paint| match paint {
             Paint::Plate(plate) => plate.glass.is_some(),
             Paint::Group { of, .. } => of
@@ -263,16 +281,24 @@ fn a_screen_is_drawn() {
         let bytes = read(&device, &queue, &drawn);
         // Every part of a window is painted, with nothing of what is behind it.
         assert!(bytes.iter().skip(3).step_by(4).all(|a| *a == 255), "{name}");
-        if let Some(into) = std::env::var_os("PRISMATA_DRAWN") {
-            let path = std::path::Path::new(&into).join(format!("{name}.png"));
-            let file = std::fs::File::create(path).unwrap();
-            let mut encoder = png::Encoder::new(file, drawn.width(), drawn.height());
-            encoder.set_color(png::ColorType::Rgba);
-            encoder
-                .write_header()
-                .unwrap()
-                .write_image_data(&bytes)
-                .unwrap();
+        // The same screen for whoever has no graphics processor, beside the graphics' own
+        // picture of it.
+        #[cfg(feature = "software")]
+        {
+            let mut software = prismata_render::software::Software::default();
+            let ours = software.draw(size, &without.paints).to_vec();
+            assert_eq!(software.trouble(), None);
+            let theirs = compositor.draw(size, &without.paints).clone();
+            let theirs = read(&device, &queue, &theirs);
+            let apart = ours.iter().zip(&theirs).map(|(a, b)| a.abs_diff(*b));
+            let far = apart.clone().max().unwrap();
+            let mean = apart.map(f64::from).sum::<f64>() / ours.len() as f64;
+            println!("{name}: without graphics {far} at the most, {mean:.2} on average");
+            assert!(far <= 6 && mean < 0.5, "{name}: {far}, {mean}");
+            save(&format!("processor-{name}"), size, &ours);
+        }
+        save(name, size, &bytes);
+        if std::env::var_os("PRISMATA_DRAWN").is_some() {
             println!("{}", staged.scene);
             let kinds = drawing.paints.iter().map(|p| match p {
                 Paint::Plate(_) => 'p',

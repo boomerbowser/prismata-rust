@@ -14,8 +14,9 @@ categories = ["gui"]
 
 [features]
 default = ["software"]
-# Draws words on the processor where the graphics are only imitated.
-software = ["prismata-render/software"]
+# Draws a window of a desktop's on the processor where there are no graphics, or only
+# imitated ones, and where they were lost for good.
+software = ["prismata-render/software", "dep:softbuffer"]
 
 [dependencies]
 pollster.workspace = true
@@ -29,6 +30,7 @@ prismata-ui.workspace = true
 
 [target.'cfg(any(target_os = "macos", target_os = "linux", windows))'.dependencies]
 raw-window-handle.workspace = true
+softbuffer = { workspace = true, optional = true }
 winit.workspace = true
 
 [target.'cfg(any(target_os = "ios", target_os = "tvos"))'.dependencies]
