@@ -284,6 +284,11 @@ fn apart(a: &Picture, b: &Picture) -> f32 {
     pairs.fold(0.0f32, |most, (a, b)| most.max((a - b).abs()))
 }
 
+fn mean(a: &Picture, b: &Picture) -> f32 {
+    let pairs = a.rgb.iter().flatten().zip(b.rgb.iter().flatten());
+    pairs.map(|(a, b)| (a - b).abs()).sum::<f32>() / (a.rgb.len() * 3) as f32
+}
+
 fn surface(material: Material, form: Form, tier: Tier, at: [f32; 4], inside: Vec<Node>) -> Surface {
     let [x, y, width, height] = at;
     let shape = RoundedRect::uniform(Rect::new(x, y, width, height), 16.0);
@@ -328,8 +333,14 @@ fn lite_paints_the_ground_that_it_is_on() {
                 };
                 assert!(plate.glass.is_none() && plate.fills.len() <= Plate::FILLS);
                 let through = bench.see(&looks, pane(Form::Nested, Tier::Baseline)).0;
-                let far = apart(&lite, &through);
-                assert!(far <= 1.0, "{material:?} {dark} {at:?}: {far}");
+                // The one is laid on the ground and rounded again, and the other is not. So
+                // a pixel may be 2 levels off, as on Windows' imitated graphics, but not many.
+                let (far, mean) = (apart(&lite, &through), mean(&lite, &through));
+                println!("branches: {material:?} {far} at the most, {mean:.3} on average");
+                assert!(
+                    far <= 2.0 && mean < 0.3,
+                    "{material:?} {dark} {at:?}: {far}, {mean}"
+                );
                 let without = bench.see(&looks, vec![ground()]).0;
                 assert!(apart(&lite, &without) > 10.0);
             }
