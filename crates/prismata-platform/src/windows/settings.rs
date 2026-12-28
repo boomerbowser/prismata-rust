@@ -1,7 +1,8 @@
 //! Windows' settings (design 04 §4.1).
 
 use windows::System::Power::{EnergySaverStatus, PowerManager};
-use windows::UI::ViewManagement::{AccessibilitySettings, UIColorType, UISettings};
+use windows::UI::Color;
+use windows::UI::ViewManagement::{AccessibilitySettings, UIColorType, UIElementType, UISettings};
 use windows::Win32::UI::WindowsAndMessaging::{
     SPI_GETCLIENTAREAANIMATION, SPI_GETSCREENREADER, SYSTEM_PARAMETERS_INFO_ACTION,
     SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, SystemParametersInfoW,
@@ -9,7 +10,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 use windows::core::BOOL;
 
 use super::hidden;
-use crate::settings::{Accent, Notices, Scheme, Settings, SystemSettings};
+use crate::settings::{Accent, Contrast, Notices, Scheme, Settings, SystemSettings};
 
 /// Windows' settings.
 #[derive(Debug, Default)]
@@ -20,6 +21,15 @@ impl WindowsSettings {
     #[must_use]
     pub fn new() -> Self {
         Self(())
+    }
+}
+
+fn of_windows(colour: Color) -> Accent {
+    let part = |v: u8| f64::from(v) / f64::from(u8::MAX);
+    Accent {
+        red: part(colour.R),
+        green: part(colour.G),
+        blue: part(colour.B),
     }
 }
 
@@ -44,6 +54,13 @@ impl Settings for WindowsSettings {
         // One that was made before a change can keep the old value (S-09).
         let now = UISettings::new().ok();
         let colour = |which| now.as_ref()?.GetColorValue(which).ok();
+        let forced = AccessibilitySettings::new()
+            .and_then(|a| a.HighContrast())
+            .ok();
+        let element = |which| {
+            let colour = now.as_ref()?.UIElementColor(which).ok();
+            colour.map(of_windows)
+        };
         SystemSettings {
             // Windows has no word for it: its own background says it.
             scheme: colour(UIColorType::Background).map(|c| {
@@ -61,9 +78,13 @@ impl Settings for WindowsSettings {
             // A contrast theme replaces the colours, and is the only way here
             // to ask for more contrast.
             more_contrast: None,
-            forced_colours: AccessibilitySettings::new()
-                .and_then(|a| a.HighContrast())
-                .ok(),
+            forced_colours: forced,
+            contrast: forced.filter(|on| *on).and_then(|_| {
+                Some(Contrast {
+                    canvas: element(UIElementType::Window)?,
+                    text: element(UIElementType::WindowText)?,
+                })
+            }),
             text_scale: now.as_ref().and_then(|n| n.TextScaleFactor().ok()),
             screen_reader: asked(SPI_GETSCREENREADER),
             power_saving: PowerManager::EnergySaverStatus()
@@ -71,14 +92,7 @@ impl Settings for WindowsSettings {
                 .map(|s| s == EnergySaverStatus::On),
             // Windows keeps this to itself.
             heat: None,
-            accent: colour(UIColorType::Accent).map(|c| {
-                let part = |v: u8| f64::from(v) / f64::from(u8::MAX);
-                Accent {
-                    red: part(c.R),
-                    green: part(c.G),
-                    blue: part(c.B),
-                }
-            }),
+            accent: colour(UIColorType::Accent).map(of_windows),
         }
     }
 

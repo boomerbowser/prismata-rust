@@ -9,7 +9,7 @@ use prismata_scene::geometry::{Affine, Point, Rect, RoundedRect};
 use prismata_scene::node::{Cover, FontId, Glyph, Group, Node, Outline, Shape, Surface, TextRun};
 use prismata_scene::overlay;
 use prismata_scene::paint::{Paint, Stroke};
-use prismata_scene::surface::{Form, LookId, Material, RecipeRef, Resolution};
+use prismata_scene::surface::{Form, LookId, Material, RecipeRef};
 use prismata_text::{Block, Fonts, Room, Run};
 
 use crate::layer::Place;
@@ -106,8 +106,8 @@ impl Stage<'_> {
             ground
                 .and_then(|recipe| {
                     let shape = RoundedRect::uniform(rect(whole), 0.0);
-                    let form = Form::Nested;
-                    Surface::new(recipe, form, Resolution::default(), shape, Vec::new()).ok()
+                    let how = self.tree.window_theme().resolution();
+                    Surface::new(recipe, Form::Nested, how, shape, Vec::new()).ok()
                 })
                 .map(Node::from),
         );
@@ -145,7 +145,8 @@ impl Writer<'_> {
         let chosen = self.stage.tree.theme(element).used().overlay;
         let on = material.map_or("", Material::id);
         let overlay = overlay::chosen(chosen, on);
-        Cover::new(overlay, look, Resolution::default(), rect(whole))
+        let how = self.stage.tree.theme(element).resolution();
+        Cover::new(overlay, look, how, rect(whole))
     }
 
     /// The theme of an element, by its place among those that were met.
@@ -253,9 +254,10 @@ impl Writer<'_> {
         for child in element.children() {
             self.write(*child, within, &mut inside);
         }
+        let how = self.stage.tree.theme(id).resolution();
         let corner = single(layout::round(surface.corner, frame));
         let shape = RoundedRect::uniform(rect(frame), corner);
-        let made = Surface::new(recipe, form, Resolution::default(), shape, inside);
+        let made = Surface::new(recipe, form, how, shape, inside);
         let look = self.look(id);
         out.extend(made.ok().map(|made| made.in_look(look).into()));
     }

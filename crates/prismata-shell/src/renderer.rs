@@ -5,11 +5,13 @@ use std::fmt;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use prismata_core::preferences::{Mode, Preferences};
+use prismata_platform::settings::{Accent, Contrast};
 use prismata_render::compositor::{Compositor, Size};
-use prismata_render::look::Look;
+use prismata_render::look::{Look, Missing};
 use prismata_render::picture::draw;
 use prismata_render::wgpu;
 use prismata_text::FaceId;
+use prismata_ui::Theme;
 use wgpu::{CurrentSurfaceTexture, TextureFormat};
 
 use crate::host::Surface;
@@ -46,7 +48,7 @@ struct On {
 pub struct Renderer {
     on: Option<On>,
     /// The colours of each theme that was drawn lately.
-    looks: Vec<(Preferences, bool, Look)>,
+    looks: Vec<(Preferences, Option<Contrast>, Look)>,
     trouble: Option<String>,
 }
 
@@ -193,24 +195,52 @@ impl Renderer {
     }
 }
 
-/// The colours of a theme. Those that were made lately are kept.
-fn look(looks: &mut Vec<(Preferences, bool, Look)>, used: &Preferences) -> Result<Look, String> {
+/// The colours of a theme, for a painter of an application's own that draws with
+/// `prismata-render`. They are worth keeping: core works them all out again.
+///
+/// # Errors
+///
+/// [`Missing`] names what core does not have, which is nothing with the core that this is
+/// built with.
+pub fn look_of(theme: &Theme) -> Result<Look, Missing> {
+    let used = theme.used();
     // Where the system gave no answer it is light.
-    let dark = used.mode == Mode::Dark;
-    if let Some((.., look)) = looks.iter().find(|(p, d, _)| *d == dark && p == used) {
+    let look = Look::new(used, used.mode == Mode::Dark)?;
+    Ok(match theme.contrast() {
+        Some(contrast) => look.in_contrast(ink(contrast.canvas), ink(contrast.text)),
+        None => look,
+    })
+}
+
+/// The same. Those that were made lately are kept.
+fn look(
+    looks: &mut Vec<(Preferences, Option<Contrast>, Look)>,
+    theme: &Theme,
+) -> Result<Look, String> {
+    let (used, contrast) = (theme.used(), theme.contrast());
+    if let Some((.., look)) = looks.iter().find(|(p, c, _)| *c == contrast && p == used) {
         return Ok(look.clone());
     }
-    let look = Look::new(used, dark).map_err(|e| e.to_string())?;
+    let look = look_of(theme).map_err(|e| e.to_string())?;
     if looks.len() >= LOOKS {
         looks.remove(0);
     }
-    looks.push((used.clone(), dark, look.clone()));
+    looks.push((used.clone(), contrast, look.clone()));
     Ok(look)
+}
+
+fn ink(colour: Accent) -> [f32; 4] {
+    [
+        single(colour.red),
+        single(colour.green),
+        single(colour.blue),
+        1.0,
+    ]
 }
 
 #[allow(
     clippy::cast_possible_truncation,
-    reason = "a window's size, for which single precision is plenty"
+    reason = "a window's size or a colour, for which single precision is plenty"
 )]
 fn single(value: f64) -> f32 {
     value as f32
@@ -224,7 +254,7 @@ impl Painter for Renderer {
         self.trouble = None;
         let staged = picture.write();
         let looks = staged.looks.iter();
-        let looks: Result<Vec<_>, _> = looks.map(|t| look(&mut self.looks, t.used())).collect();
+        let looks: Result<Vec<_>, _> = looks.map(|t| look(&mut self.looks, t)).collect();
         let looks = match looks {
             Ok(looks) => looks,
             Err(why) => {

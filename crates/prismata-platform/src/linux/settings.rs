@@ -218,6 +218,7 @@ async fn read(bus: &Connection) -> SystemSettings {
         reduced_transparency: None,
         more_contrast: on(ask(LOOK, "contrast").await),
         forced_colours: None,
+        contrast: None,
         text_scale: ask(GNOME, "text-scaling-factor").await,
         screen_reader: on(reader.and_then(|v| number(&v))),
         power_saving: on(saving.and_then(|v| number(&v))),

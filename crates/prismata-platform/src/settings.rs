@@ -36,6 +36,15 @@ pub struct Accent {
     pub blue: f64,
 }
 
+/// The two colours of a contrast theme that every surface and every word take.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Contrast {
+    /// What is behind words.
+    pub canvas: Accent,
+    /// Words, and the edges of things.
+    pub text: Accent,
+}
+
 /// Everything the person set that Prismata follows, read at one moment.
 ///
 /// `None` means that this system has no such setting, or gave no answer. It is
@@ -54,6 +63,8 @@ pub struct SystemSettings {
     /// The system replaces colours with a palette of the person's own
     /// (Windows contrast themes).
     pub forced_colours: Option<bool>,
+    /// The colours of that theme, where there is one.
+    pub contrast: Option<Contrast>,
     /// How much larger the person wants text; 1 is the system's usual size.
     pub text_scale: Option<f64>,
     /// A screen reader is running.

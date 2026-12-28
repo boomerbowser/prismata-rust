@@ -259,6 +259,7 @@ fn read(said: &[f64; 8]) -> SystemSettings {
         // From 0 to 1, and below 0 for less than usual.
         more_contrast: yes(contrast),
         forced_colours: None,
+        contrast: None,
         text_scale: text,
         screen_reader: yes(reader),
         power_saving: yes(saving),

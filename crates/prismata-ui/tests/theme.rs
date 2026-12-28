@@ -18,8 +18,9 @@ use prismata_core::fidelity::Tier;
 use prismata_core::preferences::{
     AtmosphereStyle, Density, Font, Mode, Overlay, PaletteChoice, Preferences,
 };
+use prismata_core::surfaces::Fallback;
 use prismata_platform::SystemSettings;
-use prismata_platform::settings::Scheme;
+use prismata_platform::settings::{Accent, Contrast, Scheme};
 use prismata_ui::basic::{column, on_press, text};
 use prismata_ui::theme::{reads, themed};
 use prismata_ui::tree::Kind;
@@ -256,6 +257,68 @@ fn no_part_overrules_the_person() {
     // Once the person no longer asks, the part's own choice shows.
     let used = used.system(SystemSettings::default());
     assert!(!used.used().reduce_motion && !used.used().reduced);
+}
+
+/// Which of core's fallbacks somebody gets, and that a contrast theme's colours are new
+/// paint when they change.
+#[test]
+fn a_person_s_settings_pick_the_fallback() {
+    let accent = |much| Accent {
+        red: much,
+        green: much,
+        blue: much,
+    };
+    let of = |canvas, text| {
+        Some(Contrast {
+            canvas: accent(canvas),
+            text: accent(text),
+        })
+    };
+    let asks = |change: fn(&mut SystemSettings), contrast| {
+        let mut settings = SystemSettings {
+            contrast,
+            ..SystemSettings::default()
+        };
+        change(&mut settings);
+        Theme::default().fidelity(Some(Tier::Lite)).system(settings)
+    };
+    let gets = |theme: &Theme| {
+        let how = theme.resolution();
+        (how.fallback(), how.fidelity())
+    };
+    let less = Some(Fallback::ReducedTransparency);
+    let cases = [
+        (asks(|_| {}, of(0.0, 1.0)), (None, Tier::Lite)),
+        (
+            asks(|s| s.reduced_transparency = Some(true), None),
+            (less, Tier::Baseline),
+        ),
+        (
+            asks(|s| s.more_contrast = Some(true), None),
+            (less, Tier::Baseline),
+        ),
+        (
+            asks(|s| s.forced_colours = Some(true), None),
+            (less, Tier::Baseline),
+        ),
+        (
+            asks(|s| s.forced_colours = Some(true), of(0.0, 1.0)),
+            (Some(Fallback::ForcedColors), Tier::Baseline),
+        ),
+        (
+            product(|p| p.reduced = true),
+            (Some(Fallback::Opaque), Tier::Baseline),
+        ),
+        (Theme::default(), (None, Tier::Baseline)),
+    ];
+    for (theme, expected) in &cases {
+        assert_eq!(gets(theme), *expected);
+    }
+    let black = asks(|s| s.forced_colours = Some(true), of(0.0, 1.0));
+    let white = asks(|s| s.forced_colours = Some(true), of(1.0, 0.0));
+    let differs = black.differs(&white);
+    assert_eq!(differs, Axes::EFFECTS.and(Axes::SYSTEM));
+    assert_eq!(black.differs(&black), Axes::NONE);
 }
 
 #[test]

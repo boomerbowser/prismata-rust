@@ -72,6 +72,7 @@ impl Settings for TouchSettings {
             // Neither system replaces an application's colours, and neither
             // has an accent of the person's own.
             forced_colours: None,
+            contrast: None,
             accent: None,
             // An Apple TV has no text size to choose.
             text_scale: cfg!(target_os = "ios").then(|| self.text_scale()),

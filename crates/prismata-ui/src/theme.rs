@@ -15,6 +15,8 @@ use prismata_core::preferences::{
 };
 use prismata_core::types::Range;
 use prismata_platform::SystemSettings;
+use prismata_platform::settings::Contrast;
+use prismata_scene::surface::{Conditions, Resolution};
 use prismata_text::{Family, Setting, Style, Type};
 
 use crate::form::{Facts, Form, SizeClass};
@@ -223,6 +225,28 @@ impl Theme {
         &self.used
     }
 
+    /// Which branch of core's recipes this is drawn with: the fallback that the person or
+    /// the product asks for, and the fidelity. No device takes `lite` by itself yet.
+    #[must_use]
+    pub fn resolution(&self) -> Resolution {
+        let conditions = Conditions {
+            // Without the colours of the contrast theme it is less transparency.
+            forced_colors: self.contrast().is_some(),
+            opaque: self.product.reduced,
+            reduced_transparency: self.used.reduced,
+            no_backdrop: false,
+        };
+        let fidelity = self.fidelity.unwrap_or(Tier::Baseline);
+        Resolution::for_conditions(conditions, fidelity, AtmosphereStyle::Aurora)
+    }
+
+    /// The colours of the person's contrast theme, while one is on.
+    #[must_use]
+    pub fn contrast(&self) -> Option<Contrast> {
+        let on = self.system.forced_colours == Some(true);
+        self.system.contrast.filter(|_| on)
+    }
+
     /// How much larger the person wants text.
     #[must_use]
     pub fn text_scale(&self) -> f64 {
@@ -324,7 +348,12 @@ impl Theme {
             (a.elevation != b.elevation, Axes::ELEVATION),
             (a.radius != b.radius, Axes::RADIUS),
             (a.density != b.density, Axes::DENSITY),
-            (a.reduced != b.reduced, Axes::EFFECTS),
+            (
+                a.reduced != b.reduced
+                    || self.resolution().fallback() != other.resolution().fallback()
+                    || self.contrast() != other.contrast(),
+                Axes::EFFECTS,
+            ),
             (a.font != b.font, Axes::FONT),
             (
                 a.reduce_motion != b.reduce_motion || a.motion_speed != b.motion_speed,
