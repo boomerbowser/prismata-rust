@@ -12053,8 +12053,9 @@ edge when the system asks for less transparency (X-27).</p>
 <ul>
 <li>Where the graphics processor is lost, <code>Renderer</code> finds one again and draws the same picture, in the same
 call, up to three times. No host knows of it. The real-window test destroys the device of
-every window between two pictures and is not told, and both windows are drawn. <code>wgpu</code> says
-that a device is gone only when it is asked, so it is asked after each picture.</li>
+every window between two pictures and is not told, and both windows are drawn. A window that
+refuses its next picture is the first sign. <code>wgpu</code> says that a device is gone only when it is asked,
+and only once all that it had to do is done, which on Windows' imitated graphics was a picture too late.</li>
 <li>An error of the graphics' that nobody asked about ended the application, which is what <code>wgpu</code> does by
 itself. Now <code>Renderer::trouble</code> says it. Where there was no memory for something, what is
 kept is let go of before the next picture.</li>

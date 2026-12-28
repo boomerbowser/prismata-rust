@@ -219,6 +219,14 @@ impl On {
                     _ => None,
                 }
             }
+            // Refused. The window is ready and has no picture out, so the graphics processor is
+            // gone. It says so itself only once all that it had to do is done.
+            CurrentSurfaceTexture::Validation => {
+                let health = &self.graphics.health;
+                health.says("The graphics processor was lost.".to_owned());
+                health.lost.store(true, Ordering::Release);
+                None
+            }
             _ => None,
         }
     }
