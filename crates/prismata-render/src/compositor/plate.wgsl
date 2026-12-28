@@ -173,8 +173,12 @@ fn shaded(c: vec2f) -> vec4f {
 @fragment fn fs_shade(in: Out) -> @location(0) vec4f {
   let rect = op.v[0]; let a = op.v[1];
   let h = rect.zw * 0.5; let c = in.p - rect.xy - h; let edge = soft(c, h, a.x, a.y);
-  var all = vec4f(0.0);
-  for (var i = 0u; i < u32(op.v[3].z); i++) { all[i] = thrown(i, c, h, a.x, a.y, edge); }
+  // Written out: Direct3D's older compiler gives up on a loop that writes to channel `i`.
+  let n = u32(op.v[3].z); var all = vec4f(0.0);
+  if (n > 0u) { all.x = thrown(0u, c, h, a.x, a.y, edge); }
+  if (n > 1u) { all.y = thrown(1u, c, h, a.x, a.y, edge); }
+  if (n > 2u) { all.z = thrown(2u, c, h, a.x, a.y, edge); }
+  if (n > 3u) { all.w = thrown(3u, c, h, a.x, a.y, edge); }
   return all;
 }
 
