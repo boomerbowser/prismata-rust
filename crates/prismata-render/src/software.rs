@@ -6,6 +6,7 @@
 //! It counts in floating point and rounds once, at the end.
 
 mod plate;
+mod sums;
 
 use std::collections::HashMap;
 use std::fmt;
