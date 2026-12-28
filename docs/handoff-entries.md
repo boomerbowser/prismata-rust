@@ -789,9 +789,25 @@ remaining work is what is listed.
        something scrolls, Android's stretch, pictures, the focus ring and a component's states.
        The last two come with the components. `Renderer::trouble` says when a scene has
        something that there is no way to draw.
-  4. What is kept from frame to frame: shadows first, then blurs and words. Then, in a pull
-     request of its own, `lite` and the four fallbacks.
-  5. The software path, and a lost device.
+  4. **The first half is done: what is kept from frame to frame** (28 December 2026).
+     - **Outer shadows.** A picture holds how much there is of each shadow, one in each channel, and the plate's
+       shader gives it its colour. The straight part of a side is left out, so all plates with the
+       same corners share one, wherever they are and in every theme. It is made when a
+       shadow is met a second time, so a button that grows fills nothing. By itself a plate
+       is never more than one level of 255 from one that keeps nothing.
+     - **Blurs.** A pane is blurred again only when something under it changed, through as many
+       panes as there are. It is kept from the second frame that it stays the same. While things
+       move, all panes share one set of textures as before.
+     - **Words.** A layer is drawn again when its words, colours or clip change, and not when it moves by whole
+       pixels.
+     - What a frame has no use for is let go of, but for shadows, which stay for 120 frames and
+       have a limit of 16 MB. `Compositor::made` and `keeps` say what was drawn and what is held.
+     - The baseline's boards are now compared with everything kept: the means are the same, 0.37 and 0.48.
+     - In motion, at S-04's window size on this Mac: nine Resin cards that scroll take 7.4 ms and took
+       9.8, a card that moves in an application 3.4 and 4.7, and a word that changes in a dialog 4.5 and 7.0.
+
+     The second half is `lite` and the four fallbacks, in a pull request of its own.
+  5. The software path, a lost device, and the system's memory warning, which no host passes on yet.
   6. OpenGL ES on the Pixel, and its timing.
 
   The tolerance for glass is still proposed. The shaders (`.wgsl`) are not read by

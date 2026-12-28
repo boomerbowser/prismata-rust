@@ -1875,7 +1875,7 @@ this is their shape.</p>
 </tr>
 <tr>
 <td>Shadows</td>
-<td>An outer shadow is drawn once and reused while its shape stands: it is more than half the cost of a list of Resin cards (S-04 §5)</td>
+<td>An outer shadow is drawn once and reused while its shape stands, wherever the plate goes: it is more than half the cost of a list of Resin cards (S-04 §5)</td>
 </tr>
 <tr>
 <td>Scrolling under Frost</td>
@@ -11913,9 +11913,10 @@ refused at construction; strata; hit testing; a debug form that round-trips;
 <p>Status: <strong>in progress (started 27 December 2026)</strong>, in six slices, each a pull request but the
 fourth, which is two.</p>
 <ol>
-<li><strong>Done: the materials.</strong> <code>Look</code> reads the five materials and the five overlays from core's
+<li>
+<p><strong>Done: the materials.</strong> <code>Look</code> reads the five materials and the five overlays from core's
 crate, for any palette and mode, and hands out plates. <code>Compositor</code> draws them with wgpu,
-asking for no more than OpenGL ES 3.0 has.
+asking for no more than OpenGL ES 3.0 has.</p>
 <ul>
 <li>All 228 plates of the baseline's boards that are a material or an overlay have the
 builder's own numbers, in eight palettes and both modes. No value is typed here and no
@@ -11932,8 +11933,9 @@ has a pixel more on every side, because S-04's was up to 2.8 levels off in a
 wide blur's last pixels.</li>
 </ul>
 </li>
-<li><strong>Done: words and icons</strong> (27 December 2026), through Vello 0.5. <code>Content</code> holds them, and
-<code>Paint</code> puts it between the plates, in groups too.
+<li>
+<p><strong>Done: words and icons</strong> (27 December 2026), through Vello 0.5. <code>Content</code> holds them, and
+<code>Paint</code> puts it between the plates, in groups too.</p>
 <ul>
 <li>Each layer of them is drawn on a picture of its own before the plates and then laid where
 it goes. Vello has one set of buffers, so two layers in one submission would both show
@@ -11956,7 +11958,8 @@ that are compared have no icon. Core's set is in its crate since 5.16.0, and <co
 Q-S05-1's known deviation stands. Speed is measured again in slices 4 and 6.</li>
 </ul>
 </li>
-<li><strong>Done: from the element tree to a window</strong> (27 December 2026).
+<li>
+<p><strong>Done: from the element tree to a window</strong> (27 December 2026).</p>
 <ul>
 <li><code>Root::stage</code> writes the screen as a <code>Scene</code>: the window's Plastic, each surface in its material,
 words, fields, what scrolls and what floats. <code>picture::draw</code> turns that into paint. The
@@ -11984,10 +11987,33 @@ The last two come with the components. <code>Renderer::trouble</code> says when 
 something that there is no way to draw.</li>
 </ul>
 </li>
-<li>What is kept from frame to frame: shadows first, then blurs and words. Then, in a pull
-request of its own, <code>lite</code> and the four fallbacks.</li>
-<li>The software path, and a lost device.</li>
-<li>OpenGL ES on the Pixel, and its timing.</li>
+<li>
+<p><strong>The first half is done: what is kept from frame to frame</strong> (28 December 2026).</p>
+<ul>
+<li><strong>Outer shadows.</strong> A picture holds how much there is of each shadow, one in each channel, and the plate's
+shader gives it its colour. The straight part of a side is left out, so all plates with the
+same corners share one, wherever they are and in every theme. It is made when a
+shadow is met a second time, so a button that grows fills nothing. By itself a plate
+is never more than one level of 255 from one that keeps nothing.</li>
+<li><strong>Blurs.</strong> A pane is blurred again only when something under it changed, through as many
+panes as there are. It is kept from the second frame that it stays the same. While things
+move, all panes share one set of textures as before.</li>
+<li><strong>Words.</strong> A layer is drawn again when its words, colours or clip change, and not when it moves by whole
+pixels.</li>
+<li>What a frame has no use for is let go of, but for shadows, which stay for 120 frames and
+have a limit of 16 MB. <code>Compositor::made</code> and <code>keeps</code> say what was drawn and what is held.</li>
+<li>The baseline's boards are now compared with everything kept: the means are the same, 0.37 and 0.48.</li>
+<li>In motion, at S-04's window size on this Mac: nine Resin cards that scroll take 7.4 ms and took
+9.8, a card that moves in an application 3.4 and 4.7, and a word that changes in a dialog 4.5 and 7.0.</li>
+</ul>
+<p>The second half is <code>lite</code> and the four fallbacks, in a pull request of its own.</p>
+</li>
+<li>
+<p>The software path, a lost device, and the system's memory warning, which no host passes on yet.</p>
+</li>
+<li>
+<p>OpenGL ES on the Pixel, and its timing.</p>
+</li>
 </ol>
 <p>The tolerance for glass is still proposed. The shaders (<code>.wgsl</code>) are not read by
 <code>lint-tokens</code>; every value of the design reaches them as a number from core.</p>
