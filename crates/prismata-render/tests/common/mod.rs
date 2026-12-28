@@ -186,16 +186,21 @@ impl Words {
     pub(crate) fn style(&self) -> Style {
         let [size, line, kerning, weight] = self.set;
         let near = |a: f32, b: f32| (a - b).abs() < 0.01;
-        // A label's lines are not looked at: core's scale has no such step, and the library
-        // has the typeface's own (X-20).
+        // Told by what the library makes of each step, so that a step which is not the
+        // baseline's has no words of it.
+        let made = |step| Style::new(Type::of(step), &Setting::default());
         let step = [
-            (Step::Heading, 20.0, 26.0, -0.6),
-            (Step::Body, 16.0, 25.6, 0.0),
-            (Step::Label, 16.0, 20.8, 0.0),
-            (Step::Caption, 13.0, 18.85, 0.0),
+            (Step::Heading, -0.6),
+            (Step::Body, 0.0),
+            (Step::Label, 0.0),
+            (Step::Caption, 0.0),
         ]
         .into_iter()
-        .find(|s| near(s.1, size) && near(s.2, line) && near(s.3, kerning));
+        .find(|(step, tracking)| {
+            let made = made(*step);
+            let same = near(made.size() as f32, size) && near(made.line() as f32, line);
+            same && near(*tracking, kerning)
+        });
         let weights = [
             Weight::Body,
             Weight::Subheading,

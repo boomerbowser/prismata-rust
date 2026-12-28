@@ -3,8 +3,6 @@
 use core::num::NonZeroU32;
 
 use prismata_core::generated::flat::typography::{self, scale};
-use prismata_core::json::Json;
-use prismata_core::model::geometry;
 use prismata_core::ported::COMPACT_LEADING;
 use prismata_core::preferences::Density;
 
@@ -24,10 +22,8 @@ pub enum Step {
     Body,
     /// Smaller than running text.
     Caption,
-    /// A control's own words. Core's component model names it, and its scale
-    /// has no such step: it is the reading size at core's
-    /// `control.labelWeight`, with lines as far apart as Manrope's own
-    /// (`export-needs.md` X-20).
+    /// A control's own words. Not every label is as heavy: a component says its own
+    /// ([`Type::weight`]) where the baseline draws another.
     Label,
 }
 
@@ -74,16 +70,11 @@ impl Step {
         }
     }
 
-    /// Core's record of it. A label's is running text's.
+    /// Core's record of it.
     fn entry(self) -> Option<scale::Entry> {
-        let name = match self {
-            Self::Label => Self::Body.name(),
-            _ => self.name(),
-        };
-        scale::ENTRIES
-            .iter()
-            .find(|(n, _)| *n == name)
-            .map(|(_, entry)| *entry)
+        let all = scale::ENTRIES.iter();
+        let mut its = all.filter(|(name, _)| *name == self.name());
+        its.next().map(|(_, entry)| *entry)
     }
 }
 
@@ -101,20 +92,14 @@ pub enum Weight {
 }
 
 impl Weight {
-    /// Its place on the typeface's own scale.
-    ///
-    /// Core 5.11.0 releases the label's in its geometry and the other three in
-    /// its Swift package alone (`PrismataPaint.swift`, `PrismataResolver.swift`).
-    /// `export-needs.md` X-20 asks for them in the file every library reads.
+    /// Its place on the typeface's own scale, which core says with each step.
     #[must_use]
-    pub fn value(self) -> f64 {
+    pub const fn value(self) -> f64 {
         match self {
-            Self::Body => 400.0, // lint-tokens: allow(core 5.11.0 PrismataPaint.bodyWeight, X-20)
-            Self::Subheading => 600.0, // lint-tokens: allow(core 5.11.0 PrismataTextStep.weight, X-20)
-            Self::Heading => 700.0, // lint-tokens: allow(core 5.11.0 PrismataPaint.headingWeight, X-20)
-            Self::Label => geometry("control.labelWeight")
-                .and_then(Json::as_f64)
-                .unwrap_or_else(|| Self::Heading.value()),
+            Self::Body => scale::body::WEIGHT,
+            Self::Subheading => scale::subheading::WEIGHT,
+            Self::Heading => scale::heading::WEIGHT,
+            Self::Label => scale::label::WEIGHT,
         }
     }
 }
@@ -212,22 +197,14 @@ impl Default for Setting<'_> {
     }
 }
 
-/// How far apart lines are.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub(crate) enum Leading {
-    /// This many times the size of the letters.
-    Times(f64),
-    /// As the typeface has it.
-    Own,
-}
-
 /// A text as it is set: everything that decides where a letter goes.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Style {
     pub(crate) kind: Type,
     pub(crate) family: Family,
     pub(crate) size: f64,
-    pub(crate) leading: Leading,
+    /// How far apart its lines are, as many times the size of its letters.
+    pub(crate) leading: f64,
     pub(crate) tracking: f64,
     pub(crate) weight: f64,
     pub(crate) right_to_left: bool,
@@ -242,6 +219,7 @@ impl Style {
             ratio: 1.0,
             leading: 1.0,
             tracking: "0",
+            weight: Weight::Body.value(),
         });
         let scale = if setting.scale.is_finite() && setting.scale > 0.0 {
             setting.scale
@@ -257,10 +235,7 @@ impl Style {
             kind,
             family: setting.family,
             size,
-            leading: match kind.step {
-                Step::Label => Leading::Own,
-                _ => Leading::Times(entry.leading * tighter),
-            },
+            leading: entry.leading * tighter,
             tracking: ems(entry.tracking) * size,
             weight: kind.weight.unwrap_or(kind.step.weight()).value(),
             right_to_left: setting.right_to_left,
@@ -272,6 +247,12 @@ impl Style {
     #[must_use]
     pub fn size(&self) -> f64 {
         self.size
+    }
+
+    /// How far apart its lines are, in points.
+    #[must_use]
+    pub fn line(&self) -> f64 {
+        self.leading * self.size
     }
 
     /// What it was asked for as.

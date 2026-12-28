@@ -756,7 +756,7 @@ remaining work is what is listed.
      - The boards' words are set in the library's own styles. All 878 fit the room
        Sketch gave them. In the pictures, 100 are not covered by anything: their ink and
        their sharpness are the baseline's to 2 per cent, and they stand within 0.6 of a pixel
-       of it, but for what X-23 lists.
+       of it across and, since 28 December 2026, 0.03 in height, but for the kerning that X-23 lists.
      - Glass with words beneath it is compared now: 136 more regions, with a mean of 0.48 of a
        level, 80 within 0.5, 123 within 1 and a worst of 1.64. The 152 without words are as they were.
      - An icon is drawn from core's own path data, with lines that are as wide at every size. All 1,066 were
@@ -1023,7 +1023,7 @@ remaining work is what is listed.
   letter differently.
   On this Mac a text new to it takes 16 us in three rooms and one seen before 4 us, a key in a
   text of 20,000 letters about 1.5 ms, and reading the system's fonts 54 ms once.
-- Provisional: the weights and the `label` step (X-20).
+- The weights and the `label` step are core's own since 5.21.0 (X-20).
 - Left to the entries that bring what they need: drawing, with strokes thickened where a face
   has no weight that heavy (`Run::embolden`) and hinting on Windows (F-06); the systems'
   keyboards, and what a screen reader is told of a text (F-11); reading the

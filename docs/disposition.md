@@ -4,7 +4,7 @@
 `tools/disposition.txt` and core's catalogue. Change the text file and run the
 script. It fails if core has an entry this file lacks, or the reverse.
 
-Core read: the crate `prismata-core` 5.16.0, which the workspace pins.
+Core read: the crate `prismata-core` 5.22.0, which the workspace pins.
 
 | | Entries |
 |---|---|
@@ -404,12 +404,12 @@ else these entries do has a form above.
 
 | System | Entries whose availability differs from the model |
 |---|---|
-| `windows` | 7 |
-| `linux` | 7 |
-| `macos` | 7 |
-| `ios` | 7 |
-| `android` | 7 |
-| `tv` | 23 |
+| `windows` | 2 |
+| `linux` | 2 |
+| `macos` | 2 |
+| `ios` | 2 |
+| `android` | 2 |
+| `tv` | 18 |
 
 | Entry | System | Model | Ruled here | Ruling |
 |---|---|---|---|---|
@@ -426,42 +426,12 @@ else these entries do has a form above.
 | `native-select` | tv | prismata | native-substitute | S12-2 |
 | `overlay-arrow` | tv | prismata | not-applicable | S12-3 |
 | `code-block` | tv | prismata | not-applicable | S12-3 |
-| `no-ssr` | windows | prismata | not-applicable | S12-1 |
-| `no-ssr` | linux | prismata | not-applicable | S12-1 |
-| `no-ssr` | macos | prismata | not-applicable | S12-1 |
-| `no-ssr` | ios | prismata | not-applicable | S12-1 |
-| `no-ssr` | android | prismata | not-applicable | S12-1 |
-| `no-ssr` | tv | prismata | not-applicable | S12-1 |
-| `global-styles` | windows | prismata | not-applicable | S12-1 |
-| `global-styles` | linux | prismata | not-applicable | S12-1 |
-| `global-styles` | macos | prismata | not-applicable | S12-1 |
-| `global-styles` | ios | prismata | not-applicable | S12-1 |
-| `global-styles` | android | prismata | not-applicable | S12-1 |
-| `global-styles` | tv | prismata | not-applicable | S12-1 |
-| `terminal` | windows | prismata | not-applicable | S12-1 |
-| `terminal` | linux | prismata | not-applicable | S12-1 |
-| `terminal` | macos | prismata | not-applicable | S12-1 |
-| `terminal` | ios | prismata | not-applicable | S12-1 |
-| `terminal` | android | prismata | not-applicable | S12-1 |
-| `terminal` | tv | prismata | not-applicable | S12-1 |
-| `border-beam` | windows | prismata | not-applicable | S12-1 |
-| `border-beam` | linux | prismata | not-applicable | S12-1 |
-| `border-beam` | macos | prismata | not-applicable | S12-1 |
-| `border-beam` | ios | prismata | not-applicable | S12-1 |
-| `border-beam` | android | prismata | not-applicable | S12-1 |
-| `border-beam` | tv | prismata | not-applicable | S12-1 |
 | `router-provider` | windows | prismata | not-applicable | S12-1 |
 | `router-provider` | linux | prismata | not-applicable | S12-1 |
 | `router-provider` | macos | prismata | not-applicable | S12-1 |
 | `router-provider` | ios | prismata | not-applicable | S12-1 |
 | `router-provider` | android | prismata | not-applicable | S12-1 |
 | `router-provider` | tv | prismata | not-applicable | S12-1 |
-| `ssr-provider` | windows | prismata | not-applicable | S12-1 |
-| `ssr-provider` | linux | prismata | not-applicable | S12-1 |
-| `ssr-provider` | macos | prismata | not-applicable | S12-1 |
-| `ssr-provider` | ios | prismata | not-applicable | S12-1 |
-| `ssr-provider` | android | prismata | not-applicable | S12-1 |
-| `ssr-provider` | tv | prismata | not-applicable | S12-1 |
 | `coupon-input` | tv | prismata | not-applicable | S12-3 |
 | `compare-table` | tv | prismata | not-applicable | S12-3 |
 | `status-bar` | tv | prismata | not-applicable | S12-3 |

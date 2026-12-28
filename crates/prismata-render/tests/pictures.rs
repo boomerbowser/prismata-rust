@@ -388,7 +388,7 @@ fn the_boards_are_as_the_baseline_draws_them() {
     assert!(words.len() >= 100, "{}", words.len());
     for word in &words {
         let [right, down] = word.off.map(f32::abs);
-        let near = right < if word.unkerned { 3.5 } else { 0.7 } && down < 1.1;
+        let near = right < if word.unkerned { 3.5 } else { 0.7 } && down < 0.2;
         let same = (word.much - 1.0).abs() < 0.02 && (word.crisp - 1.0).abs() < 0.04;
         assert!(near && same, "{word:?}");
     }

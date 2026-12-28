@@ -484,7 +484,8 @@ fn the_room_above_is_to_the_capitals_and_the_room_below_to_their_foot() {
                 (block.below() - (extra + down * size)).abs() < 0.02 * size,
                 "{step:?}"
             );
-            assert_eq!(step == Step::Label, extra.abs() < 0.01, "{step:?} {extra}");
+            // And a line is as tall as core says for its step.
+            assert!((block.height() - style.line()).abs() < 0.01, "{step:?}");
         }
     }
 }
