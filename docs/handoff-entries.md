@@ -825,6 +825,9 @@ remaining work is what is listed.
        every window between two pictures and is not told, and both windows are drawn. A window that
        refuses its next picture is the first sign. `wgpu` says that a device is gone only when it is asked,
        and only once all that it had to do is done, which on Windows' imitated graphics was a picture too late.
+     - A lost graphics processor holds on to its window until what it had begun is done, and on Windows no other
+       can have the window meanwhile. So it is given up to a second. A window that cannot be made ready is
+       never asked for a picture, because `wgpu` ends the application then.
      - An error of the graphics' that nobody asked about ended the application, which is what `wgpu` does by
        itself. Now `Renderer::trouble` says it. Where there was no memory for something, what is
        kept is let go of before the next picture.

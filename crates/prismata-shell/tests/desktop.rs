@@ -78,6 +78,17 @@ fn main() {
             println!("  {renderer:?}");
             let mut lost = false;
             move |picture: &Picture<'_>| {
+                // No graphics processor has a picture so wide, so the window cannot be made
+                // ready for its first. That is said, and the next is drawn.
+                if !lost {
+                    let wide = Picture {
+                        width: 100_000.0,
+                        height: 2.0,
+                        ..*picture
+                    };
+                    renderer.paint(&wide);
+                    assert!(renderer.trouble().is_some() || !renderer.draws());
+                }
                 // Each window loses the graphics processor of all of them once, between
                 // two pictures. The second is drawn all the same.
                 renderer.paint(picture);

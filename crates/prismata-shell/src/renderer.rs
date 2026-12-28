@@ -92,6 +92,8 @@ struct On {
     compositor: Compositor,
     /// How large its pictures are, in pixels.
     size: Option<(u32, u32)>,
+    /// The window could not be made ready, and is not to be asked for a picture.
+    refused: bool,
 }
 
 /// Draws a window with the library's own renderer.
@@ -156,6 +158,7 @@ fn begun(surface: Surface) -> Result<On, String> {
         surface,
         format,
         size: None,
+        refused: false,
     })
 }
 
@@ -185,8 +188,9 @@ fn found(instance: wgpu::Instance, surface: &wgpu::Surface<'_>) -> Result<Graphi
 }
 
 impl On {
-    fn configure(&mut self, (width, height): (u32, u32)) {
-        self.size = Some((width, height));
+    /// Makes the window ready for pictures of a size, and says whether it is. `wgpu` ends
+    /// the application where one that is not is asked for a picture.
+    fn configure(&mut self, (width, height): (u32, u32)) -> bool {
         let how = wgpu::SurfaceConfiguration {
             usage: wgpu::TextureUsages::RENDER_ATTACHMENT,
             format: self.format,
@@ -198,21 +202,56 @@ impl On {
             alpha_mode: wgpu::CompositeAlphaMode::Auto,
             view_formats: Vec::new(),
         };
-        self.surface.configure(&self.graphics.device, &how);
+        let device = &self.graphics.device;
+        let listens = device.push_error_scope(wgpu::ErrorFilter::Validation);
+        self.surface.configure(device, &how);
+        let refused = pollster::block_on(listens.pop());
+        if let Some(why) = &refused {
+            self.graphics.health.says(why.to_string());
+        }
+        self.refused = refused.is_some() || self.graphics.health.is_lost();
+        self.size = (!self.refused).then_some((width, height));
+        !self.refused
+    }
+
+    /// It can draw nothing more on this window, and another may.
+    fn is_gone(&self) -> bool {
+        self.refused || self.graphics.health.is_lost()
+    }
+
+    /// Lets go of the window. What a graphics processor has begun holds on to the window
+    /// even when it is lost, and on Windows no other can have it meanwhile.
+    fn leave(self) {
+        const LONG: std::time::Duration = std::time::Duration::from_secs(1);
+        let Self {
+            graphics,
+            surface,
+            compositor,
+            ..
+        } = self;
+        drop(compositor);
+        let _ = graphics.device.poll(wgpu::PollType::Wait {
+            submission_index: None,
+            timeout: Some(LONG),
+        });
+        drop(surface);
+        let _ = graphics.device.poll(wgpu::PollType::Poll);
     }
 
     /// The window's next picture. Nothing where it cannot be seen, or has no more to
     /// give: a window that is seen again is drawn again.
     fn next(&mut self, size: (u32, u32)) -> Option<wgpu::SurfaceTexture> {
-        if self.size != Some(size) {
-            self.configure(size);
+        if self.size != Some(size) && !self.configure(size) {
+            return None;
         }
         match self.surface.get_current_texture() {
             CurrentSurfaceTexture::Success(next) | CurrentSurfaceTexture::Suboptimal(next) => {
                 Some(next)
             }
             CurrentSurfaceTexture::Outdated | CurrentSurfaceTexture::Lost => {
-                self.configure(size);
+                if !self.configure(size) {
+                    return None;
+                }
                 match self.surface.get_current_texture() {
                     CurrentSurfaceTexture::Success(next)
                     | CurrentSurfaceTexture::Suboptimal(next) => Some(next),
@@ -376,15 +415,17 @@ impl Painter for Renderer {
         let drawing = draw(&staged.scene, &looks, &face, size.scale);
         for _ in 0..TRIES {
             if let Some(on) = &mut self.on {
-                if !on.graphics.health.is_lost() {
+                if !on.is_gone() {
                     self.trouble = on.draw(size, &drawing);
                 }
-                if !on.graphics.health.is_lost() {
+                if !on.is_gone() {
                     return;
                 }
-                // The window's surface was of the one that is gone, and a window has one
-                // at a time.
-                self.on = None;
+            }
+            // The window's surface was of the one that is gone, and a window has one at a
+            // time.
+            if let Some(on) = self.on.take() {
+                on.leave();
             }
             match begun(self.window.clone()) {
                 Ok(on) => {
