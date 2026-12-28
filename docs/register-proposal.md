@@ -3,7 +3,13 @@
 Plan entry P-3. The entries themselves are in [`register-proposal.json`](register-proposal.json),
 written by `tools/build-register-proposal.mjs` against core 5.11.0 and accepted by core's
 own validator. Meridian ruled the roles, the materials and television on 23 December 2026
-(`requirements.md`, P3-1 to P3-3). The Core & Baseline session puts the entries into core.
+(`requirements.md`, P3-1 to P3-3).
+
+**In core since 5.22.0 (28 December 2026):** the roles on Windows, Linux, Android and
+television, the materials, and the five entries that apply to no native system. All 342 fields were
+compared with the file here and agree. The services (section 3) are not in core, because they are
+proposed and not ruled, and neither is `router-provider`. The file stays as it was proposed: the
+script would now leave out what core has.
 
 A register speaks for **every** library on its system. So a row goes in only where the
 libraries that share the register agree.

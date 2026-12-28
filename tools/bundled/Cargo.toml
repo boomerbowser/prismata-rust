@@ -12,7 +12,7 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-prismata-core = "=5.16.0"
+prismata-core = "=5.22.0"
 prismata-shell = "=0.1.0-alpha.0"
 prismata-ui = "=0.1.0-alpha.0"
 

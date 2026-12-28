@@ -11,7 +11,7 @@ use parley::{
 };
 
 use crate::fonts::{FaceId, Fonts, Inner};
-use crate::style::{Align, Family, Leading, Style, Wrap};
+use crate::style::{Align, Family, Style, Wrap};
 
 /// What stands for the words that were cut.
 const ELLIPSIS: char = '…';
@@ -145,10 +145,7 @@ fn has_direction(words: &str) -> bool {
 
 impl Style {
     pub(crate) fn leading_bits(&self) -> u64 {
-        match self.leading {
-            Leading::Times(times) => times.to_bits(),
-            Leading::Own => u64::MAX,
-        }
+        self.leading.to_bits()
     }
 }
 
@@ -209,10 +206,7 @@ impl Inner {
             .unwrap_or(single(style.size));
         let capital = Capital {
             tall,
-            line: match style.leading {
-                Leading::Times(times) => single(times * style.size),
-                Leading::Own => layout.height(),
-            },
+            line: single(style.line()),
         };
         self.capitals.insert(cast, capital);
         capital
@@ -487,8 +481,9 @@ impl Fonts {
     /// The glyphs of `block`, with its top left at `at` in points, on a screen
     /// with `scale` pixels to the point.
     ///
-    /// Every line's baseline is on a whole pixel, which keeps the feet and the
-    /// crossbars of letters sharp at 125 and 175 per cent as well.
+    /// Every line's foot is a whole number of points below the top of the block, as on the
+    /// baseline's boards, and on a whole pixel, which keeps the feet and the crossbars of
+    /// letters sharp at 125 and 175 per cent as well.
     #[must_use]
     pub fn runs(&self, block: &Block, at: (f64, f64), scale: f64) -> Vec<Run> {
         let faces = &mut self.inner.borrow_mut().faces;
@@ -500,7 +495,10 @@ impl Fonts {
                 };
                 let run = glyphs.run();
                 let coords = run.normalized_coords().iter().map(|c| c.to_bits());
-                let foot = ((at.1 + f64::from(glyphs.baseline())) * scale).round();
+                // In points first, as the baseline's boards have it: a line stands at the
+                // same height of its room on every screen.
+                let foot = at.1 + f64::from(glyphs.baseline()).round();
+                let foot = (foot * scale).round();
                 let synthesis = run.synthesis();
                 runs.push(Run {
                     face: faces.id(run.font(), coords.collect()),
