@@ -9,11 +9,7 @@ all-features = true
 [advisories]
 version = 2
 yanked = "deny"
-# Accepted by Meridian on 27 December 2026, for this one advisory. AccessKit's
-# Linux adapter (accesskit_unix 0.24) needs zbus 5, and only 6.9 is mended. By it
-# another program of the same person can cut a screen reader's connection. It goes
-# when the adapter moves on.
-ignore = [{ id = "RUSTSEC-2026-0724", reason = "zbus 5 through accesskit_unix, until that moves on" }]
+ignore = []
 
 [licenses]
 version = 2

@@ -12209,8 +12209,8 @@ panel, handwriting and voice typing all come through it. Letters that no such ke
 come in through <code>letter</code>, from <code>WM_CHAR</code>. A password has no keyboard that composes.
 <code>WindowsReader</code> and <code>WindowsClipboard</code> are the other two.</li>
 <li><strong>Linux reads.</strong> <code>LinuxReader</code> tells AT-SPI. What is asked comes on another thread and waits for
-the application's (<code>deliver</code>). <code>accesskit_unix</code> 0.24.2 needs <code>zbus</code> 5, and Meridian accepted
-RUSTSEC-2026-0724 for that until the adapter moves on (<code>deny.toml</code>). Typing and the clipboard came with the window in F-12.</li>
+the application's (<code>deliver</code>). <code>accesskit_unix</code> 0.24.2 needs <code>zbus</code> 5; zbus 5.19.3 and 6.12.0 have
+RUSTSEC-2026-0724 and RUSTSEC-2026-0740 mended, so <code>deny.toml</code> accepts no advisory. Typing and the clipboard came with the window in F-12.</li>
 <li>On Windows and Linux what can be done by name is a button inside the thing, because neither
 has a place for it (<code>prismata_a11y::Plain</code>).</li>
 <li><code>tests/windows_window.rs</code> plays the part of a Text Services keyboard, and reads the screen
