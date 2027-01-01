@@ -1139,8 +1139,8 @@ remaining work is what is listed.
   come in through `letter`, from `WM_CHAR`. A password has no keyboard that composes.
   `WindowsReader` and `WindowsClipboard` are the other two.
 - **Linux reads.** `LinuxReader` tells AT-SPI. What is asked comes on another thread and waits for
-  the application's (`deliver`). `accesskit_unix` 0.24.2 needs `zbus` 5, and Meridian accepted
-  RUSTSEC-2026-0724 for that until the adapter moves on (`deny.toml`). Typing and the clipboard came with the window in F-12.
+  the application's (`deliver`). `accesskit_unix` 0.24.2 needs `zbus` 5; zbus 5.19.3 and 6.12.0 have
+  RUSTSEC-2026-0724 and RUSTSEC-2026-0740 mended, so `deny.toml` accepts no advisory. Typing and the clipboard came with the window in F-12.
 - On Windows and Linux what can be done by name is a button inside the thing, because neither
   has a place for it (`prismata_a11y::Plain`).
 - `tests/windows_window.rs` plays the part of a Text Services keyboard, and reads the screen

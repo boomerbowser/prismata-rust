@@ -46,7 +46,7 @@ vello_gpu = { version = "0.5.0", default-features = false, features = ["wgpu", "
 glifo = { version = "0.6.0", default-features = false, features = ["png"] }
 skrifa = { version = "0.50.0", default-features = false, features = ["std"] }
 taffy = { version = "0.16.1", default-features = false, features = ["std", "flexbox"] }
-zbus = { version = "6.9.0", default-features = false, features = ["default-rt"] }
+zbus = { version = "6.12.0", default-features = false, features = ["default-rt"] }
 windows = { version = "0.101.0", features = ["ApplicationModel_DataTransfer", "Data_Pdf", "Foundation", "Foundation_Collections", "Security_Credentials_UI", "Storage", "Storage_Streams", "System_Power", "System_UserProfile", "System_Profile", "UI", "UI_Notifications", "UI_ViewManagement", "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Graphics_Imaging", "Win32_Storage_Xps", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_DataExchange", "Win32_System_LibraryLoader", "Win32_System_Memory", "Win32_System_Ole", "Win32_System_Power", "Win32_System_Registry", "Win32_System_SystemServices", "Win32_System_Variant", "Win32_System_WinRT", "Win32_UI_Accessibility", "Win32_UI_Controls", "Win32_UI_Controls_Dialogs", "Win32_UI_HiDpi", "Win32_UI_Shell", "Win32_UI_Shell_Common", "Win32_UI_Shell_PropertiesSystem", "Win32_UI_TextServices", "Win32_UI_WindowsAndMessaging"] }
 windows-collections = "0.101.0"
 windows-core = "0.101.0"
