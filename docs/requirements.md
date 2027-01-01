@@ -703,3 +703,23 @@ apply to them, so each library keeps its own ruling.
 
 **Carried into:** `tools/disposition.txt` (29 forms and their exceptions),
 `register-proposal.md`, and design 08 §2.
+
+## Pointer states, kerning and the knob (28 December 2026)
+
+Asked by the Core & Baseline agent and recorded in core's `baseline/REVIEW.md`, where each
+question is given in full. The answers that bind this library, verbatim:
+
+> Hover on 52 components: "Approve all seven families (Recommended)"
+>
+> A pressed navigation link, rail entry and dock destination: "Approve as drawn (Recommended)"
+>
+> The rail's entry: "No raised pill (Recommended)"
+>
+> Hovered primary and secondary buttons in light mode: "4% darker (Recommended)"
+>
+> Kerning: "Kerning on, as platforms draw (Recommended)"
+>
+> The knob's pointer: "It points at the value (Recommended)"
+
+The first four are in core 5.25.0. Until the knob is drawn again its board still shows the
+pointer upright, and this library follows the ruling.

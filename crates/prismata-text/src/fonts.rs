@@ -421,7 +421,16 @@ mod tests {
     #[test]
     fn a_text_that_manrope_has_does_not_wait_for_the_systems_fonts() {
         let (fonts, _go, read) = held();
-        for words in ["Inbox", "Größe,\nnaïve", "1\t2", "", "© 2026 – “so”"] {
+        for words in [
+            "Inbox",
+            "Größe,\nnaïve",
+            "1\t2",
+            "",
+            "© 2026 – “so”",
+            "Zażółć gęślą jaźń, İstanbul",
+            "Ξεσκεπάζω την ψυχοφθόρα",
+            "Съешь ещё этих булок",
+        ] {
             let _ = fonts.shaped(words, &style(Family::Manrope));
             assert!(!read.load(Ordering::Acquire), "{words:?} waited");
         }
@@ -432,8 +441,8 @@ mod tests {
     fn a_letter_that_it_lacks_waits_and_so_does_the_systems_own_face() {
         for (words, family) in [
             ("日本", Family::Manrope),
-            // Core's file of it has the letters of western Europe.
-            ("żółć", Family::Manrope),
+            // Core's file of it has no Vietnamese.
+            ("Tiếng Việt", Family::Manrope),
             ("Tea 🍵", Family::Manrope),
             // Manrope has these, and the picture is asked for.
             ("©\u{FE0F}", Family::Manrope),

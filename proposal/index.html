@@ -6324,7 +6324,7 @@ releases through the same automation Prismata React uses.</p>
 <p><strong>Generated. Do not edit.</strong> Written by <code>tools/build-disposition.mjs</code> from
 <code>tools/disposition.txt</code> and core's catalogue. Change the text file and run the
 script. It fails if core has an entry this file lacks, or the reverse.</p>
-<p>Core read: the crate <code>prismata-core</code> 5.22.0, which the workspace pins.</p>
+<p>Core read: the crate <code>prismata-core</code> 5.25.0, which the workspace pins.</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -9692,7 +9692,7 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <tr>
 <td>X-19</td>
 <td>Whether a pointer changes the 59 components that are pressed or chosen and have no <code>hover</code> state</td>
-<td>In core 5.11's model 59 components with the role <code>action</code>, <code>toggle</code>, <code>choice</code>, <code>range</code> or <code>navigation</code> have no <code>hover</code>: <code>select</code>, <code>checkbox</code>, <code>switch</code>, <code>radio</code>, <code>file-input</code> and 54 others. <code>stateFamilyFor</code> would answer <code>convex</code> for each, because it knows the name. This library draws no state the model does not give (c69db), so a pointer changes nothing on them until it is settled (F-09)</td>
+<td><strong>Answered in core 5.25.0 (HP-1, 28 December 2026):</strong> 52 of them have a hover, and app bar, affix, view stack, focus mode, skip link, focusable and the date range picker have none. This library drew them with the new pin, because it reads the states from the model. What was asked: In core 5.11's model 59 components with the role <code>action</code>, <code>toggle</code>, <code>choice</code>, <code>range</code> or <code>navigation</code> have no <code>hover</code>: <code>select</code>, <code>checkbox</code>, <code>switch</code>, <code>radio</code>, <code>file-input</code> and 54 others. <code>stateFamilyFor</code> would answer <code>convex</code> for each, because it knows the name. This library draws no state the model does not give (c69db), so a pointer changes nothing on them until it is settled (F-09)</td>
 <td><code>tokens/components/*.json</code> (<code>states</code>), <code>stateFamilyFor</code></td>
 <td><code>hover</code> on those that have it in the baseline, or a rule that says <code>stateFamilyFor</code> is enough</td>
 <td>Slices with an input or a choice</td>
@@ -9724,9 +9724,9 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <tr>
 <td>X-23</td>
 <td>Whether words are kerned, and where a line stands, is not in core</td>
-<td>Sketch sets words whose letters have no space of their own between them (every step but the headings) without the typeface's kerning, and headings with it: &quot;Your edits to this report will be lost.&quot; is about 4 pixels longer at 2x than here, and with kerning off here it is the same. It also puts each line's foot on a whole point. <strong>Settled, 28 December 2026:</strong> this library does the same, and words stand within 0.03 of a pixel of the boards'. This library kerns every word, as browsers and the systems do. Nothing says which of the two is meant</td>
+<td>Sketch sets words whose letters have no space of their own between them (every step but the headings) without the typeface's kerning, and headings with it: &quot;Your edits to this report will be lost.&quot; is about 4 pixels longer at 2x than here, and with kerning off here it is the same. It also puts each line's foot on a whole point. <strong>Settled, 28 December 2026:</strong> this library does the same, and words stand within 0.03 of a pixel of the boards'. This library kerns every word, as browsers and the systems do. <strong>Ruled, 28 December 2026:</strong> &quot;Kerning on, as platforms draw&quot;. The boards' wider words are a limit of Sketch and a known difference</td>
 <td>the overlay boards against <code>tests/pictures.rs</code>, 27 December 2026</td>
-<td>One line for each in the type scale</td>
+<td>One line in the type scale that says so (in core's queue)</td>
 <td></td>
 </tr>
 <tr>
@@ -11744,7 +11744,7 @@ in Latin, Arabic and Japanese at six scales.</li>
 <li>The boards' words are set in the library's own styles. All 878 fit the room
 Sketch gave them. In the pictures, 100 are not covered by anything: their ink and
 their sharpness are the baseline's to 2 per cent, and they stand within 0.6 of a pixel
-of it across and, since 28 December 2026, 0.03 in height, but for the kerning that X-23 lists.</li>
+of it across and, since 28 December 2026, 0.03 in height, but for the kerning, which is ruled on (X-23).</li>
 <li>Glass with words beneath it is compared now: 136 more regions, with a mean of 0.48 of a
 level, 80 within 0.5, 123 within 1 and a worst of 1.64. The 152 without words are as they were.</li>
 <li>An icon is drawn from core's own path data, with lines that are as wide at every size. All 1,066 were
@@ -12299,8 +12299,8 @@ iPad; a second window on an Android tablet; and real devices.</li>
 <li>
 <p><strong>Beside the first frame.</strong> <code>Fonts::new</code> has Manrope at once and reads the system's fonts on another
 thread. Only a text with a letter that Manrope lacks waits for them, so nothing is laid out twice and
-nobody sees an empty box. Core's Manrope has 218 letters, those of western Europe: Polish, Greek
-and Russian wait, and are drawn partly or wholly in a system's face (told to Core &amp; Baseline).</p>
+nobody sees an empty box. Core's Manrope has 583 characters since 5.24.0, so Polish, Greek
+and Russian are Manrope from the first frame. Vietnamese is not in it, and waits.</p>
 </li>
 <li>
 <p><strong>The person's language</strong> comes from the system (<code>Settings::language</code>). It chooses how the letters are
@@ -12437,7 +12437,7 @@ with the baseline's pictures for it.</p>
 <td>C-G</td>
 <td>G: inputs, part two</td>
 <td>26</td>
-<td>Date and time on ICU4X; the wheel is the compact form of these entries; the public <code>WheelPicker</code> waits on U-8's drawing and core's release of it</td>
+<td>Date and time on ICU4X; the wheel is the compact form of these entries; the public <code>WheelPicker</code> waits on U-8's drawing and core's release of it; the knob's pointer points at the value, though its board draws it upright (28 December 2026)</td>
 </tr>
 <tr>
 <td>C-H</td>
@@ -12449,7 +12449,7 @@ with the baseline's pictures for it.</p>
 <td>C-I</td>
 <td>I: navigation and overlays</td>
 <td>28</td>
-<td>The <code>Navigation</code> model; <code>menubar</code> to the macOS menu bar; overlays that leave the window, each behind its capture review; the five overlays, Glimmer the default; <code>dialog-in</code> and <code>dialog-out</code></td>
+<td>The <code>Navigation</code> model; <code>menubar</code> to the macOS menu bar; overlays that leave the window, each behind its capture review; the five overlays, Glimmer the default; <code>dialog-in</code> and <code>dialog-out</code>; a rail's entry is never a second raised pill: its hover and its press are 4 pt inside the row (<code>stateInset</code>)</td>
 </tr>
 <tr>
 <td>C-J</td>
@@ -12653,7 +12653,7 @@ Meridian's call.</strong></p>
 </tbody>
 </table></div>
 </section>
-<section id="brief" class="doc" hidden><h1 id="brief--the-brief">The brief</h1><nav class="on-page" aria-label="In this section"><span>In this section</span><button type="button" data-jump="brief--the-brief-of-2-december-2026">The brief of 2 December 2026</button><button type="button" data-jump="brief--go-ahead-to-begin-the-plan-2-december-2026">Go-ahead to begin the plan (2 December 2026)</button><button type="button" data-jump="brief--development-without-test-devices-2-december-2026">Development without test devices (2 December 2026)</button><button type="button" data-jump="brief--native-materials-2-december-2026">Native materials (2 December 2026)</button><button type="button" data-jump="brief--s-11-and-s-12-rulings-2-december-2026">S-11 and S-12 rulings (2 December 2026)</button><button type="button" data-jump="brief--working-while-ci-is-down-2-december-2026">Working while CI is down (2 December 2026)</button><button type="button" data-jump="brief--q-s05-1-ruling-3-december-2026">Q-S05-1 ruling (3 December 2026)</button><button type="button" data-jump="brief--revising-the-plan-for-core-4-0-21-december-2026">Revising the plan for core 4.0 (21 December 2026)</button><button type="button" data-jump="brief--rulings-on-the-implementation-agent-s-questions-21-december-2026">Rulings on the implementation agent's questions (21 December 2026)</button><button type="button" data-jump="brief--naming-outside-platform-materials-21-december-2026">Naming outside platform materials (21 December 2026)</button><button type="button" data-jump="brief--testing-on-this-mac-until-1-0-21-december-2026">Testing on this Mac until 1.0 (21 December 2026)</button><button type="button" data-jump="brief--native-tolerances-and-gstreamer-21-december-2026">Native tolerances and GStreamer (21 December 2026)</button><button type="button" data-jump="brief--u-8-s-boards-first-ruling-22-december-2026">U-8's boards, first ruling (22 December 2026)</button><button type="button" data-jump="brief--neumorphism-and-growing-components-22-december-2026">Neumorphism and growing components (22 December 2026)</button><button type="button" data-jump="brief--the-registers-and-television-23-december-2026">The registers, and television (23 December 2026)</button></nav>
+<section id="brief" class="doc" hidden><h1 id="brief--the-brief">The brief</h1><nav class="on-page" aria-label="In this section"><span>In this section</span><button type="button" data-jump="brief--the-brief-of-2-december-2026">The brief of 2 December 2026</button><button type="button" data-jump="brief--go-ahead-to-begin-the-plan-2-december-2026">Go-ahead to begin the plan (2 December 2026)</button><button type="button" data-jump="brief--development-without-test-devices-2-december-2026">Development without test devices (2 December 2026)</button><button type="button" data-jump="brief--native-materials-2-december-2026">Native materials (2 December 2026)</button><button type="button" data-jump="brief--s-11-and-s-12-rulings-2-december-2026">S-11 and S-12 rulings (2 December 2026)</button><button type="button" data-jump="brief--working-while-ci-is-down-2-december-2026">Working while CI is down (2 December 2026)</button><button type="button" data-jump="brief--q-s05-1-ruling-3-december-2026">Q-S05-1 ruling (3 December 2026)</button><button type="button" data-jump="brief--revising-the-plan-for-core-4-0-21-december-2026">Revising the plan for core 4.0 (21 December 2026)</button><button type="button" data-jump="brief--rulings-on-the-implementation-agent-s-questions-21-december-2026">Rulings on the implementation agent's questions (21 December 2026)</button><button type="button" data-jump="brief--naming-outside-platform-materials-21-december-2026">Naming outside platform materials (21 December 2026)</button><button type="button" data-jump="brief--testing-on-this-mac-until-1-0-21-december-2026">Testing on this Mac until 1.0 (21 December 2026)</button><button type="button" data-jump="brief--native-tolerances-and-gstreamer-21-december-2026">Native tolerances and GStreamer (21 December 2026)</button><button type="button" data-jump="brief--u-8-s-boards-first-ruling-22-december-2026">U-8's boards, first ruling (22 December 2026)</button><button type="button" data-jump="brief--neumorphism-and-growing-components-22-december-2026">Neumorphism and growing components (22 December 2026)</button><button type="button" data-jump="brief--the-registers-and-television-23-december-2026">The registers, and television (23 December 2026)</button><button type="button" data-jump="brief--pointer-states-kerning-and-the-knob-28-december-2026">Pointer states, kerning and the knob (28 December 2026)</button></nav>
 <h2 id="brief--the-brief-of-2-december-2026">The brief of 2 December 2026</h2>
 <p>Given by Meridian Digital, verbatim. It supersedes the scope above where the two
 differ; what it supersedes, item by item, is in
@@ -13615,6 +13615,19 @@ leaves out. The answer's reason, that an entry would be in no library otherwise,
 apply to them, so each library keeps its own ruling.</p>
 <p><strong>Carried into:</strong> <code>tools/disposition.txt</code> (29 forms and their exceptions),
 <code>register-proposal.md</code>, and design 08 §2.</p>
+<h2 id="brief--pointer-states-kerning-and-the-knob-28-december-2026">Pointer states, kerning and the knob (28 December 2026)</h2>
+<p>Asked by the Core &amp; Baseline agent and recorded in core's <code>baseline/REVIEW.md</code>, where each
+question is given in full. The answers that bind this library, verbatim:</p>
+<blockquote>
+<p>Hover on 52 components: &quot;Approve all seven families (Recommended)&quot;</p>
+<p>A pressed navigation link, rail entry and dock destination: &quot;Approve as drawn (Recommended)&quot;</p>
+<p>The rail's entry: &quot;No raised pill (Recommended)&quot;</p>
+<p>Hovered primary and secondary buttons in light mode: &quot;4% darker (Recommended)&quot;</p>
+<p>Kerning: &quot;Kerning on, as platforms draw (Recommended)&quot;</p>
+<p>The knob's pointer: &quot;It points at the value (Recommended)&quot;</p>
+</blockquote>
+<p>The first four are in core 5.25.0. Until the knob is drawn again its board still shows the
+pointer upright, and this library follows the ruling.</p>
 </section>
   </main>
 </div>
