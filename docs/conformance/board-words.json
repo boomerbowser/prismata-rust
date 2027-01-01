@@ -1,6 +1,6 @@
 {
  "about": "How wide Sketch set the words on the baseline's boards, by size, read from its documents by tools/boards.mjs --words.",
- "tag": "v5.22.0",
+ "tag": "v5.25.0",
  "words": {
   "Aura": {
    "16": 81

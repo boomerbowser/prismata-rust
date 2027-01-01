@@ -756,7 +756,7 @@ remaining work is what is listed.
      - The boards' words are set in the library's own styles. All 878 fit the room
        Sketch gave them. In the pictures, 100 are not covered by anything: their ink and
        their sharpness are the baseline's to 2 per cent, and they stand within 0.6 of a pixel
-       of it across and, since 28 December 2026, 0.03 in height, but for the kerning that X-23 lists.
+       of it across and, since 28 December 2026, 0.03 in height, but for the kerning, which is ruled on (X-23).
      - Glass with words beneath it is compared now: 136 more regions, with a mean of 0.48 of a
        level, 80 within 0.5, 123 within 1 and a worst of 1.64. The 152 without words are as they were.
      - An icon is drawn from core's own path data, with lines that are as wide at every size. All 1,066 were
@@ -1219,8 +1219,8 @@ remaining work is what is listed.
     iPad; a second window on an Android tablet; and real devices.
 - **Beside the first frame.** `Fonts::new` has Manrope at once and reads the system's fonts on another
   thread. Only a text with a letter that Manrope lacks waits for them, so nothing is laid out twice and
-  nobody sees an empty box. Core's Manrope has 218 letters, those of western Europe: Polish, Greek
-  and Russian wait, and are drawn partly or wholly in a system's face (told to Core & Baseline).
+  nobody sees an empty box. Core's Manrope has 583 characters since 5.24.0, so Polish, Greek
+  and Russian are Manrope from the first frame. Vietnamese is not in it, and waits.
 - **The person's language** comes from the system (`Settings::language`). It chooses how the letters are
   drawn that Chinese, Japanese and Korean share, where nothing says what the words are in. A screen
   reader is not told of it, or it would read an English application aloud in Japanese.
@@ -1286,9 +1286,9 @@ with the baseline's pictures for it.
 | C-D | D: utility and layout | 39 | `safe-area` behaviour inside `Screen`; `portal` is the overlay layer; `resizable`, `drag-handle` and `toolbar` weigh more with a pointer |
 | C-E | E: typography and actions | 26 | Text scaling to the largest system size in every golden set; the button's variants and loading slot from `patterns.json` and `states.json` |
 | C-F | F: inputs, part one | 26 | Input methods and content types in every text input; `native-select` as its availability rules |
-| C-G | G: inputs, part two | 26 | Date and time on ICU4X; the wheel is the compact form of these entries; the public `WheelPicker` waits on U-8's drawing and core's release of it |
+| C-G | G: inputs, part two | 26 | Date and time on ICU4X; the wheel is the compact form of these entries; the public `WheelPicker` waits on U-8's drawing and core's release of it; the knob's pointer points at the value, though its board draws it upright (28 December 2026) |
 | C-H | H: forms | — | Design 01 §5 and F-09's model across the inputs; system autofill |
-| C-I | I: navigation and overlays | 28 | The `Navigation` model; `menubar` to the macOS menu bar; overlays that leave the window, each behind its capture review; the five overlays, Glimmer the default; `dialog-in` and `dialog-out` |
+| C-I | I: navigation and overlays | 28 | The `Navigation` model; `menubar` to the macOS menu bar; overlays that leave the window, each behind its capture review; the five overlays, Glimmer the default; `dialog-in` and `dialog-out`; a rail's entry is never a second raised pill: its hover and its press are 4 pt inside the row (`stateInset`) |
 | C-J | J: data display | 36 | `list` and `data-table` with full keyboard models, virtualised |
 | C-K | K: charts | 24 | Drawn through the scene from core's chart tokens; the chart role's semantics from the register |
 | C-L | L: feedback | 15 | Announcements by design 08 §7, balanced with comfort; `notification` mirrors to the system only when the product opts in |

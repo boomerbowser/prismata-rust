@@ -7,9 +7,9 @@ own validator. Meridian ruled the roles, the materials and television on 23 Dece
 
 **In core since 5.22.0 (28 December 2026):** the roles on Windows, Linux, Android and
 television, the materials, and the five entries that apply to no native system. All 342 fields were
-compared with the file here and agree. The services (section 3) are not in core, because they are
-proposed and not ruled, and neither is `router-provider`. The file stays as it was proposed: the
-script would now leave out what core has.
+compared with the file here and agree. **In core since 5.23.0:** the services (section 3), which
+Meridian ruled as proposed on 28 December. All 102 of their fields agree too. `router-provider` is not
+in core. The file stays as it was proposed: the script would now leave out what core has.
 
 A register speaks for **every** library on its system. So a row goes in only where the
 libraries that share the register agree.

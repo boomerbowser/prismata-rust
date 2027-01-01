@@ -601,6 +601,49 @@ fn no_component_is_drawn_in_a_state_it_does_not_have() {
     }
 }
 
+/// A pointer changes everything that is pressed or chosen, but for the seven
+/// that Meridian left as they are, and a press dips what leads somewhere
+/// without making it the current one (HP-1, 28 December 2026).
+#[test]
+fn a_pointer_changes_all_but_seven() {
+    use prismata_core::model::Role;
+    let now = |pressed| Interaction {
+        hovered: true,
+        pressed,
+        ..Interaction::default()
+    };
+    let drawn = |id, own, pressed| {
+        let l = look(id, own, false, now(pressed), Form::Regular, Stands::Free);
+        (l.state, l.family)
+    };
+    let mut still = Vec::new();
+    for c in components() {
+        let done = matches!(
+            c.role(),
+            Some(Role::Action | Role::Toggle | Role::Choice | Role::Range | Role::Navigation)
+        );
+        match drawn(c.id(), None, false) {
+            ("hover", family) => assert_eq!(family, StateFamily::Convex, "{}", c.id()),
+            _ if done => still.push(c.id()),
+            _ => {}
+        }
+    }
+    still.sort_unstable();
+    let left = [
+        "affix",
+        "app-bar",
+        "date-range-picker",
+        "focus-mode",
+        "focusable",
+        "skip-link",
+        "view-stack",
+    ];
+    assert_eq!(still, left);
+    for id in ["nav-link", "nav-rail", "dock"] {
+        assert_eq!(drawn(id, None, true), ("pressed", StateFamily::Dipped));
+    }
+}
+
 /// Each of core's keyboard patterns is one the focus engine has.
 #[test]
 fn every_pattern_core_rules_has_a_walk() {
