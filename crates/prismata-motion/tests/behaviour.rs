@@ -16,7 +16,9 @@
     reason = "test code: a failure should panic loudly"
 )]
 
-use prismata_core::generated::motion::{DRAWER_IN, RECIPES};
+use prismata_core::generated::motion::{
+    Channel, DRAWER_IN, Frame, NATIVE, RECIPES, Recipe, Tier, Transform,
+};
 use prismata_core::spring::{self, Spring};
 use prismata_motion::Motion;
 
@@ -307,4 +309,211 @@ fn recipes_with_springs_play_and_indicators_do_not() {
         }
     }
     assert_eq!(played, 66);
+}
+
+// --------------------------------------------------------------- the gate
+
+/// Core's web recipes and native recipes together: everything that can move.
+fn all_recipes() -> Vec<&'static Recipe> {
+    RECIPES.iter().chain(NATIVE.iter()).copied().collect()
+}
+
+/// The tolerance core states for a deformation's area.
+fn volume_tolerance() -> f64 {
+    let text = prismata_core::generated::motion::policies::INCOMPRESSIBILITY;
+    text.split("within ")
+        .nth(1)
+        .and_then(|rest| rest.split_whitespace().next())
+        .map(|number| number.trim_end_matches('.'))
+        .and_then(|number| number.parse().ok())
+        .expect("core states the incompressibility tolerance")
+}
+
+/// Every spring's motion matches `sample` at samples over its travel.
+fn spring_faults(recipes: &[&'static Recipe], sample: impl Fn(Spring, f64) -> f64) -> Vec<String> {
+    let mut faults = Vec::new();
+    for recipe in recipes {
+        let Some(recipe_spring) = recipe.spring.as_ref() else {
+            continue;
+        };
+        let spring = Spring::of(recipe_spring);
+        let settle = spring.settle_ms() / 1000.0;
+        let motion = Motion::new(spring, 0.0, 1.0, 0.0);
+        for step in 0..=40 {
+            let t = settle * 1.25 * f64::from(step) / 40.0;
+            let reference = sample(spring, t);
+            let off = (motion.position(t) - reference).abs();
+            if off.is_nan() || off > 1e-12 {
+                faults.push(format!("{} at {t}: {off:e}", recipe.id));
+            }
+        }
+    }
+    faults
+}
+
+/// Every scale and stretch in `frames` conserves area within `tolerance`.
+fn volume_faults<'a>(
+    frames: impl IntoIterator<Item = (&'a str, &'a [Frame])>,
+    tolerance: f64,
+) -> Vec<String> {
+    let mut faults = Vec::new();
+    for (id, keyframes) in frames {
+        for frame in keyframes {
+            for transform in frame.transform {
+                match *transform {
+                    Transform::Scale(sx, sy) => {
+                        let area = sx * sy;
+                        if !area.is_finite() || (area - 1.0).abs() > tolerance {
+                            faults.push(format!("{id}: scale({sx}, {sy}) has area {area}"));
+                        }
+                    }
+                    Transform::Stretch(sx) => {
+                        let sy = if sx == 0.0 { f64::NAN } else { 1.0 / sx };
+                        let area = sx * sy;
+                        if !sx.is_finite()
+                            || sx <= 0.0
+                            || !area.is_finite()
+                            || (area - 1.0).abs() > tolerance
+                        {
+                            faults.push(format!("{id}: stretch({sx}) has area {area}"));
+                        }
+                    }
+                    Transform::Translate(..)
+                    | Transform::Rotate(..)
+                    | Transform::Skew(..)
+                    | Transform::Perspective(..) => {}
+                }
+            }
+        }
+    }
+    faults
+}
+
+/// Which tiers' channel masks leave out `state`.
+fn missing_state(plays: &[&[Channel]]) -> Vec<usize> {
+    plays
+        .iter()
+        .enumerate()
+        .filter(|(_, channels)| !channels.contains(&Channel::State))
+        .map(|(at, _)| at)
+        .collect()
+}
+
+/// Whether a motion is already at its target and rest, asking for no frame.
+fn arrives_at_once(motion: &Motion, at: f64) -> bool {
+    motion.position(at).to_bits() == motion.target().to_bits()
+        && motion.at_rest(at)
+        && !motion.needs_frame(at)
+}
+
+static PLANTED_SCALE: [Transform; 1] = [Transform::Scale(1.2, 0.9)];
+static FIXED_SCALE: [Transform; 1] = [Transform::Scale(1.2, 1.0 / 1.2)];
+static ONLY_STATE: [Channel; 1] = [Channel::State];
+static ONLY_MOVE: [Channel; 2] = [Channel::Transform, Channel::Opacity];
+
+fn empty_frame(transform: &'static [Transform]) -> Frame {
+    Frame {
+        offset: Some(0.0),
+        transform,
+        opacity: None,
+        clip: None,
+        width: None,
+        loading_slot: None,
+        background_position: None,
+        reveal: None,
+        grow: None,
+    }
+}
+
+#[test]
+fn verify_behaviour() {
+    let all = all_recipes();
+    // Springs: every one of core's recipes with a spring matches core's curve.
+    let springs = spring_faults(&all, spring::sample);
+    assert!(springs.is_empty(), "{springs:#?}");
+    let planted_spring = spring_faults(&all, |spring, t| spring::sample(spring, t) + 0.01);
+    assert!(
+        !planted_spring.is_empty(),
+        "a planted spring mismatch was not found"
+    );
+    // Volume: every deformation in every recipe conserves area within core's
+    // stated tolerance, and a planted deformation does not.
+    let tolerance = volume_tolerance();
+    let frames = RECIPES
+        .iter()
+        .chain(NATIVE.iter())
+        .map(|recipe| (recipe.id, recipe.frames));
+    let volume = volume_faults(frames, tolerance);
+    assert!(volume.is_empty(), "{volume:#?}");
+    let planted_frame = empty_frame(&PLANTED_SCALE);
+    let planted = [("planted", std::slice::from_ref(&planted_frame))];
+    assert!(
+        !volume_faults(planted, tolerance).is_empty(),
+        "a planted deformation was not found"
+    );
+    let fixed_frame = empty_frame(&FIXED_SCALE);
+    let fixed = [("fixed", std::slice::from_ref(&fixed_frame))];
+    assert!(
+        volume_faults(fixed, tolerance).is_empty(),
+        "the deformation found is not the one planted"
+    );
+    // States: every tier plays `state`, and a reduced motion is at its target
+    // in the frame of its input.
+    let tiers = [
+        Tier::Still,
+        Tier::Essential,
+        Tier::Standard,
+        Tier::Expressive,
+    ];
+    let plays: Vec<&[Channel]> = tiers.iter().map(|tier| tier.plays()).collect();
+    assert_eq!(tiers.len(), 4);
+    assert!(
+        missing_state(&plays).is_empty(),
+        "a tier leaves out state: {:?}",
+        missing_state(&plays)
+    );
+    for pair in plays.windows(2) {
+        assert!(
+            pair[0].iter().all(|channel| pair[1].contains(channel)),
+            "a tier is not contained in the next: {pair:?}"
+        );
+    }
+    assert_eq!(
+        missing_state(&[&ONLY_STATE, &ONLY_MOVE]),
+        [1],
+        "a planted tier without state was not found"
+    );
+    let mut immediate = 0;
+    for recipe in &all {
+        let Some(recipe_spring) = recipe.spring.as_ref() else {
+            continue;
+        };
+        let spring = Spring::of(recipe_spring);
+        let start = 2.0;
+        let reduced = Motion::new(spring, 0.0, 1.0, start).reduced();
+        assert!(
+            arrives_at_once(&reduced, start),
+            "{} is not at its state in the input's frame",
+            recipe.id
+        );
+        immediate += 1;
+    }
+    assert!(immediate > 0);
+    let spring = Spring::of(DRAWER_IN.spring.as_ref().expect("a spring"));
+    let moving = Motion::new(spring, 0.0, 1.0, 2.0);
+    assert!(
+        !arrives_at_once(&moving, 2.0),
+        "a planted motion that has not arrived was not found"
+    );
+    println!(
+        "verify-behaviour: {immediate} springs match core, {} deformations conserve area within {tolerance}, and state is immediate in all {} tiers",
+        RECIPES
+            .iter()
+            .chain(NATIVE.iter())
+            .flat_map(|r| r.frames)
+            .flat_map(|f| f.transform)
+            .filter(|t| matches!(t, Transform::Scale(..) | Transform::Stretch(_)))
+            .count(),
+        tiers.len(),
+    );
 }

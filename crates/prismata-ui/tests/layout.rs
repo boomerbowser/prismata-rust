@@ -292,8 +292,15 @@ fn frames(s: &Screen) -> Vec<(Kind, Frame)> {
 /// The same with Manrope's letters, whose capitals and feet are where they are.
 #[test]
 fn every_floor_is_kept_around_real_letters() {
+    check_real_letters(200).expect("letters keep every floor");
+}
+
+/// Whatever room is asked for, every floor is kept and every rule raises
+/// layouts that ask for too little.
+fn check_real_letters(seeds: u64) -> Result<usize, String> {
     let fonts = prismata_ui::Fonts::bundled();
-    for seed in 0..200 {
+    let mut done = 0;
+    for seed in 0..seeds {
         let mut dice = Dice(seed);
         let desc = dice.group(4, true);
         let density = [COMFORTABLE, Density::Compact][dice.roll(2)];
@@ -301,15 +308,18 @@ fn every_floor_is_kept_around_real_letters() {
         let mut s = themed_screen(desc.clone(), theme(density, scale));
         s.lay_out(&WIDE, &fonts);
         let found = audit(s.tree(), root(&s));
-        assert!(found.is_empty(), "seed {seed}: {found:#?}\n{desc:#?}");
+        if !found.is_empty() {
+            return Err(format!("seed {seed}: {found:#?}\n{desc:#?}"));
+        }
+        done += 1;
     }
+    Ok(done)
 }
 
-#[test]
-fn whatever_room_is_asked_for_every_floor_is_kept() {
+fn check_any_room(seeds: u64) -> Result<(usize, HashMap<&'static str, u32>), String> {
     let mut raised = 0;
-    let mut rules = HashMap::<&str, u32>::new();
-    for seed in 0..6000 {
+    let mut rules = HashMap::<&'static str, u32>::new();
+    for seed in 0..seeds {
         let mut dice = Dice(seed);
         let desc = dice.group(4, true);
         let density = [COMFORTABLE, Density::Compact][dice.roll(2)];
@@ -318,16 +328,25 @@ fn whatever_room_is_asked_for_every_floor_is_kept() {
         let told = s.lay_out(&WIDE, &Type::default());
         raised += told.len();
         for one in &told {
-            assert!(one.given > one.asked);
+            if one.given <= one.asked {
+                return Err(format!("seed {seed}: {}", one.rule));
+            }
             *rules.entry(one.rule).or_default() += 1;
         }
         let found = audit(s.tree(), root(&s));
-        assert!(
-            found.is_empty(),
-            "seed {seed}: {found:#?}\n{desc:#?}\n{:#?}",
-            frames(&s)
-        );
+        if !found.is_empty() {
+            return Err(format!(
+                "seed {seed}: {found:#?}\n{desc:#?}\n{:#?}",
+                frames(&s)
+            ));
+        }
     }
+    Ok((raised, rules))
+}
+
+#[test]
+fn whatever_room_is_asked_for_every_floor_is_kept() {
+    let (raised, rules) = check_any_room(6000).expect("every room keeps every floor");
     assert!(
         raised > 10_000,
         "the layouts asked for enough by themselves: {raised}"
@@ -342,10 +361,9 @@ fn whatever_room_is_asked_for_every_floor_is_kept() {
 
 /// Text wraps where there is less room, in whatever it is nested, and only a
 /// screen narrower than its longest words and its marks is left.
-#[test]
-fn a_narrow_screen_wraps_and_still_keeps_every_floor() {
+fn check_narrow(seeds: u64) -> Result<usize, String> {
     let mut narrowed = 0;
-    for seed in 0..3000 {
+    for seed in 0..seeds {
         // How narrow it can be is only known without core's minimums,
         // which give way to the place itself.
         let mut dice = Dice { seed, sized: false };
@@ -363,14 +381,21 @@ fn a_narrow_screen_wraps_and_still_keeps_every_floor() {
         for part in [0.0, 0.3, 0.7] {
             let width = least + (widest - least).max(0.0) * part;
             let ((left, right), found) = far(width);
-            assert!(
-                left >= 0.0 && right <= width,
-                "seed {seed}: {left} to {right} in {width}"
-            );
-            assert_eq!(found, [], "seed {seed} in {width}");
+            if left < 0.0 || right > width {
+                return Err(format!("seed {seed}: {left} to {right} in {width}"));
+            }
+            if !found.is_empty() {
+                return Err(format!("seed {seed} in {width}: {found:#?}"));
+            }
             narrowed += usize::from(width < widest);
         }
     }
+    Ok(narrowed)
+}
+
+#[test]
+fn a_narrow_screen_wraps_and_still_keeps_every_floor() {
+    let narrowed = check_narrow(3000).expect("a narrow screen keeps every floor");
     assert!(narrowed > 2500, "{narrowed}");
 }
 
@@ -397,10 +422,9 @@ fn a_short_label_is_not_broken_to_make_room() {
 
 /// The audit has to find what layout is there to prevent. So each rule is
 /// broken on purpose, by laying out for floors of nothing like core's.
-#[test]
-fn the_audit_finds_every_rule_that_is_broken() {
-    let mut found = HashMap::<&str, u32>::new();
-    for seed in 0..2000 {
+fn check_audit_finds_planted(seeds: u64) -> Result<HashMap<&'static str, u32>, String> {
+    let mut found = HashMap::<&'static str, u32>::new();
+    for seed in 0..seeds {
         let mut dice = Dice(seed);
         let desc = dice.group(4, true);
         // Laid out for compact, and measured as comfortable with large text.
@@ -408,10 +432,18 @@ fn the_audit_finds_every_rule_that_is_broken() {
         s.lay_out(&WIDE, &Type::default());
         s.set_theme(theme(COMFORTABLE, 2.0));
         for one in audit(s.tree(), root(&s)) {
-            assert!(one.measured < one.floor);
+            if one.measured.is_nan() || one.floor.is_nan() || one.measured >= one.floor {
+                return Err(format!("seed {seed}: {one:?}"));
+            }
             *found.entry(one.rule).or_default() += 1;
         }
     }
+    Ok(found)
+}
+
+#[test]
+fn the_audit_finds_every_rule_that_is_broken() {
+    let found = check_audit_finds_planted(2000).expect("a broken floor is found");
     for rule in ["S-1", "S-2", "S-3", "S-4", "S-5", "S-6", "S-7"] {
         assert!(
             found.get(rule).is_some_and(|n| *n > 100),
@@ -708,4 +740,84 @@ fn no_number_a_component_gives_breaks_layout() {
             }
         }
     }
+}
+
+/// Every floor is core's, no text, icon or indicator crosses one at any
+/// scale factor and text size, and a planted break is found.
+#[test]
+fn verify_floors() {
+    use prismata_core::generated::flat::floors::{comfortable, compact};
+    let of = Floors::of;
+    assert_eq!(of(COMFORTABLE, false).text_edge, comfortable::TEXT_EDGE);
+    assert_eq!(of(COMFORTABLE, false).text_line, comfortable::TEXT_LINE);
+    assert_eq!(of(COMFORTABLE, false).edge, comfortable::EDGE);
+    assert_eq!(of(COMFORTABLE, false).corner, comfortable::CORNER);
+    assert_eq!(of(COMFORTABLE, false).gap, comfortable::GAP);
+    assert_eq!(of(COMFORTABLE, false).nest, comfortable::NEST);
+    assert_eq!(of(COMFORTABLE, false).beside, comfortable::BESIDE);
+    assert_eq!(of(COMFORTABLE, true).gap, comfortable::small::GAP);
+    assert_eq!(of(Density::Compact, false).nest, compact::NEST);
+    assert_eq!(of(Density::Compact, true).edge, compact::small::EDGE);
+    assert!(Floors::small(200.0, 43.0) && !Floors::small(200.0, 44.0));
+
+    // A deterministic sweep over every density and text size, with real
+    // letters, and then more random screens with real letters.
+    let fonts = prismata_ui::Fonts::bundled();
+    let mut real = 0;
+    for density in [COMFORTABLE, Density::Compact] {
+        for scale in [0.8f64, 1.0, 1.3, 2.0] {
+            for seed in 0..3u64 {
+                let desc = Dice(seed).group(4, true);
+                let mut s = themed_screen(desc.clone(), theme(density, scale));
+                s.lay_out(&WIDE, &fonts);
+                let found = audit(s.tree(), root(&s));
+                assert!(
+                    found.is_empty(),
+                    "density {density:?} scale {scale}: {found:#?}\n{desc:#?}"
+                );
+                real += 1;
+            }
+        }
+    }
+    real += check_real_letters(80).expect("letters keep every floor");
+    let (raised, rules) = check_any_room(1500).expect("every room keeps every floor");
+    assert!(raised > 10_000, "layouts asked for too little: {raised}");
+    for rule in ["S-1", "S-2", "S-3", "S-4", "S-5", "S-6", "S-7"] {
+        assert!(
+            rules.get(rule).is_some_and(|n| *n > 20),
+            "{rule}: {rules:?}"
+        );
+    }
+    let narrow = check_narrow(800).expect("a narrow screen keeps every floor");
+    assert!(narrow > 500, "{narrow}");
+    let broken = check_audit_finds_planted(800).expect("broken floors are found");
+    for rule in ["S-1", "S-2", "S-3", "S-4", "S-5", "S-6", "S-7"] {
+        assert!(
+            broken.get(rule).is_some_and(|n| *n > 20),
+            "{rule}: {broken:?}"
+        );
+    }
+    // A planted defect: laid out for compact and measured as comfortable with
+    // large text. The audit finds it; laid out for its own theme, it is gone.
+    let mut planted = None;
+    for seed in 0..800 {
+        let mut dice = Dice(seed);
+        let desc = dice.group(4, true);
+        let mut s = themed_screen(desc.clone(), theme(Density::Compact, 1.0));
+        s.lay_out(&WIDE, &Type::default());
+        s.set_theme(theme(COMFORTABLE, 2.0));
+        let found = audit(s.tree(), root(&s));
+        if !found.is_empty() {
+            assert!(found.iter().all(|f| f.measured < f.floor));
+            let mut fixed = themed_screen(desc, theme(COMFORTABLE, 2.0));
+            fixed.lay_out(&WIDE, &Type::default());
+            assert_eq!(audit(fixed.tree(), root(&fixed)), []);
+            planted = Some(found.len());
+            break;
+        }
+    }
+    assert!(planted.is_some(), "a planted floor break was not found");
+    println!(
+        "verify-floors: every floor is kept over {real} real-letter screens and {raised} raised layouts, and a planted break is found"
+    );
 }

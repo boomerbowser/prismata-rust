@@ -66,6 +66,10 @@ fn waken() -> (Waken, Arc<AtomicU32>) {
 
 impl Bench {
     fn new() -> Self {
+        Self::for_kind(PHONE)
+    }
+
+    fn for_kind(kind: Kind) -> Self {
         let (waken, times) = waken();
         let proxy = Proxy::new(waken);
         let described = Rc::new(Cell::new(0));
@@ -85,7 +89,7 @@ impl Bench {
             State::default(),
             describe,
             Preferences::defaults(),
-            PHONE,
+            kind,
             Rc::new(Fonts::bundled()),
             proxy.clone(),
             Guard::new(OnPanic::Propagate),
@@ -167,6 +171,49 @@ fn it_is_drawn_once_for_each_change_and_then_rests() {
     bench.pane.lost();
     assert!(bench.frame(30));
     assert_eq!(bench.drawn.borrow().len(), 4);
+}
+
+/// No input and no pending work: zero frames drawn over ten seconds, on every
+/// kind of host, and a planted pending change is seen.
+#[test]
+fn verify_idle() {
+    let kinds = [
+        PHONE,
+        Kind {
+            device: DeviceClass::Tablet,
+            feel: Feel::Android { density: 2.0 },
+        },
+        Kind {
+            device: DeviceClass::Desktop,
+            feel: Feel::Desktop,
+        },
+        Kind {
+            device: DeviceClass::Tv,
+            feel: Feel::Room,
+        },
+    ];
+    for kind in kinds {
+        let mut bench = Bench::for_kind(kind);
+        assert_eq!(bench.pane.rest(), Rest::Frame, "{kind:?}");
+        assert!(bench.frame(0), "{kind:?}");
+        assert_eq!(bench.pane.rest(), Rest::Idle, "{kind:?}");
+        let drawn = bench.drawn.borrow().len();
+        // Ten seconds at 125 frames a second: 1250 frames of 8 ms.
+        for tick in 1..=1250 {
+            assert_eq!(bench.pane.rest(), Rest::Idle, "{kind:?} at {tick}");
+            assert!(!bench.frame(tick * 8), "{kind:?}: drew at {tick}");
+        }
+        assert_eq!(bench.drawn.borrow().len(), drawn, "{kind:?}");
+        // Planted: a change waiting to be brought home asks for a frame.
+        bench.proxy.update(|s| s.count += 1);
+        bench.pane.bring();
+        assert_eq!(bench.pane.rest(), Rest::Frame, "{kind:?} planted");
+        assert!(
+            bench.frame(10_008),
+            "{kind:?}: a planted change was not drawn"
+        );
+    }
+    println!("verify-idle: zero frames in ten seconds on every kind of host");
 }
 
 /// A finger that rests asks for a menu with no other word from the system, so

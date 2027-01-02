@@ -164,6 +164,7 @@ pub struct Host<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> {
     viewport: Viewport,
     scale: f64,
     fonts: Rc<Fonts>,
+    drawn: u32,
 }
 
 impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Host<S, V, F> {
@@ -194,6 +195,7 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Host<S, V, F> {
             viewport,
             scale,
             fonts,
+            drawn: 0,
         };
         host.draw();
         host
@@ -252,11 +254,18 @@ impl<S: 'static, V: View<S>, F: FnMut(&mut S) -> V> Host<S, V, F> {
         &self.fonts
     }
 
+    /// How many frames it has drawn since it was opened.
+    #[must_use]
+    pub const fn frames_drawn(&self) -> u32 {
+        self.drawn
+    }
+
     /// Lays the screen out for one frame, without moving the clock, and takes
     /// what changed as drawn.
     pub fn draw(&mut self) {
         self.root.lay_out(&self.viewport, &*self.fonts);
         let _ = self.root.take_changes();
+        self.drawn = self.drawn.saturating_add(1);
     }
 
     /// Moves the clock on one frame, tells the screen the time, and lays it out

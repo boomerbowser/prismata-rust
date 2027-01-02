@@ -219,6 +219,34 @@ fn a_wheel_scrolls_the_page_under_the_pointer() {
 }
 
 #[test]
+fn verify_idle() {
+    let mut host: Screen = open(Setup::new());
+    assert_eq!(host.frames_drawn(), 1, "opening draws one frame");
+    // An action, then rest.
+    let at = centre_of(&host, "Count: 0");
+    let _ = host.click(at);
+    assert_eq!(host.rest().expect("it rests"), 0);
+    let drawn = host.frames_drawn();
+    let before = host.now();
+    let steps = host
+        .wait(Duration::from_secs(10))
+        .expect("it waits ten seconds");
+    assert!(steps >= 1250, "{steps}");
+    assert_eq!(host.now(), before + Duration::from_secs(10));
+    assert_eq!(host.frames_drawn(), drawn, "frames were drawn at rest");
+    // Planted: pending work left undrawn draws a frame in the quiet ten
+    // seconds, and the count finds it.
+    host.root_mut().update(|s| s.count += 1);
+    let drawn = host.frames_drawn();
+    let _ = host.wait(Duration::from_secs(10)).expect("it waits");
+    assert!(
+        host.frames_drawn() > drawn,
+        "a planted frame at rest was not found"
+    );
+    println!("verify-idle: zero frames in ten seconds on the simulated host");
+}
+
+#[test]
 fn raw_input_events_go_through_the_same_clock() {
     let mut host: Screen = open(Setup::new());
     let _ = host.send(&InputEvent::Key(prismata_ui::KeyEvent::down(Key::Tab)));

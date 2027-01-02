@@ -1263,6 +1263,34 @@ remaining work is what is listed.
      change and a contained callback panic, and pass once each is removed. The kept outline
      and PNG are under `crates/prismata-testkit/tests/golden/`. The gates follow in later
      slices.
+  2. **Done: the gates that can run now.** `cargo xtask verify-behaviour`,
+     `verify-theme`, `verify-idle`, `verify-floors`, `verify-materials` and
+     `verify-faults` run in `ci`. Each runs an exact test named for its gate and
+     finds its planted faults: a deformation that compresses, a tier without
+     `state`, a motion that has not arrived in the input's frame; a theme
+     labelled with the wrong axis, a reader that reads another axis, a part that
+     does not keep its own choice; a frame drawn at rest on the element tree,
+     the simulated host and a window's pane; a layout measured against another
+     density's floors; a plate without its recipe's layers and a fallback that
+     does nothing; a native mapping that fails foreground clarity, order or a
+     fallback; and a fault-injection script whose tree stops answering.
+     `verify-faults` plants service refusals and callback panics through a
+     random input script; device loss, surface loss and short memory are
+     F-06's renderer tests. `verify-idle` checks the element tree, the
+     simulated host (`Host`) and
+     `Pane` across the device classes and feels. `verify-materials` draws every
+     material and all four fallbacks through Prismata's own path on the
+     software renderer for every palette and mode, on the graphics processor
+     where one is present, and runs the automatic checks of design 02 §11.3
+     for the reviewed native mappings in core's registers. `verify-floors`
+     covers S-1 to S-7; field rims (R-41, R-46, R-50), the mark floor (S-8) and
+     the page gutter (S-12) stay with the components, as F-08 notes. The native
+     host that draws a mapped material waits on F-06's `MaterialSource`, so the
+     automatic checks read the values core publishes. The remaining gates
+     wait on the entries that bring what they test: `verify-catalogue` and
+     `verify-targets` on F-14, `verify-bend` and `verify-room` on the
+     components, `verify-feedback` on S-10, `verify-bundled` on F-12 and
+     `verify-semver` on a published version.
 - Waits on: U-7.
 - Does: the virtual clock, simulated host, fault-injecting host,
   golden-image and tree-snapshot helpers; every gate of design 09 §6 as an
