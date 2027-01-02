@@ -9761,12 +9761,20 @@ still <strong>missing</strong> until core's own release carries it.</p>
 <td>Which of the two is meant</td>
 <td></td>
 </tr>
+<tr>
+<td>X-28</td>
+<td>The baseline board each catalogue entry is judged against</td>
+<td>The catalogue application shows each entry beside the name of the baseline board it is judged against (design 05 §6), and core's component model, catalogue and baseline record carry no such link: the model has anatomy and surfaces, the conformance boards in <code>baseline/record/boards.json</code> are named as whole boards (<code>combinations</code>, <code>button</code>, …), and only 34 conformance pictures are published (X-17). A library that paired them would be the only one choosing</td>
+<td>core 5.25.0, <code>tokens/components/</code>, <code>tokens/catalogue/</code>, <code>baseline/record/boards.json</code>; design 05 §6</td>
+<td>A <code>board</code> or list of pictures per entry in the component model, naming the baseline board it is judged against, in <code>tokens/catalogue/</code></td>
+<td>F-14</td>
+</tr>
 </tbody>
 </table></div>
-<p><strong>What is left, 26 December 2026.</strong> X-1, X-2 and X-4 to X-10 are answered. X-3 is drawn and
+<p><strong>What is left, 2 January 2027.</strong> X-1, X-2 and X-4 to X-10 are answered. X-3 is drawn and
 approved, and waits for a core release: slices NA, NB and T need it, and nothing before those
 does. X-15 waits on this library's own measurements at M2. X-11,
-X-12, X-13 and X-16 to X-27 block nothing here yet. They are handed to the Core &amp; Baseline session as
+X-12, X-13 and X-16 to X-28 block nothing here yet, save X-28 for the catalogue's board names. They are handed to the Core &amp; Baseline session as
 needs, which is how P-1 is carried since 22 December (c75t3).</p>
 <h2 id="exports--observations-confirmed-or-dropped">Observations confirmed or dropped</h2>
 <div class="table"><table>
@@ -12431,6 +12439,30 @@ removed.</li>
 </ul>
 <h3 id="entries--f-14-the-catalogue-application-and-the-beta-programme">F-14 · The catalogue application and the beta programme</h3>
 <ul>
+<li>Status: <strong>in progress (started 2 January 2027)</strong>, in slices.
+<ol>
+<li><strong>Done: the application shell.</strong> <code>apps/catalogue</code> is the workspace member
+<code>prismata-catalogue</code>, launched through <code>prismata-shell</code> on a desktop. It
+lists all 284 entries of core's component model in core's order, searches
+them by id, name, category and role, and shows the chosen entry's id,
+category, role, states, motion, parts and availability per system. Theme
+controls preview palette, mode, overlay, density, font, atmosphere and its
+style, translucency, elevation, radius, reduced effects, reduced motion,
+motion speed, fidelity, form, direction and text size. An applied theme
+panel reads back the effective values, and Reset returns to core's
+defaults. <code>Local</code> and <code>Theme::with</code> now carry direction and text size for a
+part, so a scope can preview them; F-13's <code>verify-theme</code> still passes and a
+test covers the two new local axes. <code>cargo test -p prismata-catalogue</code>
+covers the entry list, search, the simulated host's search and selection,
+every control's own axis, and the controls applying to the page.</li>
+<li><strong>Still to do.</strong> A specimen screen for every entry and every form; the
+baseline board name beside each entry (needs core data, X-28); motion tier
+and feedback controls, which wait on F-04's tier resolver and S-10's sound;
+the iOS, tvOS and Android wrappers; the device panel's rule-by-rule why,
+which needs the tier resolver and feedback profile; the nightly run on the
+devices in hand; and the beta build with its checklist and report bundle.</li>
+</ol>
+</li>
 <li>Does: the application of design 05 §6, with its iOS, tvOS and Android
 wrappers, showing each entry beside the name of the baseline board it is
 judged against; the nightly run on the devices in hand; the beta build with

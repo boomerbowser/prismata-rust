@@ -1,0 +1,25 @@
+[package]
+name = "prismata-catalogue"
+description = "Prismata's catalogue application: a screen for every component in every form, on every device class. In development."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+readme = "README.md"
+keywords = ["prismata", "catalogue", "design-system", "ui"]
+categories = ["gui"]
+
+[dependencies]
+prismata-core.workspace = true
+prismata-shell.workspace = true
+prismata-ui.workspace = true
+
+[dev-dependencies]
+prismata-testkit.workspace = true
+prismata-text.workspace = true
+
+[lints]
+workspace = true
