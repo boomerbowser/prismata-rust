@@ -12455,12 +12455,22 @@ part, so a scope can preview them; F-13's <code>verify-theme</code> still passes
 test covers the two new local axes. <code>cargo test -p prismata-catalogue</code>
 covers the entry list, search, the simulated host's search and selection,
 every control's own axis, and the controls applying to the page.</li>
+<li><strong>Done: the system wrappers.</strong> <code>apps/catalogue/android/AndroidManifest.xml</code>
+names <code>prismata.shell.PrismataActivity</code> and the <code>prismata_catalogue</code>
+library, and <code>prismata_shell::android!(begin)</code> makes its entry point.
+<code>apps/catalogue/ios/Info.plist</code> and <code>apps/catalogue/tvos/Info.plist</code>
+describe the iPhone/iPad and Apple TV bundles. The CI target check
+compiles <code>prismata-catalogue</code> for every supported system target; the iOS
+simulator, tvOS simulator and Android targets pass here. The simulator and
+emulator launches wait for those runtimes and the Android SDK on this
+machine.</li>
 <li><strong>Still to do.</strong> A specimen screen for every entry and every form; the
 baseline board name beside each entry (needs core data, X-28); motion tier
 and feedback controls, which wait on F-04's tier resolver and S-10's sound;
-the iOS, tvOS and Android wrappers; the device panel's rule-by-rule why,
-which needs the tier resolver and feedback profile; the nightly run on the
-devices in hand; and the beta build with its checklist and report bundle.</li>
+the device panel's rule-by-rule why, which needs the tier resolver and
+feedback profile; the wrapper launches on simulators and emulators; the
+nightly run on the devices in hand; and the beta build with its checklist
+and report bundle.</li>
 </ol>
 </li>
 <li>Does: the application of design 05 §6, with its iOS, tvOS and Android
