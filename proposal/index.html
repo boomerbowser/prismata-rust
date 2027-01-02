@@ -12382,6 +12382,18 @@ and the Windows and Linux runners.</p>
 </ul>
 <h3 id="entries--f-13-prismata-testkit-and-the-gates">F-13 · <code>prismata-testkit</code> and the gates</h3>
 <ul>
+<li>Status: <strong>in progress (started 1 January 2027)</strong>, in slices.
+<ol>
+<li><strong>Done: the helpers.</strong> <code>prismata-testkit</code> has the virtual clock, the simulated host
+over <code>Root</code> (keys, typing, pointer and touch, drags, throws, wheels, and settling on
+the virtual clock), the fault-injecting platform and panic log, accessibility-tree
+snapshots, and golden pictures drawn on the software renderer and compared with a
+tolerance in levels of 255. Its tests find a planted tree change, a planted picture
+change and a contained callback panic, and pass once each is removed. The kept outline
+and PNG are under <code>crates/prismata-testkit/tests/golden/</code>. The gates follow in later
+slices.</li>
+</ol>
+</li>
 <li>Waits on: U-7.</li>
 <li>Does: the virtual clock, simulated host, fault-injecting host,
 golden-image and tree-snapshot helpers; every gate of design 09 §6 as an
