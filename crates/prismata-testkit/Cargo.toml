@@ -1,0 +1,25 @@
+[package]
+name = "prismata-testkit"
+description = "Prismata's testkit: a virtual clock, a simulated host, fault injection, and snapshot and golden-image helpers. In development."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+readme = "README.md"
+keywords = ["prismata", "testing", "snapshot", "gui"]
+categories = ["gui", "development-tools::testing"]
+
+[dependencies]
+png.workspace = true
+prismata-core.workspace = true
+prismata-platform.workspace = true
+prismata-render = { workspace = true, features = ["software"] }
+prismata-scene.workspace = true
+prismata-text.workspace = true
+prismata-ui.workspace = true
+
+[lints]
+workspace = true

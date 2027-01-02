@@ -1,0 +1,3 @@
+Window
+  Label = "Counter"
+  Button "Count: 0" <press>

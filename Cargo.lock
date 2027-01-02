@@ -2700,6 +2700,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "prismata-testkit"
+version = "0.1.0-alpha.0"
+dependencies = [
+ "png",
+ "prismata-core",
+ "prismata-platform",
+ "prismata-render",
+ "prismata-scene",
+ "prismata-text",
+ "prismata-ui",
+]
+
+[[package]]
 name = "prismata-text"
 version = "0.1.0-alpha.0"
 dependencies = [

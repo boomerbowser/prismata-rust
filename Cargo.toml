@@ -3,7 +3,7 @@
 # builds each one; F-01 creates the workspace, its lints and its gates.
 [workspace]
 resolver = "3"
-members = ["crates/prismata-motion", "crates/prismata-scene", "crates/prismata-text", "crates/prismata-a11y", "crates/prismata-platform", "crates/prismata-ui", "crates/prismata-shell", "crates/prismata-render", "xtask"]
+members = ["crates/prismata-motion", "crates/prismata-scene", "crates/prismata-text", "crates/prismata-a11y", "crates/prismata-platform", "crates/prismata-ui", "crates/prismata-shell", "crates/prismata-render", "crates/prismata-testkit", "xtask"]
 # The name placeholders, and what the tools build beside the library, are their own
 # workspaces and are never built as part of the library.
 exclude = ["reserve", "tools/linux-ime", "tools/bundled"]
