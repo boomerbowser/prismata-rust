@@ -1,7 +1,12 @@
 //! At rest nothing is laid out or painted (F-08, `verify-idle`): the tree says
 //! that it needs a frame when something changed, and only then.
 
-#![allow(clippy::panic, clippy::expect_used, reason = "tests fail loudly")]
+#![allow(
+    clippy::panic,
+    clippy::expect_used,
+    clippy::arithmetic_side_effects,
+    reason = "tests fail loudly"
+)]
 
 use prismata_core::preferences::{Mode, Preferences};
 use prismata_ui::basic::{column, mark, text};
@@ -87,17 +92,8 @@ fn rows(root: &Screen) -> ElementId {
 
 type Act = fn(&mut Screen);
 
-#[test]
-fn a_frame_is_drawn_for_a_change_and_none_at_rest() {
-    let state = State {
-        word: "first",
-        open: false,
-        unseen: 0,
-    };
-    let mut root: Screen = Root::new(state, |s| screen(s), Guard::new(OnPanic::Propagate));
-    assert!(frame(&mut root, &WINDOW));
-    // What each does, and whether anything on the screen is different for it.
-    let acts: [(&str, bool, Act); 12] = [
+fn acts() -> [(&'static str, bool, Act); 12] {
+    [
         ("nothing", false, |_| {}),
         ("described again", false, Screen::refresh),
         ("a state that is not shown", false, |r| {
@@ -124,8 +120,26 @@ fn a_frame_is_drawn_for_a_change_and_none_at_rest() {
             dark.mode = Mode::Dark;
             r.set_theme(Theme::new(dark));
         }),
-    ];
-    for (what, shows, act) in acts {
+    ]
+}
+
+/// The first of 1200 frames after `root` at rest at 120 frames a second that
+/// was drawn, if any.
+fn busy_within(root: &mut Screen, window: &Viewport) -> Option<u32> {
+    (0..1200).find(|_| frame(root, window))
+}
+
+#[test]
+fn a_frame_is_drawn_for_a_change_and_none_at_rest() {
+    let state = State {
+        word: "first",
+        open: false,
+        unseen: 0,
+    };
+    let mut root: Screen = Root::new(state, |s| screen(s), Guard::new(OnPanic::Propagate));
+    assert!(frame(&mut root, &WINDOW));
+    // What each does, and whether anything on the screen is different for it.
+    for (what, shows, act) in acts() {
         act(&mut root);
         assert_eq!(frame(&mut root, &WINDOW), shows, "{what}");
         // Ten seconds at 120 frames a second.
@@ -133,4 +147,41 @@ fn a_frame_is_drawn_for_a_change_and_none_at_rest() {
             assert!(!frame(&mut root, &WINDOW), "{what}: still busy at {tick}");
         }
     }
+}
+
+#[test]
+fn verify_idle() {
+    let state = State {
+        word: "first",
+        open: false,
+        unseen: 0,
+    };
+    let mut root: Screen = Root::new(state, |s| screen(s), Guard::new(OnPanic::Propagate));
+    assert!(frame(&mut root, &WINDOW));
+    for (what, shows, act) in acts() {
+        act(&mut root);
+        assert_eq!(frame(&mut root, &WINDOW), shows, "{what}");
+        assert!(root.wakes().is_none(), "{what}: pending work at rest");
+        if let Some(tick) = busy_within(&mut root, &WINDOW) {
+            panic!("{what}: frame drawn at rest at tick {tick}");
+        }
+    }
+    // Planted: a screen with a change still pending draws a frame in the quiet
+    // ten seconds, and the check finds it.
+    let mut busy: Screen = Root::new(
+        State {
+            word: "first",
+            open: false,
+            unseen: 0,
+        },
+        |s| screen(s),
+        Guard::new(OnPanic::Propagate),
+    );
+    assert!(frame(&mut busy, &WINDOW));
+    busy.update(|s| s.word = "changed");
+    assert!(
+        busy_within(&mut busy, &WINDOW).is_some(),
+        "a planted frame at rest was not found"
+    );
+    println!("verify-idle: zero frames in ten seconds at rest, over all 12 actions");
 }

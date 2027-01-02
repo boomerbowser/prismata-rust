@@ -536,3 +536,239 @@ fn a_theme_a_view_cannot_be_described_with_does_not_end_the_screen() {
     std::panic::set_hook(quiet);
     assert_eq!((dark, words(&root)), (Vec::new(), vec!["here".to_owned()]));
 }
+
+// --------------------------------------------------------------- the gate
+
+/// Reads each axis by itself, changes to `theme`, and checks that exactly the
+/// readers whose axis meets `changed` were described again, with the new
+/// words, and that the same theme again is nothing new.
+fn check_readers(changed: Axes, theme: &Theme, readers: &[(Axes, Read)]) -> Result<(), String> {
+    let ran = Rc::new(RefCell::new(Vec::new()));
+    let make = |log: Rc<RefCell<Vec<Axes>>>| {
+        let readers = readers.to_vec();
+        move |(): &mut ()| {
+            let views: Vec<_> = readers
+                .iter()
+                .map(|(axis, read)| {
+                    let (axis, read, log) = (*axis, *read, Rc::clone(&log));
+                    reads(move |(): &(), t: &Reading<'_>| {
+                        log.borrow_mut().push(axis);
+                        text(read(t))
+                    })
+                })
+                .collect();
+            column(views).any()
+        }
+    };
+    let mut root = Root::new((), make(Rc::clone(&ran)), Guard::new(OnPanic::Propagate));
+    if ran.take().len() != readers.len() {
+        return Err("not every reader was described on the first build".to_owned());
+    }
+    let before = words(&root);
+    root.set_theme(theme.clone());
+    let again = ran.take();
+    if !again.iter().all(|axis| axis.meets(changed)) {
+        return Err(format!("a reader outside {changed:?} was described again"));
+    }
+    let expected = readers
+        .iter()
+        .filter(|(axis, _)| axis.meets(changed))
+        .count();
+    if again.len() != expected {
+        return Err(format!(
+            "{changed:?}: {} readers described again, {expected} should be",
+            again.len()
+        ));
+    }
+    let after = words(&root);
+    let fresh = Root::with_theme(
+        (),
+        make(Rc::new(RefCell::new(Vec::new()))),
+        Guard::new(OnPanic::Propagate),
+        theme.clone(),
+    );
+    if after != words(&fresh) {
+        return Err(format!(
+            "{changed:?}: described again does not equal made anew: {after:?} vs {:?}",
+            words(&fresh)
+        ));
+    }
+    for (at, (axis, _)) in readers.iter().enumerate() {
+        let should = axis.meets(changed);
+        if (before[at] != after[at]) != should {
+            return Err(format!(
+                "{changed:?}: reader {at} ({axis:?}) changed={}, should be {should}",
+                before[at] != after[at]
+            ));
+        }
+    }
+    root.set_theme(theme.clone());
+    if !ran.take().is_empty() {
+        return Err("the same theme described readers again".to_owned());
+    }
+    Ok(())
+}
+
+/// What a change to an axis marks for redraw.
+fn check_changes(axis: Axes, theme: &Theme) -> Result<(), String> {
+    let paint = Change::PAINT;
+    let mut root = Root::new(
+        (),
+        |()| column((text("a"),)),
+        Guard::new(OnPanic::Propagate),
+    );
+    root.take_changes();
+    root.set_theme(theme.clone());
+    let place = Axes::DENSITY
+        .and(Axes::FONT)
+        .and(Axes::TEXT_SCALE)
+        .and(Axes::DIRECTION);
+    let changes = root.take_changes();
+    if axis.meets(place) {
+        if changes.len() == 2 && changes.iter().all(|(_, c)| *c == Change::ALL) {
+            Ok(())
+        } else {
+            Err(format!(
+                "{axis:?} did not mark layout and paint: {changes:?}"
+            ))
+        }
+    } else if axis == Axes::MOTION || axis == Axes::SYSTEM {
+        if changes.is_empty() {
+            Ok(())
+        } else {
+            Err(format!("{axis:?} marked changes: {changes:?}"))
+        }
+    } else if changes.len() == 2 && changes.iter().all(|(_, c)| *c == paint) {
+        Ok(())
+    } else {
+        Err(format!("{axis:?} did not mark paint alone: {changes:?}"))
+    }
+}
+
+/// One axis, its theme and every reader.
+fn check_axis(axis: Axes, theme: &Theme) -> Result<(), String> {
+    let differs = theme.differs(&Theme::default());
+    if differs != axis {
+        return Err(format!("theme for {axis:?} differs in {differs:?}"));
+    }
+    check_readers(axis, theme, &READERS)?;
+    check_changes(axis, theme)
+}
+
+/// A part that chose a mode keeps it when the theme outside changes it.
+fn check_part_scope(local: Local) -> Result<(), String> {
+    let ran = Rc::new(RefCell::new(0));
+    let log = Rc::clone(&ran);
+    let describe = move |(): &mut ()| {
+        let log = Rc::clone(&log);
+        let reader = reads(move |(): &(), t: &Reading<'_>| {
+            *log.borrow_mut() += 1;
+            text(t.mode().as_str())
+        });
+        column((themed(local.clone(), reader),))
+    };
+    let mut root = Root::new((), describe, Guard::new(OnPanic::Propagate));
+    root.set_theme(product(|p| p.mode = Mode::Dark));
+    root.set_theme(product(|p| p.mode = Mode::Light));
+    let said = words(&root);
+    if *ran.borrow() != 1 || said != vec!["dark".to_owned()] {
+        return Err(format!(
+            "the part was described {} times and says {said:?}",
+            *ran.borrow()
+        ));
+    }
+    Ok(())
+}
+
+/// A part cannot give movement or transparency back to a person who asked for
+/// less, and gives them back once the person no longer asks.
+fn check_person_precedence() -> Result<(), String> {
+    let everything = Local {
+        reduce_motion: Some(false),
+        reduced: Some(false),
+        mode: Some(Mode::System),
+        ..Local::default()
+    };
+    let person = SystemSettings {
+        reduced_motion: Some(true),
+        reduced_transparency: Some(true),
+        scheme: Some(Scheme::Dark),
+        ..SystemSettings::default()
+    };
+    let used = Theme::default().system(person).with(&everything);
+    if !(used.used().reduce_motion && used.used().reduced) {
+        return Err("a part gave movement or transparency back".to_owned());
+    }
+    if used.used().mode != Mode::Dark {
+        return Err("the person's dark scheme was not kept".to_owned());
+    }
+    let after = used.system(SystemSettings::default());
+    if after.used().reduce_motion || after.used().reduced {
+        return Err("the part's own choice did not show once the person stopped asking".to_owned());
+    }
+    Ok(())
+}
+
+/// Each axis changes what it should and nothing else, per scope; and planted
+/// mistakes in an axis, a reader and a part are found.
+#[test]
+fn verify_theme() {
+    for (axis, theme) in each_axis() {
+        if let Err(why) = check_axis(axis, &theme) {
+            panic!("{axis:?}: {why}");
+        }
+    }
+    check_person_precedence().expect("the person's settings win");
+
+    // Planted: a theme labelled one axis that differs in another.
+    let wrong = Theme::default().right_to_left(true);
+    assert!(
+        check_axis(Axes::PALETTE, &wrong).is_err(),
+        "a planted axis mismatch was not found"
+    );
+    // Planted: a reader that claims an axis and reads another.
+    let mode = each_axis()
+        .into_iter()
+        .find(|(axis, _)| *axis == Axes::MODE)
+        .expect("a mode theme")
+        .1;
+    let mut lying = READERS.to_vec();
+    let at = lying
+        .iter()
+        .position(|(axis, _)| *axis == Axes::MODE)
+        .expect("a mode reader");
+    lying[at] = (Axes::MODE, |t| format!("{:?}", t.radius()));
+    assert!(
+        check_readers(Axes::MODE, &mode, &lying).is_err(),
+        "a planted reader was not found"
+    );
+    // Planted: a reader that reads mode but says palette.
+    let mut mislabelled = READERS.to_vec();
+    let at = mislabelled
+        .iter()
+        .position(|(axis, _)| *axis == Axes::PALETTE)
+        .expect("a palette reader");
+    mislabelled[at] = (Axes::PALETTE, |t| format!("{:?}", t.mode()));
+    assert!(
+        check_readers(Axes::MODE, &mode, &mislabelled).is_err(),
+        "a mislabelled reader was not found"
+    );
+    // Planted: a part that did not choose its own mode, so an outer change
+    // describes it again.
+    let dark = Local {
+        mode: Some(Mode::Dark),
+        ..Local::default()
+    };
+    check_part_scope(dark).expect("a part keeps what it chose");
+    assert!(
+        check_part_scope(Local::default()).is_err(),
+        "a planted scope defect was not found"
+    );
+    // Planted change: a theme whose change marks the wrong work.
+    let direction = Theme::default().right_to_left(true);
+    assert!(
+        check_changes(Axes::PALETTE, &direction).is_err(),
+        "a planted change mark was not found"
+    );
+    println!("verify-theme: every axis changes what it should and nothing else, per scope");
+}

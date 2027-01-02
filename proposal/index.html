@@ -12392,6 +12392,34 @@ tolerance in levels of 255. Its tests find a planted tree change, a planted pict
 change and a contained callback panic, and pass once each is removed. The kept outline
 and PNG are under <code>crates/prismata-testkit/tests/golden/</code>. The gates follow in later
 slices.</li>
+<li><strong>Done: the gates that can run now.</strong> <code>cargo xtask verify-behaviour</code>,
+<code>verify-theme</code>, <code>verify-idle</code>, <code>verify-floors</code>, <code>verify-materials</code> and
+<code>verify-faults</code> run in <code>ci</code>. Each runs an exact test named for its gate and
+finds its planted faults: a deformation that compresses, a tier without
+<code>state</code>, a motion that has not arrived in the input's frame; a theme
+labelled with the wrong axis, a reader that reads another axis, a part that
+does not keep its own choice; a frame drawn at rest on the element tree,
+the simulated host and a window's pane; a layout measured against another
+density's floors; a plate without its recipe's layers and a fallback that
+does nothing; a native mapping that fails foreground clarity, order or a
+fallback; and a fault-injection script whose tree stops answering.
+<code>verify-faults</code> plants service refusals and callback panics through a
+random input script; device loss, surface loss and short memory are
+F-06's renderer tests. <code>verify-idle</code> checks the element tree, the
+simulated host (<code>Host</code>) and
+<code>Pane</code> across the device classes and feels. <code>verify-materials</code> draws every
+material and all four fallbacks through Prismata's own path on the
+software renderer for every palette and mode, on the graphics processor
+where one is present, and runs the automatic checks of design 02 §11.3
+for the reviewed native mappings in core's registers. <code>verify-floors</code>
+covers S-1 to S-7; field rims (R-41, R-46, R-50), the mark floor (S-8) and
+the page gutter (S-12) stay with the components, as F-08 notes. The native
+host that draws a mapped material waits on F-06's <code>MaterialSource</code>, so the
+automatic checks read the values core publishes. The remaining gates
+wait on the entries that bring what they test: <code>verify-catalogue</code> and
+<code>verify-targets</code> on F-14, <code>verify-bend</code> and <code>verify-room</code> on the
+components, <code>verify-feedback</code> on S-10, <code>verify-bundled</code> on F-12 and
+<code>verify-semver</code> on a published version.</li>
 </ol>
 </li>
 <li>Waits on: U-7.</li>

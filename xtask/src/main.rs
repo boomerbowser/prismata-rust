@@ -5,6 +5,13 @@
 //! cargo xtask lint-panics             Clippy with design 09 §2's lints as errors
 //! cargo xtask verify-supply           cargo-deny: licences, advisories, sources
 //! cargo xtask verify-gates            the gates fail on planted defects (F-01)
+//! cargo xtask verify-behaviour        springs match core, volume is conserved, state is immediate
+//! cargo xtask verify-timing           every recipe meets T-1 to T-5 (U-5)
+//! cargo xtask verify-theme            each axis changes what it should and nothing else, per scope
+//! cargo xtask verify-idle             zero frames drawn in ten seconds at rest, on every host
+//! cargo xtask verify-floors           no text, icon or indicator crosses a spacing floor
+//! cargo xtask verify-materials        every material's recipe and fallbacks, and native mappings
+//! cargo xtask verify-faults           the fault-injection suite ends with a responsive tree
 //! cargo xtask verify-focus            no ring after a press, a ring after keys (F-09)
 //! cargo xtask verify-keyboard         a screen can be worked with a keyboard alone
 //! cargo xtask verify-touch            … with a finger alone
@@ -31,7 +38,7 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let Some((gate, rest)) = args.split_first() else {
         eprintln!(
-            "usage: cargo xtask <lint-tokens|lint-panics|verify-supply|verify-gates|verify-focus|verify-keyboard|verify-touch|verify-remote|verify-a11y|ci>"
+            "usage: cargo xtask <lint-tokens|lint-panics|verify-supply|verify-gates|verify-behaviour|verify-timing|verify-theme|verify-idle|verify-floors|verify-materials|verify-faults|verify-appearance|verify-focus|verify-keyboard|verify-touch|verify-remote|verify-a11y|ci>"
         );
         return ExitCode::FAILURE;
     };
@@ -40,7 +47,38 @@ fn main() -> ExitCode {
         "lint-panics" => lint_panics(),
         "verify-supply" => verify_supply(),
         "verify-gates" => verify_gates(),
+        "verify-behaviour" => verify_one(
+            "verify-behaviour",
+            "prismata-motion",
+            "behaviour",
+            "springs match core, volume is conserved, and state is immediate in every tier",
+        ),
         "verify-timing" => verify_timing(),
+        "verify-theme" => verify_one(
+            "verify-theme",
+            "prismata-ui",
+            "theme",
+            "each axis changes what it should and nothing else, per scope",
+        ),
+        "verify-idle" => verify_idle(),
+        "verify-floors" => verify_one(
+            "verify-floors",
+            "prismata-ui",
+            "layout",
+            "no text, icon or indicator crosses a floor, at every scale factor and text size",
+        ),
+        "verify-materials" => verify_one(
+            "verify-materials",
+            "prismata-render",
+            "materials",
+            "every material draws its recipe's layers and all four fallbacks, and each reviewed native mapping passes",
+        ),
+        "verify-faults" => verify_one(
+            "verify-faults",
+            "prismata-testkit",
+            "faults",
+            "the fault-injection suite ends with a responsive tree and no panic",
+        ),
         "verify-appearance" => appearance::verify(),
         "verify-focus" | "verify-keyboard" | "verify-touch" | "verify-remote" => {
             verify_screen(gate, "operable")
@@ -274,15 +312,14 @@ fn verify_timing() -> Result<()> {
     outcome
 }
 
-/// One input alone works the test component, in each form and on each class of
-/// device; and what is planted for the check is found (F-09).
-fn verify_screen(gate: &str, tests: &str) -> Result<()> {
+/// One named test in `tests` of `package`, which must have run and passed.
+fn run_exact(gate: &str, package: &str, tests: &str) -> Result<()> {
     let mut test = cargo();
     test.args([
         "test",
         "--locked",
         "--package",
-        "prismata-ui",
+        package,
         "--test",
         tests,
         "--",
@@ -290,17 +327,64 @@ fn verify_screen(gate: &str, tests: &str) -> Result<()> {
     ]);
     test.arg(gate.replace('-', "_"));
     // A test of another name would run nothing, and that is no pass.
-    let ran = test.output().map_err(|e| format!("{gate}: {e}"))?;
+    let ran = test
+        .output()
+        .map_err(|e| format!("{gate} ({package} {tests}): {e}"))?;
     let said = String::from_utf8_lossy(&ran.stdout);
-    let outcome = if ran.status.success() && said.contains("1 passed") {
+    if ran.status.success() && said.contains("1 passed") {
         Ok(())
     } else {
         let why = String::from_utf8_lossy(&ran.stderr);
-        Err(format!("{gate} failed:\n{said}\n{why}"))
-    };
+        Err(format!("{gate} ({package} {tests}) failed:\n{said}\n{why}"))
+    }
+}
+
+/// Runs one gate's exact test, stamps it and says what passed.
+fn verify_one(gate: &str, package: &str, tests: &str, message: &str) -> Result<()> {
+    let outcome = run_exact(gate, package, tests);
     stamp::write(gate, outcome.is_ok(), "E2", &[])?;
     if outcome.is_ok() {
-        println!("{gate}: the test component passes, and what is planted for it is found");
+        println!("{gate}: {message}");
+    }
+    outcome
+}
+
+/// One input alone works the test component, in each form and on each class of
+/// device; and what is planted for the check is found (F-09).
+fn verify_screen(gate: &str, tests: &str) -> Result<()> {
+    verify_one(
+        gate,
+        "prismata-ui",
+        tests,
+        "the test component passes, and what is planted for it is found",
+    )
+}
+
+/// No input and no pending work: zero frames drawn in ten seconds, on every
+/// host in hand: the element tree, the simulated host and a window's pane.
+fn verify_idle() -> Result<()> {
+    let hosts = [
+        ("prismata-ui", "idle"),
+        ("prismata-testkit", "host"),
+        ("prismata-shell", "pane"),
+    ];
+    let mut outcome = Ok(());
+    for (package, tests) in hosts {
+        if let Err(failure) = run_exact("verify-idle", package, tests) {
+            outcome = Err(failure);
+            break;
+        }
+    }
+    stamp::write(
+        "verify-idle",
+        outcome.is_ok(),
+        "E2",
+        &[("hosts", hosts.len())],
+    )?;
+    if outcome.is_ok() {
+        println!(
+            "verify-idle: zero frames are drawn in ten seconds at rest, on every host in hand"
+        );
     }
     outcome
 }
@@ -315,7 +399,38 @@ fn ci() -> Result<()> {
     let mut test = cargo();
     test.args(["test", "--workspace", "--locked"]);
     run(test, "cargo test")?;
+    verify_one(
+        "verify-behaviour",
+        "prismata-motion",
+        "behaviour",
+        "springs match core, volume is conserved, and state is immediate in every tier",
+    )?;
     verify_timing()?;
+    verify_one(
+        "verify-theme",
+        "prismata-ui",
+        "theme",
+        "each axis changes what it should and nothing else, per scope",
+    )?;
+    verify_idle()?;
+    verify_one(
+        "verify-floors",
+        "prismata-ui",
+        "layout",
+        "no text, icon or indicator crosses a floor, at every scale factor and text size",
+    )?;
+    verify_one(
+        "verify-materials",
+        "prismata-render",
+        "materials",
+        "every material draws its recipe's layers and all four fallbacks, and each reviewed native mapping passes",
+    )?;
+    verify_one(
+        "verify-faults",
+        "prismata-testkit",
+        "faults",
+        "the fault-injection suite ends with a responsive tree and no panic",
+    )?;
     for gate in [
         "verify-focus",
         "verify-keyboard",
