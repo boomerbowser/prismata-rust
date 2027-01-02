@@ -712,6 +712,32 @@ fn check_person_precedence() -> Result<(), String> {
 /// Each axis changes what it should and nothing else, per scope; and planted
 /// mistakes in an axis, a reader and a part are found.
 #[test]
+fn a_part_previews_its_own_direction_and_text_size() {
+    let local = Local {
+        right_to_left: Some(true),
+        text_scale: Some(2.0),
+        ..Local::default()
+    };
+    let base = Theme::default();
+    let part = base.with(&local);
+    assert_eq!(base.differs(&part), Axes::DIRECTION.and(Axes::TEXT_SCALE));
+    assert!(part.reads_right_to_left());
+    assert_eq!(part.text_scale(), 2.0);
+    let describe = move |(): &mut ()| {
+        let local = local.clone();
+        themed(
+            local,
+            reads(|(): &(), t: &Reading<'_>| {
+                text(format!("{} {}", t.right_to_left(), t.text_scale()))
+            }),
+        )
+        .any()
+    };
+    let root = Root::new((), describe, Guard::new(OnPanic::Propagate));
+    assert_eq!(words(&root), vec!["true 2".to_owned()]);
+}
+
+#[test]
 fn verify_theme() {
     for (axis, theme) in each_axis() {
         if let Err(why) = check_axis(axis, &theme) {

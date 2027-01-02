@@ -116,6 +116,7 @@ pub struct Theme {
     fidelity: Option<Tier>,
     system: SystemSettings,
     right_to_left: bool,
+    text_scale: Option<f64>,
     language: Option<Rc<str>>,
     /// The person's own language, which the words need not be in.
     reader: Option<Rc<str>>,
@@ -141,6 +142,7 @@ impl Theme {
             fidelity: None,
             system: SystemSettings::default(),
             right_to_left: false,
+            text_scale: None,
             language: None,
             reader: None,
             form: Form::Auto,
@@ -250,9 +252,8 @@ impl Theme {
     /// How much larger the person wants text.
     #[must_use]
     pub fn text_scale(&self) -> f64 {
-        self.system
-            .text_scale
-            .filter(|s| s.is_finite() && *s > 0.0)
+        self.text_scale
+            .or_else(|| self.system.text_scale.filter(|s| s.is_finite() && *s > 0.0))
             .unwrap_or(1.0)
     }
 
@@ -326,6 +327,8 @@ impl Theme {
             product,
             fidelity: local.fidelity.or(self.fidelity),
             form: local.form.unwrap_or(self.form),
+            right_to_left: local.right_to_left.unwrap_or(self.right_to_left),
+            text_scale: local.text_scale.or(self.text_scale),
             language: local.language.clone().or_else(|| self.language.clone()),
             ..self.clone()
         }
@@ -409,6 +412,10 @@ pub struct Local {
     pub fidelity: Option<Tier>,
     /// The form components take.
     pub form: Option<Form>,
+    /// The direction its words and lines take.
+    pub right_to_left: Option<bool>,
+    /// How much larger its text is than usual.
+    pub text_scale: Option<f64>,
     /// The language the words are in.
     pub language: Option<Rc<str>>,
 }

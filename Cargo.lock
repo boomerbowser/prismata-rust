@@ -2594,6 +2594,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "prismata-catalogue"
+version = "0.1.0-alpha.0"
+dependencies = [
+ "prismata-core",
+ "prismata-shell",
+ "prismata-testkit",
+ "prismata-text",
+ "prismata-ui",
+]
+
+[[package]]
 name = "prismata-core"
 version = "5.25.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

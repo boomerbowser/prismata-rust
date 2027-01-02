@@ -1300,6 +1300,27 @@ remaining work is what is listed.
 
 ### F-14 · The catalogue application and the beta programme
 
+- Status: **in progress (started 2 January 2027)**, in slices.
+  1. **Done: the application shell.** `apps/catalogue` is the workspace member
+     `prismata-catalogue`, launched through `prismata-shell` on a desktop. It
+     lists all 284 entries of core's component model in core's order, searches
+     them by id, name, category and role, and shows the chosen entry's id,
+     category, role, states, motion, parts and availability per system. Theme
+     controls preview palette, mode, overlay, density, font, atmosphere and its
+     style, translucency, elevation, radius, reduced effects, reduced motion,
+     motion speed, fidelity, form, direction and text size. An applied theme
+     panel reads back the effective values, and Reset returns to core's
+     defaults. `Local` and `Theme::with` now carry direction and text size for a
+     part, so a scope can preview them; F-13's `verify-theme` still passes and a
+     test covers the two new local axes. `cargo test -p prismata-catalogue`
+     covers the entry list, search, the simulated host's search and selection,
+     every control's own axis, and the controls applying to the page.
+  2. **Still to do.** A specimen screen for every entry and every form; the
+     baseline board name beside each entry (needs core data, X-28); motion tier
+     and feedback controls, which wait on F-04's tier resolver and S-10's sound;
+     the iOS, tvOS and Android wrappers; the device panel's rule-by-rule why,
+     which needs the tier resolver and feedback profile; the nightly run on the
+     devices in hand; and the beta build with its checklist and report bundle.
 - Does: the application of design 05 §6, with its iOS, tvOS and Android
   wrappers, showing each entry beside the name of the baseline board it is
   judged against; the nightly run on the devices in hand; the beta build with

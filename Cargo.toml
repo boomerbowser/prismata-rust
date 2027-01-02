@@ -3,7 +3,7 @@
 # builds each one; F-01 creates the workspace, its lints and its gates.
 [workspace]
 resolver = "3"
-members = ["crates/prismata-motion", "crates/prismata-scene", "crates/prismata-text", "crates/prismata-a11y", "crates/prismata-platform", "crates/prismata-ui", "crates/prismata-shell", "crates/prismata-render", "crates/prismata-testkit", "xtask"]
+members = ["crates/prismata-motion", "crates/prismata-scene", "crates/prismata-text", "crates/prismata-a11y", "crates/prismata-platform", "crates/prismata-ui", "crates/prismata-shell", "crates/prismata-render", "crates/prismata-testkit", "apps/catalogue", "xtask"]
 # The name placeholders, and what the tools build beside the library, are their own
 # workspaces and are never built as part of the library.
 exclude = ["reserve", "tools/linux-ime", "tools/bundled"]
@@ -27,6 +27,8 @@ prismata-render = { path = "crates/prismata-render", version = "=0.1.0-alpha.0",
 prismata-a11y = { path = "crates/prismata-a11y", version = "=0.1.0-alpha.0" }
 prismata-ui = { path = "crates/prismata-ui", version = "=0.1.0-alpha.0" }
 prismata-motion = { path = "crates/prismata-motion", version = "=0.1.0-alpha.0" }
+prismata-shell = { path = "crates/prismata-shell", version = "=0.1.0-alpha.0" }
+prismata-testkit = { path = "crates/prismata-testkit", version = "=0.1.0-alpha.0" }
 accesskit = "0.25.2"
 accesskit_android = "0.10.0"
 accesskit_consumer = "0.39.3"
