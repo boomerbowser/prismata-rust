@@ -12,6 +12,9 @@ readme = "README.md"
 keywords = ["prismata", "catalogue", "design-system", "ui"]
 categories = ["gui"]
 
+[lib]
+crate-type = ["cdylib", "rlib"]
+
 [dependencies]
 prismata-core.workspace = true
 prismata-shell.workspace = true

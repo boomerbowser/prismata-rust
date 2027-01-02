@@ -9,10 +9,12 @@
 //!   [`search`].
 //! - [`Catalogue`], [`view`] and [`begin`]: the application's state, its view
 //!   and its entry point.
-#![forbid(unsafe_code)]
+#![deny(unsafe_code)]
 
 mod app;
 mod entries;
 
 pub use app::{Catalogue, begin, view};
 pub use entries::{Entry, SYSTEMS, entries, search};
+
+prismata_shell::android!(begin);

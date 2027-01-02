@@ -1315,12 +1315,22 @@ remaining work is what is listed.
      test covers the two new local axes. `cargo test -p prismata-catalogue`
      covers the entry list, search, the simulated host's search and selection,
      every control's own axis, and the controls applying to the page.
-  2. **Still to do.** A specimen screen for every entry and every form; the
+  2. **Done: the system wrappers.** `apps/catalogue/android/AndroidManifest.xml`
+     names `prismata.shell.PrismataActivity` and the `prismata_catalogue`
+     library, and `prismata_shell::android!(begin)` makes its entry point.
+     `apps/catalogue/ios/Info.plist` and `apps/catalogue/tvos/Info.plist`
+     describe the iPhone/iPad and Apple TV bundles. The CI target check
+     compiles `prismata-catalogue` for every supported system target; the iOS
+     simulator, tvOS simulator and Android targets pass here. The simulator and
+     emulator launches wait for those runtimes and the Android SDK on this
+     machine.
+  3. **Still to do.** A specimen screen for every entry and every form; the
      baseline board name beside each entry (needs core data, X-28); motion tier
      and feedback controls, which wait on F-04's tier resolver and S-10's sound;
-     the iOS, tvOS and Android wrappers; the device panel's rule-by-rule why,
-     which needs the tier resolver and feedback profile; the nightly run on the
-     devices in hand; and the beta build with its checklist and report bundle.
+     the device panel's rule-by-rule why, which needs the tier resolver and
+     feedback profile; the wrapper launches on simulators and emulators; the
+     nightly run on the devices in hand; and the beta build with its checklist
+     and report bundle.
 - Does: the application of design 05 §6, with its iOS, tvOS and Android
   wrappers, showing each entry beside the name of the baseline board it is
   judged against; the nightly run on the devices in hand; the beta build with

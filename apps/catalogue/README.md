@@ -10,3 +10,6 @@ Run it on a desktop with:
 ```sh
 cargo run -p prismata-catalogue
 ```
+
+The wrappers for phones, tablets and televisions are under `ios/`, `tvos/`
+and `android/`.
